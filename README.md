@@ -1,2 +1,38 @@
 # honest-alpha
+
 Can software stop an LLM agent from p-hacking? An auditable alpha-research pipeline with a planted-signal evaluation.
+
+A quant uploads a dataset (firm, month, predictors, next-month return) and gets back findings with the full record of how they were reached. The pipeline enforces research discipline in code: ideas are written before the data is seen, every test is specified before it runs and counted after, the significance threshold rises with the count, and the final claim is checked once on months no step has touched. A suite of semi-synthetic datasets with planted signals and known answers is the pipeline's evaluation: a regression test run whenever the pipeline, its prompts, its interfaces or its model change.
+
+Design notes are in `docs/` (added with the milestone 2 work).
+
+## Branches
+
+| Branch | Purpose | How changes arrive |
+|---|---|---|
+| `main` | The last accepted milestone. Protected: no direct pushes, no force-pushes, no deletion. | Pull request from the milestone branch at submission, then a tag (`ms2`, `ms3`, ...). |
+| `milestone2` (then `milestone3`, ...) | Integration branch for the milestone in progress. Created from `main`. | Pull requests from work branches. |
+| `feat/<thing>` | Short-lived work branches off the milestone branch, one per piece of work. | Opened by whoever does the work; deleted after merge. |
+
+## Team rules
+
+1. Every change reaches `main` and the milestone branch by pull request. Direct pushes go to work branches only.
+2. Environment files have one owner. The root `docker-compose.yml`, `Makefile`, `.env.example`, `.gitignore`, and every `Dockerfile`, `pyproject.toml` and `uv.lock` are owned by Roshan. A dependency or image change for a service is proposed by PR and merged by the owner, so two people never add conflicting dependencies in parallel.
+3. `pyproject.toml` and `uv.lock` are both committed, per service, so every machine gets the same environment. Install with `uv sync`.
+4. No secrets in the repository: no `.env`, no key files, no tokens in Dockerfiles (`ENV` and `ARG` persist in the image). Settings come from `.env` (git-ignored; template in `.env.example`); cloud keys live in a `secrets/` folder one level above the repo, mounted read-only at `/secrets`.
+5. Data is never committed. The base panel and suite versions are tracked with DVC in a private GCS bucket (CRSP-derived returns cannot be redistributed); user uploads are stored by content hash. Each container's README states which data version it reads.
+6. Every service has a `Dockerfile`, a `pyproject.toml`, a `README.md` and `tests/`, and runs from the root `docker-compose.yml`. Dockerfiles copy `pyproject.toml` and `uv.lock` before the code, use a multi-stage build onto a slim image, run as a non-root user, and have a `.dockerignore`.
+7. `make check` runs the formatter, the linter, the tests with a coverage floor and the config lint; the pre-commit hook and CI run the same command. A commit that fails it does not go in.
+8. Every member can explain every component. Code that only its author understands is rewritten or documented before it is merged.
+
+## Ownership
+
+| Who | Owns |
+|---|---|
+| Roshan | Platform: repository, compose and Makefile, environment files, Postgres schema and grants, orchestrator and queue, API (uploads, runs, memos, scorecards, ask-the-log), front end, CI/CD, deployment, retrieval index. |
+| Brandon | Research core: suite specification and generator, test-interface statistics and the correction, holdout check, scorer and oracle power, auditor training data and the adapter. |
+| Saul | Harness: role prompts and tool schemas, model client, the free agent's sandbox (OpenHands), model endpoint configuration and serving. |
+
+## Running it
+
+Added with the milestone 2 work: `cp .env.example .env`, then `make run`.
