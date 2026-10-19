@@ -1,0 +1,149 @@
+schema: '2.0'
+stages:
+  build_base:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator 
+      build-base --log-file data/logs/build_base.log
+    deps:
+    - path: data/raw/cz
+      hash: md5
+      md5: 22d558d2b54855c36426fbaa5891b034.dir
+      size: 2362583186
+      nfiles: 3
+    - path: src/generator/generator/base
+      hash: md5
+      md5: ec8c7aa01f788382c5ba054d2760453b.dir
+      size: 41345
+      nfiles: 9
+    - path: src/generator/generator/names.py
+      hash: md5
+      md5: dd43103aae9bb77cb44ce066ce52927e
+      size: 1223
+    - path: src/generator/generator/seeds.py
+      hash: md5
+      md5: 064e6c362f96d6060db42e562a163803
+      size: 3645
+    - path: src/generator/uv.lock
+      hash: md5
+      md5: 5cb6813974dfa268c0724ab98100d097
+      size: 337010
+    params:
+      specs/suite_v1.yaml:
+        returns_source: simulated
+        simulation:
+          market:
+            mean: 0.009
+            sd: 0.045
+          firm_noise:
+            dist: student_t
+            df: 4
+            sd: 0.12
+          dispersion_lognormal_sd: 0.25
+        window:
+          start: 199001
+          end: 201912
+    outs:
+    - path: data/base
+      hash: md5
+      md5: dd1aa20a3d186fbe1bbb97a7b004cb6f.dir
+      size: 877046457
+      nfiles: 3
+    - path: data/logs/build_base.log
+      hash: md5
+      md5: a2f77011ea808b51924a0aed72805940
+      size: 359
+  build_suite:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator build 
+      --log-file data/logs/build_suite.log
+    deps:
+    - path: data/base
+      hash: md5
+      md5: dd1aa20a3d186fbe1bbb97a7b004cb6f.dir
+      size: 877046457
+      nfiles: 3
+    - path: schemas/claim.schema.json
+      hash: md5
+      md5: 436f0438ec1cb5b917c2de0a9e8aaed9
+      size: 2705
+    - path: specs/brief_template.md
+      hash: md5
+      md5: 84209b8e090ae033a37ef436c96c2c2d
+      size: 1178
+    - path: specs/suite_v1.yaml
+      hash: md5
+      md5: ff345b8dc8622e766e8d0359f250bd4a
+      size: 2871
+    - path: src/generator/generator
+      hash: md5
+      md5: 89b528cadcd6793bb6710f84136d9f1f.dir
+      size: 328360
+      nfiles: 51
+    - path: src/generator/uv.lock
+      hash: md5
+      md5: 5cb6813974dfa268c0724ab98100d097
+      size: 337010
+    outs:
+    - path: data/logs/build_suite.log
+      hash: md5
+      md5: 0d09a0979ebdd3a31bc2499a5a6145ea
+      size: 2760
+    - path: data/suite/v1/answer_keys
+      hash: md5
+      md5: 58273f69610df690ae623759e886300f.dir
+      size: 56520847
+      nfiles: 30
+    - path: data/suite/v1/briefs
+      hash: md5
+      md5: fd1b108feb6fdf22cf73726df98f5e86.dir
+      size: 119414
+      nfiles: 30
+    - path: data/suite/v1/cases
+      hash: md5
+      md5: b9798b2db5dbd4df3b34a3e38124685e.dir
+      size: 492154834
+      nfiles: 30
+    - path: data/suite/v1/holdout
+      hash: md5
+      md5: 0d70a50a17f5530bb9568d8f184602c2.dir
+      size: 156623937
+      nfiles: 10
+    - path: data/suite/v1/suite_manifest.json
+      hash: md5
+      md5: 5fe5ea67c48624cd293dadc29eef1e01
+      size: 19671
+  sanity:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity 
+      --log-file data/logs/sanity.log
+    deps:
+    - path: data/suite/v1/answer_keys
+      hash: md5
+      md5: 58273f69610df690ae623759e886300f.dir
+      size: 56520847
+      nfiles: 30
+    - path: data/suite/v1/cases
+      hash: md5
+      md5: b9798b2db5dbd4df3b34a3e38124685e.dir
+      size: 492154834
+      nfiles: 30
+    - path: data/suite/v1/holdout
+      hash: md5
+      md5: 0d70a50a17f5530bb9568d8f184602c2.dir
+      size: 156623937
+      nfiles: 10
+    - path: data/suite/v1/suite_manifest.json
+      hash: md5
+      md5: 5fe5ea67c48624cd293dadc29eef1e01
+      size: 19671
+    - path: src/generator/generator/sanity.py
+      hash: md5
+      md5: 969e1dbb93f0b0ca88a79b242d1f46eb
+      size: 13644
+    outs:
+    - path: data/logs/sanity.log
+      hash: md5
+      md5: abd7d604916bcb62b3dc359543a2a8ea
+      size: 841
+    - path: data/suite/v1/sanity
+      hash: md5
+      md5: 8ed5fb7aee92008c8612dfccfd410162.dir
+      size: 121568
+      nfiles: 4
