@@ -1,0 +1,7 @@
+variable,definition,role
+accruals,"Operating accruals (change in non-cash working capital minus depreciation) scaled by average total assets.",candidate
+asset_growth,"Year-over-year percentage change in total assets.",candidate
+earnings_yield,"Trailing twelve-month earnings divided by market capitalization.",candidate
+short_interest,"Shares sold short divided by shares outstanding.",candidate
+analyst_dispersion,"Standard deviation of analysts' one-year EPS forecasts divided by the absolute mean forecast.",candidate
+log_size,"Log of market capitalization.",control

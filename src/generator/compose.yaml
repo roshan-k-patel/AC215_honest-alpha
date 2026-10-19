@@ -1,0 +1,16 @@
+# Generator service, self-contained so the root docker-compose.yml (Roshan's) can pull it in
+# with one line:   include: [src/generator/compose.yaml]
+# Paths are relative to this file (src/generator/).
+services:
+  generator:
+    build: .
+    image: honest-alpha-generator:latest
+    working_dir: /work
+    user: "${UID:-1000}:${GID:-1000}"     # write data/ as the host user
+    environment:
+      GIT_COMMIT: ${GIT_COMMIT:-}        # recorded in the manifest (no .git in the image)
+    volumes:
+      - ../../data:/work/data
+      - ../../specs:/work/specs:ro
+      - ../../schemas:/work/schemas:ro
+      - ../../../secrets:/secrets:ro     # team secrets folder, one level above the repo (rule 4)

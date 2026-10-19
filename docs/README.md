@@ -5,4 +5,13 @@
 - `evaluation-suite.pdf` — how one planted-signal case is built, run and scored, and how scorecards work as a regression test. The suite-generation spec (Brandon) governs generator details where they differ.
 - `ms2-spec.pdf` — the Milestone 2 build specification: deliverables, repository, containers, one-command run, interfaces, ownership, timeline.
 
+Generator and evaluation suite (Brandon, Markdown):
+
+- `suite-generation-spec.md`: how the suite is built (governs generator details).
+- `eval-datasheet.md`: what the evaluation contains, measures and does not measure; versioning; limitations.
+- `data-versions.md`: data versions, which container mounts what, DVC remote.
+- `ms2-generator-plan.md`: decisions and progress log.
+- `project-context.md`: background and the research-mode direction.
+- `test-interface-proposal.md`: draft test interface (not built).
+
 Sources (`.tex`) are kept in the team's shared folder; PDFs here are regenerated from them.

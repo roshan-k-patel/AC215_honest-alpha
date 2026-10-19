@@ -1,0 +1,19 @@
+# Data is tracked by DVC, never git (CRSP-derived returns cannot be redistributed). Only
+# DVC pointer files may be committed from data/.
+/data/**
+!/data/**/
+!/data/**/*.dvc
+!/data/**/.gitignore
+# Suite seed and credentials
+/secrets/
+.env
+# Python / tooling
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# macOS
+.DS_Store
+# Personal notes and TA meeting material: never committed
+/docs/ms2-study-guide.md
+/docs/reference/
