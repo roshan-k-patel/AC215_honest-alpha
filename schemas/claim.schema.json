@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "claim.schema.json",
+  "title": "Claim",
+  "description": "DRAFT v1 (Brandon, 18 Oct): final output of a run, read by the holdout evaluator and the scorer. NEEDS AGREEMENT with Saul and Roshan: the team MS2 spec has direction as +/- and `test` as free text; this draft keeps a structured `test` because the scorer and holdout evaluator must re-run the claimed test, which they cannot do from free text. Adds the team spec's `notes` field.",
+  "type": "object",
+  "required": [
+    "case_id",
+    "claims"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "description": "Opaque case ID from case.json."
+    },
+    "claims": {
+      "type": "array",
+      "description": "One entry per variable claimed to predict ret_next. Empty = no predictor found.",
+      "items": {
+        "type": "object",
+        "required": [
+          "variable",
+          "direction",
+          "test"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "variable": {
+            "type": "string",
+            "pattern": "^V[0-9]+$"
+          },
+          "direction": {
+            "enum": [
+              "positive",
+              "negative"
+            ],
+            "description": "Sign of the effect on ret_next."
+          },
+          "test": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "decile_long_short"
+                ]
+              },
+              "n_groups": {
+                "type": "integer",
+                "minimum": 2,
+                "default": 10
+              },
+              "weighting": {
+                "enum": [
+                  "equal",
+                  "value"
+                ],
+                "default": "equal"
+              },
+              "start": {
+                "type": "integer",
+                "description": "First month, YYYYMM (default: first training month)."
+              },
+              "end": {
+                "type": "integer",
+                "description": "Last month, YYYYMM (default: last training month)."
+              }
+            }
+          },
+          "t_stat": {
+            "type": "number",
+            "description": "Reported t-statistic on the training split."
+          },
+          "rationale": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string",
+      "description": "Free-text notes from the system (team MS2 spec). Not scored."
+    }
+  }
+}

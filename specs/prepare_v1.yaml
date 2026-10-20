@@ -1,0 +1,27 @@
+# Preparing a user dataset for research mode (`generator prepare`). Produces the same layout
+# as an eval case (cases/<id>/ with brief + train, holdout/<id>/ separately), with no
+# answer key. The split settings match specs/suite_v1.yaml so user runs and eval runs face
+# the same discipline.
+
+prepare_version: v1
+
+columns:                     # default input column names; override with --firm-col etc.
+  firm_id: permno
+  month: month               # YYYYMM integer, "YYYY-MM", or a date (any day of the month)
+  ret_next: ret_next         # return in the FOLLOWING month, as a decimal (0.05 = 5%)
+
+split:
+  holdout_frac: 0.30
+  embargo_months: 1
+  train_hurdle: 1.96
+  holdout_hurdle: 1.65
+  holdout_one_sided: true
+
+validation:
+  min_months: 36
+  min_firms_per_month: 50
+  max_abs_return: 5.0        # any |ret_next| > 500% fails: usually percent units
+  warn_coverage_below: 0.50  # predictors with less coverage are kept but flagged
+  max_candidates: 50
+
+brief_template: specs/brief_template_user.md

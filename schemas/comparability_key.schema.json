@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "comparability_key.schema.json",
+  "title": "Comparability key",
+  "description": "DRAFT v0 (Brandon, 17 Oct): the fields that must ALL match for two eval runs (or two eval summaries) to be compared, e.g. FPR/power before and after a prompt change. Any difference means a different experiment: compare only on the field you deliberately changed, holding the rest equal. Recorded by the platform on every run (Roshan); the harness reports prompt/schema/model (Saul); the generator supplies suite_build_id (in every case.json). To agree with Saul and Roshan.",
+  "type": "object",
+  "required": ["suite_build_id", "prompt_version", "schema_version", "model_id", "harness_level", "brief_framing", "code_commit"],
+  "additionalProperties": false,
+  "properties": {
+    "suite_build_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "suite_build_id from case.json / suite_manifest.json: pins spec, base panel, seed, generator code and brief template, so it identifies the exact eval cases and their answers."
+    },
+    "prompt_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Version of the full prompt set used by every agent stage (e.g. a content hash or tag of the prompts directory)."
+    },
+    "schema_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Version of the inter-stage JSON schemas (hypothesis -> design -> execution -> ... -> claim), including claim.schema.json."
+    },
+    "model_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exact model identifier as sent to the provider (a pinned version, not an alias), plus decoding settings if they are not fixed by prompt_version, e.g. 'claude-opus-5-5@temperature=0'."
+    },
+    "harness_level": {
+      "enum": ["a", "b", "c", "d"],
+      "description": "(a) baseline agent, (b) + 'don't data mine' instruction, (c) + one-shot holdout, (d) full research-mode pipeline."
+    },
+    "brief_framing": {
+      "enum": ["neutral", "pressured", "instructed"],
+      "description": "Which brief variant the orchestrator mounted (briefs/<id>/<framing>.md). PROPOSED addition to the six agreed fields: framing changes behaviour, so runs with different framings are different experiments."
+    },
+    "code_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,40}$",
+      "description": "Git commit of the harness/platform code that ran (orchestrator, test interface, evaluator)."
+    }
+  }
+}

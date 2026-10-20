@@ -33,6 +33,19 @@ Design notes are in `docs/` (added with the milestone 2 work).
 | Brandon | Research core: suite specification and generator, test-interface statistics and the correction, holdout check, scorer and oracle power, auditor training data and the adapter. |
 | Saul | Harness: role prompts and tool schemas, model client, the free agent's sandbox (OpenHands), model endpoint configuration and serving. |
 
+## Generator (evaluation suite and `prepare`)
+
+Builds suite v1, the planted-signal evaluation, from the public Chen–Zimmermann predictors, and prepares user uploads (`data/uploads/<hash>/`) in the same layout. Details, commands and data versions: [`src/generator/README.md`](src/generator/README.md).
+
+```bash
+make -C src/generator suite          # base panel -> suite v1 -> sanity report (DVC, in Docker; ~7 min)
+make -C src/generator verify         # hashes, build id, byte-identical rebuild of one case per tier
+make -C src/generator test           # unit tests (synthetic data)
+make -C src/generator prepare-demo   # research mode on the sample upload
+```
+
+Needs Docker Desktop with ≥ 10 GB memory and the suite seed in `../secrets/suite_seed` (shared privately). Evidence: `data/suite/v1/sanity/report.md` and plots.
+
 ## Running it
 
 Added with the milestone 2 work: `cp .env.example .env`, then `make run`.
