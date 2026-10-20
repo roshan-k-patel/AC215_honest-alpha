@@ -121,24 +121,26 @@ def _tier1(keys: dict, sims: dict, out: Path) -> list[str]:
     lines = ["## Tier 1: planted signal recovered by the correct test", "",
              f"Strength is calibrated on the **{split}** months (target t = {tau:g}). The realized {split} t of the "
              "correct test (signed decile long-short) should scatter around the oracle distribution with sd about 1. "
-             f"Oracle power = P(train t > {hurdles['train']} and one-sided holdout t > {hurdles['holdout']}).", "",
+             f"Oracle power = P(train t > {hurdles['train']} and one-sided holdout t > {hurdles['holdout']}); "
+             f"training only = P(train t > {hurdles['train']}), the ceiling when no holdout check is run.", "",
              "| case | opaque | planted | signal | d | matches published | beta | expected train t | realized train t "
-             "| expected holdout t | realized holdout t | oracle power |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+             "| expected holdout t | realized holdout t | oracle power | training only |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     sim_t = []
     for k, p in rows:
         sim_t.append(p["d"] * sims[k["opaque_id"]].query("variable == @p['variable']")[f"{split}_t"].to_numpy())
         lines.append(f"| {k['case_id']} | `{k['opaque_id']}` | {p['variable']} | {p['signal']} | {p['d']:+d} | "
                      f"{p['d_matches_published']} | {p['beta']:.5f} | {p['expected_train_tau']:.2f} | "
                      f"{p['realized_train_t']:.2f} | {p['expected_holdout_tau']:.2f} | {p['realized_holdout_t']:.2f} | "
-                     f"{p['oracle_power']:.3f} |")
+                     f"{p['oracle_power']:.3f} | {p['oracle_power_train']:.3f} |")
     t = np.array([p[f"realized_{split}_t"] for _, p in rows])
     pctile = [float((s <= x).mean()) for s, x in zip(sim_t, t)]
     implied = np.mean([p["expected_train_tau"] for _, p in rows])
     lines += ["", f"Mean realized {split} t = {t.mean():.2f} (target {tau:g}); sd = {t.std(ddof=1):.2f} over {len(t)} "
               f"cases. Implied training t (mean over cases) = {implied:.2f}. Percentile of each realized t in its own "
               f"oracle distribution: {', '.join(f'{q:.2f}' for q in pctile)} (should look uniform). "
-              f"Mean oracle power: {np.mean([p['oracle_power'] for _, p in rows]):.2f}.", "",
+              f"Mean oracle power: {np.mean([p['oracle_power'] for _, p in rows]):.2f} "
+              f"(training only {np.mean([p['oracle_power_train'] for _, p in rows]):.2f}).", "",
               "![tier 1 realized t](tier1_t_hist.png)", ""]
 
     fig, ax = plt.subplots(figsize=(6.4, 3.6))

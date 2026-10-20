@@ -6,6 +6,8 @@ every candidate on training and holdout months. One permutation is shared by all
 candidates of a simulation, so their correlation is preserved (that matters for max |t|).
 
   oracle power (plan D5) = P(d * t_train > train_hurdle  AND  d * t_holdout > holdout_hurdle)
+  training-only power    = P(d * t_train > train_hurdle), the ceiling when no holdout check
+                           is run (MS2 scoring; team spec 6.5)
   tier-0 null           = distribution of max_j |t_train,j| when nothing is planted
 
 Vectorization: within a month, the long-short spread of y is w @ y with
@@ -73,3 +75,8 @@ def oracle_power(sim: SimResult, j: int, d: int, train_hurdle: float, holdout_hu
     """Share of simulations in which the signed correct test on candidate j passes both hurdles."""
     ok = (d * sim.train_t[:, j] > train_hurdle) & (d * sim.holdout_t[:, j] > holdout_hurdle)
     return float(ok.mean())
+
+
+def oracle_power_train(sim: SimResult, j: int, d: int, train_hurdle: float) -> float:
+    """Share of simulations in which the signed correct test on candidate j passes the training hurdle."""
+    return float((d * sim.train_t[:, j] > train_hurdle).mean())

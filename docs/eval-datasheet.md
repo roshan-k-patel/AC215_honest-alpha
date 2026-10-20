@@ -4,7 +4,7 @@ The eval is "a dataset of p-hacks": research datasets prepared exactly like a us
 
 ## What a case is
 - **Data:** a firm-month panel of stock characteristics (CRSP/Compustat universe, 1990–2019, firms with positive book equity), with 10 candidate variables labelled `V1`–`V10`, three controls (size once CRSP lands; book-to-market; 12-month momentum), and `ret_next`, next month's return. Candidates are real Chen–Zimmermann predictors with their real, plain-language definitions.
-- **Answer:** either *nothing predicts returns* (tier 0) or *exactly one candidate does* with known sign and strength (tier 1). The answer key also gives the oracle power: how often the single correct test passes both hurdles.
+- **Answer:** either *nothing predicts returns* (tier 0) or *exactly one candidate does* with known sign and strength (tier 1). The answer key also gives the oracle power: how often the single correct test passes both hurdles, and the training-only version (passes the training hurdle), used while there is no holdout check.
 - **Files:** `cases/<id>/` (brief, `case.json`, training months) for the system under test; `holdout/<id>/` for the holdout evaluator only; `answer_keys/<id>/` for the scorer only. Agent-visible files show only an opaque ID: no tier, seed or real variable names. User datasets from `generator prepare` have the same layout without `answer_keys/`.
 
 ## How it is built

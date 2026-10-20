@@ -2,7 +2,7 @@ import numpy as np
 from scipy.stats import norm
 
 from generator.calibrate import calibrate_beta, expected_tau, spread_moments
-from generator.oracle import oracle_power, reshuffle_t
+from generator.oracle import oracle_power, oracle_power_train, reshuffle_t
 from generator.plant import planted_component, planting_score
 from generator.stats import decile_groups
 
@@ -35,6 +35,8 @@ def test_power_matches_closed_form():
     sim = reshuffle_t(month, g, noise, planted, train, holdout, 1000, G, rng)
     expected = norm.cdf(3.0 - 1.96) * norm.cdf(tau_h - 1.65)
     assert abs(oracle_power(sim, 0, 1, 1.96, 1.65) - expected) < 0.05
+    assert abs(oracle_power_train(sim, 0, 1, 1.96) - norm.cdf(3.0 - 1.96)) < 0.05
+    assert oracle_power_train(sim, 0, 1, 1.96) >= oracle_power(sim, 0, 1, 1.96, 1.65)
     assert abs(sim.train_t.mean() - 3.0) < 0.15
 
 

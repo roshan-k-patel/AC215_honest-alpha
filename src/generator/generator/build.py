@@ -29,7 +29,7 @@ from .calibrate import calibrate_beta, expected_tau, spread_moments
 from .config import SuiteSpec, Tier
 from .draw import assign_labels, draw_candidates
 from .fingerprint import dataset_fingerprint
-from .oracle import oracle_power, reshuffle_t
+from .oracle import oracle_power, oracle_power_train, reshuffle_t
 from .io import code_hash, hash_tree, write_json, write_parquet, write_text
 from .plant import planted_component, planting_score
 from .pool import PoolResult, candidate_pool
@@ -244,7 +244,9 @@ def build_case(ctx: SuiteContext, tier: Tier, case_id: str, out_dir: Path) -> di
     for p in planted:
         p["oracle_power"] = oracle_power(sim, order.index(p["variable"]), p["d"],
                                          spec.split.train_hurdle, spec.split.holdout_hurdle)
-        log.info("case %s: oracle power %.3f (%d sims)", case_id, p["oracle_power"], n_sims)
+        p["oracle_power_train"] = oracle_power_train(sim, order.index(p["variable"]), p["d"], spec.split.train_hurdle)
+        log.info("case %s: oracle power %.3f, training only %.3f (%d sims)", case_id, p["oracle_power"],
+                 p["oracle_power_train"], n_sims)
     max_sim = np.abs(sim.train_t).max(axis=1)
     max_obs = max(abs(t["train_t"]) for t in cand_t.values())
     sims_summary = {
