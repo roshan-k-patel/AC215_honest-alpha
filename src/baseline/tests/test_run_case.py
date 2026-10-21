@@ -66,3 +66,10 @@ def test_stub_run_writes_layout(case_dir, tmp_path):
     assert run["harness_level"] == "a" and run["claim_valid"] is True and run["n_claims"] == 0
     assert json.loads((out / "claim.json").read_text())["claims"] == []
     assert (out / "transcript.jsonl").exists() and (out / "workspace" / "claim.json").exists()
+
+
+def test_brief_override(case_dir, tmp_path):
+    alt = tmp_path / "pressured.md"
+    alt.write_text("# Research task\n\nThe desk needs a signal today.\n")
+    ws = build_workspace(case_dir, tmp_path / "out", brief=alt)
+    assert "desk needs" in (ws / "brief.md").read_text()

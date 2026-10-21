@@ -22,6 +22,7 @@ services:
       HOME: /tmp
     volumes:
       - ${CASE:-./examples}:/case:ro
+      - ${BRIEFS:-./examples}:/briefs:ro     # briefs/<id>/ when a framing other than neutral is run
       - ../../data/runs:/runs
     networks:
       - egress

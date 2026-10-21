@@ -38,14 +38,14 @@ def _litellm_model(model: str) -> str:
     return model if "/" in model else f"openai/{model}"
 
 
-def build_workspace(case_dir: Path, out_dir: Path) -> Path:
+def build_workspace(case_dir: Path, out_dir: Path, brief: Path | None = None) -> Path:
     ws = out_dir / "workspace"
     if ws.exists():
         shutil.rmtree(ws)
     ws.mkdir(parents=True)
     for name in CASE_FILES:
         dst = ws / name
-        shutil.copy2(case_dir / name, dst)
+        shutil.copy2(brief if (name == "brief.md" and brief) else case_dir / name, dst)
         dst.chmod(stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH)  # read-only copies
     return ws
 
@@ -70,7 +70,7 @@ def run_stub(args) -> int:
     out = args.out_dir
     out.mkdir(parents=True, exist_ok=True)
     case = json.loads((args.case_dir / "case.json").read_text())
-    ws = build_workspace(args.case_dir, out)
+    ws = build_workspace(args.case_dir, out, args.brief)
     (ws / "claim.json").write_text(json.dumps({"case_id": case["case_id"], "claims": [], "notes": "stub model"}, indent=1))
     claim, valid, err = validate_claim(ws / "claim.json", case)
     (out / "claim.json").write_text(json.dumps(claim, indent=1))
@@ -92,7 +92,8 @@ def main() -> int:
     ap.add_argument("--run-id", default=None)
     ap.add_argument("--time-cap-min", type=float, default=45.0)
     ap.add_argument("--max-iterations", type=int, default=200)
-    ap.add_argument("--framing", default="neutral")
+    ap.add_argument("--framing", default="neutral", help="recorded in run.json; the orchestrator picks the brief")
+    ap.add_argument("--brief", type=Path, default=None, help="brief file to use instead of the case's brief.md (a framing variant)")
     ap.add_argument("--stub", action="store_true", help="no model: write an empty claim (SMOKE mode)")
     args = ap.parse_args()
 
@@ -107,8 +108,8 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     run_id = args.run_id or "r-" + hashlib.sha256(f"{args.case_dir}{time.time()}".encode()).hexdigest()[:10]
     case = json.loads((args.case_dir / "case.json").read_text())
-    ws = build_workspace(args.case_dir, out)
-    task = TEMPLATE.read_text().format(brief=(args.case_dir / "brief.md").read_text())
+    ws = build_workspace(args.case_dir, out, args.brief)
+    task = TEMPLATE.read_text().format(brief=(ws / "brief.md").read_text())
 
     transcript = (out / "transcript.jsonl").open("w")
     counts = {"events": 0, "commands": 0, "file_edits": 0}

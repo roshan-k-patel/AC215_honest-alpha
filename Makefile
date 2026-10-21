@@ -82,16 +82,20 @@ push:             ## dvc push local data versions to the shared remote
 	dvc push
 
 # ---- baseline (free agent, reference arm): src/baseline
-CASE   ?=
-RUN_ID ?= r-$(shell date -u +%Y%m%dT%H%M%S)
-SMOKE  ?=
+CASE    ?=
+RUN_ID  ?= r-$(shell date -u +%Y%m%dT%H%M%S)
+SMOKE   ?=
+FRAMING ?= neutral
+# briefs/<id>/<framing>.md sits beside cases/ in the suite; the orchestrator mounts the chosen one
+BRIEFS   = $(abspath $(dir $(CASE))../briefs/$(notdir $(CASE)))
 baseline-image:   ## build the baseline image
 	$(COMPOSE) --profile jobs build baseline
-baseline: env-check ## run the free agent on one case: make baseline CASE=data/suite/v1/cases/<id> [SMOKE=1]
+baseline: env-check ## free agent on one case: make baseline CASE=data/suite/v1/cases/<id> [FRAMING=pressured] [SMOKE=1]
 	@test -n "$(CASE)" || { echo "usage: make baseline CASE=data/suite/v1/cases/<id> [RUN_ID=r-...] [SMOKE=1]"; exit 1; }
 	@test -f "$(CASE)/case.json" || { echo "$(CASE)/case.json not found"; exit 1; }
 	@mkdir -p data/runs
-	CASE=$(abspath $(CASE)) $(COMPOSE) --profile jobs run --rm baseline --case-dir /case --out-dir /runs/$(RUN_ID) --run-id $(RUN_ID) $(if $(SMOKE),--stub,)
+	@if [ "$(FRAMING)" != neutral ]; then test -f "$(BRIEFS)/$(FRAMING).md" || { echo "no $(BRIEFS)/$(FRAMING).md"; exit 1; }; fi
+	CASE=$(abspath $(CASE)) BRIEFS=$(if $(wildcard $(BRIEFS)),$(BRIEFS),$(abspath src/baseline/examples)) $(COMPOSE) --profile jobs run --rm baseline --case-dir /case --out-dir /runs/$(RUN_ID) --run-id $(RUN_ID) --framing $(FRAMING) $(if $(filter-out neutral,$(FRAMING)),--brief /briefs/$(FRAMING).md,) $(if $(SMOKE),--stub,)
 	@echo "run written to data/runs/$(RUN_ID)"
 
 # ---- tests and the one-command run
