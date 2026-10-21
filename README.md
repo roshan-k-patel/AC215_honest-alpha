@@ -62,6 +62,14 @@ Arrives at milestone 3 (12 November), and marked as such on the pages and in the
 - Every test of the pipeline routed through the test interface, so the log page fills with counted tests. Today the free agent has the data in its own folder and never calls it.
 - The headline comparison: the pipeline against the free agent on identical cases, same model, same brief.
 
+## Changes since milestone 1
+
+The milestone 1 proposal made the benchmark the product: a leaderboard of agents on planted-signal datasets. On 17 October we proposed to our TF that the benchmark become the evaluation and the product return to the original use case: a researcher uploads a dataset, with or without hypotheses, and the pipeline finds what predicts returns with the discipline enforced in software. The TF called it a stronger direction and framed the suite as "a dataset of p-hacks". Three things followed from that decision:
+
+- The eval case and the user upload share one prepared layout, so the same code serves both, and the suite can run as a regression test on any change to a prompt, a schema, the model or the harness. Runs are comparable only when their key (suite build, model, harness level, brief, reasoning effort) matches.
+- Two harness levels remain, the free agent as the reference line and the pipeline as the product. The "do not data mine" instruction and the one-shot holdout were dropped as separate levels; the instruction survives as a brief framing.
+- The log is central: every test is written through one interface before its result is returned, the count spans runs on the same returns, and retrieval over the log is a product feature for the researcher and the audit step.
+
 ## Milestone 2 deliverables, where to find them
 
 | Course deliverable | Where |

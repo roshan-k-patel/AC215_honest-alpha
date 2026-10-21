@@ -16,6 +16,8 @@ join check against the team's existing panels goes here when it lands.
 
 from __future__ import annotations
 
+import threading
+
 import datetime as dt
 from dataclasses import dataclass, field
 from typing import Any, Protocol
@@ -127,13 +129,16 @@ class MemoryRegistry:
 
 # ---------------------------------------------------------------- postgres
 class PostgresRegistry:
-    """psycopg 3. One connection, reopened if it drops; a registration is one transaction."""
+    """psycopg 3. One connection, reopened if it drops; a registration is one transaction.
+    A lock serialises use of the connection: the API serves sync endpoints from a thread pool and a
+    page fires several requests at once, and one psycopg connection cannot nest transactions."""
 
     def __init__(self, url: str) -> None:
         import psycopg  # noqa: F401  (an import error surfaces at startup, by design)
 
         self.url = url
         self._conn = None
+        self._lock = threading.Lock()
 
     def _connect(self):
         import psycopg
@@ -146,8 +151,8 @@ class PostgresRegistry:
     def register_dataset(self, case: CaseRow, dataset: DatasetRow, family: FamilyRow) -> None:
         from psycopg.types.json import Jsonb
 
-        c = self._connect()
-        with c.transaction():
+        with self._lock, self._connect().transaction():
+            c = self._conn
             c.execute("insert into cases (case_id, dataset_kind, dataset_fingerprint, return_panel_id) "
                       "values (%s, %s, %s, %s) on conflict do nothing",
                       (case.case_id, case.dataset_kind, case.dataset_fingerprint, case.return_panel_id))
@@ -162,9 +167,10 @@ class PostgresRegistry:
                       (family.family_id, family.kind, family.return_panel_id, family.team_id, family.run_id, family.case_id))
 
     def _select(self, sql: str, params: tuple = ()) -> list[dict]:
-        c = self._connect()
-        with c.transaction():
-            return [_plain(r) for r in c.execute(sql, params).fetchall()]
+        with self._lock:
+            c = self._connect()
+            with c.transaction():
+                return [_plain(r) for r in c.execute(sql, params).fetchall()]
 
     def list_datasets(self) -> list[dict]:
         return self._select("select dataset_hash, team_id, return_panel_id, case_id, manifest, prepare_manifest, uploaded_at "

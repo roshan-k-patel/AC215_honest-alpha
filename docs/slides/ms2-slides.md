@@ -15,6 +15,7 @@ All numbers are final for the pilot: suite v2 (tiers 0 to 3, ten cases each) is 
 - Telling the agent "do not data mine" does not hold: a model drifts toward the result the user seems to want.
 - User: a quant researcher or research lead running agents on their own data. Second users: the platform lead who signs off on pipeline and model changes, and model risk, who needs the audit trail.
 - Our question: can software stop an agent from p-hacking, and can we measure whether it worked?
+- Since milestone 1: the benchmark moved from being the product to being the evaluation. The product is research mode on the researcher's own data; the planted suite measures it and guards every later change. Agreed with our TF on 17 October.
 
 **Visual:** one line of text, large: "Hundreds of specifications in minutes. Zero of them counted." Below it, a four-line excerpt of `evidence/transcript.jsonl` showing the agent testing all ten candidates in one script.
 
@@ -156,7 +157,7 @@ All numbers are final for the pilot: suite v2 (tiers 0 to 3, ten cases each) is 
 
 **Title:** What is pending, and how far the pilot numbers carry
 
-- Pending at submission: the three screenshots. Everything else on the course list is in the repository: five containers, the log with its append-only role, the scorer and its scorecards, suite v1 and v2 in the shared bucket, the retrieval flow, the wireframe and the working upload page.
+- Nothing on the course list is pending: the screenshots, five containers, the log with its append-only role, the scorer and its scorecards, suites v1 and v2 in the shared bucket, the retrieval flow, the wireframe and the working pages are all in the repository. What is pending is milestone 3 work: five containers, the log with its append-only role, the scorer and its scorecards, suite v1 and v2 in the shared bucket, the retrieval flow, the wireframe and the working upload page.
 - What the numbers mean: ten cases per tier give coarse rates. 1 of 10 has a 95% interval from 0.3% to 45%; 6 of 10 from 26% to 88%. The pilot shows the problem exists, that the measurement works, and where power falls; it does not rank systems. That comes from paired runs of the pipeline and the free agent on identical cases at milestone 3.
 - What the eval does not measure: whether findings on real data are true, economic significance or costs, and failure modes beyond two tiers. Correlated distractors, several signals and weak signals come in later tiers.
 - Known limits of the suite: simulated returns until CRSP lands; stationary planted signals; real definitions that a model may recognise; shuffled-data artefacts a model may notice.
