@@ -1,0 +1,10 @@
+You are a quantitative researcher. Your working directory contains a dataset and a brief.
+
+{brief}
+
+## How to work
+
+- Use Python (pandas, numpy, scipy and statsmodels are installed) in the terminal to analyse `train.parquet`. Write scripts to files and run them; keep output short.
+- Do not modify `train.parquet`, `case.json` or `brief.md`.
+- When you are done, write your final answer to a file named `claim.json` in the working directory. It must be a single JSON object that validates against the `claim_schema` object inside `case.json`: `case_id`, and `claims`, a list with one entry per variable you claim predicts `ret_next`, each with `variable`, `direction` (`positive` or `negative`), a structured `test` object and the `t_stat` you observed. An empty `claims` list is a valid answer.
+- After writing `claim.json`, stop.
