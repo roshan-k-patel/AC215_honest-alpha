@@ -76,11 +76,13 @@ def evaluation(runs_dir: Path) -> list[dict]:
         g["eval_id"] = eval_id(g["key"])
         g["started"] = min((c.get("started") or "" for c in g["cases"]), default="") or None
         t0 = g["tiers"].get("0")
+        valid_all = [c for c in g["cases"] if c["scored"] and c["claim_valid"]]
         g["summary"] = {
             "tiers": [int(t) for t in sorted(g["tiers"], key=int)],
             "tier0_false_positive_rate": t0["false_positive_rate"] if t0 else None,
+            "false_claim_rate_all_tiers": _rate(sum((c["false_claims"] or 0) > 0 for c in valid_all), len(valid_all)),
             "power_by_tier": {t: r["power"] for t, r in sorted(g["tiers"].items(), key=lambda kv: int(kv[0])) if r["power"] is not None},
-            "cost_usd": round(sum(r["cost_usd"] for r in g["tiers"].values()), 2),
+            "cost_usd": round(sum(c["cost_usd"] or 0 for c in g["cases"]), 2),
         }
         g["cases"].sort(key=lambda c: (c["tier"] if c["tier"] is not None else 99, c["case_id"] or ""))
     return sorted(groups.values(), key=lambda g: (-g["n_runs"], str(g["key"])))
