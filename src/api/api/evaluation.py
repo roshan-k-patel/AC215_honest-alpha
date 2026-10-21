@@ -136,5 +136,18 @@ def evaluation(runs_dir: Path, versions: dict[str, str] | None = None) -> list[d
     return sorted(groups.values(), key=lambda g: (g["started"] or "", g["eval_id"]), reverse=True)
 
 
+def case_tiers(runs_dir: Path) -> dict[str, int]:
+    """case_id -> tier, from any scored run's outcome.json (the tier is answer-key material and
+    exists nowhere else the API can read; it is shown only after scoring, on this machine)."""
+    out: dict[str, int] = {}
+    if not runs_dir.is_dir():
+        return out
+    for p in runs_dir.iterdir():
+        o = _read(p / "outcome.json")
+        if o and o.get("case_id") and o.get("tier") is not None:
+            out[o["case_id"]] = int(o["tier"])
+    return out
+
+
 def evaluation_run(runs_dir: Path, eid: str, versions: dict[str, str] | None = None) -> dict | None:
     return next((g for g in evaluation(runs_dir, versions) if g["eval_id"] == eid), None)

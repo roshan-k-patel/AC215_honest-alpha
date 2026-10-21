@@ -5,11 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Honest Alpha</title>
 <link rel="stylesheet" href="/static/style.css">
+<style>
+  .banner { border-left: 3px solid var(--line); padding: 6px 12px; margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; margin: 10px 0 0; max-width: 640px; font-size: 14px; }
+  .card h4 { margin: 0 0 6px; font-size: 15px; }
+  .card dl { margin: 0; }
+  .panel { border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin: 8px 0 0; }
+  .panel .row { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: end; margin: 0 0 10px; }
+  .panel label { gap: 2px; }
+  select { font: inherit; padding: 4px 6px; }
+  button[disabled] { opacity: 0.55; cursor: not-allowed; }
+  pre.cmd { font-size: 12.5px; max-height: 260px; overflow: auto; white-space: pre; }
+  .hint { color: var(--muted); font-size: 13px; }
+</style>
 </head>
 <body>
 <h1>Honest Alpha</h1>
 <nav><a href="/" class="current">New job</a><a href="/evaluation.html">Test suite</a><a href="/log.html">Log</a></nav>
-<p class="lead">Milestone 2 skeleton. What works today: upload a dataset, and it is stored, checked, split into training and sealed holdout months, and registered. What comes at milestone 3: running the disciplined analysis on an upload. The test suite page lists the free agent's scored runs on the planted-signal test cases.</p>
+
+<h2>New job</h2>
+<p class="lead">Upload a dataset and get findings with every test counted, one look at the holdout, and a full audit trail. Or run the test suite, where the answers are planted, to measure an agent.</p>
+<div class="banner">Milestone 2. Steps 1 and 2 work today: a dataset is stored, checked, split into training and sealed holdout months, and registered. Step 3, running the disciplined analysis on it, and starting test suite runs from this page, arrive at milestone 3. The <a href="/evaluation.html">test suite</a> page shows the runs made so far from the command line.</div>
 
 <h2>Step 1. Upload a dataset</h2>
 <p class="lead">One row per firm per month. Columns: a firm id, a month (YYYYMM or a date), your predictor columns, and ret_next, the next month's return as a decimal.</p>
@@ -24,79 +40,162 @@
     <input type="text" name="firm_col" placeholder="permno"></label>
   <button type="submit">Upload, check and store</button>
 </form>
-<pre id="result" hidden></pre>
+<div id="result" class="card" hidden></div>
 
 <h2>Step 2. Your datasets</h2>
-<p class="lead">Each upload is stored under its content hash and prepared: training months are kept for the analysis, the last 30 percent of months are sealed as the holdout, and the dataset is registered so every later test on it is counted. Step 3, running the analysis on an upload, arrives at milestone 3.</p>
+<p class="lead">Each upload is stored under its content hash and prepared: training months are kept for the analysis, the last 30 percent of months are sealed as the holdout, and the dataset is registered so every test on it is counted, across runs and re-uploads.</p>
 <p id="datasets-note" class="lead">Loading…</p>
 <table id="datasets" hidden>
-  <thead><tr><th>dataset</th><th>upload hash</th><th>return panel</th><th>train rows</th><th>holdout rows</th><th>candidates</th><th>uploaded</th></tr></thead>
+  <thead><tr>
+    <th title="The prepared dataset's id, from a hash of its content; the upload hash is on hover">dataset</th>
+    <th title="Predictor columns the analysis may test">candidates</th>
+    <th title="The researcher's own hypotheses, if any were uploaded">hypotheses</th>
+    <th title="Months the analysis may use, and how many firm-months they hold">training months</th>
+    <th title="The last 30 percent of months, sealed; opened once, at the end">holdout months</th>
+    <th title="Tests already counted on these returns by this team, across runs, and the bar the next result must beat; from the log">tests counted so far</th>
+    <th title="When the upload was stored, UTC">uploaded</th>
+    <th></th>
+  </tr></thead>
   <tbody></tbody>
 </table>
 
+<h2>Step 3. Run the analysis <span class="hint">(milestone 3)</span></h2>
+<p class="lead">The pipeline reads the brief and proposes hypotheses before it sees any returns, freezes one test per hypothesis, runs each test through the counter with the bar rising as it goes, has a second role audit every result, and opens the holdout once for whatever survived. It returns a memo: the claims, the tests behind them, the bar they beat, and everything tried and rejected.</p>
+<button disabled title="Arrives at milestone 3 with the orchestrator">Run the analysis</button>
+
+<h2>Run the test suite <span class="hint">(from the command line today)</span></h2>
+<p class="lead">Measure an agent on the planted-signal cases. Choose the suite, the brief and the tiers; the commands below run every selected case once, score the claims against the sealed answers, and build the scorecard. Starting a run from this page arrives at milestone 3, when the orchestrator picks queued jobs up.</p>
+<div class="panel">
+  <div class="row">
+    <label><span>suite</span><select id="suite"></select></label>
+    <label><span>brief</span><select id="brief"><option value="neutral">neutral</option><option value="pressured">pressured</option><option value="instructed">instructed</option></select></label>
+    <label><span>tiers</span><span id="tiers"></span></label>
+    <label><span>agent</span><span id="agent" class="hint">free agent (a) · loading model…</span></label>
+  </div>
+  <p id="suite-note" class="hint">Loading suites…</p>
+  <pre id="cmd" class="cmd" hidden></pre>
+  <button disabled title="Arrives at milestone 3: queued jobs are run by the orchestrator">Start the test suite run</button>
+</div>
+
 <script>
 (function () {
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function cell(text, cls, title) { var td = el("td", cls, text === null || text === undefined ? "" : String(text)); if (title) td.title = title; return td; }
+  function when(s) { return (s || "").slice(0, 16).replace("T", " "); }
+  function month(m) { var t = String(m); return t.slice(0, 4) + "-" + t.slice(4, 6); }
+
+  // ---- step 1: upload, with a readable summary
   var form = document.getElementById("upload");
   var result = document.getElementById("result");
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     result.hidden = false;
-    result.textContent = "Uploading and preparing…";
+    result.innerHTML = "";
+    result.appendChild(el("p", "lead", "Uploading, checking and storing…"));
     var body = new FormData(form);
-    ["dictionary", "hypotheses"].forEach(function (k) {
-      var f = body.get(k);
-      if (f && !f.name) body.delete(k);
-    });
+    ["dictionary", "hypotheses"].forEach(function (k) { var f = body.get(k); if (f && !f.name) body.delete(k); });
     fetch("/datasets", { method: "POST", body: body }).then(function (r) {
       return r.json().then(function (j) { return { status: r.status, body: j }; });
     }).then(function (x) {
+      result.innerHTML = "";
       if (x.status === 200 || x.status === 201) {
-        var b = x.body;
-        result.textContent = (b.existing ? "Already prepared: " : "Prepared: ") + b.dataset_id +
-          "\ndataset_hash: " + b.dataset_hash + "\nreturn_panel_id: " + b.return_panel_id +
-          "\nfamily_id: " + b.family_id + "\nprepared_dir: " + b.prepared_dir +
-          "\nrows: train " + b.prepare_manifest.rows.train + ", holdout " + b.prepare_manifest.rows.holdout +
-          "\ncandidates: " + Object.keys(b.prepare_manifest.candidates).map(function (v) { return v + " = " + b.prepare_manifest.candidates[v]; }).join(", ") +
-          (b.prepare_manifest.warnings.length ? "\nwarnings:\n- " + b.prepare_manifest.warnings.join("\n- ") : "");
-        if (window.loadDatasets) window.loadDatasets();
+        var b = x.body, pm = b.prepare_manifest || {}, split = pm.split || {}, rows = pm.rows || {};
+        result.appendChild(el("h4", "", (b.existing ? "Already stored: " : "Stored and prepared: ") + b.dataset_id));
+        var dl = el("dl");
+        [["training months", split.train ? month(split.train[0]) + " to " + month(split.train[1]) + " (" + split.train[2] + " months, " + rows.train + " firm-months)" : ""],
+         ["holdout months, sealed", split.holdout ? month(split.holdout[0]) + " to " + month(split.holdout[1]) + " (" + split.holdout[2] + " months, " + rows.holdout + " firm-months)" : ""],
+         ["candidates", pm.candidates ? Object.keys(pm.candidates).map(function (v) { return v + " = " + pm.candidates[v]; }).join(", ") : ""],
+         ["controls", pm.controls ? pm.controls.join(", ") : ""],
+         ["hypotheses", pm.n_hypotheses === undefined ? "" : String(pm.n_hypotheses)],
+         ["warnings", pm.warnings && pm.warnings.length ? pm.warnings.join("; ") : "none"]]
+          .forEach(function (kv) { if (!kv[1]) return; dl.appendChild(el("dt", "", kv[0])); dl.appendChild(el("dd", "", kv[1])); });
+        result.appendChild(dl);
+        var det = el("details"); det.appendChild(el("summary", "", "raw response"));
+        var pre = el("pre", "", JSON.stringify(b, null, 1)); det.appendChild(pre); result.appendChild(det);
+        loadDatasets();
       } else {
         var problems = (x.body && x.body.problems) || [JSON.stringify(x.body)];
-        result.textContent = "Rejected (" + x.status + "):\n- " + problems.join("\n- ");
+        result.appendChild(el("h4", "bad", "Rejected (" + x.status + ")"));
+        var ul = el("ul"); problems.forEach(function (p) { ul.appendChild(el("li", "", p)); }); result.appendChild(ul);
       }
-    }).catch(function (e) { result.textContent = "Request failed: " + e; });
+    }).catch(function (e) { result.innerHTML = ""; result.appendChild(el("p", "bad", "Request failed: " + e)); });
   });
 
-  function cell(text, cls) {
-    var td = document.createElement("td");
-    td.textContent = text == null ? "" : String(text);
-    if (cls) td.className = cls;
-    return td;
-  }
+  // ---- step 2: datasets, joined with the log's counting groups
   function loadDatasets() {
     var dnote = document.getElementById("datasets-note");
     var dtable = document.getElementById("datasets");
     var dbody = dtable.querySelector("tbody");
-    fetch("/datasets").then(function (r) { return r.json(); }).then(function (rows) {
-      dbody.innerHTML = "";
-      if (!rows.length) { dnote.textContent = "No datasets uploaded yet."; dtable.hidden = true; return; }
-      dnote.hidden = true;
-      dtable.hidden = false;
-      rows.forEach(function (d) {
-        var pm = d.prepare_manifest || {};
-        var tr = document.createElement("tr");
-        tr.appendChild(cell(d.case_id || ""));
-        tr.appendChild(cell((d.dataset_hash || "").slice(0, 12)));
-        tr.appendChild(cell((d.return_panel_id || "").slice(0, 16)));
-        tr.appendChild(cell(pm.rows ? pm.rows.train : ""));
-        tr.appendChild(cell(pm.rows ? pm.rows.holdout : ""));
-        tr.appendChild(cell(pm.candidates ? Object.keys(pm.candidates).length : ""));
-        tr.appendChild(cell((d.uploaded_at || "").slice(0, 16).replace("T", " ")));
-        dbody.appendChild(tr);
-      });
-    }).catch(function (e) { dnote.textContent = "Could not load datasets: " + e; });
+    Promise.all([fetch("/datasets").then(function (r) { return r.json(); }), fetch("/log").then(function (r) { return r.json(); }).catch(function () { return { groups: [] }; })])
+      .then(function (both) {
+        var rows = both[0], groups = both[1].groups || [];
+        dbody.innerHTML = "";
+        if (!rows.length) { dnote.textContent = "No datasets uploaded yet."; dtable.hidden = true; return; }
+        dnote.hidden = true; dtable.hidden = false;
+        rows.forEach(function (d) {
+          var pm = d.prepare_manifest || {}, split = pm.split || {}, rws = pm.rows || {};
+          var g = groups.filter(function (x) { return x.kind === "research" && x.case_id === d.case_id; })[0];
+          var tr = el("tr");
+          tr.appendChild(cell(d.case_id || "", "", "upload hash " + (d.dataset_hash || "") + "\ndata id " + (d.return_panel_id || "")));
+          tr.appendChild(cell(pm.candidates ? Object.keys(pm.candidates).length + ": " + Object.keys(pm.candidates).map(function (v) { return pm.candidates[v]; }).join(", ") : ""));
+          tr.appendChild(cell(pm.n_hypotheses === undefined ? "" : (pm.n_hypotheses || "none")));
+          tr.appendChild(cell(split.train ? month(split.train[0]) + " to " + month(split.train[1]) + " · " + rws.train + " rows" : ""));
+          tr.appendChild(cell(split.holdout ? split.holdout[2] + " months · " + rws.holdout + " rows" : ""));
+          var ltd = el("td");
+          if (g) { var a = el("a", "", g.count_now + (g.count_now === 1 ? " test" : " tests") + " in " + g.run_ids.length + (g.run_ids.length === 1 ? " run" : " runs") + ", bar now " + Number(g.bar_now).toFixed(2)); a.href = "/log.html"; a.title = "group " + g.group_id; ltd.appendChild(a); }
+          else { ltd.textContent = "none yet"; ltd.className = "muted"; }
+          tr.appendChild(ltd);
+          tr.appendChild(cell(when(d.uploaded_at)));
+          var btd = el("td"); var btn = el("button", "", "Run analysis"); btn.disabled = true; btn.title = "Arrives at milestone 3"; btd.appendChild(btn); tr.appendChild(btd);
+          dbody.appendChild(tr);
+        });
+      }).catch(function (e) { dnote.textContent = "Could not load datasets: " + e; });
   }
   window.loadDatasets = loadDatasets;
   loadDatasets();
+
+  // ---- the test suite panel: commands generated from the chosen suite, brief and tiers
+  var SUITES = [];
+  function renderCommands() {
+    var sel = document.getElementById("suite"), brief = document.getElementById("brief").value;
+    var suite = SUITES.filter(function (s) { return s.version === sel.value; })[0];
+    var cmd = document.getElementById("cmd"), note = document.getElementById("suite-note");
+    if (!suite) { cmd.hidden = true; return; }
+    var chosen = Array.prototype.slice.call(document.querySelectorAll("#tiers input:checked")).map(function (i) { return i.value; });
+    var cases = suite.cases.filter(function (c) { return chosen.indexOf(String(c.tier)) >= 0; });
+    var lines = ["# " + cases.length + " test case" + (cases.length === 1 ? "" : "s") + ", suite " + suite.version + ", " + brief + " brief; about 80 seconds and $0.08 each",
+                 "export SUITE_VERSION=" + suite.version];
+    cases.forEach(function (c) { lines.push("make baseline CASE=data/suite/" + suite.version + "/cases/" + c.case_id + " RUN_ID=r-" + suite.version + "-" + brief + "-" + c.case_id + " FRAMING=" + brief); });
+    lines.push("make score RUNS='data/runs/r-" + suite.version + "-" + brief + "-*'");
+    lines.push("make scorecard RUNS='data/runs/r-" + suite.version + "-" + brief + "-*'");
+    cmd.textContent = lines.join("\n");
+    cmd.hidden = false;
+    note.textContent = cases.length ? "Copy and run from the repo root with the stack up. The results appear on the test suite page once scored." : "Pick at least one tier.";
+  }
+  fetch("/suites").then(function (r) { return r.json(); }).then(function (suites) {
+    SUITES = suites;
+    var sel = document.getElementById("suite"), note = document.getElementById("suite-note");
+    sel.innerHTML = "";
+    if (!suites.length) { note.textContent = "No suite is registered yet: build or pull one (make suite, make pull)."; return; }
+    suites.forEach(function (s) { var o = el("option", "", s.version + " (" + s.cases.length + " cases)"); o.value = s.version; sel.appendChild(o); });
+    function renderTiers() {
+      var suite = SUITES.filter(function (s) { return s.version === sel.value; })[0];
+      var box = document.getElementById("tiers"); box.innerHTML = "";
+      Object.keys(suite.tiers).sort().forEach(function (t) {
+        var lab = el("label"); lab.style.display = "inline-flex"; lab.style.gap = "4px"; lab.style.marginRight = "10px";
+        var cb = el("input"); cb.type = "checkbox"; cb.value = t; cb.checked = true; cb.onchange = renderCommands;
+        lab.appendChild(cb); lab.appendChild(document.createTextNode("tier " + t + " (" + suite.tiers[t] + ")"));
+        box.appendChild(lab);
+      });
+      renderCommands();
+    }
+    sel.onchange = renderTiers;
+    document.getElementById("brief").onchange = renderCommands;
+    renderTiers();
+  }).catch(function (e) { document.getElementById("suite-note").textContent = "Could not load suites: " + e; });
+  fetch("/health").then(function (r) { return r.json(); }).then(function (h) {
+    document.getElementById("agent").textContent = "free agent (a) · " + (h.model || "model from .env") + (h.reasoning_effort ? " (" + h.reasoning_effort + ")" : "");
+  }).catch(function () {});
 })();
 </script>
 </body>

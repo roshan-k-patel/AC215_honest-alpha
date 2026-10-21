@@ -19,6 +19,8 @@ class Settings:
     llm_api_key: str | None = None          # for embeddings (retrieval over the run log); the same key as the model runs
     llm_base_url: str | None = None
     embed_model: str = "text-embedding-3-small"
+    llm_model: str | None = None            # shown on the page; the baseline reads the same variable
+    reasoning_effort: str | None = None
 
     @property
     def uploads_dir(self) -> Path:
@@ -44,4 +46,6 @@ class Settings:
             llm_api_key=os.environ.get("LLM_API_KEY") or None,
             llm_base_url=os.environ.get("LLM_BASE_URL") or None,
             embed_model=os.environ.get("EMBED_MODEL") or "text-embedding-3-small",
+            llm_model=os.environ.get("LLM_MODEL") or None,
+            reasoning_effort=os.environ.get("LLM_REASONING_EFFORT") or None,
         )

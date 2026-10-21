@@ -18,7 +18,7 @@ from . import API_VERSION
 from .config import Settings
 from .db import make_registry
 from .retrieval import ask, ingest_run, make_chunk_store, make_embedder
-from .evaluation import evaluation, evaluation_run
+from .evaluation import case_tiers, evaluation, evaluation_run
 from .log import build_groups, summary_line
 from .runs import get_run, list_runs
 from .uploads import Upload, UploadError, UploadService
@@ -39,7 +39,8 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
     @app.get("/health")
     def health():
         return {"ok": True, "version": API_VERSION, "registry": type(db).__name__, "db": db.ping(),
-                "data_dir": str(s.data_dir), "team_id": s.team_id, "git_commit": s.git_commit}
+                "data_dir": str(s.data_dir), "team_id": s.team_id, "git_commit": s.git_commit,
+                "model": s.llm_model, "reasoning_effort": s.reasoning_effort}
 
     @app.get("/")
     @app.get("/static/runs.html")
@@ -104,6 +105,25 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
     def framings():
         """The brief framings, by name, with the exact sentence each adds to the neutral brief (from the suite spec)."""
         return brief_framings(s.specs_dir)
+
+    @app.get("/suites")
+    def suites():
+        """Suite versions known to the database with their eval cases; tiers from scored runs' outcome files."""
+        tiers = case_tiers(s.runs_dir)
+        builds = db.list_suite_versions()                       # build id -> version, the registered builds only
+        by_version: dict[str, dict] = {}
+        for c in db.list_cases():
+            if c.get("dataset_kind") != "eval" or builds.get(c.get("suite_build_id") or "") != c.get("suite_version"):
+                continue                                        # a self-test fixture carries a made-up build id
+            v = by_version.setdefault(c["suite_version"], {"version": c["suite_version"], "build_id": c["suite_build_id"], "cases": [], "tiers": {}})
+            t = tiers.get(c["case_id"])
+            v["cases"].append({"case_id": c["case_id"], "tier": t})
+            if t is not None:
+                v["tiers"][str(t)] = v["tiers"].get(str(t), 0) + 1
+        out = sorted(by_version.values(), key=lambda v: v["version"], reverse=True)
+        for v in out:
+            v["cases"].sort(key=lambda c: (c["tier"] if c["tier"] is not None else 99, c["case_id"]))
+        return out
 
     @app.get("/evaluation")
     def evaluation_view():

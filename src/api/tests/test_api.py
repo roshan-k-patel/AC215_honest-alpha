@@ -249,6 +249,24 @@ def test_pages_framings_and_evaluation_detail(env, tmp_path):
     assert client.get("/runs/r-e9").json()["outcome"]["tier"] == 0
 
 
+def test_suites_and_health_model(env, monkeypatch):
+    client, mem, settings = env
+    assert client.get("/health").json()["model"] is None
+    from api.db import CaseRow
+    mem.cases["c-s1"] = {"case_id": "c-s1", "suite_version": "v9", "suite_build_id": "b" * 16, "dataset_kind": "eval"}
+    mem.cases["c-s2"] = {"case_id": "c-s2", "suite_version": "v9", "suite_build_id": "b" * 16, "dataset_kind": "eval"}
+    mem.cases["u-x"] = {"case_id": "u-x", "suite_version": None, "dataset_kind": "user"}
+    mem.cases["c-fx"] = {"case_id": "c-fx", "suite_version": "v9", "suite_build_id": "0123456789abcdef", "dataset_kind": "eval"}   # fixture build, unregistered
+    mem.suite_versions["b" * 16] = "v9"
+    d = settings.runs_dir / "r-s1"
+    d.mkdir(parents=True)
+    (d / "outcome.json").write_text(json.dumps({"case_id": "c-s1", "run_id": "r-s1", "valid_claim": True, "tier": 2, "false_claims": 0, "detections": 1, "per_candidate": []}))
+    suites = client.get("/suites").json()
+    assert len(suites) == 1 and suites[0]["version"] == "v9" and suites[0]["tiers"] == {"2": 1}
+    assert [c["case_id"] for c in suites[0]["cases"]] == ["c-s1", "c-s2"] and suites[0]["cases"][1]["tier"] is None
+    assert "Run the test suite" in client.get("/").text
+
+
 def test_log_view_groups_running_count_and_sources(env):
     client, mem, settings = env
     assert client.get("/log.html").status_code == 200
