@@ -24,11 +24,11 @@
 <nav><a href="/">New job</a><a href="/evaluation.html">Test suite</a><a href="/log.html" class="current">Log</a></nav>
 
 <h2>The log</h2>
-<p class="lead">Every test the pipeline runs on returns is written here before its result is returned, and nothing written can be changed. So a claim's test count, and the bar it had to pass, can be checked from this page alone.</p>
-<p class="lead">At this milestone the free agent runs its own code and makes no counted calls; the counted tests below come from the test interface's own checks. The pipeline, whose every test is counted, arrives at milestone 3.</p>
+<p class="lead">This page is about the <b>process</b>: the statistics computed on returns on the way to a prediction. The predictions themselves, and their scores against the planted answers, are on the <a href="/evaluation.html">Test suite</a> page for every run.</p>
+<p class="lead">A statistic is written here only when it is computed through the test interface, the one door to the returns data. It is written before the result is returned, and nothing written can be changed. That is what makes a test count trustworthy. The free agent, which produced every run on the Test suite page so far, has the data in its own folder and never uses the door, so its predictions are scored there and none of its tests appear here. The pipeline, which can only reach the data through the door, arrives at milestone 3; from then on every one of its tests lands on this page.</p>
 
-<h3>Test counts by group</h3>
-<p class="lead">Tests on the same data share one count. The bar a result must beat starts at 1.96 for one test and rises with the count: 2.24 at two, 2.81 at ten, 3.02 at twenty. A repeat of an earlier test and a request the interface refuses do not raise it. For an uploaded dataset the group spans every run the team has made on those returns, which is the count no single session can keep on its own.</p>
+<h3>Tests run through the door, by group</h3>
+<p class="lead">Today these are the calls made to check that the door works: two by hand on a suite case and an uploaded dataset, and one automated self-test. Tests on the same data share one count. The bar a result must beat starts at 1.96 for one test and rises with the count: 2.24 at two, 2.81 at ten, 3.02 at twenty. A repeat of an earlier test and a request the interface refuses do not raise it. For an uploaded dataset the group spans every run the team has made on those returns, which is the count no single session can keep on its own.</p>
 <p id="groups-note" class="lead">Loading…</p>
 <div id="groups"></div>
 <details class="selftests" id="selftests" hidden><summary></summary><div id="selftest-groups"></div></details>
@@ -77,7 +77,7 @@
     box.appendChild(h);
     box.appendChild(el("p", "scope", g.scope));
     var facts = el("div", "facts");
-    [["tests counted", g.count_now], ["bar to pass now", fmt(g.bar_now)], ["repeats", g.n_repeats], ["rejected", g.n_rejected],
+    [["tests through the door", g.count_now], ["bar to pass now", fmt(g.bar_now)], ["repeats", g.n_repeats], ["rejected", g.n_rejected],
      ["runs in this group", g.run_ids.length], ["last activity (UTC)", when(g.last_at)]]
       .forEach(function (kv) { var s = el("span"); s.appendChild(el("b", "", kv[1] + " ")); s.appendChild(document.createTextNode(kv[0])); facts.appendChild(s); });
     box.appendChild(facts);
@@ -97,7 +97,7 @@
       tr.appendChild(cell(x.id));
       var td = el("td"); var a = el("a", "", x.run_id); a.href = "/run.html?id=" + encodeURIComponent(x.run_id); td.appendChild(a); tr.appendChild(td);
       tr.appendChild(cell(x.variables.join(", ")));
-      var what = x.kind === "counted" ? "counted " + x.looks + (x.looks === 1 ? " test" : " tests")
+      var what = x.kind === "counted" ? x.looks + (x.looks === 1 ? " test computed and counted" : " tests computed and counted")
                : x.kind === "repeat" ? "repeat of #" + x.repeat_of + ", nothing added"
                : "rejected, nothing added: " + (x.reason || "");
       tr.appendChild(cell(what, x.kind === "counted" ? "ok" : (x.kind === "repeat" ? "muted" : "bad")));
@@ -134,7 +134,7 @@
     }
     var s = d.summary;
     document.getElementById("inventory").textContent =
-      s.runs + " runs · " + s.tests + " counted tests in " + s.groups + " group" + (s.groups === 1 ? "" : "s") + " · " +
+      s.runs + " runs · " + s.tests + " tests through the door in " + s.groups + " group" + (s.groups === 1 ? "" : "s") + " · " +
       s.transcript_steps + " transcript steps, searchable · " + s.verdicts + " scorer verdicts · " + s.datasets + " uploaded dataset" + (s.datasets === 1 ? "" : "s");
   }).catch(function (e) { document.getElementById("groups-note").textContent = "Could not load the log: " + e; });
 
