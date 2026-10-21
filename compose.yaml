@@ -7,11 +7,12 @@
 #   make up      every long-running service (postgres, test_interface, api as they land)
 #   make suite   generator pipeline (dvc repro, each stage in the generator container)
 #
-# Services added by later PRs: test_interface, api, baseline, scorer (src/<name>/compose.yaml,
-# each included below once it exists).
+# Services added by later PRs: test_interface, api, scorer (src/<name>/compose.yaml, each
+# included below once it exists). baseline is a job behind the `jobs` profile: make baseline.
 
 include:
   - src/generator/compose.yaml
+  - src/baseline/compose.yaml
 
 services:
   postgres:
