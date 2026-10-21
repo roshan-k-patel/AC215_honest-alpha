@@ -57,6 +57,7 @@ class Registry(Protocol):
     def list_runs(self) -> list[dict]: ...
     def run_tests(self, run_id: str) -> list[dict]: ...
     def recent_tests(self, limit: int = 50) -> list[dict]: ...
+    def tests_by_family(self, limit_groups: int = 50) -> list[dict]: ...
     def table_counts(self) -> dict: ...
     def ping(self) -> bool: ...
 
@@ -102,6 +103,14 @@ class MemoryRegistry:
 
     def recent_tests(self, limit: int = 50) -> list[dict]:
         return list(reversed(self.tests))[:limit]
+
+    def tests_by_family(self, limit_groups: int = 50) -> list[dict]:
+        fams = []
+        for t in reversed(self.tests):
+            if t.get("family_id") not in fams:
+                fams.append(t.get("family_id"))
+        keep = set(fams[:limit_groups])
+        return [t for t in self.tests if t.get("family_id") in keep]
 
     def table_counts(self) -> dict:
         return {"datasets": len(self.datasets), "cases": len(self.cases), "families": len(self.families), "runs": 0,
@@ -168,6 +177,11 @@ class PostgresRegistry:
 
     def recent_tests(self, limit: int = 50) -> list[dict]:
         return self._select(f"select {', '.join(TEST_FIELDS)} from tests order by id desc limit %s", (limit,))
+
+    def tests_by_family(self, limit_groups: int = 50) -> list[dict]:
+        return self._select(
+            f"select {', '.join('t.' + f for f in TEST_FIELDS)} from tests t join (select family_id, max(id) as last_id from tests "
+            "group by family_id order by last_id desc limit %s) g on g.family_id = t.family_id order by t.family_id, t.id", (limit_groups,))
 
     def table_counts(self) -> dict:
         tables = ("datasets", "cases", "families", "runs", "tests", "holdout_looks", "events", "event_chunks", "claims", "outcomes")

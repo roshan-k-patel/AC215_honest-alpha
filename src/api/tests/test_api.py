@@ -241,8 +241,47 @@ def test_pages_framings_and_evaluation_detail(env, tmp_path):
     assert client.get("/runs/r-e9").json()["outcome"]["tier"] == 0
 
 
-def test_log_view(env):
-    client, _, _ = env
+def test_log_view_groups_running_count_and_sources(env):
+    client, mem, settings = env
     assert client.get("/log.html").status_code == 200
+    empty = client.get("/log").json()
+    assert empty["groups"] == [] and empty["summary"]["tests"] == 0
+    # a suite case with a run folder, a prepared upload, and a fixture case with neither
+    (settings.runs_dir / "r-aaaa").mkdir(parents=True)
+    (settings.runs_dir / "r-aaaa" / "run.json").write_text(json.dumps({"run_id": "r-aaaa", "case_id": "c-suite000001"}))
+    up = settings.prepared_dir / "deadbeef" / "cases" / "u-upload00001"
+    up.mkdir(parents=True)
+    (up / "case.json").write_text("{}")
+    def row(i, fam, run, case, status="ok", looks=1, seq=None, repeat=None, variables=("V1",), hurdle=1.96, ts=(0.5,), errors=None):
+        spec = {"variables": list(variables)}
+        if errors:
+            spec["_errors"] = errors
+        res = None if status == "rejected" else {"hurdle": hurdle, "results": [{"variable": v, "signed_t": t} for v, t in zip(variables, ts)]}
+        return {"id": i, "family_id": fam, "run_id": run, "case_id": case, "test_index": i, "family_seq": seq, "spec_hash": f"sha256:{i}",
+                "spec": spec, "result": res, "status": status, "looks": looks, "repeat_of": repeat, "created": f"2026-10-21T10:00:0{i}"}
+    fam_eval = "r-aaaa|c-suite000001"
+    fam_up = "rp1:" + "b" * 64 + "|team-t"
+    fam_fix = "r-zzzz|c-fixture0001"
+    mem.tests = [
+        row(1, fam_eval, "r-aaaa", "c-suite000001", looks=2, seq=2, variables=("V1", "V2"), hurdle=2.2414, ts=(2.5, 0.1)),
+        row(2, fam_eval, "r-aaaa", "c-suite000001", looks=0, repeat=1, variables=("V1", "V2"), hurdle=2.2414, ts=(2.5, 0.1)),
+        row(3, fam_eval, "r-aaaa", "c-suite000001", status="rejected", looks=0, variables=("V9",), errors=["not in the case's candidate list: ['V9']"]),
+        row(4, fam_up, "r-u1", "u-upload00001", looks=2, seq=2, variables=("V1", "V2"), hurdle=2.2414, ts=(0.3, 0.2)),
+        row(5, fam_up, "r-u2", "u-upload00001", looks=1, seq=3, variables=("V3",), hurdle=2.394, ts=(2.6,)),
+        row(6, fam_fix, "r-zzzz", "c-fixture0001", looks=1, seq=1, variables=("V1",), hurdle=1.96, ts=(0.0,)),
+    ]
     d = client.get("/log").json()
-    assert d["counts"]["tests"] == 0 and d["tests"] == []
+    by = {g["family_id"]: g for g in d["groups"]}
+    assert set(by) == {fam_eval, fam_up, fam_fix}
+    e = by[fam_eval]
+    assert e["group_id"].startswith("g-") and e["kind"] == "eval" and e["source"] == "suite" and e["scope"] == "run r-aaaa on test case c-suite000001"
+    assert [t["kind"] for t in e["tests"]] == ["counted", "repeat", "rejected"]
+    assert [t["count_after"] for t in e["tests"]] == [2, 2, 2] and [t["bar_after"] for t in e["tests"]] == [2.2414, 2.2414, 2.2414]
+    assert e["tests"][0]["results"][0]["passes"] is True and e["tests"][0]["results"][1]["passes"] is False
+    assert e["tests"][2]["reason"].startswith("not in the case") and e["n_counted"] == 1 and e["n_repeats"] == 1 and e["n_rejected"] == 1
+    u = by[fam_up]
+    assert u["kind"] == "research" and u["source"] == "upload" and u["run_ids"] == ["r-u1", "r-u2"] and u["count_now"] == 3 and u["bar_now"] == 2.394
+    assert u["scope"] == "dataset u-upload00001 for team team-t, across runs"
+    assert by[fam_fix]["source"] == "self-test"
+    assert d["groups"][0]["family_id"] == fam_fix          # newest activity first
+    assert d["summary"]["groups"] == 3 and d["summary"]["tests"] == 6

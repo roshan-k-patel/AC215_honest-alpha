@@ -16,7 +16,7 @@ export GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
 .PHONY: help env-check config db db-wait db-check db-psql db-reset up down logs \
-        image suite sanity verify prepare-demo baseline-image baseline ti-image ti-smoke ti-test-db api-smoke ingest ask scorer-image score scorecard test check run pull push clean
+        image suite sanity verify prepare-demo baseline-image baseline ti-image ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard test check run pull push clean
 
 help:             ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -110,6 +110,14 @@ ti-smoke: db      ## POST the correct test on one eval case and print the counte
 	  test -n "$$C" || { echo "no cases mounted (build or pull suite v1 first)"; exit 1; }; \
 	  echo "case $$C"; curl -s -X POST $(TI_URL)/tests -H 'content-type: application/json' \
 	  -d "{\"run_id\": \"r-5a0ce\", \"case_id\": \"$$C\", \"variables\": [\"V1\", \"V2\"], \"direction\": \"positive\", \"test\": {\"kind\": \"decile_long_short\"}}" | python3 -m json.tool
+ti-smoke-upload: db ## two runs test the prepared sample upload: one counting group spanning runs (the cross-run count)
+	@$(COMPOSE) up -d test_interface >/dev/null && for i in $$(seq 1 30); do curl -sf $(TI_URL)/health >/dev/null && break; sleep 1; done
+	@U=$$(curl -s $(TI_URL)/cases | python3 -c 'import sys,json; cs=[c["case_id"] for c in json.load(sys.stdin) if c["case_id"].startswith("u-")]; print(cs[0] if cs else "")'); \
+	  test -n "$$U" || { echo "no prepared upload mounted (make prepare-demo or make api-smoke first)"; exit 1; }; \
+	  echo "dataset $$U"; for spec in 'r-a1b2c3 ["V1", "V2"]' 'r-d4e5f6 ["V3"]'; do set -- $$spec; R=$$1; shift; V="$$*"; \
+	  curl -s -X POST $(TI_URL)/tests -H 'content-type: application/json' \
+	  -d "{\"run_id\": \"$$R\", \"case_id\": \"$$U\", \"variables\": $$V, \"direction\": \"positive\", \"test\": {\"kind\": \"decile_long_short\"}}" \
+	  | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d.get("family_id","rejected"), "| looks so far", d.get("looks_so_far"), "| bar", d.get("hurdle"), d.get("errors",""))'; done
 ti-test-db: db    ## the Postgres-backed interface test against the running stack
 	@cd src/test_interface && TEST_DATABASE_URL="postgresql://$$(grep '^APP_DB_USER=' ../../.env | cut -d= -f2 | sed 's/^$$/app/'):$$(grep '^APP_DB_PASSWORD=' $(SECRETS) | cut -d= -f2)@127.0.0.1:$$(grep '^POSTGRES_PORT=' ../../.env | cut -d= -f2 | sed 's/^$$/5432/')/$$(grep '^POSTGRES_DB=' ../../.env | cut -d= -f2 | sed 's/^$$/honest_alpha/')" uv run --frozen pytest -q tests/test_postgres.py
 

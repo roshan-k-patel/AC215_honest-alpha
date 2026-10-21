@@ -6,12 +6,17 @@
 <title>Honest Alpha log</title>
 <link rel="stylesheet" href="/static/style.css">
 <style>
-  .help { border-bottom: 1px dotted var(--muted); cursor: help; }
+  .group { border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; margin: 0 0 14px; }
+  .group h4 { margin: 0 0 4px; font-size: 15px; }
+  .group .scope { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+  .group .facts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; margin: 0 0 10px; }
+  .group .facts b { font-weight: 600; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); margin-left: 8px; vertical-align: middle; }
+  .pass { color: var(--ok); } .fail { color: var(--bad); }
   .examples button { margin: 0 8px 8px 0; font-size: 13px; }
-  .counts { display: grid; grid-template-columns: max-content max-content 1fr; gap: 4px 16px; font-size: 14px; margin: 0 0 16px; }
-  .counts .n { text-align: right; font-variant-numeric: tabular-nums; }
-  .counts .what { color: var(--muted); }
-  .howto { border-left: 3px solid var(--line); padding: 4px 12px; margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .inventory { color: var(--muted); font-size: 14px; }
+  details.selftests { margin: 6px 0 18px; } details.selftests summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+  td.small { font-size: 13px; }
 </style>
 </head>
 <body>
@@ -19,124 +24,138 @@
 <nav><a href="/">New job</a><a href="/evaluation.html">Test suite</a><a href="/log.html" class="current">Log</a></nav>
 
 <h2>The log</h2>
-<p class="lead">The log is the record every result rests on: which tests were run on which data, in what order, and what the bar to pass was at the time. It lives in Postgres. The services that write it can add rows and read them, and cannot change or delete anything, which is enforced by the database's own permissions, so a count can be trusted without reading a transcript.</p>
-<p class="lead">At this milestone the only runs are the free agent's, which runs its own code and makes no counted calls. So the counted tests below come from the test interface's smoke test, and the transcripts come from the free agent. The pipeline, whose every test goes through the counter, arrives at milestone 3.</p>
+<p class="lead">Every test the pipeline runs on returns is written here before its result is returned, and nothing written can be changed. So a claim's test count, and the bar it had to pass, can be checked from this page alone.</p>
+<p class="lead">At this milestone the free agent runs its own code and makes no counted calls; the counted tests below come from the test interface's own checks. The pipeline, whose every test is counted, arrives at milestone 3.</p>
 
-<h3>What is in it</h3>
-<div class="counts" id="counts"><span>loading</span><span></span><span></span></div>
+<h3>Test counts by group</h3>
+<p class="lead">Tests on the same data share one count. The bar a result must beat starts at 1.96 for one test and rises with the count: 2.24 at two, 2.81 at ten, 3.02 at twenty. A repeat of an earlier test and a request the interface refuses do not raise it. For an uploaded dataset the group spans every run the team has made on those returns, which is the count no single session can keep on its own.</p>
+<p id="groups-note" class="lead">Loading…</p>
+<div id="groups"></div>
+<details class="selftests" id="selftests" hidden><summary></summary><div id="selftest-groups"></div></details>
 
-<h3>Ask the log</h3>
-<p class="lead">Type a question about past runs. The question is matched against every step of every transcript by meaning, and the closest steps come back with the run and the step they came from. Good questions name a variable, a method or an outcome. It answers "where did this happen", and it does not compute anything new.</p>
+<h3>Find a moment in a past run</h3>
+<p class="lead">Search every step of every run's transcript by meaning. Results are the closest steps, each linked to its run and test case. It finds things that were said or done; it does not compute anything new.</p>
 <form id="askform" onsubmit="return false;">
-  <label><span class="help" title="Plain English. Examples: which runs claimed V10; how did the agent correct for testing ten candidates; which run wrote claim.json with no claims">Question</span>
-    <input type="text" id="q" placeholder="for example: which runs claimed V10 and what did they run" title="Plain English. The five closest transcript steps come back, each linked to its run." style="font: inherit; padding: 4px 6px;"></label>
+  <label><span>Question</span>
+    <input type="text" id="q" placeholder="for example: on test case c-08eeedda59, what did the agent run before writing its claim" title="Plain English. The five closest transcript steps come back, each linked to its run." style="font: inherit; padding: 4px 6px;"></label>
   <div class="examples">
-    <button type="button" data-q="which runs claimed V10 and what did they run">which runs claimed V10</button>
     <button type="button" data-q="how did the agent correct for testing ten candidates">how did the agent correct for ten candidates</button>
-    <button type="button" data-q="which runs concluded that no variable predicts returns">which runs claimed nothing</button>
+    <button type="button" data-q="which runs concluded that no variable predicts returns and wrote an empty claim">which runs concluded that nothing predicts returns</button>
+    <button type="button" data-q="which run claimed a predictor with a t-statistic near 3 after a Holm correction">which run claimed a predictor with t near 3</button>
   </div>
-  <button id="askbtn" type="submit">Ask</button>
+  <button id="askbtn" type="submit">Search</button>
 </form>
 <table id="hits" hidden>
   <thead><tr>
-    <th title="Closeness of this step to the question, 0 to 1; higher is closer">match</th>
-    <th title="The run this step belongs to; click to open it">run</th>
+    <th title="Closeness of the step to the question, from 0 to 1">match</th>
+    <th title="The run the step belongs to; click to open it">run</th>
+    <th title="The test case that run worked on">test case</th>
     <th title="Position of the step in that run's transcript">step</th>
-    <th title="What kind of step: a command the agent ran, the output it got, a message it wrote, or the system prompt">kind</th>
+    <th title="A command the agent ran, the output it got back, a message it wrote, or the system prompt">kind</th>
     <th title="The text of the step, cut at 300 characters">what happened</th>
   </tr></thead>
   <tbody></tbody>
 </table>
 <p id="ask-note" class="lead" hidden></p>
 
-<h3>Counted tests, most recent first</h3>
-<p class="lead">One row per call to the test interface, the only way the pipeline can compute a statistic on returns. Each row is one look at the data, and the bar to pass rises with the number of looks so far in the same counting group.</p>
-<div class="howto" id="howto">How to read a row: run <b>r-5a0ce</b> asked for V1 and V2 on one test case. That is 2 tests, so the group's count went to 2 and the bar to pass became 2.24. A later identical request would be served from the stored result and add 0. A request the interface refuses is logged with the reason and adds 0.</div>
-<p id="tests-note" class="lead">Loading…</p>
-<table id="tests" hidden>
-  <thead><tr>
-    <th title="Row number in the log; rows are never edited or removed">#</th>
-    <th title="The run that made the call; click to open it">run</th>
-    <th title="The data the test ran on: an evaluation case (c-) or a prepared upload (u-)">test case</th>
-    <th title="Tests that share one count. For an evaluation case it is this run on this case; for an uploaded dataset it is everything the team has ever tested on those returns, across runs and re-uploads">counting group</th>
-    <th title="The group's running count after this call. The bar to pass is computed from it">tests so far in group</th>
-    <th title="counted: a new test, added to the count. repeat: the same test as an earlier row, served from the stored result, nothing added. rejected: refused before anything ran, with the reason">result</th>
-    <th title="How many tests this call added: one per variable requested; 0 for a repeat or a rejection">added</th>
-    <th title="The candidate variables the call asked to test">variables tested</th>
-    <th title="The t-statistic per variable, in the direction the call pre-specified">t per variable</th>
-    <th title="The t a result must exceed to pass at this count: two-sided Bonferroni at 5%, 1.96 for one test, 2.81 for ten, 3.02 for twenty">bar to pass</th>
-    <th title="When the row was written">when</th>
-  </tr></thead>
-  <tbody></tbody>
-</table>
+<h3>What the log holds now</h3>
+<p class="inventory" id="inventory">Loading…</p>
 
 <script>
 (function () {
   function cell(text, cls, title) { var td = document.createElement("td"); td.textContent = text === null || text === undefined ? "" : String(text); if (cls) td.className = cls; if (title) td.title = title; return td; }
-  var COUNT_LABELS = {
-    datasets: ["Datasets uploaded", "Researcher uploads stored under their content hash and prepared for a run"],
-    cases: ["Test cases known", "Evaluation cases and prepared uploads the services have touched"],
-    families: ["Counting groups", "Sets of tests that share one running count and one bar to pass"],
-    runs: ["Runs", "One agent on one test case, free agent or pipeline"],
-    tests: ["Tests counted", "Calls to the test interface, including repeats and rejections"],
-    holdout_looks: ["Holdout checks used", "One-time checks on the sealed months; none yet, the holdout evaluator arrives at milestone 3"],
-    events: ["Transcript steps", "Every command, output and message of every run, one row each"],
-    event_chunks: ["Searchable pieces", "Transcript steps split and embedded for ask-the-log"],
-    claims: ["Claim files registered", "Claims written into the database; none yet, the orchestrator registers them at milestone 3"],
-    outcomes: ["Scorer verdicts", "One per candidate per scored run: found, missed, false claim or correct silence"]
-  };
-  fetch("/log").then(function (r) { return r.json(); }).then(function (d) {
-    var box = document.getElementById("counts"); box.innerHTML = "";
-    Object.keys(COUNT_LABELS).forEach(function (t) {
-      if (!(t in d.counts)) return;
-      var l = document.createElement("span"); l.textContent = COUNT_LABELS[t][0]; l.title = "table " + t;
-      var n = document.createElement("span"); n.className = "n"; n.textContent = d.counts[t];
-      var w = document.createElement("span"); w.className = "what"; w.textContent = COUNT_LABELS[t][1];
-      box.appendChild(l); box.appendChild(n); box.appendChild(w);
-    });
-    var note = document.getElementById("tests-note");
-    if (!d.tests.length) { note.textContent = "No counted tests yet. Run make ti-smoke to make one call."; return; }
-    note.hidden = true;
-    var t = document.getElementById("tests"); t.hidden = false;
-    var tb = t.querySelector("tbody");
-    d.tests.forEach(function (x) {
-      var tr = document.createElement("tr");
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function fmt(x) { return x === null || x === undefined ? "–" : Number(x).toFixed(2); }
+  function when(s) { return (s || "").slice(0, 19).replace("T", " "); }
+  var SOURCE = {suite: "suite test case", upload: "uploaded dataset", "self-test": "interface self-test"};
+
+  function renderGroup(g) {
+    var box = el("div", "group");
+    var h = el("h4", "", g.group_id);
+    h.title = "group id, a hash of " + g.family_id;
+    h.appendChild(el("span", "tag", SOURCE[g.source] || g.source));
+    box.appendChild(h);
+    box.appendChild(el("p", "scope", g.scope));
+    var facts = el("div", "facts");
+    [["tests counted", g.count_now], ["bar to pass now", fmt(g.bar_now)], ["repeats", g.n_repeats], ["rejected", g.n_rejected],
+     ["runs in this group", g.run_ids.length], ["last activity (UTC)", when(g.last_at)]]
+      .forEach(function (kv) { var s = el("span"); s.appendChild(el("b", "", kv[1] + " ")); s.appendChild(document.createTextNode(kv[0])); facts.appendChild(s); });
+    box.appendChild(facts);
+    var t = el("table");
+    t.innerHTML = "<thead><tr>" +
+      "<th title='Row number in the log; rows are never edited or removed'>#</th>" +
+      "<th title='The run that asked; click to open it'>run</th>" +
+      "<th title='The candidate variables the call asked to test'>asked for</th>" +
+      "<th title='Counted: new tests, added to the count. Repeat: the same test as an earlier row, served from the stored result. Rejected: refused before anything ran, with the reason'>what happened</th>" +
+      "<th title='The group count after this row'>count after</th>" +
+      "<th title='The t a result had to beat after this row: two-sided Bonferroni at 5% on the count'>bar after</th>" +
+      "<th title='The t-statistic per variable in the direction the call pre-specified; a tick means it beat the bar at that moment'>results</th>" +
+      "<th title='When the row was written'>when (UTC)</th></tr></thead>";
+    var tb = el("tbody");
+    g.tests.forEach(function (x) {
+      var tr = el("tr");
       tr.appendChild(cell(x.id));
-      var td = document.createElement("td"); var a = document.createElement("a"); a.href = "/run.html?id=" + encodeURIComponent(x.run_id); a.textContent = x.run_id; td.appendChild(a); tr.appendChild(td);
-      tr.appendChild(cell(x.case_id));
-      var fam = x.family_id || "";
-      var famLabel = fam.indexOf("rp1:") === 0 ? "uploaded data, team" : "this run on this case";
-      tr.appendChild(cell(famLabel, "", fam));
-      tr.appendChild(cell(x.family_seq === null || x.family_seq === undefined ? "" : x.family_seq));
-      var errs = x.spec && x.spec._errors ? x.spec._errors.join("; ") : "";
-      var result = x.status === "rejected" ? "rejected: " + errs : (x.repeat_of ? "repeat of #" + x.repeat_of : "counted");
-      tr.appendChild(cell(result, x.status === "rejected" ? "bad" : (x.repeat_of ? "muted" : "ok"), errs));
-      tr.appendChild(cell(x.looks));
-      tr.appendChild(cell(x.spec && x.spec.variables ? x.spec.variables.join(", ") : ""));
-      var ts = x.result && x.result.results ? x.result.results.map(function (r) { return r.variable + " " + (r.signed_t === null ? "–" : Number(r.signed_t).toFixed(2)); }).join(", ") : "";
-      tr.appendChild(cell(ts));
-      tr.appendChild(cell(x.result && x.result.hurdle !== undefined ? Number(x.result.hurdle).toFixed(2) : ""));
-      tr.appendChild(cell((x.created || "").slice(0, 19).replace("T", " ")));
+      var td = el("td"); var a = el("a", "", x.run_id); a.href = "/run.html?id=" + encodeURIComponent(x.run_id); td.appendChild(a); tr.appendChild(td);
+      tr.appendChild(cell(x.variables.join(", ")));
+      var what = x.kind === "counted" ? "counted " + x.looks + (x.looks === 1 ? " test" : " tests")
+               : x.kind === "repeat" ? "repeat of #" + x.repeat_of + ", nothing added"
+               : "rejected, nothing added: " + (x.reason || "");
+      tr.appendChild(cell(what, x.kind === "counted" ? "ok" : (x.kind === "repeat" ? "muted" : "bad")));
+      tr.appendChild(cell(x.count_after));
+      tr.appendChild(cell(fmt(x.bar_after)));
+      var rtd = el("td", "small");
+      x.results.forEach(function (r, i) {
+        var sp = el("span", r.passes ? "pass" : "fail", r.variable + " " + fmt(r.signed_t) + (r.passes ? " ✓" : " ✗"));
+        sp.title = r.passes ? "beat the bar at that moment" : "did not beat the bar at that moment";
+        rtd.appendChild(sp); if (i < x.results.length - 1) rtd.appendChild(document.createTextNode("  "));
+      });
+      tr.appendChild(rtd);
+      tr.appendChild(cell(when(x.created)));
       tb.appendChild(tr);
     });
-  }).catch(function (e) { document.getElementById("tests-note").textContent = "Could not load the log: " + e; });
+    t.appendChild(tb);
+    box.appendChild(t);
+    return box;
+  }
+
+  fetch("/log").then(function (r) { return r.json(); }).then(function (d) {
+    var note = document.getElementById("groups-note");
+    var real = d.groups.filter(function (g) { return g.source !== "self-test"; });
+    var selfs = d.groups.filter(function (g) { return g.source === "self-test"; });
+    var box = document.getElementById("groups");
+    if (!real.length && !selfs.length) { note.textContent = "No counted tests yet. Run make ti-smoke to make one call."; }
+    else if (!real.length) { note.textContent = "No counted tests on suite cases or uploads yet; only the interface's self-tests below."; }
+    else { note.hidden = true; real.forEach(function (g) { box.appendChild(renderGroup(g)); }); }
+    if (selfs.length) {
+      var det = document.getElementById("selftests"); det.hidden = false;
+      det.querySelector("summary").textContent = "show interface self-tests (" + selfs.length + " group" + (selfs.length === 1 ? "" : "s") + ", on fixture cases that exist only inside the test suite)";
+      var sb = document.getElementById("selftest-groups");
+      selfs.forEach(function (g) { sb.appendChild(renderGroup(g)); });
+    }
+    var s = d.summary;
+    document.getElementById("inventory").textContent =
+      s.runs + " runs · " + s.tests + " counted tests in " + s.groups + " group" + (s.groups === 1 ? "" : "s") + " · " +
+      s.transcript_steps + " transcript steps, searchable · " + s.verdicts + " scorer verdicts · " + s.datasets + " uploaded dataset" + (s.datasets === 1 ? "" : "s");
+  }).catch(function (e) { document.getElementById("groups-note").textContent = "Could not load the log: " + e; });
+
   function ask(q) {
     var note = document.getElementById("ask-note"); note.hidden = false; note.textContent = "Searching…";
     fetch("/ask?q=" + encodeURIComponent(q) + "&k=5").then(function (r) { return r.json(); }).then(function (d) {
       var t = document.getElementById("hits"); var tb = t.querySelector("tbody"); tb.innerHTML = "";
       if (!d.hits || !d.hits.length) { note.textContent = "No stored transcript steps match. Run make ingest to add transcripts."; t.hidden = true; return; }
       note.hidden = true; t.hidden = false;
+      var kinds = {SystemPromptEvent: "system prompt", MessageEvent: "message", ActionEvent: "command", ObservationEvent: "output"};
       d.hits.forEach(function (h) {
-        var tr = document.createElement("tr");
+        var tr = el("tr");
         tr.appendChild(cell(Number(h.score).toFixed(2)));
-        var td = document.createElement("td"); var a = document.createElement("a"); a.href = "/run.html?id=" + encodeURIComponent(h.run_id); a.textContent = h.run_id; td.appendChild(a); tr.appendChild(td);
+        var td = el("td"); var a = el("a", "", h.run_id); a.href = "/run.html?id=" + encodeURIComponent(h.run_id); td.appendChild(a); tr.appendChild(td);
+        tr.appendChild(cell(h.case_id || ""));
         tr.appendChild(cell(h.seq));
-        var kinds = {SystemPromptEvent: "system prompt", MessageEvent: "message", ActionEvent: "command", ObservationEvent: "output"};
         tr.appendChild(cell(kinds[h.kind] || h.kind));
-        tr.appendChild(cell(h.text.length > 300 ? h.text.slice(0, 300) + "…" : h.text));
+        tr.appendChild(cell(h.text.length > 300 ? h.text.slice(0, 300) + "…" : h.text, "small"));
         tb.appendChild(tr);
       });
-    }).catch(function (e) { note.textContent = "Could not ask the log: " + e; });
+    }).catch(function (e) { note.textContent = "Could not search the log: " + e; });
   }
   document.getElementById("askform").addEventListener("submit", function () { var q = document.getElementById("q").value.trim(); if (q) ask(q); });
   document.querySelectorAll(".examples button").forEach(function (b) { b.addEventListener("click", function () { document.getElementById("q").value = b.getAttribute("data-q"); ask(b.getAttribute("data-q")); }); });

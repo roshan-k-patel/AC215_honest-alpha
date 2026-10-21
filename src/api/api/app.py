@@ -8,6 +8,7 @@ import logging
 from pathlib import Path
 
 import glob
+import json
 
 from fastapi import Body, FastAPI, File, Form, Query, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
@@ -18,6 +19,7 @@ from .config import Settings
 from .db import make_registry
 from .retrieval import ask, ingest_run, make_chunk_store, make_embedder
 from .evaluation import evaluation, evaluation_run
+from .log import build_groups, summary_line
 from .runs import get_run, list_runs
 from .uploads import Upload, UploadError, UploadService
 
@@ -61,13 +63,14 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
         return FileResponse(STATIC_DIR / "log.html", media_type="text/html")
 
     @app.get("/log")
-    def log_view(limit: int = Query(50, ge=1, le=500)):
-        """Row counts per log table and the most recent counted tests."""
+    def log_view(groups: int = Query(50, ge=1, le=500)):
+        """Counting groups with their tests, running count and bar, plus the one-line inventory."""
         try:
             counts = db.table_counts()
         except Exception as e:  # noqa: BLE001
             counts = {"error": f"{type(e).__name__}: {e}"}
-        return {"counts": counts, "tests": db.recent_tests(limit)}
+        gs = build_groups(db.tests_by_family(groups), s.runs_dir, s.prepared_dir)
+        return {"summary": summary_line(counts, gs), "counts": counts, "groups": gs}
 
     @app.post("/datasets", status_code=201)
     async def post_dataset(data: UploadFile = File(...), dictionary: UploadFile | None = File(None),
@@ -127,8 +130,18 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
 
     @app.get("/ask")
     def ask_the_log(q: str = Query(..., min_length=2, description="a question about past runs"), k: int = Query(5, ge=1, le=50)):
-        """Retrieval over the run log: the nearest event chunks, each traceable to a run and a step."""
-        return ask(q, store, emb, k)
+        """Retrieval over the run log: the nearest event chunks, each traceable to a run, a case and a step."""
+        out = ask(q, store, emb, k)
+        cases: dict[str, str | None] = {}
+        for h in out["hits"]:
+            rid = h.get("run_id")
+            if rid not in cases:
+                try:
+                    cases[rid] = json.loads((s.runs_dir / rid / "run.json").read_text()).get("case_id")
+                except (OSError, ValueError, TypeError):
+                    cases[rid] = None
+            h["case_id"] = cases[rid]
+        return out
 
     @app.post("/ingest")
     def ingest(body: dict = Body(default={})):
