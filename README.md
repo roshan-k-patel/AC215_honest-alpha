@@ -17,11 +17,11 @@ Design notes are in `docs/` (added with the milestone 2 work).
 ## Team rules
 
 1. Every change reaches `main` and the milestone branch by pull request. Direct pushes go to work branches only.
-2. Environment files have one owner. The root `docker-compose.yml`, `Makefile`, `.env.example`, `.gitignore`, and every `Dockerfile`, `pyproject.toml` and `uv.lock` are owned by Roshan. A dependency or image change for a service is proposed by PR and merged by the owner, so two people never add conflicting dependencies in parallel.
+2. Environment files have one owner. The root `compose.yaml`, `Makefile`, `.env.example`, `secrets.env.example`, `.gitignore`, and every `Dockerfile`, `pyproject.toml` and `uv.lock` are owned by Roshan. A dependency or image change for a service is proposed by PR and merged by the owner, so two people never add conflicting dependencies in parallel.
 3. `pyproject.toml` and `uv.lock` are both committed, per service, so every machine gets the same environment. Install with `uv sync`.
-4. No secrets in the repository: no `.env`, no key files, no tokens in Dockerfiles (`ENV` and `ARG` persist in the image). Settings come from `.env` (git-ignored; template in `.env.example`); cloud keys live in a `secrets/` folder one level above the repo, mounted read-only at `/secrets`.
+4. No secrets in the repository: no key files, no tokens in Dockerfiles (`ENV` and `ARG` persist in the image). Settings come from `.env` (git-ignored, no secrets; template in `.env.example`). Every secret lives in the `secrets/` folder one level above the repo: `../secrets/honest-alpha.env` (passwords, API keys; template in `secrets.env.example`), `../secrets/suite_seed`, and cloud key files, mounted read-only at `/secrets` where a container needs them.
 5. Data is never committed. The base panel and suite versions are tracked with DVC in a private GCS bucket (CRSP-derived returns cannot be redistributed); user uploads are stored by content hash. Each container's README states which data version it reads.
-6. Every service has a `Dockerfile`, a `pyproject.toml`, a `README.md` and `tests/`, and runs from the root `docker-compose.yml`. Dockerfiles copy `pyproject.toml` and `uv.lock` before the code, use a multi-stage build onto a slim image, run as a non-root user, and have a `.dockerignore`.
+6. Every service has a `Dockerfile`, a `pyproject.toml`, a `README.md` and `tests/`, and runs from the root `compose.yaml`. Dockerfiles copy `pyproject.toml` and `uv.lock` before the code, use a multi-stage build onto a slim image, run as a non-root user, and have a `.dockerignore`.
 7. `make check` runs the formatter, the linter, the tests with a coverage floor and the config lint; the pre-commit hook and CI run the same command. A commit that fails it does not go in.
 8. Every member can explain every component. Code that only its author understands is rewritten or documented before it is merged.
 
@@ -49,7 +49,8 @@ Needs Docker Desktop with ≥ 10 GB memory and the suite seed in `../secrets/sui
 ## Running it
 
 ```bash
-cp .env.example .env          # fill in POSTGRES_PASSWORD and APP_DB_PASSWORD (any values), LLM_* for model runs
+cp .env.example .env          # settings: model id, ports, team id (no secrets)
+mkdir -p ../secrets && cp secrets.env.example ../secrets/honest-alpha.env   # passwords, API key: one level above the repo
 make check                    # compose resolves, unit tests pass, the log grants hold
 make db                       # postgres with the schema (db/schema.sql) and the append-only application role
 make up                       # every long-running service; `make down` stops them
@@ -57,4 +58,4 @@ make run                      # the MS2 chain, as far as it is built: data check
 make help                     # every target
 ```
 
-The root `compose.yaml` includes each service's own compose file (`src/<service>/compose.yaml`), so an owner edits only their file. `.env` is read by compose alone and never by an image. The log tables `tests`, `holdout_looks` and `events` are append-only for the application role; `make db-check` proves it by trying to update and delete as that role. `make db-reset` destroys the local database volume.
+The root `compose.yaml` includes each service's own compose file (`src/<service>/compose.yaml`), so an owner edits only their file. Compose loads `.env` from the repo and `../secrets/honest-alpha.env` from above it; make never reads either and no image sees them. The log tables `tests`, `holdout_looks` and `events` are append-only for the application role; `make db-check` proves it by trying to update and delete as that role. `make db-reset` destroys the local database volume.

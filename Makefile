@@ -5,12 +5,14 @@
 
 SHELL   := /bin/sh
 ROOT    := $(abspath $(CURDIR))
-COMPOSE := docker compose -f $(ROOT)/compose.yaml
+# Settings come from .env (in the repo, no secrets); secrets from ../secrets/honest-alpha.env,
+# the team secrets folder one level above the repo (course rule). Compose loads both.
+SECRETS := $(abspath $(ROOT)/../secrets/honest-alpha.env)
+COMPOSE := docker compose --env-file $(ROOT)/.env $(if $(wildcard $(SECRETS)),--env-file $(SECRETS),) -f $(ROOT)/compose.yaml
 export GIT_COMMIT := $(shell git -C $(ROOT) rev-parse HEAD 2>/dev/null)
 export UID := $(shell id -u)
 export GID := $(shell id -g)
-# .env is read by docker compose itself (same directory as compose.yaml); make never loads it,
-# so its values reach only the containers compose gives them to.
+# make never loads either env file, so their values reach only the containers compose gives them to.
 
 .DEFAULT_GOAL := help
 .PHONY: help env-check config db db-wait db-check db-psql db-reset up down logs \
@@ -19,10 +21,12 @@ export GID := $(shell id -g)
 help:             ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
 
-env-check:        ## .env exists and the required variables are set
-	@test -f .env || { echo "no .env: cp .env.example .env and fill it in"; exit 1; }
+env-check:        ## .env and ../secrets/honest-alpha.env exist with the required variables
+	@test -f .env || { echo "no .env: cp .env.example .env"; exit 1; }
+	@test -f $(SECRETS) || { echo "no $(SECRETS): mkdir -p ../secrets && cp secrets.env.example $(SECRETS) and fill it in"; exit 1; }
 	@for v in POSTGRES_PASSWORD APP_DB_PASSWORD; do \
-	  grep -qE "^$$v=.+" .env || { echo "$$v is empty in .env"; exit 1; }; done
+	  grep -qE "^$$v=.+" $(SECRETS) || { echo "$$v is empty in $(SECRETS)"; exit 1; }; done
+	@grep -qE "^(POSTGRES_PASSWORD|APP_DB_PASSWORD|LLM_API_KEY|WRDS_PASSWORD)=.+" .env && { echo "a secret is set in .env; move it to $(SECRETS)"; exit 1; } || true
 	@echo "env ok"
 
 config: env-check ## resolved compose file (checks includes and variable substitution)
