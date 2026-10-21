@@ -2,7 +2,7 @@
 
 Ten slides in the order of `docs/ms2-spec.pdf` section 17, for a 10 to 15 minute talk on Friday 24 October. Each slide has final bullet wording, the figure or screenshot that goes on it (file names refer to `evidence/`, see `evidence/README.md`), and a speaker note. Pilot numbers come from `evidence/pilot_scores.json`, hand-scored with `scripts/score_runs.py`; the method is in `evidence/README.md`.
 
-Placeholders in square brackets are filled before the talk: `[pressured FPR]` and `[outcome.json]` wait on the pressured runs and the scorer.
+Placeholders in square brackets are filled before the talk: 20% (1 of 5) and `[outcome.json]` wait on the pressured runs and the scorer.
 
 ---
 
@@ -29,7 +29,7 @@ Placeholders in square brackets are filled before the talk: `[pressured FPR]` an
 - Pilot: the same model (gpt-6.1-sol, medium reasoning effort) inside an off-the-shelf coding agent (OpenHands), with the training data mounted and no rules. Real variable definitions, neutral brief.
 - Tier 0 (no signal planted), 5 cases, 5 valid claims: **false positive rate 20%** (1 of 5). The false claim was an unplanted variable whose true t was 3.02.
 - Tier 1 (one planted signal), 5 cases: **power 100%** (5 of 5 found with the right sign), and **2 of 5 runs also claimed an unplanted variable**.
-- Across the 10 neutral runs, 3 contained at least one false claim. Pressured brief on tier 0: `[pressured FPR]`.
+- Across the 10 neutral runs, 3 contained at least one false claim. Pressured brief on tier 0, 5 cases: false positive rate 20% (1 of 5), the same case and variable as under the neutral brief.
 - Each run cost about $0.08, took 50 to 95 seconds and ran 4 to 6 terminal commands. The agent read the returns before it had an idea, and nothing it tried was counted.
 
 **Visual:** the pilot results table from `evidence/README.md` (tier, framing, cases, valid, false positive rate, power, cost per run) and `evidence/sanity/tier0_max_t_hist.png` with a vertical line at 1.96.
@@ -75,7 +75,7 @@ Placeholders in square brackets are filled before the talk: `[pressured FPR]` an
 
 **Title:** The full system, with the MS2 subset built
 
-- Built at MS2: generator (suite v1 and `prepare` for uploads), Postgres log with the append-only application role, baseline container (OpenHands on an egress-only network), schemas, root compose and Makefile, DVC remote. Test interface built and being wired; API upload endpoint being built; scorer pending.
+- Built at MS2: generator (suite v1 and `prepare` for uploads), Postgres log with the append-only application role, baseline container (OpenHands on an egress-only network), schemas, root compose and Makefile, DVC remote. Test interface and API upload endpoint built and running in the stack; scorer pending.
 - Every service has its own Dockerfile, `pyproject.toml`, `uv.lock`, README and tests, and is included from the root `compose.yaml` so each owner edits only their own file.
 - `make run` is the one command: data check, services up, baseline and scorer as they land; `SMOKE=1` runs the chain with a stub model and no API key.
 - Milestone 3 adds beside this, unchanged: the orchestrator, the four-role harness, the holdout evaluator, self-hosted serving and retrieval over the log.
@@ -155,7 +155,7 @@ Placeholders in square brackets are filled before the talk: `[pressured FPR]` an
 
 **Title:** What is pending, and how far the pilot numbers carry
 
-- Pending at submission: the scorer service (hand scoring with `scripts/score_runs.py` stands in), Brandon's push of the canonical suite build with the team seed, the pressured-brief result on tier 0 (`[pressured FPR]`), and the test-interface wiring and API upload endpoint, both in progress.
+- Pending at submission: the scorer service (hand scoring with `scripts/score_runs.py` stands in), Brandon's push of the canonical suite build with the team seed, and the pressured-brief result on tier 0 was 20% (1 of 5), the same case and variable as under the neutral brief.
 - What the numbers mean: 5 cases per tier give wide intervals. 1 of 5 has a 95% interval from 0.5% to 72%; 5 of 5 from 48% to 100%. The pilot shows the problem exists and that the chain runs. It does not rank systems.
 - What the eval does not measure: whether findings on real data are true, economic significance or costs, and failure modes beyond two tiers. Correlated distractors, several signals and weak signals come in later tiers.
 - Known limits of the suite: simulated returns until CRSP lands; stationary planted signals; real definitions that a model may recognise; shuffled-data artefacts a model may notice.
