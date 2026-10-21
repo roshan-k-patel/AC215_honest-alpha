@@ -14,10 +14,10 @@
 <dl id="key"></dl>
 
 <h3>Scorecard by tier</h3>
-<p class="lead">One row per tier. Test cases: cases run in this tier. False positive rate: share of test cases with a valid claim file where at least one claimed variable carries no planted effect; on tier 0 every claim is false, on tiers 1 to 3 this is padding beside the real signal. Power: planted signals found with the right sign, over planted signals. Point estimates; the 95% intervals and power relative to the correct test are in the scorer's <code>scorecard.json</code>.</p>
+<p class="lead">One row per tier. On tier 0 nothing is planted, so "claimed a false predictor" is the false positive rate. On tiers 1 to 3 one signal is planted, so the same column is padding: the agent claimed the real signal and an extra one. Power: planted signals found with the right sign. Point estimates; the 95% intervals and power relative to the correct test are in the scorer's <code>scorecard.json</code>.</p>
 <p id="note" class="lead">Loading…</p>
 <table id="tiers" hidden>
-  <thead><tr><th>tier</th><th>test cases</th><th>valid claim files</th><th>test cases with a false claim</th><th>false positive rate</th><th>planted signals</th><th>found</th><th>power</th><th>cost (USD)</th><th>mean seconds</th></tr></thead>
+  <thead><tr><th>tier</th><th>test cases</th><th>valid claim files</th><th title="Tier 0: false positive rate. Tiers 1 to 3: padding">claimed a false predictor</th><th>planted signals</th><th>found</th><th>power</th><th>cost (USD)</th><th>mean seconds</th></tr></thead>
   <tbody></tbody>
 </table>
 
@@ -52,10 +52,10 @@
   if (!id) { note.textContent = "No evaluation run id given."; return; }
   fetch("/evaluation/" + encodeURIComponent(id)).then(function (r) { if (!r.ok) throw new Error("not found"); return r.json(); }).then(function (g) {
     var k = g.key;
-    document.getElementById("title").textContent = "Test suite run " + g.eval_id;
+    document.getElementById("title").textContent = g.label || ("Test suite run " + g.eval_id);
     var dl = document.getElementById("key");
-    [["harness", k.harness], ["model", k.model_id + (k.reasoning_effort ? " (" + k.reasoning_effort + ")" : "")], ["brief", k.brief_framing],
-     ["suite build", k.suite_build_id], ["test cases", g.n_runs + (g.n_unscored ? " (" + g.n_unscored + " unscored)" : "")], ["first run", (g.started || "").slice(0, 16).replace("T", " ")]]
+    [["id", g.eval_id], ["harness", k.harness], ["model", k.model_id + (k.reasoning_effort ? " (" + k.reasoning_effort + ")" : "")], ["brief", k.brief_framing],
+     ["suite", (k.suite_version ? "v" + String(k.suite_version).replace(/^v/, "") : "practice") + " (build " + k.suite_build_id + ")"], ["test cases", g.n_runs + (g.n_unscored ? " (" + g.n_unscored + " unscored)" : "")], ["first run", (g.started || "").slice(0, 16).replace("T", " ")]]
       .forEach(function (kv) { var dt = document.createElement("dt"); dt.textContent = kv[0]; var dd = document.createElement("dd"); dd.textContent = kv[1] || ""; dl.appendChild(dt); dl.appendChild(dd); });
     var tiers = Object.keys(g.tiers).sort(function (a, b) { return a - b; });
     if (tiers.length) {
@@ -64,7 +64,7 @@
       var tb = tt.querySelector("tbody");
       tiers.forEach(function (t) {
         var r = g.tiers[t], tr = document.createElement("tr");
-        [r.tier, r.n_cases, r.n_valid, r.runs_with_false_claim, pct(r.false_positive_rate), r.planted_signals || "", r.planted_signals ? r.detections : "", pct(r.power), r.cost_usd.toFixed(2), r.mean_seconds]
+        [r.tier, r.n_cases, r.n_valid, r.runs_with_false_claim + " (" + pct(r.false_positive_rate) + ")", r.planted_signals || "", r.planted_signals ? r.detections : "", pct(r.power), r.cost_usd.toFixed(2), r.mean_seconds]
           .forEach(function (v) { tr.appendChild(cell(v)); });
         tb.appendChild(tr);
       });
@@ -84,7 +84,7 @@
       tr.appendChild(cell(c.case_id));
       tr.appendChild(cell(c.tier === null ? "" : c.tier));
       tr.appendChild(cell(c.claim_valid === true ? (c.n_claims === 0 ? "valid, claims nothing" : "valid, " + c.n_claims + " claim" + (c.n_claims === 1 ? "" : "s")) : (c.claim_valid === false ? "invalid file" : "")));
-      tr.appendChild(cell(c.verdict, c.verdict.indexOf("false") >= 0 || c.verdict.indexOf("missed") >= 0 || c.verdict.indexOf("invalid") >= 0 ? "bad" : (c.scored ? "ok" : "muted")));
+      tr.appendChild(cell(c.verdict, c.verdict.indexOf("invalid") >= 0 ? "bad" : (c.scored ? "" : "muted")));
       tr.appendChild(cell(c.wall_seconds));
       tr.appendChild(cell(c.cost_usd === null || c.cost_usd === undefined ? "" : c.cost_usd.toFixed(2)));
       cb.appendChild(tr);

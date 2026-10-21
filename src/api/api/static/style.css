@@ -22,6 +22,8 @@ th { color: var(--muted); font-weight: 600; }
 tr.link { cursor: pointer; }
 tr.link:hover td { background: rgba(127, 127, 127, 0.08); }
 .ok { color: var(--ok); } .bad { color: var(--bad); } .muted { color: var(--muted); }
+.small { font-size: 12px; }
+details { margin: 10px 0 18px; } details summary { cursor: pointer; color: var(--muted); font-size: 14px; }
 code { font-size: 13px; }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 14px; margin: 0 0 16px; }
 dt { color: var(--muted); } dd { margin: 0; }

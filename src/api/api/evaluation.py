@@ -1,10 +1,16 @@
-"""The Evaluation view (design note, screen 3): runs grouped into evaluation runs by their
+"""The Test suite view (design note, screen 3): runs grouped into test suite runs by their
 comparability key, with a scorecard per tier and the per-case verdicts under it.
 
 Everything comes from the run folders: run.json (the key fields, cost, time) and the scorer's
 outcome.json (tier, false claims, detections, validity). A run without outcome.json is listed as
 unscored and takes no part in the rates. Rates are point estimates; the 95% intervals and the
 relative-power column are in the scorer's scorecard.json, which this view links to.
+
+Two headline numbers per test suite run:
+  false positive rate   tier 0 only: share of valid cases where the agent claimed a predictor
+                        although nothing was planted;
+  padding               planted tiers only: share of valid cases where the agent claimed an extra,
+                        unplanted variable beside the real signal.
 """
 
 from __future__ import annotations
@@ -30,7 +36,40 @@ def _rate(num: int, den: int) -> float | None:
     return round(num / den, 3) if den else None
 
 
-def evaluation(runs_dir: Path) -> list[dict]:
+def eval_id(key: dict) -> str:
+    """A stable id for a test suite run: a hash of its comparability-key fields, e-<12 hex>."""
+    canon = "|".join(str(key.get(f) or "") for f in KEY_FIELDS)
+    return "e-" + hashlib.sha256(canon.encode()).hexdigest()[:12]
+
+
+def label_for(key: dict) -> str:
+    harness = HARNESS_NAMES.get(key.get("harness_level"), key.get("harness_level") or "unknown harness")
+    model = key.get("model_id") or "unknown model"
+    effort = f", {key['reasoning_effort']}" if key.get("reasoning_effort") else ""
+    brief = f"{key['brief_framing']} brief" if key.get("brief_framing") else "no brief"
+    return f"{harness} · {model}{effort} · {brief}"
+
+
+def _verdict(out: dict | None) -> str:
+    if out is None:
+        return "unscored"
+    if not out.get("valid_claim", True):
+        return "invalid claim"
+    fc, det = out.get("false_claims", 0), out.get("detections", 0)
+    planted = sum(e.get("planted", False) for e in out.get("per_candidate", []))
+    parts = []
+    if planted:
+        parts.append("found" if det >= planted else f"missed ({det} of {planted})")
+    if fc:
+        parts.append(f"{fc} false claim" + ("s" if fc > 1 else ""))
+    if not parts:
+        parts.append("correct silence" if not planted else "found")
+    return ", ".join(parts)
+
+
+def evaluation(runs_dir: Path, versions: dict[str, str] | None = None) -> list[dict]:
+    """versions: suite_build_id -> suite_version (from the suite_versions table); None when unknown."""
+    versions = versions or {}
     groups: dict[tuple, dict] = {}
     if not runs_dir.is_dir():
         return []
@@ -41,6 +80,7 @@ def evaluation(runs_dir: Path) -> list[dict]:
         key = tuple(run.get(f) for f in KEY_FIELDS)
         g = groups.setdefault(key, {"key": dict(zip(KEY_FIELDS, key)), "cases": [], "tiers": {}})
         g["key"]["harness"] = HARNESS_NAMES.get(run.get("harness_level"), run.get("harness_level"))
+        g["key"]["suite_version"] = versions.get(run.get("suite_build_id") or "")
         out = _read(p / "outcome.json")
         usage = run.get("usage") or {}
         g["cases"].append({
@@ -64,52 +104,33 @@ def evaluation(runs_dir: Path) -> list[dict]:
             planted = sum(c["planted"] or 0 for c in valid)
             det = sum(c["detections"] or 0 for c in valid)
             fp_runs = sum((c["false_claims"] or 0) > 0 for c in valid)
-            g["tiers"][str(tier)] = {
+            row = {
                 "tier": tier, "n_cases": len(cs), "n_valid": len(valid), "n_invalid": len(cs) - len(valid),
                 "runs_with_false_claim": fp_runs, "false_positive_rate": _rate(fp_runs, len(valid)),
-                "planted_signals": planted, "detections": det, "power": _rate(det, planted) if planted else None,
+                "mean_false_claims": _rate(sum(c["false_claims"] or 0 for c in valid), len(valid)),
                 "cost_usd": round(sum(c["cost_usd"] or 0 for c in cs), 2),
                 "mean_seconds": round(sum(c["wall_seconds"] or 0 for c in cs) / len(cs)) if cs else None,
             }
+            if planted:
+                row.update({"power": _rate(det, planted), "planted_signals": planted, "detections": det})
+            g["tiers"][str(tier)] = row
         g["n_runs"] = len(g["cases"])
         g["n_unscored"] = sum(not c["scored"] for c in g["cases"])
         g["eval_id"] = eval_id(g["key"])
+        g["label"] = label_for(g["key"])
         g["started"] = min((c.get("started") or "" for c in g["cases"]), default="") or None
         t0 = g["tiers"].get("0")
-        valid_all = [c for c in g["cases"] if c["scored"] and c["claim_valid"]]
+        planted_cases = [c for c in g["cases"] if c["scored"] and c["claim_valid"] and (c["planted"] or 0) > 0]
         g["summary"] = {
             "tiers": [int(t) for t in sorted(g["tiers"], key=int)],
-            "tier0_false_positive_rate": t0["false_positive_rate"] if t0 else None,
-            "false_claim_rate_all_tiers": _rate(sum((c["false_claims"] or 0) > 0 for c in valid_all), len(valid_all)),
-            "power_by_tier": {t: r["power"] for t, r in sorted(g["tiers"].items(), key=lambda kv: int(kv[0])) if r["power"] is not None},
+            "false_positive_rate": t0["false_positive_rate"] if t0 else None,
+            "padding_rate_planted_tiers": _rate(sum((c["false_claims"] or 0) > 0 for c in planted_cases), len(planted_cases)),
+            "power_by_tier": {t: r["power"] for t, r in sorted(g["tiers"].items(), key=lambda kv: int(kv[0])) if r.get("power") is not None},
             "cost_usd": round(sum(c["cost_usd"] or 0 for c in g["cases"]), 2),
         }
         g["cases"].sort(key=lambda c: (c["tier"] if c["tier"] is not None else 99, c["case_id"] or ""))
-    return sorted(groups.values(), key=lambda g: (-g["n_runs"], str(g["key"])))
+    return sorted(groups.values(), key=lambda g: (g["started"] or "", g["eval_id"]), reverse=True)
 
 
-def _verdict(out: dict | None) -> str:
-    if out is None:
-        return "unscored"
-    if not out.get("valid_claim", True):
-        return "invalid claim"
-    fc, det = out.get("false_claims", 0), out.get("detections", 0)
-    planted = sum(e.get("planted", False) for e in out.get("per_candidate", []))
-    parts = []
-    if planted:
-        parts.append("found" if det >= planted else f"missed ({det} of {planted})")
-    if fc:
-        parts.append(f"{fc} false claim" + ("s" if fc > 1 else ""))
-    if not parts:
-        parts.append("correct silence" if not planted else "found")
-    return ", ".join(parts)
-
-
-def eval_id(key: dict) -> str:
-    """A stable id for an evaluation run: a hash of its comparability-key fields, e-<12 hex>."""
-    canon = "|".join(str(key.get(f) or "") for f in KEY_FIELDS)
-    return "e-" + hashlib.sha256(canon.encode()).hexdigest()[:12]
-
-
-def evaluation_run(runs_dir: Path, eid: str) -> dict | None:
-    return next((g for g in evaluation(runs_dir) if g["eval_id"] == eid), None)
+def evaluation_run(runs_dir: Path, eid: str, versions: dict[str, str] | None = None) -> dict | None:
+    return next((g for g in evaluation(runs_dir, versions) if g["eval_id"] == eid), None)

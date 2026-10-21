@@ -59,6 +59,7 @@ class Registry(Protocol):
     def recent_tests(self, limit: int = 50) -> list[dict]: ...
     def tests_by_family(self, limit_groups: int = 50) -> list[dict]: ...
     def table_counts(self) -> dict: ...
+    def list_suite_versions(self) -> dict[str, str]: ...
     def ping(self) -> bool: ...
 
 
@@ -80,6 +81,7 @@ class MemoryRegistry:
     families: dict[str, dict] = field(default_factory=dict)
     runs: dict[str, dict] = field(default_factory=dict)
     tests: list[dict] = field(default_factory=list)
+    suite_versions: dict[str, str] = field(default_factory=dict)   # suite_build_id -> version
 
     def register_dataset(self, case: CaseRow, dataset: DatasetRow, family: FamilyRow) -> None:
         now = dt.datetime.now(dt.timezone.utc).isoformat()
@@ -115,6 +117,9 @@ class MemoryRegistry:
     def table_counts(self) -> dict:
         return {"datasets": len(self.datasets), "cases": len(self.cases), "families": len(self.families), "runs": 0,
                 "tests": len(self.tests), "holdout_looks": 0, "events": 0, "event_chunks": 0, "claims": 0, "outcomes": 0}
+
+    def list_suite_versions(self) -> dict[str, str]:
+        return dict(self.suite_versions)
 
     def ping(self) -> bool:
         return True
@@ -187,6 +192,12 @@ class PostgresRegistry:
         tables = ("datasets", "cases", "families", "runs", "tests", "holdout_looks", "events", "event_chunks", "claims", "outcomes")
         rows = self._select(" union all ".join(f"select '{t}' as t, count(*) as n from {t}" for t in tables))
         return {r["t"]: r["n"] for r in rows}
+
+    def list_suite_versions(self) -> dict[str, str]:
+        try:
+            return {r["suite_build_id"]: r["suite_version"] for r in self._select("select suite_version, suite_build_id from suite_versions")}
+        except Exception:  # noqa: BLE001
+            return {}
 
     def ping(self) -> bool:
         try:

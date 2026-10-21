@@ -213,8 +213,10 @@ def test_evaluation_groups_and_scores(env, tmp_path):
     assert len(groups) == 2                                      # neutral and pressured are different keys
     neutral = next(g for g in groups if g["key"]["brief_framing"] == "neutral")
     assert neutral["key"]["harness"] == "free agent (a)" and neutral["n_runs"] == 4
+    assert neutral["label"] == "free agent (a) · m, medium · neutral brief" and neutral["key"]["suite_version"] is None
+    assert neutral["summary"]["false_positive_rate"] == 0.5 and neutral["summary"]["padding_rate_planted_tiers"] == 0.0
     t0, t1 = neutral["tiers"]["0"], neutral["tiers"]["1"]
-    assert t0["n_cases"] == 2 and t0["false_positive_rate"] == 0.5 and t0["power"] is None
+    assert t0["n_cases"] == 2 and t0["false_positive_rate"] == 0.5 and t0.get("power") is None
     assert t1["planted_signals"] == 2 and t1["detections"] == 1 and t1["power"] == 0.5 and t1["cost_usd"] == 0.1
     verdicts = {c["run_id"]: c["verdict"] for c in client.get("/evaluation/" + neutral["eval_id"]).json()["cases"]}
     assert verdicts == {"r-e1": "correct silence", "r-e2": "1 false claim", "r-e3": "found", "r-e4": "missed (0 of 1)"}
@@ -236,7 +238,10 @@ def test_pages_framings_and_evaluation_detail(env, tmp_path):
     groups = client.get("/evaluation").json()
     assert len(groups) == 1 and groups[0]["eval_id"].startswith("e-") and "cases" not in groups[0]
     detail = client.get("/evaluation/" + groups[0]["eval_id"]).json()
-    assert detail["cases"][0]["run_id"] == "r-e9" and detail["summary"]["tier0_false_positive_rate"] == 0.0
+    assert detail["cases"][0]["run_id"] == "r-e9" and detail["summary"]["false_positive_rate"] == 0.0 and detail["summary"]["padding_rate_planted_tiers"] is None
+    mem = env[1]
+    mem.suite_versions["b" * 16] = "v9"
+    assert client.get("/evaluation").json()[0]["key"]["suite_version"] == "v9"
     assert client.get("/evaluation/e-000000000000").status_code == 404
     assert client.get("/runs/r-e9").json()["outcome"]["tier"] == 0
 

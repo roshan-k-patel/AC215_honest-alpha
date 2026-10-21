@@ -108,11 +108,11 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
     @app.get("/evaluation")
     def evaluation_view():
         """Evaluation runs: runs grouped by comparability key, each with an eval_id, a scorecard per tier and a summary."""
-        return [{k: v for k, v in g.items() if k != "cases"} for g in evaluation(s.runs_dir)]
+        return [{k: v for k, v in g.items() if k != "cases"} for g in evaluation(s.runs_dir, db.list_suite_versions())]
 
     @app.get("/evaluation/{eval_id}")
     def evaluation_detail(eval_id: str):
-        g = evaluation_run(s.runs_dir, eval_id)
+        g = evaluation_run(s.runs_dir, eval_id, db.list_suite_versions())
         if g is None:
             return JSONResponse({"status": "not found", "eval_id": eval_id}, status_code=404)
         return g
