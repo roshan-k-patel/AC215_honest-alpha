@@ -1,0 +1,45 @@
+{
+ "run_id": "r-v2-neutral-c-08eeedda59",
+ "case_id": "c-08eeedda59",
+ "harness_level": "a",
+ "brief_framing": "neutral",
+ "model_id": "gpt-6.1-sol",
+ "reasoning_effort": "medium",
+ "base_url": null,
+ "status": "done",
+ "error": null,
+ "wall_seconds": 91.1,
+ "caps": {
+  "time_cap_min": 45.0,
+  "max_iterations": 200
+ },
+ "counts": {
+  "events": 22,
+  "commands": 6,
+  "file_edits": 2
+ },
+ "usage": {
+  "cost_usd": 0.0819496,
+  "tokens": {
+   "model": "openai/gpt-6.1-sol",
+   "prompt_tokens": 129226,
+   "completion_tokens": 2691,
+   "cache_read_tokens": 111671,
+   "cache_write_tokens": 0,
+   "reasoning_tokens": 264,
+   "context_window": 922000,
+   "per_turn_token": 17606,
+   "response_id": ""
+  }
+ },
+ "claim_valid": true,
+ "claim_error": null,
+ "n_claims": 1,
+ "dataset_fingerprint": "fp1:deee3be4d8aa7a12afffa217b1cd5b048a741cb1e689b5dd2ed7212777f565a2",
+ "suite_build_id": "a6dd0b367345fa7f",
+ "started": "2026-10-21T17:12:01.818133+00:00",
+ "code_commit": "36d067226761f50ea660ebb924b8551ecfe9b82d",
+ "prompt_version": "task-template:91027b2bd100",
+ "schema_version": "claim:63f7133a3492",
+ "agent_version": "openhands-sdk 1.56.0"
+}

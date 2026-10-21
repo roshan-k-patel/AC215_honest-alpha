@@ -42,8 +42,8 @@ Plus: the hypothesis agent cannot see returns (ideas before evidence). Separatin
 - **Brandon:** research core: eval suite (spec, generator, datasheet), `prepare` for user datasets, test-interface statistics and correction, holdout evaluator, scorer, oracle power; fine-tuning later.
 
 ## Milestones
-- MS2 (Oct 20): generator + eval suite v1 (tiers 0–1, 5 cases per tier; 10 from MS3) + `prepare` for a sample user dataset, test interface with portfolio sorts, log, model client, baseline container, runner, API + one page, retrieval demo. Numbers: baseline false positive rate on a few tier-0 cases; measured cost/time per run.
-- MS3 (Nov 12): four agent containers, orchestrator, holdout evaluator + isolation test, levels (a) and (d), scorer, tier 2. Number: FPR and power at (a) vs (d), tiers 0–2.
+- MS2 (Oct 20; delivered as planned plus the scorer and suite v2): generator + eval suites v1 (tiers 0–1, 5 cases per tier) and v2 (tiers 0–3, 10 per tier) + `prepare` for a sample user dataset, test interface with the counting rules and the append-only log, baseline container (the free agent), scorer and scorecards, API with three pages, retrieval over run transcripts. Numbers: free agent on all 50 v2 runs: tier 0 false positive rate 10%, power 100/90/60% at tiers 1/2/3, about $0.08 and 80 s per run. The root README's "Status at milestone 2" is the current list.
+- MS3 (Nov 12): four agent containers, orchestrator, holdout evaluator + isolation test, level (d) running through the test interface. Number: FPR and power at (a) vs (d) on the same v2 cases.
 - MS4 (Dec 1): full front end, model registry, CI, vendor model, fine-tune demo (auditor LoRA).
 - MS5 (Dec 11): Kubernetes, write-up, video, showcase.
 

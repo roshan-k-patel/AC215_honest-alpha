@@ -1,47 +1,47 @@
 {
   "candidates": [
     {
-      "definition": "Taxable income to income: Ratio of Taxes paid and tax share of net income. Numerator is defined as the sum of foreign (txfo) and federal (txfed) income taxes. If either one is missing, numerator is defined as total taxes (txt) minus deferred taxes (txdi). Denominator is the product of the prevailing tax rate and net income (ib). Tax rate is .48 before 1979, .46 from 1979 to 1986, .4 in 1987, .34 between 1988 and 1992 and .35 from 1993 onwards. If net income is negative, and the numerator is positive, tax is defined as 1. Exclude if price less than 5.",
+      "definition": "Return seasonality last year: Average return in the same monthin the previous year.",
       "variable": "V1"
     },
     {
-      "definition": "Frazzini-Pedersen Beta: Using daily data, call tempRi the sum of today's return and the past 2 days, call tempRm the sum of today's mkt return and the past 2 days mkt return. Regress return on tempRi and tempRm using past 5 years of data, with a minimum of 3 years. this variable is the square root of the r square from this regression times the ratio of the idiosyncratic stock vol and the market vol.",
+      "definition": "Price delay r square: Each July regress stock return on day $t$ on market return in $t, t-1, \\ldots, t-4$ using observations from July 1 of the previous year to June 30 of the current year. Then regress again with no market return lags. PriceDelay Rsq = 1 - [Rsq from second regression]/[Rsq from first regression]",
       "variable": "V2"
     },
     {
-      "definition": "Idiosyncratic skewness (3F model): Skewness of idiosyncratic returns computed as residuals from regression of daily excess returns (ret - rf) on Fama-French factors (mktrf, smb, hml) over the previous month. We require at least 15 non-missing observations.",
+      "definition": "Market leverage: Total liabilities (lt) divided by market value of equity.",
       "variable": "V3"
     },
     {
-      "definition": "Industry concentration (sales): Three-year rolling average of the three digit industry Herfindahl index based on firm revenue (sale). Exclude regulated industries (4011, 4210, 4213 & year $\\leq$ 1980; 4512 & year $\\leq$ 1978, 4812, 4813 & year $\\leq$ 1982, 4900-4999 in any year)",
+      "definition": "Change in capex (three years): Capital expenditures (capx) divided by the sum of capital expenditures from year - 1, year -2, and year -3. If capx is missing, replace with annual change in property, plant and equipment (ppent).",
       "variable": "V4"
     },
     {
-      "definition": "Sales growth over inventory growth: Percentage growth in sales (sale) relative to average sales of t-1 and t-2, minus percentage growth in inventory (invt) relative to average inventory of t-1 and t-2. Both growth terms are calculated relative to t-1 only if t-2 is missing.",
+      "definition": "change in net operating assets: 12-month growth in Net Operating Assets scaled by lagged total assets (at). Net Operating assets are operating assets minus operating liabilities. Operating assets are total assets (at) minus cash- and short-term investments (che), operating liabilities are total assets minus long-term debt (dltt), minority interest (mib), deferred charges (dlc), book equity (ceq) and preferred stock (pstk), all items (except at and ceq) replaced with 0 if missing.",
       "variable": "V5"
     },
     {
-      "definition": "Bid-ask spread: Effective bid ask spread based on Corwin-Schulz scaled by stock price.",
+      "definition": "Industry Momentum: Weighted average of firm-level 6 month buy-and-hold return. Average is taken over two digit industries each month and weights are based on market value of equity.",
       "variable": "V6"
     },
     {
-      "definition": "Return seasonality last year: Average return in the same monthin the previous year.",
+      "definition": "Idiosyncratic skewness (3F model): Skewness of idiosyncratic returns computed as residuals from regression of daily excess returns (ret - rf) on Fama-French factors (mktrf, smb, hml) over the previous month. We require at least 15 non-missing observations.",
       "variable": "V7"
     },
     {
-      "definition": "change in ppe and inv/assets: One-year change in property, plants and equipment (ppegt) plus one year change in inventory (invt), scaled by one-year lagged assets (at).",
+      "definition": "Off season long-term reversal: Average return in other months over the preceding 2-5 years.",
       "variable": "V8"
     },
     {
-      "definition": "Net debt financing: Long-term debt issuance (dltis) minus long-term debt reduction (dltr) minus current debt changes (dlcch), scaled by average total assets (at) in years t-1 and t. Replace missing values of dlcch with 0. Exclude if ratio is greater than 1.",
+      "definition": "Cash-based operating profitability: Revenue (revt) minus cost (cogs) - (administrative expenses (xsga) - R&D expenses (xrd)) minus annual change in receivables (rect), annual change in investment (invt) and annual change in prepaid expenses, plus annual change in current deferred revenue (drc), long-term deferred revenue (drlt), accounts payable (ap) and accrued expenses (xacc), all divided by total assets (at) in year t. Replace all variables in the numerator with 0 if they are missing. Exclude if share code is greater 11, market value of equity, \"Book to market, original\" or total assets are missing, or if SIC code between 6000 and 6999.",
       "variable": "V9"
     },
     {
-      "definition": "Cash flow to market: Net income (ib) plus depreciation (dp) divided by market equity. Exclude NASDAQ stocks.",
+      "definition": "Volume to market equity: Average monthly dollar trading volume (vol*abs(prc)) over the previous 12 months, scaled by market value of equity. Exclude if price less than 5.",
       "variable": "V10"
     }
   ],
-  "case_id": "c-00c9b67fa1",
+  "case_id": "c-08eeedda59",
   "claim_schema": {
     "$id": "claim.schema.json",
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -166,9 +166,9 @@
       "variable": "mom12"
     }
   ],
-  "dataset_fingerprint": "fp1:b5bd83e8433d444853b658ab4855833c8ee0ea15b3b659c8869e6eb556f19325",
-  "suite_build_id": "0c148ff0aa4ba0e4",
-  "suite_version": "v1",
+  "dataset_fingerprint": "fp1:deee3be4d8aa7a12afffa217b1cd5b048a741cb1e689b5dd2ed7212777f565a2",
+  "suite_build_id": "a6dd0b367345fa7f",
+  "suite_version": "v2",
   "train_months": {
     "end": 201011,
     "n": 251,

@@ -15,9 +15,12 @@
 set -u
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-OUT="$ROOT/evidence"
+OUT="${EVIDENCE_OUT:-$ROOT/evidence}"
 CASE_ID=${1:-c-00c9b67fa1}
-RUN_ID="r-pilot-neutral-$CASE_ID"
+RUN_PREFIX=${RUN_PREFIX:-r-pilot}          # run folders are <prefix>-<framing>-<case>; v2 runs use r-v2
+RUN_ID="$RUN_PREFIX-neutral-$CASE_ID"
+SCORES="${PILOT_SCORES:-$ROOT/data/runs/pilot_scores.json}"
+SCORECARD="${SCORECARD:-$ROOT/data/runs/scorecard.json}"
 SUITE_VERSION=${SUITE_VERSION:-$(grep -s "^SUITE_VERSION=" "$ROOT/.env" | cut -d= -f2)}
 SUITE="$ROOT/data/suite/${SUITE_VERSION:-v1}"
 RUN_DIR="$ROOT/data/runs/$RUN_ID"
@@ -66,7 +69,7 @@ for line in open(src):
 open(dst, "w").write("".join(out))
 print(f"redacted {dst}")
 PY
-  written=$((written + 1))
+  copied=$((copied + 1))
 else
   echo "skipped $SUITE/sanity/report.md (missing)"; skipped=$((skipped + 1))
 fi
@@ -83,8 +86,8 @@ else
 fi
 
 # --- hand scores for every pilot run (scripts/score_runs.py --json)
-if [ -f "$ROOT/data/runs/pilot_scores.json" ]; then
-  python3 - "$ROOT/data/runs/pilot_scores.json" "$OUT/pilot_scores.json" <<'PY'
+if [ -f "$SCORES" ]; then
+  python3 - "$SCORES" "$OUT/pilot_scores.json" <<'PY'
 import json, sys
 rows = json.load(open(sys.argv[1]))
 for r in rows:                       # keep the counts; drop which variables are planted or claimed
@@ -93,15 +96,16 @@ for r in rows:                       # keep the counts; drop which variables are
 json.dump(rows, open(sys.argv[2], "w"), indent=1)
 print("redacted", sys.argv[2])
 PY
-  written=$((written + 1))
+  copied=$((copied + 1))
 else
-  echo "skipped $ROOT/data/runs/pilot_scores.json (missing)"; skipped=$((skipped + 1))
+  echo "skipped $SCORES (missing)"; skipped=$((skipped + 1))
 fi
+copy_file "$SCORECARD" "$OUT/scorecard.json"
 
 # --- make help
 if command -v make >/dev/null 2>&1; then
   if make -C "$ROOT" --no-print-directory help > "$OUT/make-help.txt" 2>&1; then
-    echo "wrote   evidence/make-help.txt" && copied=$((copied + 1))
+    echo "wrote   $OUT/make-help.txt" && copied=$((copied + 1))
   else
     echo "skipped make-help.txt (make help failed)"; rm -f "$OUT/make-help.txt"; skipped=$((skipped + 1))
   fi

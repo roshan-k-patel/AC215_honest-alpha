@@ -37,6 +37,13 @@ def run_files(runs_dir: Path) -> dict[str, dict]:
         summary = {k: run.get(k) for k in SUMMARY_FIELDS}
         summary["run_id"] = run.get("run_id") or p.name
         summary["started"] = run.get("started")
+        # the scorer's verdict, once it has written outcome.json into the run folder (after the run;
+        # the tier is answer-key material and appears nowhere before scoring)
+        outcome = _read_json(p / "outcome.json")
+        summary["scored"] = outcome is not None
+        summary["tier"] = outcome.get("tier") if outcome else None
+        summary["false_claims"] = outcome.get("false_claims") if outcome else None
+        summary["detections"] = outcome.get("detections") if outcome else None
         out[summary["run_id"]] = summary
     return out
 
@@ -51,6 +58,9 @@ def list_runs(runs_dir: Path, db: Registry) -> list[dict]:
         merged[run_id] = base | {k: v for k, v in summary.items() if v is not None} | {"has_files": True}
     for row in merged.values():
         row.setdefault("has_files", False)
+        row.setdefault("scored", False)
+        for k in ("tier", "false_claims", "detections"):
+            row.setdefault(k, None)
     return sorted(merged.values(), key=lambda r: (r.get("started") or "", r["run_id"]), reverse=True)
 
 
@@ -63,7 +73,8 @@ def get_run(runs_dir: Path, db: Registry, run_id: str) -> dict | None:
     if run is None and table is None:
         return None
     claim = _read_json(folder / "claim.json") if folder.is_dir() else None
-    return {"run_id": run_id, "run": run, "claim": claim, "table": table, "tests": db.run_tests(run_id)}
+    outcome = _read_json(folder / "outcome.json") if folder.is_dir() else None   # the scorer's verdict, once scored
+    return {"run_id": run_id, "run": run, "claim": claim, "outcome": outcome, "table": table, "tests": db.run_tests(run_id)}
 
 
 def _table_rows(db: Registry) -> list[dict]:

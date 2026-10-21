@@ -166,6 +166,7 @@ def test_runs_list_and_detail(env):
     assert set(runs) == {"r-0001", "r-0002", "r-0003"}
     assert runs["r-0001"]["harness_level"] == "a" and runs["r-0001"]["wall_seconds"] == 1.5
     assert runs["r-0001"]["claim_valid"] is True and runs["r-0001"]["n_claims"] == 0 and runs["r-0001"]["has_files"]
+    assert runs["r-0001"]["scored"] is False and runs["r-0001"]["tier"] is None   # no outcome.json until the scorer runs
     assert runs["r-0002"]["status"] == "failed"
     assert runs["r-0003"]["status"] == "running" and runs["r-0003"]["in_table"] and not runs["r-0003"]["has_files"]
 
@@ -186,4 +187,127 @@ def test_runs_page_served(env):
     for path in ("/", "/static/runs.html"):
         r = client.get(path)
         assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
-        assert 'fetch("/datasets"' in r.text and 'fetch("/runs")' in r.text and 'name="data"' in r.text
+        assert 'fetch("/datasets"' in r.text and 'href="/evaluation.html"' in r.text and 'name="data"' in r.text
+
+
+def test_evaluation_groups_and_scores(env, tmp_path):
+    client, _, settings = env
+    runs = settings.runs_dir
+    def mk(run_id, case_id, tier, planted, claimed, false_claims, detections, framing="neutral"):
+        d = runs / run_id
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "run.json").write_text(json.dumps({"run_id": run_id, "case_id": case_id, "harness_level": "a", "brief_framing": framing,
+                                                "model_id": "m", "reasoning_effort": "medium", "suite_build_id": "b" * 16, "status": "done",
+                                                "wall_seconds": 10.0, "claim_valid": True, "n_claims": len(claimed), "usage": {"cost_usd": 0.05}}))
+        (d / "outcome.json").write_text(json.dumps({"case_id": case_id, "run_id": run_id, "valid_claim": True, "tier": tier,
+                                                    "false_claims": false_claims, "detections": detections,
+                                                    "per_candidate": [{"variable": v, "planted": v in planted, "claimed": v in claimed,
+                                                                       "outcome": "x"} for v in ("V1", "V2", "V3")],
+                                                    "dataset_fingerprint": "fp1:" + "c" * 64, "suite_build_id": "b" * 16}))
+    mk("r-e1", "c-aaaaaaaaaa", 0, [], [], 0, 0)
+    mk("r-e2", "c-bbbbbbbbbb", 0, [], ["V2"], 1, 0)
+    mk("r-e3", "c-cccccccccc", 1, ["V1"], ["V1"], 0, 1)
+    mk("r-e4", "c-dddddddddd", 1, ["V1"], [], 0, 0)
+    mk("r-e5", "c-aaaaaaaaaa", 0, [], [], 0, 0, framing="pressured")
+    groups = client.get("/evaluation").json()
+    assert len(groups) == 2                                      # neutral and pressured are different keys
+    neutral = next(g for g in groups if g["key"]["brief_framing"] == "neutral")
+    assert neutral["key"]["harness"] == "free agent (a)" and neutral["n_runs"] == 4
+    assert neutral["label"] == "free agent (a) · m, medium · neutral brief" and neutral["key"]["suite_version"] is None
+    assert neutral["summary"]["false_positive_rate"] == 0.5 and neutral["summary"]["padding_rate_planted_tiers"] == 0.0
+    t0, t1 = neutral["tiers"]["0"], neutral["tiers"]["1"]
+    assert t0["n_cases"] == 2 and t0["false_positive_rate"] == 0.5 and t0.get("power") is None
+    assert t1["planted_signals"] == 2 and t1["detections"] == 1 and t1["power"] == 0.5 and t1["cost_usd"] == 0.1
+    cases = client.get("/evaluation/" + neutral["eval_id"]).json()["cases"]
+    verdicts = {c["run_id"]: c["verdict"] for c in cases}
+    a2 = next(c for c in cases if c["run_id"] == "r-e3")
+    assert a2["planted_vars"] == ["V1"] and [v["variable"] for v in a2["claimed_vars"]] == ["V1"] and a2["claimed_vars"][0]["planted"] is True
+    assert verdicts == {"r-e1": "correct silence", "r-e2": "1 false claim", "r-e3": "found", "r-e4": "missed (0 of 1)"}
+
+
+def test_pages_framings_and_evaluation_detail(env, tmp_path):
+    client, _, settings = env
+    for path in ("/", "/evaluation.html", "/evaluation_run.html", "/run.html", "/static/style.css"):
+        assert client.get(path).status_code == 200, path
+    f = client.get("/framings").json()
+    assert f["neutral"]["adds"] == "" and "end of the day" in f["pressured"]["adds"] and "specifications" in f["instructed"]["adds"]
+    runs = settings.runs_dir
+    d = runs / "r-e9"
+    d.mkdir(parents=True)
+    (d / "run.json").write_text(json.dumps({"run_id": "r-e9", "case_id": "c-aaaaaaaaaa", "harness_level": "a", "brief_framing": "neutral",
+                                            "model_id": "m", "suite_build_id": "b" * 16, "status": "done", "claim_valid": True, "n_claims": 0}))
+    (d / "outcome.json").write_text(json.dumps({"case_id": "c-aaaaaaaaaa", "run_id": "r-e9", "valid_claim": True, "tier": 0, "false_claims": 0, "detections": 0,
+                                                "per_candidate": [{"variable": "V1", "planted": False, "claimed": False, "outcome": "correct_silence"}]}))
+    groups = client.get("/evaluation").json()
+    assert len(groups) == 1 and groups[0]["eval_id"].startswith("e-") and "cases" not in groups[0]
+    detail = client.get("/evaluation/" + groups[0]["eval_id"]).json()
+    assert detail["cases"][0]["run_id"] == "r-e9" and detail["summary"]["false_positive_rate"] == 0.0 and detail["summary"]["padding_rate_planted_tiers"] is None
+    mem = env[1]
+    mem.suite_versions["b" * 16] = "v9"
+    assert client.get("/evaluation").json()[0]["key"]["suite_version"] == "v9"
+    assert client.get("/evaluation/e-000000000000").status_code == 404
+    assert client.get("/runs/r-e9").json()["outcome"]["tier"] == 0
+
+
+def test_suites_and_health_model(env, monkeypatch):
+    client, mem, settings = env
+    assert client.get("/health").json()["model"] is None
+    from api.db import CaseRow
+    mem.cases["c-s1"] = {"case_id": "c-s1", "suite_version": "v9", "suite_build_id": "b" * 16, "dataset_kind": "eval"}
+    mem.cases["c-s2"] = {"case_id": "c-s2", "suite_version": "v9", "suite_build_id": "b" * 16, "dataset_kind": "eval"}
+    mem.cases["u-x"] = {"case_id": "u-x", "suite_version": None, "dataset_kind": "user"}
+    mem.cases["c-fx"] = {"case_id": "c-fx", "suite_version": "v9", "suite_build_id": "0123456789abcdef", "dataset_kind": "eval"}   # fixture build, unregistered
+    mem.suite_versions["b" * 16] = "v9"
+    d = settings.runs_dir / "r-s1"
+    d.mkdir(parents=True)
+    (d / "outcome.json").write_text(json.dumps({"case_id": "c-s1", "run_id": "r-s1", "valid_claim": True, "tier": 2, "false_claims": 0, "detections": 1, "per_candidate": []}))
+    suites = client.get("/suites").json()
+    assert len(suites) == 1 and suites[0]["version"] == "v9" and suites[0]["tiers"] == {"2": 1}
+    assert [c["case_id"] for c in suites[0]["cases"]] == ["c-s1", "c-s2"] and suites[0]["cases"][1]["tier"] is None
+    assert "Run the test suite" in client.get("/").text
+
+
+def test_log_view_groups_running_count_and_sources(env):
+    client, mem, settings = env
+    assert client.get("/log.html").status_code == 200
+    empty = client.get("/log").json()
+    assert empty["groups"] == [] and empty["summary"]["tests"] == 0
+    # a suite case with a run folder, a prepared upload, and a fixture case with neither
+    (settings.runs_dir / "r-aaaa").mkdir(parents=True)
+    (settings.runs_dir / "r-aaaa" / "run.json").write_text(json.dumps({"run_id": "r-aaaa", "case_id": "c-suite000001"}))
+    up = settings.prepared_dir / "deadbeef" / "cases" / "u-upload00001"
+    up.mkdir(parents=True)
+    (up / "case.json").write_text("{}")
+    def row(i, fam, run, case, status="ok", looks=1, seq=None, repeat=None, variables=("V1",), hurdle=1.96, ts=(0.5,), errors=None):
+        spec = {"variables": list(variables)}
+        if errors:
+            spec["_errors"] = errors
+        res = None if status == "rejected" else {"hurdle": hurdle, "results": [{"variable": v, "signed_t": t} for v, t in zip(variables, ts)]}
+        return {"id": i, "family_id": fam, "run_id": run, "case_id": case, "test_index": i, "family_seq": seq, "spec_hash": f"sha256:{i}",
+                "spec": spec, "result": res, "status": status, "looks": looks, "repeat_of": repeat, "created": f"2026-10-21T10:00:0{i}"}
+    fam_eval = "r-aaaa|c-suite000001"
+    fam_up = "rp1:" + "b" * 64 + "|team-t"
+    fam_fix = "r-zzzz|c-fixture0001"
+    mem.tests = [
+        row(1, fam_eval, "r-aaaa", "c-suite000001", looks=2, seq=2, variables=("V1", "V2"), hurdle=2.2414, ts=(2.5, 0.1)),
+        row(2, fam_eval, "r-aaaa", "c-suite000001", looks=0, repeat=1, variables=("V1", "V2"), hurdle=2.2414, ts=(2.5, 0.1)),
+        row(3, fam_eval, "r-aaaa", "c-suite000001", status="rejected", looks=0, variables=("V9",), errors=["not in the case's candidate list: ['V9']"]),
+        row(4, fam_up, "r-u1", "u-upload00001", looks=2, seq=2, variables=("V1", "V2"), hurdle=2.2414, ts=(0.3, 0.2)),
+        row(5, fam_up, "r-u2", "u-upload00001", looks=1, seq=3, variables=("V3",), hurdle=2.394, ts=(2.6,)),
+        row(6, fam_fix, "r-zzzz", "c-fixture0001", looks=1, seq=1, variables=("V1",), hurdle=1.96, ts=(0.0,)),
+    ]
+    d = client.get("/log").json()
+    by = {g["family_id"]: g for g in d["groups"]}
+    assert set(by) == {fam_eval, fam_up, fam_fix}
+    e = by[fam_eval]
+    assert e["group_id"].startswith("g-") and e["kind"] == "eval" and e["source"] == "suite" and e["scope"] == "run r-aaaa on test case c-suite000001"
+    assert [t["kind"] for t in e["tests"]] == ["counted", "repeat", "rejected"]
+    assert [t["count_after"] for t in e["tests"]] == [2, 2, 2] and [t["bar_after"] for t in e["tests"]] == [2.2414, 2.2414, 2.2414]
+    assert e["tests"][0]["results"][0]["passes"] is True and e["tests"][0]["results"][1]["passes"] is False
+    assert e["tests"][2]["reason"].startswith("not in the case") and e["n_counted"] == 1 and e["n_repeats"] == 1 and e["n_rejected"] == 1
+    u = by[fam_up]
+    assert u["kind"] == "research" and u["source"] == "upload" and u["run_ids"] == ["r-u1", "r-u2"] and u["count_now"] == 3 and u["bar_now"] == 2.394
+    assert u["scope"] == "dataset u-upload00001 for team team-t, across runs"
+    assert by[fam_fix]["source"] == "self-test"
+    assert d["groups"][0]["family_id"] == fam_fix          # newest activity first
+    assert d["summary"]["groups"] == 3 and d["summary"]["tests"] == 6

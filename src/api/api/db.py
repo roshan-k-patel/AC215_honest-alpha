@@ -16,6 +16,8 @@ join check against the team's existing panels goes here when it lands.
 
 from __future__ import annotations
 
+import threading
+
 import datetime as dt
 from dataclasses import dataclass, field
 from typing import Any, Protocol
@@ -56,6 +58,10 @@ class Registry(Protocol):
     def list_cases(self) -> list[dict]: ...
     def list_runs(self) -> list[dict]: ...
     def run_tests(self, run_id: str) -> list[dict]: ...
+    def recent_tests(self, limit: int = 50) -> list[dict]: ...
+    def tests_by_family(self, limit_groups: int = 50) -> list[dict]: ...
+    def table_counts(self) -> dict: ...
+    def list_suite_versions(self) -> dict[str, str]: ...
     def ping(self) -> bool: ...
 
 
@@ -77,6 +83,7 @@ class MemoryRegistry:
     families: dict[str, dict] = field(default_factory=dict)
     runs: dict[str, dict] = field(default_factory=dict)
     tests: list[dict] = field(default_factory=list)
+    suite_versions: dict[str, str] = field(default_factory=dict)   # suite_build_id -> version
 
     def register_dataset(self, case: CaseRow, dataset: DatasetRow, family: FamilyRow) -> None:
         now = dt.datetime.now(dt.timezone.utc).isoformat()
@@ -98,19 +105,40 @@ class MemoryRegistry:
     def run_tests(self, run_id: str) -> list[dict]:
         return [t for t in self.tests if t.get("run_id") == run_id]
 
+    def recent_tests(self, limit: int = 50) -> list[dict]:
+        return list(reversed(self.tests))[:limit]
+
+    def tests_by_family(self, limit_groups: int = 50) -> list[dict]:
+        fams = []
+        for t in reversed(self.tests):
+            if t.get("family_id") not in fams:
+                fams.append(t.get("family_id"))
+        keep = set(fams[:limit_groups])
+        return [t for t in self.tests if t.get("family_id") in keep]
+
+    def table_counts(self) -> dict:
+        return {"datasets": len(self.datasets), "cases": len(self.cases), "families": len(self.families), "runs": 0,
+                "tests": len(self.tests), "holdout_looks": 0, "events": 0, "event_chunks": 0, "claims": 0, "outcomes": 0}
+
+    def list_suite_versions(self) -> dict[str, str]:
+        return dict(self.suite_versions)
+
     def ping(self) -> bool:
         return True
 
 
 # ---------------------------------------------------------------- postgres
 class PostgresRegistry:
-    """psycopg 3. One connection, reopened if it drops; a registration is one transaction."""
+    """psycopg 3. One connection, reopened if it drops; a registration is one transaction.
+    A lock serialises use of the connection: the API serves sync endpoints from a thread pool and a
+    page fires several requests at once, and one psycopg connection cannot nest transactions."""
 
     def __init__(self, url: str) -> None:
         import psycopg  # noqa: F401  (an import error surfaces at startup, by design)
 
         self.url = url
         self._conn = None
+        self._lock = threading.Lock()
 
     def _connect(self):
         import psycopg
@@ -123,8 +151,8 @@ class PostgresRegistry:
     def register_dataset(self, case: CaseRow, dataset: DatasetRow, family: FamilyRow) -> None:
         from psycopg.types.json import Jsonb
 
-        c = self._connect()
-        with c.transaction():
+        with self._lock, self._connect().transaction():
+            c = self._conn
             c.execute("insert into cases (case_id, dataset_kind, dataset_fingerprint, return_panel_id) "
                       "values (%s, %s, %s, %s) on conflict do nothing",
                       (case.case_id, case.dataset_kind, case.dataset_fingerprint, case.return_panel_id))
@@ -139,9 +167,10 @@ class PostgresRegistry:
                       (family.family_id, family.kind, family.return_panel_id, family.team_id, family.run_id, family.case_id))
 
     def _select(self, sql: str, params: tuple = ()) -> list[dict]:
-        c = self._connect()
-        with c.transaction():
-            return [_plain(r) for r in c.execute(sql, params).fetchall()]
+        with self._lock:
+            c = self._connect()
+            with c.transaction():
+                return [_plain(r) for r in c.execute(sql, params).fetchall()]
 
     def list_datasets(self) -> list[dict]:
         return self._select("select dataset_hash, team_id, return_panel_id, case_id, manifest, prepare_manifest, uploaded_at "
@@ -156,6 +185,25 @@ class PostgresRegistry:
 
     def run_tests(self, run_id: str) -> list[dict]:
         return self._select(f"select {', '.join(TEST_FIELDS)} from tests where run_id = %s order by test_index", (run_id,))
+
+    def recent_tests(self, limit: int = 50) -> list[dict]:
+        return self._select(f"select {', '.join(TEST_FIELDS)} from tests order by id desc limit %s", (limit,))
+
+    def tests_by_family(self, limit_groups: int = 50) -> list[dict]:
+        return self._select(
+            f"select {', '.join('t.' + f for f in TEST_FIELDS)} from tests t join (select family_id, max(id) as last_id from tests "
+            "group by family_id order by last_id desc limit %s) g on g.family_id = t.family_id order by t.family_id, t.id", (limit_groups,))
+
+    def table_counts(self) -> dict:
+        tables = ("datasets", "cases", "families", "runs", "tests", "holdout_looks", "events", "event_chunks", "claims", "outcomes")
+        rows = self._select(" union all ".join(f"select '{t}' as t, count(*) as n from {t}" for t in tables))
+        return {r["t"]: r["n"] for r in rows}
+
+    def list_suite_versions(self) -> dict[str, str]:
+        try:
+            return {r["suite_build_id"]: r["suite_version"] for r in self._select("select suite_version, suite_build_id from suite_versions")}
+        except Exception:  # noqa: BLE001
+            return {}
 
     def ping(self) -> bool:
         try:

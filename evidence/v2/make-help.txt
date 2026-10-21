@@ -16,7 +16,7 @@
   pull           dvc pull the data version pinned by dvc.lock
   push           dvc push local data versions to the shared remote
   baseline-image build the baseline image
-  baseline       free agent on one case: make baseline CASE=data/suite/v1/cases/<id> [FRAMING=pressured] [SMOKE=1]
+  baseline       free agent on one case: make baseline CASE=data/suite/$$SUITE_VERSION/cases/<id> [FRAMING=pressured] [SMOKE=1]
   ti-image       build the test interface image
   ti-smoke       POST the correct test on one eval case and print the counted result
   ti-test-db     the Postgres-backed interface test against the running stack

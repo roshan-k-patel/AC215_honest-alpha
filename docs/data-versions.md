@@ -14,20 +14,20 @@ Which data each container reads, where it comes from and how it is versioned. Da
 | `data/suite/v1/` | DVC stages `build_suite`, `sanity` (frozen: released) | `suite_manifest.json`: `suite_build_id`, spec / base panel / signal doc / seed / code / template hashes, sha256 of every file | `cases/`, `briefs/`, `holdout/`, `answer_keys/`, `sanity/` |
 | `data/suite/v2/` | DVC stages `build_suite_v2`, `sanity_v2` | as v1 | as v1; 40 cases (tiers 0–3, 10 each) |
 
-Current base panel: **simulated returns** (`returns_source: simulated`), because WRDS access is not ready. The canonical suite v1 is build `0c148ff0aa4ba0e4` (21 Oct, fresh team seed, raw files byte-identical to the committed pointer), adopted in place of the 20 Oct build `d3c5697f45f5fd04` whose objects were never pushed; the pilot runs and the evidence refer to it. Suite v2 is build `a6dd0b367345fa7f` (21 Oct, `specs/suite_v2.yaml`): the same base panel as v1 (rebuilt from the team seed, byte-identical to the locked `data/base`), tiers 0–3 with 10 cases each, every planted tier calibrated on the holdout t (2.9, 2.3, 1.9). Its draws use `seed_namespace: v2`, i.e. sha256(team seed : v2), so it shares no case with v1 although both use the team seed and the same case IDs. **Not yet in the bucket:** `dvc.lock` pins it, but its objects are pushed only once Brandon has bucket access; until then `dvc pull` fetches v1 and reports v2 missing.
+Current base panel: **simulated returns** (`returns_source: simulated`), because WRDS access is not ready. The canonical suite v1 is build `0c148ff0aa4ba0e4` (21 Oct, fresh team seed, raw files byte-identical to the committed pointer), adopted in place of the 20 Oct build `d3c5697f45f5fd04` whose objects were never pushed; the pilot runs and the evidence refer to it. Suite v2 is build `a6dd0b367345fa7f` (21 Oct, `specs/suite_v2.yaml`): the same base panel as v1 (rebuilt from the team seed, byte-identical to the locked `data/base`), tiers 0–3 with 10 cases each, every planted tier calibrated on the holdout t (2.9, 2.3, 1.9). Its draws use `seed_namespace: v2`, i.e. sha256(team seed : v2), so it shares no case with v1 although both use the team seed and the same case IDs. Both suites are in the bucket: `dvc pull` on a fresh clone fetches v1 and v2 and `dvc status -c` is clean (verified 21 Oct).
 
 Switching to CRSP is `returns_source: crsp` in the spec plus the CRSP extract; everything downstream is unchanged, and the spec hash and build id change, so the two versions can never be confused.
 
 ## Which container sees which version
 
-The three-way split of a suite is enforced by mounts: each directory is mounted only into the containers allowed to see it. `<v>` is `SUITE_VERSION` in `.env` (default `v1`), so a second suite build can sit beside the first.
+The three-way split of a suite is enforced by mounts: each directory is mounted only into the containers allowed to see it. `<v>` is `SUITE_VERSION` in `.env` (`v2` in `.env.example`), so a second suite build can sit beside the first.
 
 | Container (owner) | Mounts | Must never see |
 |---|---|---|
 | generator (Brandon) | `data/` read-write; `specs/`, `schemas/` and `../secrets` (at `/secrets`) read-only | — |
 | agent / baseline | `data/suite/<v>/cases/<id>/` read-only; the chosen framing from `briefs/<id>/` read-only; its own `data/runs/<run_id>/` read-write and nothing else under `runs/` (sibling run folders hold `outcome.json` with the planted flags) | `holdout/`, `answer_keys/`, `briefs/` (other framings), `suite_manifest.json`, other runs, `secrets/` |
-| holdout evaluator (Brandon) | `data/suite/v1/holdout/` | `answer_keys/` |
-| scorer (Brandon) | `data/suite/v1/answer_keys/`, `suite_manifest.json` | — (runs after the agent finishes) |
+| holdout evaluator (Brandon; milestone 3) | `data/suite/<v>/holdout/` | `answer_keys/` |
+| scorer (Brandon) | `data/suite/<v>/answer_keys/`, `suite_manifest.json`, the run folders | — (runs after the agent finishes) |
 | orchestrator (Roshan) | `data/suite/<v>/briefs/`, `suite_manifest.json` (case list, opaque IDs) | `answer_keys/` |
 | test interface (Roshan, statistics Brandon) | `data/suite/<v>/cases/` and `data/prepared/` read-only, `schemas/` read-only | `holdout/`, `answer_keys/` |
 | api (Roshan) | `data/uploads/`, `data/prepared/` read-write; `data/runs/` read-only; `specs/`, `schemas/` read-only | `data/suite/` entirely, `secrets/` |

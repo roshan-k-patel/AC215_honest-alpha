@@ -19,6 +19,8 @@ services:
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       EMBED_MODEL: ${EMBED_MODEL:-text-embedding-3-small}
+      LLM_MODEL: ${LLM_MODEL:-}           # display only: which agent a test suite run would use
+      LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT:-}
     volumes:
       - ../../data/uploads:/data/uploads
       - ../../data/prepared:/data/prepared

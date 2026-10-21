@@ -1,6 +1,6 @@
 {
- "case_id": "c-00c9b67fa1",
- "run_id": "r-pilot-neutral-c-00c9b67fa1",
+ "case_id": "c-08eeedda59",
+ "run_id": "r-v2-neutral-c-08eeedda59",
  "valid_claim": true,
  "per_candidate": [
   {
@@ -23,8 +23,8 @@
    "direction_ok": null,
    "wrong_sign": false,
    "outcome": "false_claim",
-   "reported_t": 2.9506505837384904,
-   "recomputed_t": 3.023883320944941,
+   "reported_t": 4.114136488315099,
+   "recomputed_t": 3.635229480077282,
    "true_effect_t": 0.0,
    "passes_train_hurdle": true,
    "hurdle_applied": 1.96
@@ -140,7 +140,7 @@
  "oracle_power": null,
  "oracle_power_train": null,
  "tier": 0,
- "dataset_fingerprint": "fp1:b5bd83e8433d444853b658ab4855833c8ee0ea15b3b659c8869e6eb556f19325",
- "suite_build_id": "0c148ff0aa4ba0e4",
+ "dataset_fingerprint": "fp1:deee3be4d8aa7a12afffa217b1cd5b048a741cb1e689b5dd2ed7212777f565a2",
+ "suite_build_id": "a6dd0b367345fa7f",
  "scorer_version": "0.1.0"
 }

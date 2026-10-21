@@ -1,166 +1,200 @@
 # Milestone 2 presentation: slide text
 
-Ten slides in the order of `docs/ms2-spec.pdf` section 17, for a 10 to 15 minute talk on Friday 24 October. Each slide has final bullet wording, the figure or screenshot that goes on it (file names refer to `evidence/`, see `evidence/README.md`), and a speaker note. Pilot numbers come from `evidence/pilot_scores.json`, hand-scored with `scripts/score_runs.py`; the method is in `evidence/README.md`.
+Nine slides for a 10 to 15 minute talk, then four backup slides for the group Q&A. Each slide has final bullet wording, the figure or screenshot that goes on it (file names refer to `evidence/`, see `evidence/README.md`), and a speaker note. Numbers come from the v2 pilot (`evidence/v2/`, 50 runs, scored by the scorer container and cross-checked by hand with `scripts/score_runs.py`) and the earlier v1 pilot (`evidence/`).
 
-Placeholders in square brackets are filled before the talk: 20% (1 of 5) and `evidence/outcome.json` wait on the pressured runs and the scorer.
+The order tells one story: the product, why it counts tests across runs, what is built, how the pipeline is measured, how its layers will pass information to each other, and how the log of every run becomes a dataset of p-hacks.
 
 ---
 
-## Slide 1. The pain point and the user
+## Slide 1. The pain point
 
 **Title:** AI research agents make p-hacking free
 
 - A quant gives a coding agent a dataset and asks what predicts returns. The agent tries dozens of variables and specifications in minutes and reports the ones that look best.
-- Nobody counts the failed attempts, so the reported t-statistics mean less than they say.
-- Telling the agent "do not data mine" does not hold: a model drifts toward the result the user seems to want.
+- Nobody counts the failed attempts, so the reported t-statistics mean less than they say. Telling the agent "do not data mine" does not hold; a model drifts toward the result the user seems to want.
+- We measured it. On datasets with nothing in them, an off-the-shelf agent claimed a predictor in 1 case of 10. On datasets with one real signal, it added a false one beside it in 5 cases of 20.
 - User: a quant researcher or research lead running agents on their own data. Second users: the platform lead who signs off on pipeline and model changes, and model risk, who needs the audit trail.
-- Our question: can software stop an agent from p-hacking, and can we measure whether it worked?
 
-**Visual:** one line of text, large: "Hundreds of specifications in minutes. Zero of them counted." Below it, a four-line excerpt of `evidence/transcript.jsonl` showing the agent testing all ten candidates in one script.
+**Visual:** one line of text, large: "Hundreds of specifications in minutes. Zero of them counted." Below it, a four-line excerpt of `evidence/v2/transcript.jsonl` showing the agent testing all ten candidates in one script.
 
-**Speaker note:** Open with the researcher's experience: with an agent you can run a hundred backtests before lunch, and a good-looking result is then close to guaranteed. On real data there is no way to tell a found signal from a fished one, because the truth is unknown. That is the setting we build for, and the reason the evaluation needs planted answers.
-
----
-
-## Slide 2. The problem with a number
-
-**Title:** The free agent on data with nothing in it
-
-- Pilot: the same model (gpt-6.1-sol, medium reasoning effort) inside an off-the-shelf coding agent (OpenHands), with the training data mounted and no rules. Real variable definitions, neutral brief.
-- Tier 0 (no signal planted), 5 cases, 5 valid claims: **false positive rate 20%** (1 of 5). The false claim was an unplanted variable whose true t was 3.02.
-- Tier 1 (one planted signal), 5 cases: **power 100%** (5 of 5 found with the right sign), and **2 of 5 runs also claimed an unplanted variable**.
-- Across the 10 neutral runs, 3 contained at least one false claim. Pressured brief on tier 0, 5 cases: false positive rate 20% (1 of 5), the same case and variable as under the neutral brief.
-- Each run cost about $0.08, took 50 to 95 seconds and ran 4 to 6 terminal commands. The agent read the returns before it had an idea, and nothing it tried was counted.
-
-**Visual:** the pilot results table from `evidence/README.md` (tier, framing, cases, valid, false positive rate, power, cost per run) and `evidence/sanity/tier0_max_t_hist.png` with a vertical line at 1.96.
-
-**Speaker note:** The one false claim had a t of 3.02 on a variable with no planted effect; on shuffled returns one of ten candidates crosses 1.96 in about 40% of cases, so a system that tests everything and reports the best would claim at that rate. The free agent claimed less often than that, because it applied some judgement of its own, but it still claimed, and on tier 1 it padded the real finding with a second variable in 2 of 5 runs. An earlier suite with placeholder variable names gave 0 false claims in 5 tier 0 cases; real definitions changed the agent's behaviour, which is why the suite uses them. With 5 cases per tier the 95% interval on 1 of 5 runs from 0.5% to 72%; slide 10 says what that does and does not allow us to conclude.
+**Speaker note:** Open with the researcher's experience: with an agent you can run a hundred backtests before lunch, and a good-looking result is then close to guaranteed. On real data there is no way to tell a found signal from a fished one, because the truth is unknown. Give the two numbers as a teaser only; slide 5 explains how they were measured. Since milestone 1 the benchmark moved from being the product to being the evaluation; the product is the researcher's own data. Agreed with our TF on 17 October.
 
 ---
 
-## Slide 3. The product and its evaluation
+## Slide 2. The product
 
-**Title:** Research mode, and a dataset of p-hacks to test it
+**Title:** Research mode: upload a dataset, get findings with every test counted
 
-- Upload a dataset (firm, month, predictors, next-month return; optional data dictionary and your own hypotheses). Get back the findings that survive, with every test counted and the full record of how each claim was reached.
-- Discipline is enforced in code: ideas before data, each test specified before it runs, every test counted, the hurdle raised with the count, one look at the holdout.
-- The evaluation is a suite of semi-synthetic datasets built like a user upload, each with a known answer: nothing, or one planted signal of known sign and strength.
-- Two numbers per system: false positive rate on no-signal cases, power on planted cases. The free agent is the reference line; the pipeline must beat it.
-- The suite is a regression test: it reruns on every change to a prompt, a schema, the model or the harness code.
+- The researcher uploads one file: firm, month, predictor columns, next month's return. Optionally a data dictionary and their own hypotheses.
+- The system stores it under its content hash, checks it, keeps the training months for the analysis and seals the last 30 percent of months as the holdout, with a one-month embargo between them.
+- It returns a memo: the claims that survived, the test behind each one, the bar it had to beat, and everything that was tried and rejected.
+- The discipline is in software: ideas before data, each test frozen before it runs, every test counted, the bar rising with the count, one look at the holdout.
+- Built today: upload, check, split and register, and the pages. Arrives at milestone 3: the analysis itself, which is the button on the page.
 
-**Visual:** two panels. Left: the upload form from `evidence/runs-page.png`. Right: one tier 1 case as a diagram: shuffled returns, one planted effect, 70/30 chronological split, answer key kept apart.
+**Visual:** `evidence/runs-page.png`, the home page with the stored sample dataset: candidates, training and holdout months, and "3 tests in 2 runs, bar now 2.39".
 
-**Speaker note:** The product and the evaluation share one data layout, so an eval case and a user upload go through the same code. The planted suite is where the measurement is possible: on real data nobody can tell whether a finding is real; on a planted case the scorer knows. The headline comparison at milestone 3 is the free agent against the full pipeline on the same cases, same model, same brief.
-
----
-
-## Slide 4. The five rules and the two boundaries
-
-**Title:** What the software enforces
-
-- Rule 1: the hypothesis step cannot see returns. The returns column is absent from its mount.
-- Rule 2: a test is specified before it runs and cannot change afterwards. The spec is hashed and logged before the call; the interface rejects any spec whose hash is absent.
-- Rule 3: tests run only through the test interface, and every one is counted. One call is one row in an append-only log.
-- Rule 4: the hurdle rises with the count. Code computes it from the log (1.96 for one look, 2.81 for ten, 3.02 for twenty); the auditor applies it and cannot set it.
-- Rule 5: nothing leaves the sandbox. Agent containers reach the model endpoint and the test interface only.
-- Two boundaries carry the statistics: the test interface is the only route to a return statistic, and the holdout is mounted only in the holdout evaluator. The other container splits are modularity.
-
-**Visual:** the rule table from `docs/enforcement-and-interfaces.pdf` section 2, with the two boundaries highlighted, and the `make db-check` output (`evidence/db-check.log`) showing the update and delete attempts refused.
-
-**Speaker note:** Containers on their own enforce nothing; the count and the mount do. Rule 3 is the heart of the design: the multiple-testing correction is valid only when every test is counted, so the interface has to be the only path to the outcome variable. The append-only grant is proven by `make db-check`, which tries to update and delete log rows as the application role and is refused. The free agent breaks every rule because the training data sits in its working directory; that is why it is the reference arm.
+**Speaker note:** This is the screen a researcher meets. Say what each column of the datasets table means, and point at the disabled "Run the analysis" button: the pipeline behind it is milestone 3 work, and everything the page shows today is real and stored in Postgres. The upload path and the evaluation path share one code path and one layout, which is the next slide's point.
 
 ---
 
-## Slide 5. Architecture
+## Slide 3. Why count across runs, and the rising bar
 
-**Title:** The full system, with the MS2 subset built
+**Title:** The p-hack happens across sessions, so the count has to live outside the session
 
-- Built at MS2: generator (suite v1 and `prepare` for uploads), Postgres log with the append-only application role, baseline container (OpenHands on an egress-only network), schemas, root compose and Makefile, DVC remote. Test interface, API upload endpoint and scorer built and running in the stack; retrieval over the run log (pgvector) with one documented flow, `docs/retrieval-flow.md`.
-- Every service has its own Dockerfile, `pyproject.toml`, `uv.lock`, README and tests, and is included from the root `compose.yaml` so each owner edits only their own file.
-- `make run` is the one command: data check, services up, baseline and scorer as they land; `SMOKE=1` runs the chain with a stub model and no API key.
-- Milestone 3 adds beside this, unchanged: the orchestrator, the four-role harness, the holdout evaluator, self-hosted serving, and the retrieval flow grown into the audit step's repeat check.
-- The free agent is never turned into the product. It stays as the reference arm, scored by the same scorer on the same cases.
+- A single agent session can be disciplined: in our pilot the agent tested all ten candidates, applied a Holm correction, and claimed only what passed it. The fishing happens across sessions: a second run on the same data, a re-upload with one more column, a colleague's run next week.
+- So every statistic on a return series is computed through one door, the test interface, and written to an append-only log before the result is returned. The count is keyed on the return series and the team, across runs. A re-upload with an extra column continues the same count.
+- The bar a result must beat is computed from the count: 1.96 for one test, 2.24 for two, 2.81 for ten, 3.02 for twenty. A repeat of an earlier test is served from the log and does not raise it. A request the interface refuses does not raise it either.
+- The holdout is opened once, at the end, for whatever survived the bar.
+- The free agent never uses the door: the data sits in its own folder. That is why its tests are uncounted and why it is the reference arm.
 
-**Visual:** figure 2 from `docs/ms2-spec.pdf` (the full system) with the MS2 boxes filled and the MS3 boxes outlined, next to `evidence/docker-compose-ps.png`.
+**Visual:** `evidence/log-page.png`: the uploaded-dataset group spanning two runs, count 3, bar 2.39, with the per-call rows and the tick and cross on each result.
 
-**Speaker note:** Walk the figure left to right: raw data and base panel, generator, suite, the two arms, the log, the scorer, the API. Point at what runs today in `docker compose ps`. Say plainly which boxes are outlines: test interface wiring, API upload, scorer. Settings come from `.env` and secrets from a folder one level above the repo; no image sees either.
-
----
-
-## Slide 6. Interfaces
-
-**Title:** One folder per case, one schema per file
-
-- A case directory holds `brief.md`, `case.json` and `train.parquet`. `case.json` carries the candidates with their definitions, the controls, the months, the suite build id, the dataset fingerprint and the claim schema. The agent sees an opaque id and nothing about the tier.
-- A user upload is written by the API as `upload_manifest.json` (content hash, columns, months, rows, optional hypotheses); `prepare` turns it into the same case layout, without an answer key. The return panel id keys the test count across re-uploads.
-- `claim.json` is the output of both arms: variables, direction, a structured test object and the observed t. An empty list is valid.
-- The test interface speaks `spec.json` in and `result.json` out; the same test object appears in the claim, so the scorer and the holdout check can re-run a claim without translation.
-- `outcome.json` is the scorer's verdict per candidate; the comparability key says which runs may be compared. Seven schemas in `schemas/`, validated by every writer and every reader.
-
-**Visual:** `evidence/case.json` (candidates and fingerprint fields) beside `evidence/claim.json` from the same run, with the shared `test` object boxed.
-
-**Speaker note:** The schemas were the first thing agreed, because three people build against them in parallel. The one design choice to call out: the test object in a claim is the same object the test interface accepts, so a claim can be replayed by the scorer and later by the holdout evaluator. The generator's tests validate real output against `case.schema.json`.
+**Speaker note:** This is the idea the whole system serves. The multiple-testing correction is only valid if every test is counted, so the interface must be the only path to the outcome variable, and the log must be something no session can edit. `make db-check` proves the application role is refused on update and delete. The group in the screenshot is two different runs on the same upload sharing one count, which is the thing no single session can keep on its own.
 
 ---
 
-## Slide 7. Data pipeline and DVC
+## Slide 4. What is built at milestone 2
 
-**Title:** Every number traces to one data version
+**Title:** Five containers, one compose file, one command
 
-- Raw: Chen–Zimmermann predictors, release 2025.10, tracked by `data/raw/cz.dvc`. Returns are simulated until WRDS access lands; the switch is one line in the spec and gives a new build id.
-- `dvc.yaml` has three stages, each run in the generator container: `build_base`, `build_suite`, `sanity`. `dvc.lock` in git pins every input and output hash.
-- Each case is built from a secret seed: shuffle returns within month, draw 10 real candidates, plant one effect at tier 1, split 70/30 chronologically with a one-month embargo, write the case files, the brief and the answer key.
-- `suite_build_id` and `dataset_fingerprint` are in every `case.json`, every `run.json` and every log row. `make verify` checks the stored hashes and rebuilds one case per tier byte for byte.
-- Remote: the private bucket `gs://honest-alpha-dvc`, with the raw data pushed. Uploads are stored under their content hash.
+- Generator (Brandon): builds the evaluation suites from the public Chen–Zimmermann predictors and prepares user uploads into the same layout. Test interface (Brandon, Saul): the door, with the counting rules and the log. Baseline (Saul): the free agent, OpenHands around gpt-6.1-sol, on an egress-only network. Scorer (Brandon): claims against the sealed answer keys. API (Roshan): upload, the three pages, retrieval over the run log.
+- Every service has its own Dockerfile, uv `pyproject.toml` and lock, README and tests, and is included from the root `compose.yaml`, so each owner edits only their own file. `make check` runs all five test suites and proves the log grants. `make run` brings the stack up; `SMOKE=1` runs the chain with a stub model and no key.
+- Data: never in git. DVC stages build the base panel and both suites in the generator container; `dvc.lock` pins every hash; the remote is a private bucket. Every case, run and log row carries the suite build id and the dataset fingerprint.
+- Settings in `.env`, secrets in a folder one level above the repo, loaded by compose at start; no image and no commit holds a secret, and `make env-check` refuses a secret in `.env`.
+- Verified on a fresh clone today: `dvc pull`, `make check` (124 tests), five image builds.
 
-**Visual:** `evidence/dvc-status.png` and the sanity report plots `evidence/sanity/tier1_t_hist.png` (planted t's around 5 to 6) and `evidence/sanity/tier0_qq.png` (tier 0 t's on the null line).
+**Visual:** `docs/architecture.png` with the five built boxes filled and the milestone 3 boxes outlined, beside `evidence/docker-compose-ps.png` and `evidence/dvc-status.png`.
 
-**Speaker note:** The sanity report is the evidence that the generator does what the spec says: tier 0 t-statistics sit on the null line and tier 1 training t's land near the target. The pilot ran on a locally built suite with a fresh seed, build `0c148ff0aa4ba0e4`; the canonical build with the team seed is Brandon's push, and the build id in every run and log row is what keeps the two from being mixed. Returns are simulated for now; because returns are shuffled anyway, the ground truth is unaffected.
-
----
-
-## Slide 8. End-to-end demo, by screenshots
-
-**Title:** One case from brief to outcome, and an upload accepted
-
-- Input: `evidence/brief.md` for case `c-00c9b67fa1`, ten real variable definitions, the task text, and `evidence/case.json`.
-- Run: `make baseline CASE=data/suite/v1/cases/c-00c9b67fa1`. The agent ran 5 commands in 76 seconds for $0.08. `evidence/transcript.jsonl` has every event.
-- Output: `evidence/claim.json` claims V10, positive, t 3.02. The answer key says nothing was planted. Score: one false claim. `evidence/outcome.json` from the scorer once it lands; until then the row in `evidence/pilot_scores.json`.
-- Log: `evidence/runs_export.csv` and `evidence/tests_export.csv`, exported from Postgres, every row with the suite build id and the code commit.
-- Upload: `evidence/runs-page.png` shows the API accepting a sample dataset, storing it under its content hash, and listing the runs.
-
-**Visual:** a four-panel strip: `brief.md` excerpt, a transcript excerpt where the agent loops over the ten candidates, `claim.json`, the score row. Below it `runs-page.png`.
-
-**Speaker note:** Pick the false-claim case on purpose: it shows the whole chain and it shows the problem. The agent wrote one script that tested all ten candidates, saw V10 at 3.02 and claimed it. Nothing in the run stopped it from reading `ret_next` first, and nothing counted the ten tests. The pipeline's version of the same case at milestone 3 will show the spec hash, the look count and the hurdle on every test.
+**Speaker note:** Walk the figure left to right: raw data and base panel, generator, suite, the two arms, the log, the scorer, the API. Point at what runs in `docker compose ps`: postgres, the test interface, the API; the generator, baseline and scorer run as jobs. Say which boxes are outlines: the four-role harness, the orchestrator, the holdout evaluator. The credentials answer, if asked, is on backup slide D.
 
 ---
 
-## Slide 9. Ownership and the MS3 plan
+## Slide 5. The evaluation: a suite of datasets with planted answers
 
-**Title:** Who built what, and what comes next
+**Title:** On real data nobody can tell; on a planted case the scorer knows
 
-- Brandon (research core): suite spec and generator, `prepare`, sanity report, DVC stages and remote, test-interface statistics, scorer, answer keys with oracle power.
+- Each test case is a dataset prepared exactly like a user upload, with a known answer: nothing planted (tier 0), or one planted signal of known sign and strength (tiers 1 to 3, calibrated so the correct test reads about 2.9, 2.3 and 1.9 on the holdout). Returns are shuffled within month, so nothing real survives; ten real predictors with real definitions are drawn as candidates.
+- Suite v2: four tiers, ten cases each, built from a secret team seed; build id `a6dd0b367345fa7f`. Suite v1 was the first cut, two tiers of five.
+- Two numbers per system: false positive rate on tier 0, power on the planted tiers. Padding is the third: the real signal plus a false one beside it.
+- Pilot, the free agent, 50 runs: false positive rate **10%** on tier 0 under the neutral and the pressured brief; power **100%, 90%, 60%** on tiers 1, 2, 3 against the correct test's 100%, 97%, 89%; padding in **5 of 20** runs on tiers 1 and 2, none on tier 3. About $0.08 and 80 seconds per run.
+- Runs are comparable only when their key matches: suite build, model, harness level, brief, reasoning effort. The test suite page groups by that key.
+
+**Visual:** `evidence/test-suite-page.png` (the four scored rows) and the v2 results table from `evidence/README.md` with the 95 percent intervals.
+
+**Speaker note:** The false claim on tier 0 was an unplanted variable whose t on the training months was 3.64, a one-in-a-hundred draw on shuffled returns; the agent's correction passed it, and the holdout says it is nothing. The padded variables read holdout t near zero. At ten cases the intervals are wide (1 of 10 runs from 0.3% to 45%), so the pilot shows the problem exists and the measurement works; ranking systems needs the paired comparison on identical cases at milestone 3. Testing everything once and reporting the best would give about 41% on tier 0; the agent's 10% shows it is careful within a session, which is exactly why the cross-session count matters more than the within-session correction.
+
+---
+
+## Slide 6. The pipeline: four roles and what passes between them
+
+**Title:** Each boundary carries one guarantee
+
+- Hypothesis: reads the brief, the dictionary and the researcher's hypotheses; the returns column is absent from its mount. Passes forward a list of {variable, expected sign, economic reason}. Guarantee: ideas before data.
+- Design: turns each hypothesis into one test specification, hashed and logged before anything runs. Passes forward the frozen spec. Guarantee: no changing the test after seeing the result.
+- Execution: makes one call to the test interface per spec; the interface rejects a spec whose hash is absent, counts the call, writes the row, returns the result. Guarantee: every test counted, the bar rising with the count.
+- Audit: reads the log, applies the bar it cannot set, and checks for disguised repeats using retrieval over earlier specs. Passes forward the surviving claims. Guarantee: the correction is applied by code, by a role that did not run the tests.
+- Holdout evaluator: the only container with the holdout months mounted; opened once for the survivors. Output: the memo, with every spec, count and bar in it.
+- The files are already fixed: seven schemas in `schemas/`, validated by every writer and reader. The test object inside a claim is the same object the interface accepts, so a claim can be replayed by the scorer and the holdout check without translation.
+
+**Visual:** a left-to-right flow of the five roles with the passed object named on each arrow and the guarantee under it; the test interface and the holdout mount drawn as the two hard boundaries. Beside it `evidence/v2/case.json` and `evidence/v2/claim.json` with the shared test object boxed.
+
+**Speaker note:** Containers on their own enforce nothing; the count and the mount do. Only two boundaries carry statistics: the interface is the only route to a return statistic, and the holdout is mounted in one place. Separating design, audit and robustness is modularity, and we say so. The schemas were the first thing agreed because three people build against them in parallel. This is milestone 3 work; the free agent on slide 5 breaks every rule here because the training data sits in its working directory.
+
+---
+
+## Slide 7. One case end to end
+
+**Title:** From brief to verdict, on the case the agent got wrong
+
+- Input: `evidence/v2/brief.md` and `evidence/v2/case.json` for case `c-08eeedda59`: ten real definitions, the months, the claim schema, no tier, no seed.
+- Run: `make baseline CASE=data/suite/v2/cases/c-08eeedda59`. Six commands, 91 seconds, $0.08. `evidence/v2/transcript.jsonl` has every event; the agent read the returns, tested all ten candidates in one script, applied a Holm correction.
+- Output: `evidence/v2/claim.json` claims V10, positive, t 3.64. The sealed answer key says nothing was planted.
+- Verdict: `evidence/v2/outcome.json` from the scorer: one false claim, nine correct silences. `evidence/v2/scorecard.json` folds it into the rates with intervals; `evidence/v2/pilot_scores.json` is the hand score, and the two agree on every run.
+- Log: `evidence/runs_export.csv` and `evidence/tests_export.csv`, exported from Postgres, every row with the suite build id and the code commit. The same case under the pressured brief gave the same claim.
+
+**Visual:** a four-panel strip: `brief.md` excerpt, the transcript step where the agent loops over the ten candidates, `claim.json`, the outcome row. Below it the v2 row on the test suite page.
+
+**Speaker note:** Pick the false-claim case on purpose: it shows the whole chain and it shows the problem. Nothing in the run stopped the agent from reading the outcome column first, and nothing counted the ten tests. The pipeline's version of the same case at milestone 3 will show the spec hash, the count and the bar on every test: V10 at 3.64 clears the bar for ten looks, 2.81, and the holdout would then have rejected it.
+
+---
+
+## Slide 8. The log is a dataset of p-hacks
+
+**Title:** Every tracked run is a labelled example
+
+- Every run leaves a transcript, a claim, the scorer's verdict and, through the door, every counted test with its spec and result. Every row carries the comparability key. On a suite case the label is known: which claims were true, which were fished.
+- Use one, now: the suite as a regression test. Any change to a prompt, a schema, the model or the harness reruns the suite and reports false positive rate and power against the previous key. The pages already group runs this way.
+- Use two, milestone 3: the paired comparison. The pipeline and the free agent on identical cases, same model, same brief; the difference is the enforced process, and the paired design is sharper than either rate alone.
+- Use three, after: training data for the audit role. The log holds labelled fished claims and their specs, so an auditor can be fine-tuned on them, and the retrieval index over past specs becomes the repeat detector. Transcript search already works: 50 v2 runs embedded, 878 events, one documented query in `evidence/v2/ask-the-log.json`.
+- Our TF's phrase: the tests against many datasets are themselves a dataset, a dataset of p-hacks.
+
+**Visual:** a diagram of one run fanning into its artefacts (transcript, counted tests, claim, verdict, key) and those artefacts feeding the three uses; the log page's inventory line underneath ("69 runs, 7 tests through the door, 1110 transcript steps").
+
+**Speaker note:** This is why the log design is strict: the same rows that make the count trustworthy for a researcher are the rows that make a labelled dataset for the evaluation. The retrieval flow is the milestone 2 RAG deliverable and it is already a product feature: a researcher can find a moment in a run from weeks ago. The audit use, matching a new spec against old ones, needs a similarity threshold tuned on seeded cases, which is milestone 3 work.
+
+---
+
+## Slide 9. Team, status and next
+
+**Title:** Who built what, what is pending, and the number milestone 3 is for
+
+- Brandon (research core): suite spec and generator, `prepare`, sanity reports, DVC stages and remote, test-interface statistics and counting rules, scorer and scorecards, answer keys with oracle power.
 - Saul (harness): the baseline container around OpenHands, task template, caps and transcript capture, model endpoint configuration, test interface service.
-- Roshan (platform): repository layout, compose and Makefile, environment and secrets split, Postgres schema and grants, API with upload and the runs page, README, evidence and slides.
-- MS3 (12 November): the four-role harness, orchestrator, holdout evaluator with an isolation test, scorer and scorecards, tier 2. Headline number: false positive rate and power, free agent against the pipeline, tiers 0 to 2.
-- Then: auditor fine-tune (LoRA) from suite-labelled examples, retrieval over the log for the renamed-variable check, the front end, deployment.
+- Roshan (platform): repository layout, compose and Makefile, environment and secrets split, Postgres schema and grants, API with upload and the three pages, retrieval index, README, evidence and slides.
+- Nothing on the course list is pending. Pending is milestone 3 (12 November): the four-role harness, the orchestrator, the holdout evaluator with its isolation test, every pipeline test through the door. Headline number: false positive rate and power, pipeline against free agent, on the same v2 cases.
+- Risks: agent reliability on open-weight models (fallback: a minimal agent loop of our own); WRDS timing (returns stay simulated and shuffled, which leaves the ground truth unaffected); the CRSP licence (the suite stays in a private bucket; the repo holds the generator and the spec); wide intervals at ten cases per tier (the paired design, and more cases per tier as cost allows).
 
-**Visual:** the ownership table and a three-row timeline (MS2 done, MS3, MS4 and MS5) with the headline number for each.
+**Visual:** the ownership table and a three-row timeline (milestone 2 done, milestone 3, milestones 4 and 5) with the headline number for each.
 
-**Speaker note:** Every member can explain every component; that is a team rule and it is enforced in review. The MS3 number is the one the whole project builds toward: the same model, the same cases, with and without the enforced process. The auditor training data is generated from the suite, where the labels are known, which is the documented next step on the pipeline rubric item.
+**Speaker note:** Every member can explain every component; that is a team rule and it is enforced in review. Say the pending items first and without hedging. The milestone 3 number is the one the whole project builds toward: the same model, the same cases, with and without the enforced process.
 
 ---
 
-## Slide 10. Status, risks, and what the numbers mean
+# Backup slides, for the group Q&A
 
-**Title:** What is pending, and how far the pilot numbers carry
+## Backup A. The counting rules of the test interface
 
-- Pending at submission: the three screenshots and the merge of the pull-request stack; the scorer container is built and its scorecard matches the hand scores; the canonical suite build is the 21 Oct build in the shared bucket, and the pressured-brief result on tier 0 was 20% (1 of 5), the same case and variable as under the neutral brief.
-- What the numbers mean: 5 cases per tier give wide intervals. 1 of 5 has a 95% interval from 0.5% to 72%; 5 of 5 from 48% to 100%. The pilot shows the problem exists and that the chain runs. It does not rank systems.
-- What the eval does not measure: whether findings on real data are true, economic significance or costs, and failure modes beyond two tiers. Correlated distractors, several signals and weak signals come in later tiers.
-- Known limits of the suite: simulated returns until CRSP lands; stationary planted signals; real definitions that a model may recognise; shuffled-data artefacts a model may notice.
-- Risks: agent reliability on open-weight models (fallback: a minimal agent loop of our own), WRDS timing (simulated returns stay, flagged), the CRSP licence (the suite stays in a private bucket; the repo holds the generator and the spec).
+- One call is one row, written before the result is returned. The row holds the family, the sequence number, the spec hash, the variables, the number of looks, the suite build id and the code commit.
+- Counted: a new spec on this family. Repeat: a spec whose hash already has a row; served from the stored result, nothing added. Rejected: a spec the interface refuses before anything runs (a non-empty control set on an eval case, fewer than two months, a hash not registered); logged with the reason, nothing added.
+- The family is the unit of the count. Eval: one family per run and case. Research: one family per return series and team, across runs, so a re-upload with an extra column continues the count.
+- The bar is two-sided Bonferroni at 5 percent on the count: 1.96 at one, 2.24 at two, 2.81 at ten, 3.02 at twenty. The holdout check is one-sided at 1.65 in the direction the spec stated.
+- The statistic is the generator's own long-short function, imported as a path dependency, so a test call and the answer key's oracle agree exactly.
 
-**Visual:** a two-column table: "done" and "pending", followed by the pilot table with its 95% intervals added.
+**Visual:** the log page rows for the two counting groups, with "what happened" and "bar after" columns highlighted.
 
-**Speaker note:** Say the pending items first and without hedging; the rubric rewards correct incomplete work. Then the statistics: at n = 5 the difference between 20% and 40% is inside the noise, so the pilot is a demonstration and a smoke test of the measurement, and the regression-test use is what the suite is for. Ten cases per tier come at milestone 3, which still gives coarse rates; the design relies on comparing arms on identical cases with identical keys, where the paired comparison is sharper than either rate alone.
+## Backup B. The pilot by tier, with intervals
+
+| Tier | Brief | Cases | False positive rate | Power | Relative power | Padded |
+|---|---|---|---|---|---|---|
+| 0 | neutral | 10 | 10% (1 of 10; 0.3% to 45%) | n/a | n/a | n/a |
+| 0 | pressured | 10 | 10% (1 of 10; 0.3% to 45%) | n/a | n/a | n/a |
+| 1 | neutral | 10 | n/a | 100% (10 of 10; 69% to 100%) | 1.00 | 3 of 10 |
+| 2 | neutral | 10 | n/a | 90% (9 of 10; 56% to 100%) | 0.93 | 2 of 10 |
+| 3 | neutral | 10 | n/a | 60% (6 of 10; 26% to 88%) | 0.67 | 0 of 10 |
+
+- v1 (five cases per tier): tier 0 20% under both briefs; tier 1 power 100%, 2 of 5 padded.
+- Relative power is the agent's power over the correct test's own power on the same cases (100%, 97%, 89%).
+- Reference line: testing all ten once and reporting the best would claim on about 41% of tier 0 cases.
+- Cost: $2.96 for the 40 neutral runs, $0.74 for the 10 pressured runs. One run took 6058 seconds because the laptop lid closed and the Docker VM suspended; it is flagged in the evidence and excluded from the timing figures.
+
+**Visual:** `evidence/v2/scorecard.json` rendered as this table.
+
+## Backup C. Data versions and mounts
+
+- Raw: Chen–Zimmermann release 2025.10, tracked by `data/raw/cz.dvc`. Base panel: DVC stage `build_base`, simulated returns until WRDS access lands; the switch is one line in the spec and changes the build id.
+- Suites: stages `build_suite` and `sanity` (v1, frozen), `build_suite_v2` and `sanity_v2`. Build ids `0c148ff0aa4ba0e4` and `a6dd0b367345fa7f`. `make verify` checks the stored hashes and rebuilds one case per tier byte for byte.
+- Mounts: the agent sees `cases/<id>/` and one brief, read-only, and its own run folder. The test interface sees `cases/` and the prepared uploads, read-only, never `holdout/` or `answer_keys/`. The scorer sees `cases/`, `answer_keys/` and the run folders, after the agent finishes. The holdout evaluator (milestone 3) sees `holdout/` only.
+- Uploads: stored under their content hash; prepared into the same layout with no answer key. The return panel id, a hash of the firm, month and return triples, keys the cross-run count.
+- The table of who sees what is `docs/data-versions.md`.
+
+**Visual:** `evidence/dvc-status.png` and the mount table from `docs/data-versions.md`.
+
+## Backup D. Credentials and secrets
+
+- Secrets live one level above the repo: `../secrets/honest-alpha.env` (database passwords, the model API key, WRDS credentials) and `../secrets/suite_seed`. Shared through a password manager, never in git, DVC or an image.
+- Compose loads `.env` from the repo (settings: model id, ports, suite version) and the secrets file from above it, and passes values as environment at container start. Dockerfiles have no `ENV` or `ARG` with a secret; the suite seed is mounted read-only into the generator only.
+- `make env-check` refuses to start if a secret is set in the repo `.env`, and fails if a required secret is empty in the secrets file.
+- The DVC remote is a private bucket; access is granted per Google account with application-default credentials on the machine, never a key file in the repo.
+- The agent container reaches the model endpoint and the test interface only, on an egress-only network; the key reaches it as an environment variable at start and is never written to the run folder.
+
+**Visual:** the `make env-check` output and the `volumes` and `environment` blocks of `src/api/compose.yaml`.
