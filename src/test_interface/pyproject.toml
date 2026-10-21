@@ -1,0 +1,39 @@
+[project]
+name = "test-interface"
+version = "0.1.0"
+description = "The only path to a statistic on returns: validates, counts every look, logs before answering, raises the hurdle with the family count."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "generator",
+    "jsonschema>=4.23",
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "psycopg[binary]>=3.2",
+    "pyarrow>=17",
+    "scipy>=1.13",
+    "uvicorn[standard]>=0.30",
+]
+
+[tool.uv.sources]
+generator = { path = "../generator" }
+
+[dependency-groups]
+dev = [
+    "httpx>=0.27",
+    "pytest>=8.0",
+]
+
+[project.scripts]
+test-interface = "test_interface.app:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["test_interface"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
