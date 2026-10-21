@@ -12,20 +12,23 @@ export GID := $(shell id -g)
 KEEPAWAKE := $(shell command -v caffeinate >/dev/null 2>&1 && echo caffeinate -i)
 
 SAMPLE := $(CURDIR)/examples/user_upload
+# Suite version for sanity/verify: make -C src/generator verify VERSION=v2
+VERSION ?= v1
 
 .PHONY: image suite sanity verify prepare-demo test push pull
 
 image:            ## build the generator image
 	$(COMPOSE) build generator
 
-suite: image      ## base panel -> suite -> sanity report (DVC pipeline, each stage in the container)
+suite: image      ## base panel -> every unfrozen suite version -> sanity reports (DVC; released versions are frozen)
 	cd $(ROOT) && $(KEEPAWAKE) dvc repro
 
 sanity:           ## regenerate the sanity report on the built suite
-	cd $(ROOT) && $(COMPOSE) run --rm generator sanity --log-file data/logs/sanity.log
+	cd $(ROOT) && $(COMPOSE) run --rm generator sanity --suite data/suite/$(VERSION) --log-file data/logs/sanity_$(VERSION).log
 
 verify:           ## stored hashes match the manifest, build id reproduces, one case per tier rebuilds identically
-	cd $(ROOT) && $(KEEPAWAKE) $(COMPOSE) run --rm generator verify --log-file data/logs/verify.log
+	cd $(ROOT) && $(KEEPAWAKE) $(COMPOSE) run --rm generator verify --spec specs/suite_$(VERSION).yaml --suite data/suite/$(VERSION) \
+	  --log-file data/logs/verify_$(VERSION).log
 
 # Stages the sample as an API upload would (data/uploads/<sha256>/, upload_manifest.json),
 # then runs `prepare --upload` on it in the container.

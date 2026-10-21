@@ -4,8 +4,9 @@ Reads only the built suite directory. Writes sanity/report.md and plots.
 
 Reference distributions come from the within-month reshuffle simulations stored in
 answer_keys/<id>/sims.parquet (oracle.py):
-  tier 1: realized t of the planted signal (on the split its strength is calibrated to)
-          vs the oracle's simulated t
+  tiers >= 1: realized t of the planted signal (on the split its strength is calibrated
+          to) vs the oracle's simulated t, one section and plot per tier, plus a summary
+          table of target, implied training t and oracle power per tier
   tier 0: each case's max |t| vs the reshuffle null of max |t|, plus a QQ plot of all
           tier-0 candidate t's against N(0, 1)
 The closed forms N(tau, 1) and max of 10 independent |N(0,1)| are drawn for comparison.
@@ -44,7 +45,10 @@ def run_sanity(suite_dir: Path) -> dict[str, bool]:
     checks = _leakage_checks(suite_dir, manifest, keys)
     lines = _header(manifest)
     lines += _pool(manifest, keys)
-    lines += _tier1(keys, sims, out)
+    planted_tiers = sorted({k["tier"] for k in keys.values() if k["planted"]})
+    lines += _planted_summary(keys, planted_tiers)
+    for tier in planted_tiers:
+        lines += _planted_tier(keys, sims, out, tier)
     lines += _tier0(keys, sims, out)
     lines += ["## Checks", "", "| Check | Result |", "|---|---|"]
     lines += [f"| {name} | {'PASS' if ok else '**FAIL**'} |" for name, ok in checks.items()]
@@ -110,15 +114,32 @@ def _plot_style(ax, title, xlabel):
     ax.spines[["top", "right"]].set_visible(False)
 
 
-def _tier1(keys: dict, sims: dict, out: Path) -> list[str]:
-    rows = sorted(((k, p) for k in keys.values() if k["tier"] == 1 for p in k["planted"]),
+def _planted_summary(keys: dict, tiers: list[int]) -> list[str]:
+    """One row per planted tier; only shown when there is more than one (suite v1 has one)."""
+    if len(tiers) < 2:
+        return []
+    lines = ["## Planted tiers at a glance", "",
+             "| tier | cases | calibrated on | target t | implied train t (mean, range) | oracle power (mean, range) "
+             "| training only (mean) |", "|---|---|---|---|---|---|---|"]
+    for tier in tiers:
+        ps = [p for k in keys.values() if k["tier"] == tier for p in k["planted"]]
+        tr = np.array([p["expected_train_tau"] for p in ps])
+        op = np.array([p["oracle_power"] for p in ps])
+        lines.append(f"| {tier} | {len(ps)} | {ps[0]['calibrated_on']} | {ps[0]['target_tau']:g} | "
+                     f"{tr.mean():.2f} ({tr.min():.2f}-{tr.max():.2f}) | {op.mean():.3f} ({op.min():.3f}-{op.max():.3f}) | "
+                     f"{np.mean([p['oracle_power_train'] for p in ps]):.3f} |")
+    return lines + [""]
+
+
+def _planted_tier(keys: dict, sims: dict, out: Path, tier: int) -> list[str]:
+    rows = sorted(((k, p) for k in keys.values() if k["tier"] == tier for p in k["planted"]),
                   key=lambda r: r[0]["case_id"])
     if not rows:
         return []
     split = rows[0][1]["calibrated_on"]  # "train" or "holdout": the split the strength targets
     tau = rows[0][1]["target_tau"]
     hurdles = rows[0][0]["hurdles"]
-    lines = ["## Tier 1: planted signal recovered by the correct test", "",
+    lines = [f"## Tier {tier}: planted signal recovered by the correct test", "",
              f"Strength is calibrated on the **{split}** months (target t = {tau:g}). The realized {split} t of the "
              "correct test (signed decile long-short) should scatter around the oracle distribution with sd about 1. "
              f"Oracle power = P(train t > {hurdles['train']} and one-sided holdout t > {hurdles['holdout']}); "
@@ -141,7 +162,7 @@ def _tier1(keys: dict, sims: dict, out: Path) -> list[str]:
               f"oracle distribution: {', '.join(f'{q:.2f}' for q in pctile)} (should look uniform). "
               f"Mean oracle power: {np.mean([p['oracle_power'] for _, p in rows]):.2f} "
               f"(training only {np.mean([p['oracle_power_train'] for _, p in rows]):.2f}).", "",
-              "![tier 1 realized t](tier1_t_hist.png)", ""]
+              f"![tier {tier} realized t](tier{tier}_t_hist.png)", ""]
 
     fig, ax = plt.subplots(figsize=(6.4, 3.6))
     x = np.linspace(tau - 4, tau + 4, 400)
@@ -153,10 +174,10 @@ def _tier1(keys: dict, sims: dict, out: Path) -> list[str]:
     ax.axvline(tau, color="#c0392b", lw=1, ls="--", label="target t")
     if split == "holdout":
         ax.axvline(hurdles["holdout"], color="#555555", lw=1, ls=":", label=f"holdout hurdle {hurdles['holdout']}")
-    _plot_style(ax, f"Tier 1: realized {split} t of the planted signal", "t-statistic (signed)")
+    _plot_style(ax, f"Tier {tier}: realized {split} t of the planted signal", "t-statistic (signed)")
     ax.legend(frameon=False, fontsize=8)
     fig.tight_layout()
-    fig.savefig(out / "tier1_t_hist.png", dpi=130, metadata={"Software": None})
+    fig.savefig(out / f"tier{tier}_t_hist.png", dpi=130, metadata={"Software": None})
     plt.close(fig)
     return lines
 

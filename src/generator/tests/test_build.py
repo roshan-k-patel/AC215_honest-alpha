@@ -9,7 +9,7 @@ import pytest
 
 from generator.base import load_base
 from generator.build import CASE_FILES, MANIFEST, OUTPUT_DIRS, build_suite
-from generator.config import load_spec
+from generator.config import SuiteSpec, load_spec
 from generator.io import hash_tree, write_json, write_parquet
 from generator.sanity import run_sanity
 from generator.synthetic import make_signal_doc, make_synthetic_panel
@@ -122,3 +122,32 @@ def test_verify_passes_then_detects_tampering(suite, base_dir, tmp_path):
     brief.write_text(brief.read_text() + "edited\n")
     checks = verify_suite(spec, load_base(base_dir), TEST_SEED, template, schema, out, case_ids=[])
     assert not checks["stored files match manifest hashes"]
+
+
+def test_v2_style_build_namespaced_with_one_sanity_section_per_planted_tier(suite, base_dir, tmp_path):
+    """A second planted tier and a seed namespace, as in suite_v2.yaml (small: 1-2 cases per tier)."""
+    v1_out, v1_manifest = suite
+    raw = load_spec(SPEC_PATH).model_dump(mode="json")
+    raw["suite_version"], raw["seed_namespace"] = "v2", "v2"
+    raw["oracle"]["n_sims"], raw["sanity"]["tier0_null_sims"] = 50, 50
+    t1 = raw["tiers"][1]
+    raw["tiers"] = [{**raw["tiers"][0], "n_cases": 1}, {**t1, "n_cases": 2},
+                    {**t1, "id": 2, "n_cases": 2, "planted": [{**t1["planted"][0], "tau_holdout": 2.3}]}]
+    spec = SuiteSpec.model_validate(raw)
+    template = (REPO / spec.brief.template).read_text()
+    schema = json.loads((REPO / "schemas" / "claim.schema.json").read_text())
+    out = tmp_path / "v2"
+    manifest = build_suite(spec, load_base(base_dir), TEST_SEED, template, schema, out, "abc123")
+
+    # same team seed and case IDs as v1, different draws
+    v1_ids = {c["case_id"]: c["opaque_id"] for c in v1_manifest["cases"]}
+    assert all(c["opaque_id"] != v1_ids.get(c["case_id"]) for c in manifest["cases"])
+    keys = {c["case_id"]: json.loads((out / "answer_keys" / c["opaque_id"] / "answer_key.json").read_text())
+            for c in manifest["cases"]}
+    assert keys["2-01"]["planted"][0]["target_tau"] == 2.3
+
+    assert all(run_sanity(out).values())
+    report = (out / "sanity" / "report.md").read_text()
+    assert "## Planted tiers at a glance" in report
+    assert "## Tier 1: planted" in report and "## Tier 2: planted" in report
+    assert (out / "sanity" / "tier1_t_hist.png").exists() and (out / "sanity" / "tier2_t_hist.png").exists()

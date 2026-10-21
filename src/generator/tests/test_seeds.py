@@ -25,6 +25,16 @@ def test_load_seed_env_takes_precedence_over_file(tmp_path):
         seeds.load_suite_seed({seeds.SEED_FILE_ENV: str(tmp_path / "missing")})
 
 
+def test_namespaced_seed():
+    assert seeds.namespaced_seed(TEST_SEED, None) == TEST_SEED  # v1: the team seed itself
+    v2 = seeds.namespaced_seed(TEST_SEED, "v2")
+    assert seeds.validate_suite_seed(v2) == v2 and v2 != TEST_SEED
+    assert v2 != seeds.namespaced_seed(TEST_SEED, "v3")
+    # the point: the same case ID gets unrelated draws in different suite versions
+    assert seeds.case_seed(v2, "1-01") != seeds.case_seed(TEST_SEED, "1-01")
+    assert seeds.opaque_case_id(v2, "1-01") != seeds.opaque_case_id(TEST_SEED, "1-01")
+
+
 def test_case_seed_golden_value():
     # Pinned: if this changes, every released suite would rebuild differently.
     assert seeds.case_seed(TEST_SEED, "0-01") == GOLDEN_CASE_SEED
