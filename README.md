@@ -46,6 +46,11 @@ make -C src/generator prepare-demo   # research mode on the sample upload
 
 Needs Docker Desktop with ≥ 10 GB memory and the suite seed in `../secrets/suite_seed`, the team secrets folder one level above the repo (shared privately through a password manager, never in git, DVC or an image). Without the team seed, `make -C src/generator suite` still builds a valid suite with a fresh seed; it gets a different `suite_build_id`, so `make verify` against the committed `dvc.lock` will report a mismatch, which is expected. The shared data lives in the private DVC remote `gs://honest-alpha-dvc` (`dvc pull` after `gcloud auth application-default login`; access is granted per Google account). Evidence: `data/suite/v1/sanity/report.md` and plots, copied under `docs/evidence/` for readers without DVC access.
 
+## Design figures
+
+- `docs/architecture.png`: the system, every container and what passes between them (from `docs/system-design.pdf`).
+- `docs/wireframe.png`: the four screens of the application, in the order a researcher meets them. The MS2 skeleton is the first screen's upload form and the runs list, served by the `api` service.
+
 ## Running it
 
 ```bash
