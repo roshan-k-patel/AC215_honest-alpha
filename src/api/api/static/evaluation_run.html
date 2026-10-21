@@ -23,7 +23,7 @@
 
 <h3>Test cases</h3>
 <table id="cases" hidden>
-  <thead><tr><th>run</th><th>test case</th><th>tier</th><th title="The variable with a planted effect in this case, from the sealed answer key">planted</th><th title="What the agent claimed: variable, direction, its reported t; a tick marks the planted variable with the right sign, a cross any other claim">claimed</th><th>verdict</th><th>seconds</th><th>cost (USD)</th></tr></thead>
+  <thead><tr><th>run</th><th>test case</th><th>tier</th><th title="The variable with a planted effect in this case, from the sealed answer key">planted</th><th title="What the agent claimed: a tick marks the planted variable claimed with the right sign, a cross any other claim; the t-statistics are on the run page">claimed</th><th>verdict</th><th>seconds</th><th>cost (USD)</th></tr></thead>
   <tbody></tbody>
 </table>
 
@@ -92,7 +92,7 @@
           var ok = v.planted && v.direction_ok;
           var sp = document.createElement("span");
           sp.className = ok ? "ok" : "bad";
-          sp.textContent = v.variable + (v.direction ? " " + v.direction.slice(0, 3) : "") + (v.reported_t === null || v.reported_t === undefined ? "" : " " + Number(v.reported_t).toFixed(1)) + (ok ? " \u2713" : (v.planted ? " wrong sign" : " \u2717"));
+          sp.textContent = v.variable + (ok ? " \u2713" : (v.planted ? " wrong sign" : " \u2717"));
           sp.title = ok ? "the planted variable, right direction" : (v.planted ? "the planted variable, wrong direction: a miss" : "no planted effect on this variable: a false claim");
           ctd.appendChild(sp);
           if (i < c.claimed_vars.length - 1) ctd.appendChild(document.createTextNode(" · "));

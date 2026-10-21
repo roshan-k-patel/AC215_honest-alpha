@@ -220,7 +220,7 @@ def test_evaluation_groups_and_scores(env, tmp_path):
     assert t1["planted_signals"] == 2 and t1["detections"] == 1 and t1["power"] == 0.5 and t1["cost_usd"] == 0.1
     cases = client.get("/evaluation/" + neutral["eval_id"]).json()["cases"]
     verdicts = {c["run_id"]: c["verdict"] for c in cases}
-    a2 = next(c for c in cases if c["run_id"] == "r-a2")
+    a2 = next(c for c in cases if c["run_id"] == "r-e3")
     assert a2["planted_vars"] == ["V1"] and [v["variable"] for v in a2["claimed_vars"]] == ["V1"] and a2["claimed_vars"][0]["planted"] is True
     assert verdicts == {"r-e1": "correct silence", "r-e2": "1 false claim", "r-e3": "found", "r-e4": "missed (0 of 1)"}
 
