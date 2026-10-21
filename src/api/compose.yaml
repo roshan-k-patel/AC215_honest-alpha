@@ -20,7 +20,9 @@ services:
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       EMBED_MODEL: ${EMBED_MODEL:-text-embedding-3-small}
     volumes:
-      - ../../data:/data
+      - ../../data/uploads:/data/uploads
+      - ../../data/prepared:/data/prepared
+      - ../../data/runs:/data/runs:ro     # run.json and claim.json for the runs page; never holdout/ or answer_keys/
       - ../../specs:/specs:ro
       - ../../schemas:/schemas:ro
     ports:

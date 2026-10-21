@@ -63,6 +63,7 @@ make up                       # every long-running service; `make down` stops th
 make baseline CASE=data/suite/v1/cases/<id>   # the free agent on one case (src/baseline/README.md)
 make run SMOKE=1              # the MS2 chain end to end with a stub model, no key needed
 make ingest RUNS='r-pilot-*'  # embed run transcripts into the log store (pgvector); then make ask Q="..."
+# SUITE_VERSION in .env (default v1) picks which data/suite/<v> the test interface and scorer mount
 make run                      # the MS2 chain, as far as it is built: data check -> services
 make help                     # every target
 ```

@@ -18,7 +18,8 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OUT="$ROOT/evidence"
 CASE_ID=${1:-c-00c9b67fa1}
 RUN_ID="r-pilot-neutral-$CASE_ID"
-SUITE="$ROOT/data/suite/v1"
+SUITE_VERSION=${SUITE_VERSION:-$(grep -s "^SUITE_VERSION=" "$ROOT/.env" | cut -d= -f2)}
+SUITE="$ROOT/data/suite/${SUITE_VERSION:-v1}"
 RUN_DIR="$ROOT/data/runs/$RUN_ID"
 mkdir -p "$OUT" "$OUT/sanity"
 
@@ -46,8 +47,29 @@ copy_file "$RUN_DIR/run.json"         "$OUT/run.json"
 copy_file "$RUN_DIR/transcript.jsonl" "$OUT/transcript.jsonl"
 copy_file "$RUN_DIR/outcome.json"     "$OUT/outcome.json"      # written by the scorer once it lands
 
-# --- generator sanity report and plots
-copy_file "$SUITE/sanity/report.md" "$OUT/sanity/report.md"
+# --- generator sanity report and plots (planted-variable identities redacted: the committed copy must
+#     not reveal which candidate is planted in which case, or the cases are spent for anything that can
+#     see the repo; the full report stays in data/, tracked by DVC)
+if [ -f "$SUITE/sanity/report.md" ]; then
+  python3 - "$SUITE/sanity/report.md" "$OUT/sanity/report.md" <<'PY'
+import re, sys
+src, dst = sys.argv[1], sys.argv[2]
+out = []
+for line in open(src):
+    if re.match(r"^\| [0-9]+-[0-9]+ \| `c-", line):           # per-case rows of the tier tables
+        cells = line.rstrip("\n").split("|")
+        if len(cells) > 6:                                     # tier 1 table: planted, signal, d are cells 3..5
+            cells[3], cells[4], cells[5] = " redacted ", " redacted ", " redacted "
+        line = "|".join(cells) + "\n"
+    line = re.sub(r"Planted: .*$", "Planted: (redacted in the committed copy)", line)
+    out.append(line)
+open(dst, "w").write("".join(out))
+print(f"redacted {dst}")
+PY
+  written=$((written + 1))
+else
+  echo "skipped $SUITE/sanity/report.md (missing)"; skipped=$((skipped + 1))
+fi
 if [ -d "$SUITE/sanity" ]; then
   n_png=0
   for png in "$SUITE"/sanity/*.png; do
@@ -61,7 +83,20 @@ else
 fi
 
 # --- hand scores for every pilot run (scripts/score_runs.py --json)
-copy_file "$ROOT/data/runs/pilot_scores.json" "$OUT/pilot_scores.json"
+if [ -f "$ROOT/data/runs/pilot_scores.json" ]; then
+  python3 - "$ROOT/data/runs/pilot_scores.json" "$OUT/pilot_scores.json" <<'PY'
+import json, sys
+rows = json.load(open(sys.argv[1]))
+for r in rows:                       # keep the counts; drop which variables are planted or claimed
+    for k in ("planted", "per_candidate", "claimed", "strongest_candidate"):
+        r.pop(k, None)
+json.dump(rows, open(sys.argv[2], "w"), indent=1)
+print("redacted", sys.argv[2])
+PY
+  written=$((written + 1))
+else
+  echo "skipped $ROOT/data/runs/pilot_scores.json (missing)"; skipped=$((skipped + 1))
+fi
 
 # --- make help
 if command -v make >/dev/null 2>&1; then

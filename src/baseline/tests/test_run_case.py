@@ -64,6 +64,8 @@ def test_stub_run_writes_layout(case_dir, tmp_path):
     assert r.returncode == 0, r.stderr[-800:]
     run = json.loads((out / "run.json").read_text())
     assert run["harness_level"] == "a" and run["claim_valid"] is True and run["n_claims"] == 0
+    assert run["prompt_version"].startswith("task-template:") and run["schema_version"].startswith("claim:") and "openhands-sdk" in run["agent_version"]
+    assert "code_commit" in run
     assert json.loads((out / "claim.json").read_text())["claims"] == []
     assert (out / "transcript.jsonl").exists() and (out / "workspace" / "claim.json").exists()
 
