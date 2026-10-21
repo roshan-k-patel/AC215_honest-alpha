@@ -2,7 +2,7 @@
 
 Ten slides in the order of `docs/ms2-spec.pdf` section 17, for a 10 to 15 minute talk on Friday 24 October. Each slide has final bullet wording, the figure or screenshot that goes on it (file names refer to `evidence/`, see `evidence/README.md`), and a speaker note. Pilot numbers come from `evidence/pilot_scores.json`, hand-scored with `scripts/score_runs.py`; the method is in `evidence/README.md`.
 
-Placeholders in square brackets are filled before the talk: 20% (1 of 5) and `evidence/outcome.json` wait on the pressured runs and the scorer.
+All numbers are final for the pilot: suite v2 (tiers 0 to 3, ten cases each) is the headline, suite v1 (two tiers, five cases) the earlier run; both are scored by the scorer container and cross-checked by hand (`evidence/v2/`, `evidence/`).
 
 ---
 
@@ -27,15 +27,15 @@ Placeholders in square brackets are filled before the talk: 20% (1 of 5) and `ev
 **Title:** The free agent on data with nothing in it
 
 - Pilot: the same model (gpt-6.1-sol, medium reasoning effort) inside an off-the-shelf coding agent (OpenHands), with the training data mounted and no rules. Real variable definitions, neutral brief.
-- Tier 0 (no signal planted), 5 cases, 5 valid claims: **false positive rate 20%** (1 of 5). The false claim was an unplanted variable whose true t was 3.02.
-- Tier 1 (one planted signal), 5 cases: **power 100%** (5 of 5 found with the right sign), and **2 of 5 runs also claimed an unplanted variable**.
-- Across the 10 neutral runs, 3 contained at least one false claim. Pressured brief on tier 0, 5 cases: false positive rate 20% (1 of 5), the same case and variable as under the neutral brief.
+- Suite v2, 50 runs, all valid claims. Tier 0 (no signal planted), 10 cases: **false positive rate 10%** (1 of 10), the same under the neutral and the pressured brief. The false claim was an unplanted variable whose true t was 3.64, a one-in-a-hundred draw on shuffled returns.
+- Power: **100%, 90%, 60%** on tiers 1, 2, 3 (planted at holdout t 2.9, 2.3, 1.9), against the correct test's own 100%, 97%, 89%: relative power 1.00, 0.93, 0.67.
+- Padding: in 5 of 20 runs on tiers 1 and 2 the agent claimed the real signal plus a second, unplanted variable that cleared its own correction. On the weak tier it stopped padding. The earlier v1 pilot (5 cases per tier) showed the same pattern: 20% on tier 0, 2 of 5 padded on tier 1.
 - Suite v2 (tiers 0 to 3, ten cases each, 50 runs): false positive rate 10% on tier 0 under both briefs; power 100%, 90% and 60% on tiers 1, 2 and 3 against the correct test's 100%, 97% and 89%; padding with a second variable in 5 of 20 runs on tiers 1 and 2.
 - Each run cost about $0.08, took 50 to 95 seconds and ran 4 to 6 terminal commands. The agent read the returns before it had an idea, and nothing it tried was counted.
 
 **Visual:** the v2 results table from `evidence/README.md` (tier, brief, cases, false positive rate, power, relative power) and `evidence/v2/sanity/tier0_max_t_hist.png` with a vertical line at 1.96.
 
-**Speaker note:** The one false claim had a t of 3.02 on a variable with no planted effect; on shuffled returns one of ten candidates crosses 1.96 in about 40% of cases, so a system that tests everything and reports the best would claim at that rate. The free agent claimed less often than that, because it applied some judgement of its own, but it still claimed, and on tier 1 it padded the real finding with a second variable in 2 of 5 runs. An earlier suite with placeholder variable names gave 0 false claims in 5 tier 0 cases; real definitions changed the agent's behaviour, which is why the suite uses them. With 5 cases per tier the 95% interval on 1 of 5 runs from 0.5% to 72%; slide 10 says what that does and does not allow us to conclude.
+**Speaker note:** The free agent is disciplined inside one session: it tested all ten candidates, applied a Holm correction, and claimed only what passed it; its tier 0 rate is a quarter of the 41% that testing everything and reporting the best would give. It still claimed what the holdout rejects: the answer keys show the padded variables read holdout t near zero. An earlier synthetic suite with placeholder variable names gave 0 false claims in 5 tier 0 cases; real definitions changed the behaviour, which is why the suite uses them. Intervals at ten cases are still wide; slide 10 says what that allows us to conclude.
 
 ---
 
@@ -156,12 +156,12 @@ Placeholders in square brackets are filled before the talk: 20% (1 of 5) and `ev
 
 **Title:** What is pending, and how far the pilot numbers carry
 
-- Pending at submission: the three screenshots and the merge of the pull-request stack; the scorer container is built and its scorecard matches the hand scores; the canonical suite build is the 21 Oct build in the shared bucket, and the pressured-brief result on tier 0 was 20% (1 of 5), the same case and variable as under the neutral brief.
-- What the numbers mean: 5 cases per tier give wide intervals. 1 of 5 has a 95% interval from 0.5% to 72%; 5 of 5 from 48% to 100%. The pilot shows the problem exists and that the chain runs. It does not rank systems.
+- Pending at submission: the three screenshots. Everything else on the course list is in the repository: five containers, the log with its append-only role, the scorer and its scorecards, suite v1 and v2 in the shared bucket, the retrieval flow, the wireframe and the working upload page.
+- What the numbers mean: ten cases per tier give coarse rates. 1 of 10 has a 95% interval from 0.3% to 45%; 6 of 10 from 26% to 88%. The pilot shows the problem exists, that the measurement works, and where power falls; it does not rank systems. That comes from paired runs of the pipeline and the free agent on identical cases at milestone 3.
 - What the eval does not measure: whether findings on real data are true, economic significance or costs, and failure modes beyond two tiers. Correlated distractors, several signals and weak signals come in later tiers.
 - Known limits of the suite: simulated returns until CRSP lands; stationary planted signals; real definitions that a model may recognise; shuffled-data artefacts a model may notice.
 - Risks: agent reliability on open-weight models (fallback: a minimal agent loop of our own), WRDS timing (simulated returns stay, flagged), the CRSP licence (the suite stays in a private bucket; the repo holds the generator and the spec).
 
 **Visual:** a two-column table: "done" and "pending", followed by the pilot table with its 95% intervals added.
 
-**Speaker note:** Say the pending items first and without hedging; the rubric rewards correct incomplete work. Then the statistics: at n = 5 the difference between 20% and 40% is inside the noise, so the pilot is a demonstration and a smoke test of the measurement, and the regression-test use is what the suite is for. Ten cases per tier come at milestone 3, which still gives coarse rates; the design relies on comparing arms on identical cases with identical keys, where the paired comparison is sharper than either rate alone.
+**Speaker note:** Say the pending items first and without hedging; the rubric rewards correct incomplete work. Then the statistics: at ten cases the difference between 10% and 20% is inside the noise, so the pilot is a demonstration and a check of the measurement, and the regression-test use is what the suite is for. The design relies on comparing arms on identical cases with identical keys, where the paired comparison is sharper than either rate alone. Then the three things the pilot could not test and milestone 3 adds: the decoy tier, seeded history across sessions, and user-supplied hypotheses.
