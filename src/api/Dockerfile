@@ -9,7 +9,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.12.21 /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never \
-    UV_PROJECT_ENVIRONMENT=/src/api/.venv
+    UV_PROJECT_ENVIRONMENT=/app/.venv
 WORKDIR /src
 # the generator package (path dependency) and the lockfiles first: cached layers
 COPY generator/pyproject.toml generator/uv.lock generator/.python-version ./generator/
@@ -23,7 +23,7 @@ RUN uv sync --frozen --no-dev --no-editable
 # --- runtime stage -------------------------------------------------------------------------
 FROM python:3.11-slim
 RUN useradd --create-home --uid 1000 api
-COPY --from=builder /src/api/.venv /app/.venv
+COPY --from=builder /app/.venv /app/.venv
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     HOME=/tmp \
