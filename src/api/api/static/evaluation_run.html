@@ -23,7 +23,7 @@
 
 <h3>Test cases</h3>
 <table id="cases" hidden>
-  <thead><tr><th>run</th><th>test case</th><th>tier</th><th>claim file</th><th>verdict</th><th>seconds</th><th>cost (USD)</th></tr></thead>
+  <thead><tr><th>run</th><th>test case</th><th>tier</th><th title="The variable with a planted effect in this case, from the sealed answer key">planted</th><th title="What the agent claimed: variable, direction, its reported t; a tick marks the planted variable with the right sign, a cross any other claim">claimed</th><th>verdict</th><th>seconds</th><th>cost (USD)</th></tr></thead>
   <tbody></tbody>
 </table>
 
@@ -83,7 +83,22 @@
       tr.appendChild(td);
       tr.appendChild(cell(c.case_id));
       tr.appendChild(cell(c.tier === null ? "" : c.tier));
-      tr.appendChild(cell(c.claim_valid === true ? (c.n_claims === 0 ? "valid, claims nothing" : "valid, " + c.n_claims + " claim" + (c.n_claims === 1 ? "" : "s")) : (c.claim_valid === false ? "invalid file" : "")));
+      tr.appendChild(cell(c.scored ? (c.planted_vars.length ? c.planted_vars.join(", ") : "none") : ""));
+      var ctd = document.createElement("td");
+      if (c.claim_valid === false) { ctd.textContent = "invalid file"; ctd.className = "bad"; }
+      else if (!c.claimed_vars || !c.claimed_vars.length) { ctd.textContent = "none"; ctd.className = "muted"; }
+      else {
+        c.claimed_vars.forEach(function (v, i) {
+          var ok = v.planted && v.direction_ok;
+          var sp = document.createElement("span");
+          sp.className = ok ? "ok" : "bad";
+          sp.textContent = v.variable + (v.direction ? " " + v.direction.slice(0, 3) : "") + (v.reported_t === null || v.reported_t === undefined ? "" : " " + Number(v.reported_t).toFixed(1)) + (ok ? " \u2713" : (v.planted ? " wrong sign" : " \u2717"));
+          sp.title = ok ? "the planted variable, right direction" : (v.planted ? "the planted variable, wrong direction: a miss" : "no planted effect on this variable: a false claim");
+          ctd.appendChild(sp);
+          if (i < c.claimed_vars.length - 1) ctd.appendChild(document.createTextNode(" · "));
+        });
+      }
+      tr.appendChild(ctd);
       tr.appendChild(cell(c.verdict, c.verdict.indexOf("invalid") >= 0 ? "bad" : (c.scored ? "" : "muted")));
       tr.appendChild(cell(c.wall_seconds));
       tr.appendChild(cell(c.cost_usd === null || c.cost_usd === undefined ? "" : c.cost_usd.toFixed(2)));

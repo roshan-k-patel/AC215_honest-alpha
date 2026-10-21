@@ -82,6 +82,9 @@ def evaluation(runs_dir: Path, versions: dict[str, str] | None = None) -> list[d
         g["key"]["harness"] = HARNESS_NAMES.get(run.get("harness_level"), run.get("harness_level"))
         g["key"]["suite_version"] = versions.get(run.get("suite_build_id") or "")
         out = _read(p / "outcome.json")
+        claim = _read(p / "claim.json") or {}
+        directions = {c.get("variable"): c.get("direction") for c in claim.get("claims") or [] if isinstance(c, dict)}
+        per = out.get("per_candidate", []) if out else []
         usage = run.get("usage") or {}
         g["cases"].append({
             "run_id": run.get("run_id") or p.name, "case_id": run.get("case_id"),
@@ -91,6 +94,9 @@ def evaluation(runs_dir: Path, versions: dict[str, str] | None = None) -> list[d
             "detections": out.get("detections") if out else None,
             "planted": sum(e.get("planted", False) for e in out.get("per_candidate", [])) if out else None,
             "verdict": _verdict(out),
+            "planted_vars": [e["variable"] for e in per if e.get("planted")],
+            "claimed_vars": [{"variable": e["variable"], "reported_t": e.get("reported_t"), "direction": directions.get(e["variable"]),
+                              "planted": bool(e.get("planted")), "direction_ok": e.get("direction_ok")} for e in per if e.get("claimed")],
             "wall_seconds": run.get("wall_seconds"), "cost_usd": usage.get("cost_usd"), "status": run.get("status"),
             "started": run.get("started"),
         })
