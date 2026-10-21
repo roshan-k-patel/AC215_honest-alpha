@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spec.schema.json",
+  "title": "Test request (spec.json)",
+  "description": "v1 (Roshan, 21 Oct): one call to the test interface, POST /tests. The `test` object is the same object as in claim.schema.json, so a claim can be re-run without translation. The call counts one look per entry in `variables`; controls count nothing; an identical spec_hash in the same family counts zero and is served from the stored result. Rules: docs/test-interface-proposal.md.",
+  "type": "object",
+  "required": ["run_id", "case_id", "variables", "direction", "test"],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^r-[0-9a-f]+$",
+      "description": "The run making the call (runs table). Excluded from spec_hash."
+    },
+    "case_id": {
+      "type": "string",
+      "description": "Opaque case id from case.json (eval: c-<hex>; user upload: u-<hex>)."
+    },
+    "variables": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^V[0-9]+$"},
+      "description": "Candidate variables to test under this specification. Each entry is one look."
+    },
+    "direction": {
+      "enum": ["positive", "negative"],
+      "description": "Pre-specified sign of the effect on ret_next; signed_t is reported in this direction."
+    },
+    "test": {
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"enum": ["decile_long_short"]},
+        "n_groups": {"type": "integer", "minimum": 2, "maximum": 20, "default": 10},
+        "weighting": {"enum": ["equal", "value"], "default": "equal", "description": "`value` needs a size column (CRSP); rejected until then."},
+        "start": {"type": "integer", "description": "First month, YYYYMM (default: first training month). Must lie within the training months."},
+        "end": {"type": "integer", "description": "Last month, YYYYMM (default: last training month). Must lie within the training months."},
+        "controls": {
+          "type": "array",
+          "items": {"type": "string"},
+          "default": [],
+          "description": "MS2: the case's fixed control set or empty; anything else is rejected. MS3: a free choice, and each distinct set on the same candidate is a new look."
+        }
+      }
+    }
+  }
+}

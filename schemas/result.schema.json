@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "result.schema.json",
+  "title": "Test result (result.json)",
+  "description": "v1 (Roshan, 21 Oct): the response to one POST /tests call and the `result` column of the tests table. Carries the family's running look count and the current two-sided Bonferroni hurdle so the caller always sees the price of the next look. Rules: docs/test-interface-proposal.md.",
+  "type": "object",
+  "required": ["test_index", "spec_hash", "family_id", "dataset_fingerprint", "results", "looks_this_call", "looks_so_far", "hurdle", "repeat_of"],
+  "additionalProperties": false,
+  "properties": {
+    "test_index": {"type": "integer", "minimum": 1, "description": "This run's call number, rejected calls included."},
+    "spec_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "sha256 of the canonical JSON of the validated spec, excluding run_id."},
+    "family_id": {
+      "type": "string",
+      "description": "The counting family. Research mode: '<return_panel_id>|<team_id>'. Evaluation mode: '<run_id>|<case_id>'."
+    },
+    "dataset_fingerprint": {"type": "string", "pattern": "^fp1:[0-9a-f]{64}$"},
+    "results": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["variable", "t_stat", "signed_t", "mean_ls_return", "n_months", "passes_hurdle"],
+        "additionalProperties": false,
+        "properties": {
+          "variable": {"type": "string", "pattern": "^V[0-9]+$"},
+          "t_stat": {"type": "number", "description": "t of the mean long-short return (top minus bottom group) over the months tested."},
+          "signed_t": {"type": "number", "description": "t_stat in the pre-specified direction."},
+          "mean_ls_return": {"type": "number"},
+          "n_months": {"type": "integer", "minimum": 1},
+          "passes_hurdle": {"type": "boolean", "description": "signed_t > hurdle."}
+        }
+      }
+    },
+    "looks_this_call": {"type": "integer", "minimum": 0, "description": "Number of variables counted by this call; 0 for a repeat or a rejected call."},
+    "looks_so_far": {"type": "integer", "minimum": 0, "description": "The family's running count after this call."},
+    "hurdle": {"type": "number", "description": "Two-sided Bonferroni critical t at k = looks_so_far: z at 1 - 0.05/(2k). 1.96 at k = 1, 2.81 at k = 10, 3.02 at k = 20."},
+    "repeat_of": {
+      "type": ["string", "null"],
+      "description": "The id of the earlier tests row with the same spec_hash in this family when this call was served from the stored result; null otherwise."
+    }
+  }
+}
