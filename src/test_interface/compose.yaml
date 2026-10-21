@@ -1,0 +1,32 @@
+# Test interface service, included from the root compose.yaml. Paths are relative to this file.
+# Reads cases read-only (never holdout/ or answer_keys/), writes the tests table through the
+# application role, listens on localhost:8001 on the host.
+services:
+  test_interface:
+    build:
+      context: ..                      # src/: the generator package is a path dependency
+      dockerfile: test_interface/Dockerfile
+    image: honest-alpha-test-interface:latest
+    environment:
+      DATABASE_URL: postgresql://${APP_DB_USER:-app}:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in ../secrets/honest-alpha.env}@postgres:5432/${POSTGRES_DB:-honest_alpha}
+      CASE_ROOTS: /cases:/prepared
+      SCHEMAS_DIR: /schemas
+      TEAM_ID: ${TEAM_ID:-team-honest-alpha}
+      GIT_COMMIT: ${GIT_COMMIT:-}
+    volumes:
+      - ../../data/suite/v1/cases:/cases:ro
+      - ../../data/prepared:/prepared:ro
+      - ../../schemas:/schemas:ro
+    ports:
+      - "127.0.0.1:${TI_PORT:-8001}:8001"
+    networks:
+      - backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    restart: unless-stopped

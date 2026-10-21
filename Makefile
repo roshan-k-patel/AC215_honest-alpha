@@ -16,7 +16,7 @@ export GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
 .PHONY: help env-check config db db-wait db-check db-psql db-reset up down logs \
-        image suite sanity verify prepare-demo baseline-image baseline test check run pull push clean
+        image suite sanity verify prepare-demo baseline-image baseline ti-image ti-smoke ti-test-db test check run pull push clean
 
 help:             ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -98,10 +98,24 @@ baseline: env-check ## free agent on one case: make baseline CASE=data/suite/v1/
 	CASE=$(abspath $(CASE)) BRIEFS=$(if $(wildcard $(BRIEFS)),$(BRIEFS),$(abspath src/baseline/examples)) $(COMPOSE) --profile jobs run --rm baseline --case-dir /case --out-dir /runs/$(RUN_ID) --run-id $(RUN_ID) --framing $(FRAMING) $(if $(filter-out neutral,$(FRAMING)),--brief /briefs/$(FRAMING).md,) $(if $(SMOKE),--stub,)
 	@echo "run written to data/runs/$(RUN_ID)"
 
+# ---- test interface: src/test_interface (the only path to a statistic on returns)
+TI_URL ?= http://127.0.0.1:$${TI_PORT:-8001}
+ti-image:         ## build the test interface image
+	$(COMPOSE) build test_interface
+ti-smoke: db      ## POST the correct test on one eval case and print the counted result
+	@$(COMPOSE) up -d test_interface >/dev/null && for i in $$(seq 1 30); do curl -sf $(TI_URL)/health >/dev/null && break; sleep 1; done
+	@C=$$(curl -s $(TI_URL)/cases | python3 -c 'import sys,json; cs=json.load(sys.stdin); print(cs[0]["case_id"] if cs else "")'); \
+	  test -n "$$C" || { echo "no cases mounted (build or pull suite v1 first)"; exit 1; }; \
+	  echo "case $$C"; curl -s -X POST $(TI_URL)/tests -H 'content-type: application/json' \
+	  -d "{\"run_id\": \"r-5a0ce\", \"case_id\": \"$$C\", \"variables\": [\"V1\", \"V2\"], \"direction\": \"positive\", \"test\": {\"kind\": \"decile_long_short\"}}" | python3 -m json.tool
+ti-test-db: db    ## the Postgres-backed interface test against the running stack
+	@cd src/test_interface && TEST_DATABASE_URL="postgresql://$$(grep '^APP_DB_USER=' ../../.env | cut -d= -f2 | sed 's/^$$/app/'):$$(grep '^APP_DB_PASSWORD=' $(SECRETS) | cut -d= -f2)@127.0.0.1:$$(grep '^POSTGRES_PORT=' ../../.env | cut -d= -f2 | sed 's/^$$/5432/')/$$(grep '^POSTGRES_DB=' ../../.env | cut -d= -f2 | sed 's/^$$/honest_alpha/')" uv run --frozen pytest -q tests/test_postgres.py
+
 # ---- tests and the one-command run
 test:             ## unit tests for every service (host, uv)
 	$(MAKE) -C src/generator test
 	cd src/baseline && uv run --frozen pytest -q
+	cd src/test_interface && uv run --frozen pytest -q
 
 check: config test db-check ## what CI runs: compose resolves, tests pass, grants hold
 
