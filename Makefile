@@ -153,7 +153,7 @@ run: env-check    ## the MS2 chain: data -> services -> (baseline, scorer as the
 	@if [ -n "$(SMOKE)" ]; then D=$$(ls -d data/prepared/*/cases/u-* 2>/dev/null | head -1); \
 	  [ -n "$$D" ] || { $(MAKE) --no-print-directory prepare-demo >/dev/null; D=$$(ls -d data/prepared/*/cases/u-* | head -1); }; \
 	  $(MAKE) --no-print-directory baseline CASE=$$D RUN_ID=r-smoke SMOKE=1; fi
-	@echo "runs page: http://127.0.0.1:$${API_PORT:-8000}/   test interface: http://127.0.0.1:$${TI_PORT:-8001}/health"
+	@a=$$(grep -s '^API_PORT=' .env | cut -d= -f2); t=$$(grep -s '^TI_PORT=' .env | cut -d= -f2); echo "runs page: http://127.0.0.1:$${a:-8000}/   test interface: http://127.0.0.1:$${t:-8001}/health"
 	@echo "score runs with: make score RUNS='data/runs/r-*' && make scorecard"
 
 clean:            ## remove python caches

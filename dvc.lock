@@ -11,9 +11,9 @@ stages:
       nfiles: 3
     - path: src/generator/generator/base
       hash: md5
-      md5: ef8e5a6dc45888a1d046730e2785a6cc.dir
-      size: 47955
-      nfiles: 10
+      md5: c246e9f3d7b453fbd713b1b3b65bbf1a.dir
+      size: 16577
+      nfiles: 5
     - path: src/generator/generator/names.py
       hash: md5
       md5: dd43103aae9bb77cb44ce066ce52927e
@@ -74,9 +74,9 @@ stages:
       size: 2871
     - path: src/generator/generator
       hash: md5
-      md5: bc393033cb02bb67885b63a2a9ad2e3d.dir
-      size: 357807
-      nfiles: 53
+      md5: 57c12e14ab23f5655243db6848e3dde5.dir
+      size: 122505
+      nfiles: 27
     - path: src/generator/uv.lock
       hash: md5
       md5: bf853763231d8e88dce1f101b8e90b43
