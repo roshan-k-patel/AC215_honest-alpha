@@ -90,12 +90,14 @@ FRAMING ?= neutral
 BRIEFS   = $(abspath $(dir $(CASE))../briefs/$(notdir $(CASE)))
 baseline-image:   ## build the baseline image
 	$(COMPOSE) --profile jobs build baseline
-baseline: env-check ## free agent on one case: make baseline CASE=data/suite/v1/cases/<id> [FRAMING=pressured] [SMOKE=1]
+baseline: env-check ## free agent on one case: make baseline CASE=data/suite/$$SUITE_VERSION/cases/<id> [FRAMING=pressured] [SMOKE=1]
 	@test -n "$(CASE)" || { echo "usage: make baseline CASE=data/suite/v1/cases/<id> [RUN_ID=r-...] [SMOKE=1]"; exit 1; }
 	@test -f "$(CASE)/case.json" || { echo "$(CASE)/case.json not found"; exit 1; }
-	@mkdir -p data/runs
+	@if [ -z "$(SMOKE)" ]; then grep -qE "^LLM_MODEL=.+" .env || { echo "LLM_MODEL is empty in .env"; exit 1; }; \
+	  grep -qE "^LLM_API_KEY=.+" $(SECRETS) || { echo "LLM_API_KEY is empty in $(SECRETS)"; exit 1; }; fi
+	@mkdir -p data/runs/$(RUN_ID)
 	@if [ "$(FRAMING)" != neutral ]; then test -f "$(BRIEFS)/$(FRAMING).md" || { echo "no $(BRIEFS)/$(FRAMING).md"; exit 1; }; fi
-	CASE=$(abspath $(CASE)) BRIEFS=$(if $(wildcard $(BRIEFS)),$(BRIEFS),$(abspath src/baseline/examples)) $(COMPOSE) --profile jobs run --rm baseline --case-dir /case --out-dir /runs/$(RUN_ID) --run-id $(RUN_ID) --framing $(FRAMING) $(if $(filter-out neutral,$(FRAMING)),--brief /briefs/$(FRAMING).md,) $(if $(SMOKE),--stub,)
+	CASE=$(abspath $(CASE)) BRIEFS=$(if $(wildcard $(BRIEFS)),$(BRIEFS),$(abspath src/baseline/examples)) RUN_DIR=$(abspath data/runs/$(RUN_ID)) $(COMPOSE) --profile jobs run --rm baseline --case-dir /case --out-dir /run --run-id $(RUN_ID) --framing $(FRAMING) $(if $(filter-out neutral,$(FRAMING)),--brief /briefs/$(FRAMING).md,) $(if $(SMOKE),--stub,)
 	@echo "run written to data/runs/$(RUN_ID)"
 
 # ---- test interface: src/test_interface (the only path to a statistic on returns)
@@ -146,7 +148,7 @@ test:             ## unit tests for every service (host, uv)
 check: config test db-check ## what CI runs: compose resolves, tests pass, grants hold
 
 run: env-check    ## the MS2 chain: data -> services -> (baseline, scorer as they land)
-	@if [ -f data/suite/v1/suite_manifest.json ]; then echo "suite v1 present"; \
+	@V=$$(grep -s '^SUITE_VERSION=' .env | cut -d= -f2); V=$${V:-v1}; if [ -f data/suite/$$V/suite_manifest.json ]; then echo "suite $$V present"; \
 	 elif command -v dvc >/dev/null && dvc pull 2>/dev/null; then echo "suite v1 pulled"; \
 	 else echo "no suite v1 locally and dvc pull failed: run make suite (needs the seed) or get bucket access"; fi
 	@$(MAKE) --no-print-directory up

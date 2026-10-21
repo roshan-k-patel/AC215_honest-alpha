@@ -17,8 +17,8 @@ services:
       SCHEMAS_DIR: /schemas
       GIT_COMMIT: ${GIT_COMMIT:-}
     volumes:
-      - ../../data/suite/v1/cases:/suite/cases:ro
-      - ../../data/suite/v1/answer_keys:/suite/answer_keys:ro
+      - ../../data/suite/${SUITE_VERSION:-v1}/cases:/suite/cases:ro
+      - ../../data/suite/${SUITE_VERSION:-v1}/answer_keys:/suite/answer_keys:ro
       - ../../data/runs:/runs
       - ../../schemas:/schemas:ro
     networks:

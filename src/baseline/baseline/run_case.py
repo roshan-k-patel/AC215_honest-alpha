@@ -29,6 +29,22 @@ from openhands.tools.file_editor import FileEditorTool
 from openhands.tools.terminal import TerminalTool
 
 CASE_FILES = ("brief.md", "case.json", "train.parquet")
+
+
+def key_fields(case: dict) -> dict:
+    """Comparability-key fields every run must carry (schemas/comparability_key.schema.json):
+    the code commit, a hash of the prompt set (here the task template) and a hash of the
+    inter-stage schema (here the claim schema the case carries), plus the agent version."""
+    try:
+        from importlib.metadata import version
+        agent = f"openhands-sdk {version('openhands-sdk')}"
+    except Exception:  # noqa: BLE001
+        agent = "openhands-sdk unknown"
+    tmpl = TEMPLATE.read_text() if TEMPLATE.exists() else ""
+    return {"code_commit": os.environ.get("GIT_COMMIT") or None,
+            "prompt_version": "task-template:" + hashlib.sha256(tmpl.encode()).hexdigest()[:12],
+            "schema_version": "claim:" + hashlib.sha256(json.dumps(case.get("claim_schema", {}), sort_keys=True).encode()).hexdigest()[:12],
+            "agent_version": agent}
 # task_template.txt sits next to the package in the repo; the image copies it to /app and sets the env var
 TEMPLATE = Path(os.environ.get("BASELINE_TASK_TEMPLATE") or Path(__file__).resolve().parent.parent / "task_template.txt")
 
@@ -79,7 +95,7 @@ def run_stub(args) -> int:
                "model_id": "stub", "status": "done", "wall_seconds": 0.0, "counts": {"events": 0, "commands": 0, "file_edits": 0},
                "usage": {}, "claim_valid": valid, "claim_error": err, "n_claims": 0,
                "dataset_fingerprint": case.get("dataset_fingerprint"), "suite_build_id": case.get("suite_build_id"),
-               "started": dt.datetime.now(dt.timezone.utc).isoformat()}
+               "started": dt.datetime.now(dt.timezone.utc).isoformat(), **key_fields(case)}
     (out / "run.json").write_text(json.dumps(summary, indent=1))
     print(json.dumps({"run_id": summary["run_id"], "status": "done", "stub": True, "claim_valid": valid}))
     return 0
@@ -203,6 +219,7 @@ def main() -> int:
         "n_claims": len(claim["claims"]) if claim_valid else None,
         "dataset_fingerprint": case.get("dataset_fingerprint"), "suite_build_id": case.get("suite_build_id"),
         "started": dt.datetime.fromtimestamp(started, dt.timezone.utc).isoformat(),
+        **key_fields(case),
     }
     (out / "run.json").write_text(json.dumps(summary, indent=1, default=str))
     print(json.dumps({k: summary[k] for k in ("run_id", "status", "wall_seconds", "counts", "claim_valid", "n_claims", "usage")}, default=str))

@@ -14,7 +14,7 @@ services:
       TEAM_ID: ${TEAM_ID:-team-honest-alpha}
       GIT_COMMIT: ${GIT_COMMIT:-}
     volumes:
-      - ../../data/suite/v1/cases:/cases:ro
+      - ../../data/suite/${SUITE_VERSION:-v1}/cases:/cases:ro
       - ../../data/prepared:/prepared:ro
       - ../../schemas:/schemas:ro
     ports:

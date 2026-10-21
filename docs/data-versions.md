@@ -17,15 +17,18 @@ Current base panel: **simulated returns** (`returns_source: simulated`), because
 
 ## Which container sees which version
 
-The three-way split of a suite is enforced by mounts: each directory is mounted only into the containers allowed to see it.
+The three-way split of a suite is enforced by mounts: each directory is mounted only into the containers allowed to see it. `<v>` is `SUITE_VERSION` in `.env` (default `v1`), so a second suite build can sit beside the first.
 
 | Container (owner) | Mounts | Must never see |
 |---|---|---|
 | generator (Brandon) | `data/` read-write; `specs/`, `schemas/` and `../secrets` (at `/secrets`) read-only | — |
-| agent / baseline (Saul) | `data/suite/v1/cases/<id>/` read-only; the orchestrator mounts the chosen framing from `briefs/<id>/` as `brief.md` | `holdout/`, `answer_keys/`, `briefs/` (other framings), `suite_manifest.json`, `secrets/` |
+| agent / baseline | `data/suite/<v>/cases/<id>/` read-only; the chosen framing from `briefs/<id>/` read-only; its own `data/runs/<run_id>/` read-write and nothing else under `runs/` (sibling run folders hold `outcome.json` with the planted flags) | `holdout/`, `answer_keys/`, `briefs/` (other framings), `suite_manifest.json`, other runs, `secrets/` |
 | holdout evaluator (Brandon) | `data/suite/v1/holdout/` | `answer_keys/` |
 | scorer (Brandon) | `data/suite/v1/answer_keys/`, `suite_manifest.json` | — (runs after the agent finishes) |
-| orchestrator (Roshan) | `data/suite/v1/briefs/`, `suite_manifest.json` (case list, opaque IDs) | `answer_keys/` |
+| orchestrator (Roshan) | `data/suite/<v>/briefs/`, `suite_manifest.json` (case list, opaque IDs) | `answer_keys/` |
+| test interface (Roshan, statistics Brandon) | `data/suite/<v>/cases/` and `data/prepared/` read-only, `schemas/` read-only | `holdout/`, `answer_keys/` |
+| api (Roshan) | `data/uploads/`, `data/prepared/` read-write; `data/runs/` read-only; `specs/`, `schemas/` read-only | `data/suite/` entirely, `secrets/` |
+| scorer (Brandon) | `data/suite/<v>/cases/`, `data/suite/<v>/answer_keys/` read-only; `data/runs/` read-write for `outcome.json` | — (runs after the agent finishes) |
 
 A container records the `suite_build_id` it ran against (it is in every eval `case.json`) and the `dataset_fingerprint` (every eval and user `case.json`), so every logged run can be traced to one exact data version. Prepared user datasets get the same mounts as eval cases, minus the scorer. Eval runs are comparable only when their comparability key matches (`schemas/comparability_key.schema.json`).
 
