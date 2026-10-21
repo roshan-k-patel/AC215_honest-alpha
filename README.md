@@ -100,7 +100,7 @@ make baseline CASE=data/suite/v1/cases/<id>   # the free agent on one case (src/
 make run SMOKE=1              # the MS2 chain end to end with a stub model, no key needed
 make ingest RUNS='r-pilot-*'  # embed run transcripts into the log store (pgvector); then make ask Q="..."
 # SUITE_VERSION in .env (v2 in .env.example) picks which data/suite/<v> the test interface and scorer mount
-make run                      # the MS2 chain: data check -> services up -> where to look
+make run                      # the MS2 chain end to end: suite -> services up -> free agent on one case -> scorer [CASE=...]
 make help                     # every target
 ```
 
