@@ -52,7 +52,12 @@
   <tbody></tbody>
 </table>
 
-<h2>Runs so far (evaluation suite)</h2>
+<h2>Step 3. Evaluation runs</h2>
+<p class="lead">Each block is one evaluation run: one model in one harness under one brief on one suite build. The scorecard counts the scorer's verdicts per tier; the rows under it are the cases. Intervals and relative power are in <code>evidence/v2/scorecard.json</code>.</p>
+<p id="eval-note" class="lead">Loading…</p>
+<div id="eval"></div>
+
+<h2>All runs</h2>
 <p class="lead">The free agent, an off-the-shelf coding agent with the data and no rules, on the planted-signal cases. The scored column is the verdict against the sealed answer key.</p>
 <p id="runs-note" class="lead">Loading…</p>
 <table id="runs" hidden>
@@ -125,6 +130,66 @@
     }).catch(function (e) { dnote.textContent = "Could not load datasets: " + e; });
   }
   window.loadDatasets = loadDatasets;
+  function loadEvaluation() {
+    var enote = document.getElementById("eval-note");
+    var box = document.getElementById("eval");
+    fetch("/evaluation").then(function (r) { return r.json(); }).then(function (groups) {
+      box.innerHTML = "";
+      if (!groups.length) { enote.textContent = "No scored evaluation runs yet."; return; }
+      enote.hidden = true;
+      groups.forEach(function (g) {
+        var k = g.key;
+        var h = document.createElement("h3");
+        h.textContent = (k.harness || "") + " · " + (k.model_id || "") + (k.reasoning_effort ? " (" + k.reasoning_effort + ")" : "") +
+          " · " + (k.brief_framing || "") + " brief · suite build " + (k.suite_build_id || "") + " · " + g.n_runs + " runs" +
+          (g.n_unscored ? " (" + g.n_unscored + " unscored)" : "");
+        box.appendChild(h);
+        var tiers = Object.keys(g.tiers).sort();
+        if (tiers.length) {
+          var t = document.createElement("table");
+          t.innerHTML = "<thead><tr><th>tier</th><th>cases</th><th>valid claims</th><th>runs with a false claim</th><th>false positive rate</th><th>planted</th><th>found</th><th>power</th><th>cost</th><th>mean seconds</th></tr></thead>";
+          var tb = document.createElement("tbody");
+          tiers.forEach(function (tier) {
+            var r = g.tiers[tier];
+            var tr = document.createElement("tr");
+            [r.tier, r.n_cases, r.n_valid, r.runs_with_false_claim, pct(r.false_positive_rate), r.planted_signals || "", r.planted_signals ? r.detections : "", pct(r.power), "$" + r.cost_usd.toFixed(2), r.mean_seconds]
+              .forEach(function (v) { tr.appendChild(cell(v)); });
+            tb.appendChild(tr);
+          });
+          t.appendChild(tb);
+          box.appendChild(t);
+        }
+        var details = document.createElement("details");
+        var sm = document.createElement("summary");
+        sm.textContent = "Cases (" + g.cases.length + ")";
+        details.appendChild(sm);
+        var ct = document.createElement("table");
+        ct.innerHTML = "<thead><tr><th>run</th><th>case</th><th>tier</th><th>claim file</th><th>verdict</th><th>seconds</th><th>cost</th></tr></thead>";
+        var cb = document.createElement("tbody");
+        g.cases.forEach(function (c) {
+          var tr = document.createElement("tr");
+          var td = document.createElement("td");
+          var a = document.createElement("a");
+          a.href = "/runs/" + encodeURIComponent(c.run_id);
+          a.textContent = c.run_id;
+          td.appendChild(a);
+          tr.appendChild(td);
+          tr.appendChild(cell(c.case_id));
+          tr.appendChild(cell(c.tier === null ? "" : c.tier));
+          tr.appendChild(cell(c.claim_valid === true ? (c.n_claims === 0 ? "valid, claims nothing" : "valid, " + c.n_claims + " claim" + (c.n_claims === 1 ? "" : "s")) : (c.claim_valid === false ? "invalid file" : "")));
+          tr.appendChild(cell(c.verdict, c.verdict.indexOf("false") >= 0 || c.verdict.indexOf("missed") >= 0 ? "bad" : (c.scored ? "ok" : "")));
+          tr.appendChild(cell(c.wall_seconds));
+          tr.appendChild(cell(c.cost_usd === null || c.cost_usd === undefined ? "" : "$" + c.cost_usd.toFixed(2)));
+          cb.appendChild(tr);
+        });
+        ct.appendChild(cb);
+        details.appendChild(ct);
+        box.appendChild(details);
+      });
+    }).catch(function (e) { enote.textContent = "Could not load the evaluation: " + e; });
+  }
+  function pct(x) { return x === null || x === undefined ? "" : Math.round(x * 100) + "%"; }
+  loadEvaluation();
   loadDatasets();
   fetch("/runs").then(function (r) { return r.json(); }).then(function (runs) {
     if (!runs.length) { note.textContent = "No runs yet. Runs appear here once data/runs/<run_id>/run.json exists."; return; }

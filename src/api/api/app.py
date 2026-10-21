@@ -16,6 +16,7 @@ from . import API_VERSION
 from .config import Settings
 from .db import make_registry
 from .retrieval import ask, ingest_run, make_chunk_store, make_embedder
+from .evaluation import evaluation
 from .runs import get_run, list_runs
 from .uploads import Upload, UploadError, UploadService
 
@@ -69,6 +70,11 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
     @app.get("/cases")
     def cases():
         return db.list_cases()
+
+    @app.get("/evaluation")
+    def evaluation_view():
+        """Runs grouped into evaluation runs by comparability key, a scorecard per tier, verdicts per case."""
+        return evaluation(s.runs_dir)
 
     @app.get("/runs")
     def runs():
