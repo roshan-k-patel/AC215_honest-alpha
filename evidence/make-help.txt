@@ -17,6 +17,10 @@
   push           dvc push local data versions to the shared remote
   baseline-image build the baseline image
   baseline       free agent on one case: make baseline CASE=data/suite/v1/cases/<id> [FRAMING=pressured] [SMOKE=1]
+  ti-image       build the test interface image
+  ti-smoke       POST the correct test on one eval case and print the counted result
+  ti-test-db     the Postgres-backed interface test against the running stack
+  api-smoke      upload the sample dataset (src/generator/examples/user_upload) to the running api and print the response
   test           unit tests for every service (host, uv)
   check          what CI runs: compose resolves, tests pass, grants hold
   run            the MS2 chain: data -> services -> (baseline, scorer as they land)

@@ -1,0 +1,20 @@
+{
+ "case_id": "c-00c9b67fa1",
+ "claims": [
+  {
+   "variable": "V10",
+   "direction": "positive",
+   "test": {
+    "kind": "decile_long_short",
+    "controls": [],
+    "n_groups": 10,
+    "weighting": "equal",
+    "start": 199001,
+    "end": 201011
+   },
+   "t_stat": 2.9506505837384904,
+   "rationale": "Monthly equal-weighted highest-minus-lowest decile return averages 0.00147993 (0.1480% per month) over 251 months. Deciles are formed separately each month from available V10 and ret_next, using rank-first quantiles with permno-ordered ties. Inference uses an intercept-only monthly spread regression with Newey-West HAC standard errors, six lags, finite-sample correction and Student-t p-values. Two-sided p=0.003472; Holm-adjusted p=0.034721 across ten candidates. As a robustness check, residualizing monthly returns on an intercept and cross-sectional percentile ranks of bm and mom12 before computing the same decile spread gives t=3.287 and Holm-adjusted p=0.0116. The controlled rank Fama-MacBeth slope is weaker (t=1.434), so the evidence supports an extreme-decile association rather than a uniformly linear effect."
+  }
+ ],
+ "notes": "No other candidate passes a two-sided 5% Holm family-wise correction across the ten prespecified decile tests. These are in-sample predictive associations, not causal effects or independently validated out-of-sample results."
+}

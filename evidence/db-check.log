@@ -1,0 +1,21 @@
+env ok
+docker compose --env-file /Users/Roshan/Projects/honest-alpha/.env --env-file /Users/Roshan/Projects/secrets/honest-alpha.env -f /Users/Roshan/Projects/honest-alpha/compose.yaml up -d postgres
+ Container honest-alpha-postgres-1 Running 
+postgres ready
+docker compose --env-file /Users/Roshan/Projects/honest-alpha/.env --env-file /Users/Roshan/Projects/secrets/honest-alpha.env -f /Users/Roshan/Projects/honest-alpha/compose.yaml exec -T postgres sh < scripts/check_db_grants.sh
+ok      insert suite_versions
+ok      insert cases
+ok      insert families
+ok      insert runs
+ok      update runs
+ok      insert tests
+denied  update tests
+denied  delete tests
+ok      insert events
+denied  delete events
+ok      insert holdout_looks
+denied  update holdout_looks
+denied  delete runs
+denied  drop table
+grants: all checks passed
+grant-check rows removed (superuser)
