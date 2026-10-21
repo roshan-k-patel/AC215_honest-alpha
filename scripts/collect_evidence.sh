@@ -105,7 +105,7 @@ copy_file "$SCORECARD" "$OUT/scorecard.json"
 # --- make help
 if command -v make >/dev/null 2>&1; then
   if make -C "$ROOT" --no-print-directory help > "$OUT/make-help.txt" 2>&1; then
-    echo "wrote   evidence/make-help.txt" && copied=$((copied + 1))
+    echo "wrote   $OUT/make-help.txt" && copied=$((copied + 1))
   else
     echo "skipped make-help.txt (make help failed)"; rm -f "$OUT/make-help.txt"; skipped=$((skipped + 1))
   fi

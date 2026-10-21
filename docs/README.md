@@ -14,8 +14,8 @@ Generator and evaluation suite (Brandon, Markdown):
 - `data-versions.md`: data versions, which container mounts what, DVC remote.
 - `ms2-generator-plan.md`: decisions and progress log.
 - `project-context.md`: background and the research-mode direction.
-- `test-interface-proposal.md`: test interface design with the counting rules and the 21 Oct decisions (to build).
-- `scorer-proposal.md`: scorer design and decisions (to build).
+- `test-interface-proposal.md`: test interface design with the counting rules and the 21 Oct decisions; built in `src/test_interface`.
+- `scorer-proposal.md`: scorer design and decisions; built in `src/scorer`.
 
 Schemas (`schemas/`): `case.schema.json` (what the agent is given), `upload_manifest.schema.json` (what the API writes on upload), `claim.schema.json` (run output), `spec.schema.json` and `result.schema.json` (test interface request and response), `outcome.schema.json` (scorer verdict), `comparability_key.schema.json` (which eval runs may be compared). `src/generator/tests/test_schemas.py` validates real generator output against them.
 
