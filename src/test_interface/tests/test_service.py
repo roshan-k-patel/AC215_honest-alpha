@@ -112,16 +112,62 @@ def test_rejections_are_logged_and_uncounted(env):
         (_spec(end=200406), "outside the training months"),
         (_spec(n_groups=50), "n_groups"),
         (_spec(weighting="value"), "size column"),
-        (_spec(controls=["momentum"]), "controls must be"),
+        (_spec(controls=["momentum"]), "controls must be empty"),
+        (_spec(controls=["size_ctl"]), "controls must be empty"),       # even the case's own control set
+        (_spec(start=200005, end=200005), "fewer than 2 months"),
         ({"run_id": "r-x", "case_id": "c-0000000001", "variables": [], "direction": "positive", "test": {"kind": "decile_long_short"}}, "schema"),
         (_spec(case="c-nope"), "unknown case"),
     ]:
         r = client.post("/tests", json=bad)
         assert r.status_code == 422 and msg in " ".join(r.json()["errors"]), (bad, r.json())
     logged = [r for r in mem.rows if r.status == "rejected"]
-    assert len(logged) == 7 and all(r.looks == 0 and r.family_seq is None for r in logged)   # the unknown case cannot be logged
-    ok = client.post("/tests", json=_spec(controls=["size_ctl"])).json()
+    assert len(logged) == 9 and all(r.looks == 0 and r.family_seq is None for r in logged)   # the unknown case cannot be logged
+    ok = client.post("/tests", json=_spec(controls=[])).json()
     assert ok["looks_so_far"] == 1
+
+
+def test_controls_cannot_inflate_the_count(env):
+    # Controls are not applied at MS2, so "the same test with controls" would be an identical t
+    # under a new spec_hash. It is rejected, logged and uncounted; the count stays at one look.
+    client, mem, _ = env
+    first = client.post("/tests", json=_spec()).json()
+    r = client.post("/tests", json=_spec(controls=["size_ctl"]))
+    assert r.status_code == 422 and r.json()["counted"] is False
+    again = client.post("/tests", json=_spec()).json()
+    assert first["looks_so_far"] == again["looks_so_far"] == 1 and again["repeat_of"] is not None
+    assert [(row.status, row.looks) for row in mem.rows] == [("ok", 1), ("rejected", 0), ("ok", 0)]
+
+
+def test_fewer_than_two_months_is_rejected_not_t_zero(env):
+    client, mem, train = env
+    one = client.post("/tests", json=_spec(start=200005, end=200005))           # one monthly spread
+    assert one.status_code == 422 and "fewer than 2 months" in one.json()["errors"][0] and "V1 (1)" in one.json()["errors"][0]
+    assert "results" not in one.json() and mem.rows[-1].status == "rejected" and mem.rows[-1].looks == 0
+    two = client.post("/tests", json=_spec(start=200005, end=200006)).json()    # two spreads: a t exists
+    assert two["looks_so_far"] == 1 and two["results"][0]["n_months"] == 2
+    w = train[(train["month"] >= 200005) & (train["month"] <= 200006)]
+    expected = long_short(w["month"].to_numpy(), w["V1"].to_numpy(), w["ret_next"].to_numpy(), 10).t
+    assert two["results"][0]["t_stat"] == pytest.approx(expected, rel=1e-9)
+
+
+def test_multi_variable_request_rejected_whole_if_one_variable_has_too_few_months(env, monkeypatch):
+    # A variable with no usable months (all missing in the window) rejects the whole request:
+    # no partial results and nothing counted for the other variables.
+    client, mem, _ = env
+    import test_interface.cases as cases
+
+    real = cases._load_frame
+
+    def with_missing_v3(path):
+        df = real(path).copy()
+        df["V3"] = np.nan
+        return df
+
+    cases._load_frame.cache_clear()
+    monkeypatch.setattr(cases, "_load_frame", with_missing_v3)
+    r = client.post("/tests", json=_spec(variables=("V1", "V3")))
+    assert r.status_code == 422 and "V3 (0)" in r.json()["errors"][0]
+    assert mem.rows[-1].status == "rejected" and mem.rows[-1].looks == 0
 
 
 def test_cap_per_run(env):

@@ -19,6 +19,7 @@ class Settings:
     holdout_cap: int = 3                  # holdout looks per family (decisions 3)
     max_looks_per_run: int = 20           # the per-case cap in the evaluation note
     min_groups: int = 2
+    min_months: int = 2                   # a t-statistic needs at least two monthly spreads
     max_groups: int = 20
     suite_version: str | None = None
     code_commit: str | None = None
