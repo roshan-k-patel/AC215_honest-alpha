@@ -1,0 +1,4 @@
+NAME                            IMAGE                                COMMAND                  SERVICE          CREATED              STATUS                        PORTS
+honest-alpha-api-1              honest-alpha-api:latest              "api"                    api              About a minute ago   Up About a minute (healthy)   127.0.0.1:8000->8000/tcp
+honest-alpha-postgres-1         postgres:17.11-alpine                "docker-entrypoint.s…"   postgres         2 hours ago          Up 2 hours (healthy)          127.0.0.1:5432->5432/tcp
+honest-alpha-test_interface-1   honest-alpha-test-interface:latest   "test-interface"         test_interface   About a minute ago   Up About a minute (healthy)   127.0.0.1:8001->8001/tcp

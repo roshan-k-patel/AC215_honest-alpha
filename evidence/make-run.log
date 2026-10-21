@@ -1,0 +1,36 @@
+env ok
+suite v1 present
+env ok
+docker compose --env-file /Users/Roshan/Projects/honest-alpha/.env --env-file /Users/Roshan/Projects/secrets/honest-alpha.env -f /Users/Roshan/Projects/honest-alpha/compose.yaml up -d postgres
+ Container honest-alpha-postgres-1 Running 
+postgres ready
+docker compose --env-file /Users/Roshan/Projects/honest-alpha/.env --env-file /Users/Roshan/Projects/secrets/honest-alpha.env -f /Users/Roshan/Projects/honest-alpha/compose.yaml up -d
+ Container honest-alpha-postgres-1 Running 
+ Container honest-alpha-api-1 Recreate 
+ Container honest-alpha-test_interface-1 Recreate 
+ Container honest-alpha-generator-1 Recreate 
+ Container honest-alpha-generator-1 Recreated 
+ Container honest-alpha-test_interface-1 Recreated 
+ Container honest-alpha-api-1 Recreated 
+ Container honest-alpha-postgres-1 Waiting 
+ Container honest-alpha-postgres-1 Waiting 
+ Container honest-alpha-generator-1 Starting 
+ Container honest-alpha-generator-1 Started 
+ Container honest-alpha-postgres-1 Healthy 
+ Container honest-alpha-postgres-1 Healthy 
+ Container honest-alpha-test_interface-1 Starting 
+ Container honest-alpha-api-1 Starting 
+ Container honest-alpha-test_interface-1 Started 
+ Container honest-alpha-api-1 Started 
+docker compose --env-file /Users/Roshan/Projects/honest-alpha/.env --env-file /Users/Roshan/Projects/secrets/honest-alpha.env -f /Users/Roshan/Projects/honest-alpha/compose.yaml ps
+NAME                            IMAGE                                COMMAND                  SERVICE          CREATED        STATUS                                     PORTS
+honest-alpha-api-1              honest-alpha-api:latest              "api"                    api              1 second ago   Up Less than a second (health: starting)   127.0.0.1:8000->8000/tcp
+honest-alpha-postgres-1         postgres:17.11-alpine                "docker-entrypoint.s…"   postgres         2 hours ago    Up 2 hours (healthy)                       127.0.0.1:5432->5432/tcp
+honest-alpha-test_interface-1   honest-alpha-test-interface:latest   "test-interface"         test_interface   1 second ago   Up Less than a second (health: starting)   127.0.0.1:8001->8001/tcp
+env ok
+CASE=/Users/Roshan/Projects/honest-alpha/data/prepared/4ffcd13a8a42b3544bd01fb8dd97491234a95b84ef61f72abbfe0b4384910d05/cases/u-9ee3fa9cb1 BRIEFS=/Users/Roshan/Projects/honest-alpha/src/baseline/examples docker compose --env-file /Users/Roshan/Projects/honest-alpha/.env --env-file /Users/Roshan/Projects/secrets/honest-alpha.env -f /Users/Roshan/Projects/honest-alpha/compose.yaml --profile jobs run --rm baseline --case-dir /case --out-dir /runs/r-smoke --run-id r-smoke --framing neutral  --stub
+ Container honest-alpha-baseline-run-9b3dc4666224 Creating 
+ Container honest-alpha-baseline-run-9b3dc4666224 Created 
+{"run_id": "r-smoke", "status": "done", "stub": true, "claim_valid": true}
+run written to data/runs/r-smoke
+pending in later PRs: scorer, api runs page

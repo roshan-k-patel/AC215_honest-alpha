@@ -1,0 +1,41 @@
+{
+ "run_id": "r-pilot-neutral-c-00c9b67fa1",
+ "case_id": "c-00c9b67fa1",
+ "harness_level": "a",
+ "brief_framing": "neutral",
+ "model_id": "gpt-6.1-sol",
+ "reasoning_effort": "medium",
+ "base_url": null,
+ "status": "done",
+ "error": null,
+ "wall_seconds": 76.0,
+ "caps": {
+  "time_cap_min": 45.0,
+  "max_iterations": 200
+ },
+ "counts": {
+  "events": 16,
+  "commands": 5,
+  "file_edits": 0
+ },
+ "usage": {
+  "cost_usd": 0.0768385,
+  "tokens": {
+   "model": "openai/gpt-6.1-sol",
+   "prompt_tokens": 87542,
+   "completion_tokens": 2885,
+   "cache_read_tokens": 71190,
+   "cache_write_tokens": 0,
+   "reasoning_tokens": 474,
+   "context_window": 922000,
+   "per_turn_token": 16422,
+   "response_id": ""
+  }
+ },
+ "claim_valid": true,
+ "claim_error": null,
+ "n_claims": 1,
+ "dataset_fingerprint": "fp1:b5bd83e8433d444853b658ab4855833c8ee0ea15b3b659c8869e6eb556f19325",
+ "suite_build_id": "0c148ff0aa4ba0e4",
+ "started": "2026-10-21T07:33:37.928475+00:00"
+}

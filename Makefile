@@ -137,7 +137,8 @@ run: env-check    ## the MS2 chain: data -> services -> (baseline, scorer as the
 	@if [ -n "$(SMOKE)" ]; then D=$$(ls -d data/prepared/*/cases/u-* 2>/dev/null | head -1); \
 	  [ -n "$$D" ] || { $(MAKE) --no-print-directory prepare-demo >/dev/null; D=$$(ls -d data/prepared/*/cases/u-* | head -1); }; \
 	  $(MAKE) --no-print-directory baseline CASE=$$D RUN_ID=r-smoke SMOKE=1; fi
-	@echo "pending in later PRs: scorer, api runs page"
+	@echo "runs page: http://127.0.0.1:$${API_PORT:-8000}/   test interface: http://127.0.0.1:$${TI_PORT:-8001}/health"
+	@echo "pending: scorer service (hand scoring: python3 scripts/score_runs.py)"
 
 clean:            ## remove python caches
 	find . -name __pycache__ -type d -prune -exec rm -rf {} +
