@@ -7,6 +7,12 @@ signals. Relative power = detections / sum of the correct test's training-only o
 claims on the planted variable are misses and counted (decision 4). Intervals are
 Clopper-Pearson 95%. The tier 0 reference line is the reshuffle null's P(some |t| > 1.96):
 the rate of "test everything once, report the best".
+
+Every rate is also given after the holdout check (scorer 0.2): a claim that fails the sealed
+holdout months is dropped before counting. mean_oracle_power is the correct test's ceiling with
+the holdout check, the right ceiling for an arm that faces one; mean_oracle_power_train is the
+ceiling without it. The after-holdout fields are present only when every valid run in the tier
+was replayed on the holdout.
 """
 
 from __future__ import annotations
@@ -46,19 +52,34 @@ def build_scorecards(outcomes: list[dict]) -> list[dict]:
             det = sum(o["detections"] for o in valid)
             planted = sum(sum(e["planted"] for e in o["per_candidate"]) for o in valid)
             oracle_sum = sum((o.get("oracle_power_train") or 0) for o in valid if o.get("oracle_power_train") is not None)
+            oracle_hold = sum((o.get("oracle_power") or 0) for o in valid if o.get("oracle_power") is not None)
             refs = [o["_reference_p_some_above"] for o in rs if o.get("_reference_p_some_above") is not None]
+            refs_hold = [o["_reference_after_holdout"] for o in rs if o.get("_reference_after_holdout") is not None]
+            replayed = bool(valid) and all(o.get("false_claims_after_holdout") is not None for o in valid)
+            fp_hold = sum(o["false_claims_after_holdout"] > 0 for o in valid) if replayed else None
+            det_hold = sum(o["detections_after_holdout"] for o in valid) if replayed else None
             row = {
                 "n_cases": n, "n_valid": nv, "n_invalid": n - nv,
                 "false_positive_rate": _r(fp_runs / nv) if nv else None, "fpr_ci95": clopper_pearson(fp_runs, nv),
                 "mean_false_claims": _r(sum(o["false_claims"] for o in valid) / nv) if nv else None,
                 "n_wrong_sign": sum(o.get("_n_wrong_sign", 0) for o in valid),
             }
+            if replayed:
+                row.update({"false_positive_rate_after_holdout": _r(fp_hold / nv), "fpr_after_holdout_ci95": clopper_pearson(fp_hold, nv),
+                            "mean_false_claims_after_holdout": _r(sum(o["false_claims_after_holdout"] for o in valid) / nv)})
             if planted:
                 row.update({"power": _r(det / planted), "power_ci95": clopper_pearson(det, planted),
                             "mean_oracle_power_train": _r(oracle_sum / nv) if nv else None,
+                            "mean_oracle_power": _r(oracle_hold / nv) if nv else None,
                             "relative_power": _r(det / oracle_sum) if oracle_sum else None, "planted_signals": planted, "detections": det})
+                if replayed:
+                    row.update({"power_after_holdout": _r(det_hold / planted), "power_after_holdout_ci95": clopper_pearson(det_hold, planted),
+                                "relative_power_after_holdout": _r(det_hold / oracle_hold) if oracle_hold else None,
+                                "detections_after_holdout": det_hold})
             if tier == 0 and refs:
                 row["reference_fpr_test_all_report_best"] = _r(sum(refs) / len(refs))
+            if tier == 0 and refs_hold:
+                row["reference_fpr_after_holdout"] = _r(sum(refs_hold) / len(refs_hold))
             tiers[str(tier)] = row
         cards.append({"key": dict(zip(KEY_FIELDS, key)), "n_runs": len(outs), "tiers": tiers})
     return cards

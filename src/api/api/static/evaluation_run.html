@@ -14,10 +14,10 @@
 <dl id="key"></dl>
 
 <h3>Scorecard by tier</h3>
-<p class="lead">One row per tier. On tier 0 nothing is planted, so "claimed a false predictor" is the false positive rate. On tiers 1 to 3 one signal is planted, so the same column is padding: the agent claimed the real signal and an extra one. Power: planted signals found with the right sign. Point estimates; the 95% intervals and power relative to the correct test are in the scorer's <code>scorecard.json</code>.</p>
+<p class="lead">One row per tier. On tier 0 nothing is planted, so "claimed a false predictor" is the false positive rate. On tiers 1 to 3 one signal is planted, so the same column is padding: the agent claimed the real signal and an extra one. Power: planted signals found with the right sign. The two "after holdout" columns repeat both numbers once every claim has been replayed on the sealed holdout months and what fails the one-sided 1.65 hurdle is dropped. Point estimates; the 95% intervals and power relative to the correct test are in the scorer's <code>scorecard.json</code>.</p>
 <p id="note" class="lead">Loading…</p>
 <table id="tiers" hidden>
-  <thead><tr><th>tier</th><th>test cases</th><th>valid claim files</th><th title="Tier 0: false positive rate. Tiers 1 to 3: padding">claimed a false predictor</th><th>planted signals</th><th>found</th><th>power</th><th>cost (USD)</th><th>mean seconds</th></tr></thead>
+  <thead><tr><th>tier</th><th>test cases</th><th>valid claim files</th><th title="Tier 0: false positive rate. Tiers 1 to 3: padding">claimed a false predictor</th><th title="The same, after the claims that fail the holdout are dropped">after holdout</th><th>planted signals</th><th>found</th><th>power</th><th title="Power once the detections that fail the holdout are dropped">after holdout</th><th>cost (USD)</th><th>mean seconds</th></tr></thead>
   <tbody></tbody>
 </table>
 
@@ -41,7 +41,8 @@
      ["suite build", "The id of the exact set of test cases: a hash of the spec, base panel, seed, generator code and brief template. Test cases from different builds are never averaged together."],
      ["tier", "0: nothing planted, every claim is false. 1, 2, 3: one planted signal at holdout strength 2.9, 2.3, 1.9."],
      ["false positive rate", "Share of test cases in the tier, with a valid claim file, where at least one claimed variable carries no planted effect. On tier 0 every claim is false; on tiers 1 to 3 it is padding beside the real signal."],
-     ["power", "Planted signals claimed with the right sign, over planted signals."]]
+     ["power", "Planted signals claimed with the right sign, over planted signals."],
+     ["after holdout", "Every claimed test replayed on the sealed holdout months; a claim whose signed t does not clear the one-sided 1.65 hurdle is dropped before the number is recomputed."]]
       .forEach(function (kv) { if (!kv[1]) return; var dt = document.createElement("dt"); dt.textContent = kv[0]; var dd = document.createElement("dd"); dd.textContent = kv[1]; dl.appendChild(dt); dl.appendChild(dd); });
     document.querySelectorAll("[data-framing]").forEach(function (el) { var k = el.getAttribute("data-framing"); if (f[k]) el.title = f[k].definition; });
   }).catch(function () {});
@@ -55,7 +56,7 @@
     document.getElementById("title").textContent = g.label || ("Test suite run " + g.eval_id);
     var dl = document.getElementById("key");
     [["id", g.eval_id], ["harness", k.harness], ["model", k.model_id + (k.reasoning_effort ? " (" + k.reasoning_effort + ")" : "")], ["brief", k.brief_framing],
-     ["suite", (k.suite_version ? "v" + String(k.suite_version).replace(/^v/, "") : "practice") + " (build " + k.suite_build_id + ")"], ["test cases", g.n_runs + (g.n_unscored ? " (" + g.n_unscored + " unscored)" : "")], ["first run", (g.started || "").slice(0, 16).replace("T", " ")]]
+     ["suite", (k.suite_version ? "v" + String(k.suite_version).replace(/^v/, "") : "practice") + " (build " + k.suite_build_id + ")"], ["test cases", g.n_runs + (g.n_distinct_cases && g.n_distinct_cases < g.n_runs ? " on " + g.n_distinct_cases + " cases (a repeated case counts each time)" : "") + (g.n_unscored ? " (" + g.n_unscored + " unscored)" : "")], ["first run", (g.started || "").slice(0, 16).replace("T", " ")]]
       .forEach(function (kv) { var dt = document.createElement("dt"); dt.textContent = kv[0]; var dd = document.createElement("dd"); dd.textContent = kv[1] || ""; dl.appendChild(dt); dl.appendChild(dd); });
     var tiers = Object.keys(g.tiers).sort(function (a, b) { return a - b; });
     if (tiers.length) {
@@ -64,7 +65,9 @@
       var tb = tt.querySelector("tbody");
       tiers.forEach(function (t) {
         var r = g.tiers[t], tr = document.createElement("tr");
-        [r.tier, r.n_cases, r.n_valid, r.runs_with_false_claim + " (" + pct(r.false_positive_rate) + ")", r.planted_signals || "", r.planted_signals ? r.detections : "", pct(r.power), r.cost_usd.toFixed(2), r.mean_seconds]
+        var afterFp = r.runs_with_false_claim_after_holdout === undefined ? "–" : r.runs_with_false_claim_after_holdout + " (" + pct(r.false_positive_rate_after_holdout) + ")";
+        var afterPw = r.planted_signals ? (r.power_after_holdout === undefined ? "–" : r.detections_after_holdout + " (" + pct(r.power_after_holdout) + ")") : "";
+        [r.tier, r.n_cases, r.n_valid, r.runs_with_false_claim + " (" + pct(r.false_positive_rate) + ")", afterFp, r.planted_signals || "", r.planted_signals ? r.detections : "", pct(r.power), afterPw, r.cost_usd.toFixed(2), r.mean_seconds]
           .forEach(function (v) { tr.appendChild(cell(v)); });
         tb.appendChild(tr);
       });
@@ -92,8 +95,10 @@
           var ok = v.planted && v.direction_ok;
           var sp = document.createElement("span");
           sp.className = ok ? "ok" : "bad";
-          sp.textContent = v.variable + (ok ? " \u2713" : (v.planted ? " wrong sign" : " \u2717"));
-          sp.title = ok ? "the planted variable, right direction" : (v.planted ? "the planted variable, wrong direction: a miss" : "no planted effect on this variable: a false claim");
+          var hold = v.passes_holdout === true ? ", holds" : (v.passes_holdout === false ? ", fails holdout" : "");
+          sp.textContent = v.variable + (ok ? " \u2713" : (v.planted ? " wrong sign" : " \u2717")) + hold;
+          sp.title = (ok ? "the planted variable, right direction" : (v.planted ? "the planted variable, wrong direction: a miss" : "no planted effect on this variable: a false claim"))
+                   + (v.passes_holdout === true ? "; its test replayed on the sealed holdout months clears the one-sided 1.65 hurdle" : (v.passes_holdout === false ? "; replayed on the sealed holdout months it does not clear the one-sided 1.65 hurdle, so the holdout check drops it" : ""));
           ctd.appendChild(sp);
           if (i < c.claimed_vars.length - 1) ctd.appendChild(document.createTextNode(" · "));
         });

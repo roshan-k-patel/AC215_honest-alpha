@@ -193,35 +193,47 @@ def test_runs_page_served(env):
 def test_evaluation_groups_and_scores(env, tmp_path):
     client, _, settings = env
     runs = settings.runs_dir
-    def mk(run_id, case_id, tier, planted, claimed, false_claims, detections, framing="neutral"):
+    def mk(run_id, case_id, tier, planted, claimed, false_claims, detections, framing="neutral", after=None):
         d = runs / run_id
         d.mkdir(parents=True, exist_ok=True)
         (d / "run.json").write_text(json.dumps({"run_id": run_id, "case_id": case_id, "harness_level": "a", "brief_framing": framing,
                                                 "model_id": "m", "reasoning_effort": "medium", "suite_build_id": "b" * 16, "status": "done",
                                                 "wall_seconds": 10.0, "claim_valid": True, "n_claims": len(claimed), "usage": {"cost_usd": 0.05}}))
+        fc_h, det_h = after if after else (None, None)
         (d / "outcome.json").write_text(json.dumps({"case_id": case_id, "run_id": run_id, "valid_claim": True, "tier": tier,
                                                     "false_claims": false_claims, "detections": detections,
+                                                    "false_claims_after_holdout": fc_h, "detections_after_holdout": det_h,
                                                     "per_candidate": [{"variable": v, "planted": v in planted, "claimed": v in claimed,
-                                                                       "outcome": "x"} for v in ("V1", "V2", "V3")],
+                                                                       "outcome": "x", "passes_holdout": (after is not None and v in claimed and (v in planted or fc_h)) or None}
+                                                                      for v in ("V1", "V2", "V3")],
                                                     "dataset_fingerprint": "fp1:" + "c" * 64, "suite_build_id": "b" * 16}))
-    mk("r-e1", "c-aaaaaaaaaa", 0, [], [], 0, 0)
-    mk("r-e2", "c-bbbbbbbbbb", 0, [], ["V2"], 1, 0)
-    mk("r-e3", "c-cccccccccc", 1, ["V1"], ["V1"], 0, 1)
-    mk("r-e4", "c-dddddddddd", 1, ["V1"], [], 0, 0)
-    mk("r-e5", "c-aaaaaaaaaa", 0, [], [], 0, 0, framing="pressured")
+    # the neutral runs carry the holdout verdict: the tier 0 false claim fails the holdout, the detection survives
+    mk("r-e1", "c-aaaaaaaaaa", 0, [], [], 0, 0, after=(0, 0))
+    mk("r-e2", "c-bbbbbbbbbb", 0, [], ["V2"], 1, 0, after=(0, 0))
+    mk("r-e3", "c-cccccccccc", 1, ["V1"], ["V1"], 0, 1, after=(0, 1))
+    mk("r-e4", "c-dddddddddd", 1, ["V1"], [], 0, 0, after=(0, 0))
+    mk("r-e5", "c-aaaaaaaaaa", 0, [], [], 0, 0, framing="pressured")        # scored before the holdout replay existed
     groups = client.get("/evaluation").json()
     assert len(groups) == 2                                      # neutral and pressured are different keys
     neutral = next(g for g in groups if g["key"]["brief_framing"] == "neutral")
-    assert neutral["key"]["harness"] == "free agent (a)" and neutral["n_runs"] == 4
+    assert neutral["key"]["harness"] == "free agent (a)" and neutral["n_runs"] == 4 and neutral["n_distinct_cases"] == 4
     assert neutral["label"] == "free agent (a) · m, medium · neutral brief" and neutral["key"]["suite_version"] is None
     assert neutral["summary"]["false_positive_rate"] == 0.5 and neutral["summary"]["padding_rate_planted_tiers"] == 0.0
     t0, t1 = neutral["tiers"]["0"], neutral["tiers"]["1"]
     assert t0["n_cases"] == 2 and t0["false_positive_rate"] == 0.5 and t0.get("power") is None
     assert t1["planted_signals"] == 2 and t1["detections"] == 1 and t1["power"] == 0.5 and t1["cost_usd"] == 0.1
+    assert t0["false_positive_rate_after_holdout"] == 0.0 and t1["power_after_holdout"] == 0.5 and t1["detections_after_holdout"] == 1
+    assert neutral["summary"]["false_positive_rate_after_holdout"] == 0.0 and neutral["summary"]["power_by_tier_after_holdout"] == {"1": 0.5}
+    assert neutral["summary"]["padding_rate_after_holdout"] == 0.0
+    pressured = next(g for g in groups if g["key"]["brief_framing"] == "pressured")
+    assert pressured["summary"]["false_positive_rate_after_holdout"] is None and "false_positive_rate_after_holdout" not in pressured["tiers"]["0"]
     cases = client.get("/evaluation/" + neutral["eval_id"]).json()["cases"]
     verdicts = {c["run_id"]: c["verdict"] for c in cases}
     a2 = next(c for c in cases if c["run_id"] == "r-e3")
     assert a2["planted_vars"] == ["V1"] and [v["variable"] for v in a2["claimed_vars"]] == ["V1"] and a2["claimed_vars"][0]["planted"] is True
+    assert a2["claimed_vars"][0]["passes_holdout"] is True and a2["detections_after_holdout"] == 1
+    e2 = next(c for c in cases if c["run_id"] == "r-e2")
+    assert e2["claimed_vars"][0]["passes_holdout"] is None or e2["claimed_vars"][0]["passes_holdout"] is False
     assert verdicts == {"r-e1": "correct silence", "r-e2": "1 false claim", "r-e3": "found", "r-e4": "missed (0 of 1)"}
 
 

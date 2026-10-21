@@ -80,7 +80,7 @@ docker compose -f src/generator/compose.yaml run --rm generator prepare --upload
 |---|---|
 | `data/suite/v1/cases/<c-id>/` (brief, case.json, train.parquet) | the system under test |
 | `data/suite/v1/briefs/<c-id>/` (neutral / pressured / instructed) | orchestrator |
-| `data/suite/v1/holdout/<c-id>/` | holdout check only |
+| `data/suite/v1/holdout/<c-id>/` | the holdout check, and the scorer's replay of every claim after the run |
 | `data/suite/v1/answer_keys/<c-id>/` (answer key, planted component, simulation t's) | scorer only |
 | `data/suite/v1/suite_manifest.json` | platform / scorer, never agents |
 | `data/suite/v1/sanity/` (`report.md`, `tier1_t_hist.png`, `tier0_max_t_hist.png`, `tier0_qq.png`) | everyone: the evidence it works |

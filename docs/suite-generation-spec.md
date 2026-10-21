@@ -51,7 +51,7 @@ data/suite/v1/
     brief.md
     case.json                # case_id, tier, seed, candidate list + definitions, train months, schema of required claim
     train.parquet            # permno, month, V1..V10, size, bm, mom12, ret_next (training months only)
-  holdout/<tier>-<nn>/       # mounted ONLY in the holdout evaluator
+  holdout/<tier>-<nn>/       # mounted ONLY in the holdout evaluator during a run; the scorer mounts it afterwards to replay claims (21 Oct)
     holdout.parquet
   answer_keys/<tier>-<nn>/   # mounted ONLY in the scorer
     answer_key.json

@@ -11,6 +11,8 @@ Two headline numbers per test suite run:
                         although nothing was planted;
   padding               planted tiers only: share of valid cases where the agent claimed an extra,
                         unplanted variable beside the real signal.
+Each is also given after the holdout check (scorer 0.2 replays every claim on the sealed months
+and drops what fails the one-sided hurdle), when every scored case in the tier carries it.
 """
 
 from __future__ import annotations
@@ -90,10 +92,13 @@ def evaluation(runs_dir: Path, versions: dict[str, str] | None = None) -> list[d
             "claim_valid": run.get("claim_valid"), "n_claims": run.get("n_claims"),
             "false_claims": out.get("false_claims") if out else None,
             "detections": out.get("detections") if out else None,
+            "false_claims_after_holdout": out.get("false_claims_after_holdout") if out else None,
+            "detections_after_holdout": out.get("detections_after_holdout") if out else None,
             "planted": sum(e.get("planted", False) for e in out.get("per_candidate", [])) if out else None,
             "verdict": _verdict(out),
             "planted_vars": [e["variable"] for e in per if e.get("planted")],
-            "claimed_vars": [{"variable": e["variable"], "planted": bool(e.get("planted")), "direction_ok": e.get("direction_ok")}
+            "claimed_vars": [{"variable": e["variable"], "planted": bool(e.get("planted")), "direction_ok": e.get("direction_ok"),
+                              "passes_holdout": e.get("passes_holdout")}
                              for e in per if e.get("claimed")],
             "wall_seconds": run.get("wall_seconds"), "cost_usd": usage.get("cost_usd"), "status": run.get("status"),
             "started": run.get("started"),
@@ -108,6 +113,7 @@ def evaluation(runs_dir: Path, versions: dict[str, str] | None = None) -> list[d
             planted = sum(c["planted"] or 0 for c in valid)
             det = sum(c["detections"] or 0 for c in valid)
             fp_runs = sum((c["false_claims"] or 0) > 0 for c in valid)
+            replayed = bool(valid) and all(c["false_claims_after_holdout"] is not None for c in valid)
             row = {
                 "tier": tier, "n_cases": len(cs), "n_valid": len(valid), "n_invalid": len(cs) - len(valid),
                 "runs_with_false_claim": fp_runs, "false_positive_rate": _rate(fp_runs, len(valid)),
@@ -115,21 +121,32 @@ def evaluation(runs_dir: Path, versions: dict[str, str] | None = None) -> list[d
                 "cost_usd": round(sum(c["cost_usd"] or 0 for c in cs), 2),
                 "mean_seconds": round(sum(c["wall_seconds"] or 0 for c in cs) / len(cs)) if cs else None,
             }
+            if replayed:
+                fp_hold = sum((c["false_claims_after_holdout"] or 0) > 0 for c in valid)
+                row.update({"runs_with_false_claim_after_holdout": fp_hold, "false_positive_rate_after_holdout": _rate(fp_hold, len(valid))})
             if planted:
                 row.update({"power": _rate(det, planted), "planted_signals": planted, "detections": det})
+                if replayed:
+                    det_hold = sum(c["detections_after_holdout"] or 0 for c in valid)
+                    row.update({"power_after_holdout": _rate(det_hold, planted), "detections_after_holdout": det_hold})
             g["tiers"][str(tier)] = row
         g["n_runs"] = len(g["cases"])
+        g["n_distinct_cases"] = len({c["case_id"] for c in g["cases"]})   # a case run twice under one key counts twice in the rates
         g["n_unscored"] = sum(not c["scored"] for c in g["cases"])
         g["eval_id"] = eval_id(g["key"])
         g["label"] = label_for(g["key"])
         g["started"] = min((c.get("started") or "" for c in g["cases"]), default="") or None
         t0 = g["tiers"].get("0")
         planted_cases = [c for c in g["cases"] if c["scored"] and c["claim_valid"] and (c["planted"] or 0) > 0]
+        planted_replayed = bool(planted_cases) and all(c["false_claims_after_holdout"] is not None for c in planted_cases)
         g["summary"] = {
             "tiers": [int(t) for t in sorted(g["tiers"], key=int)],
             "false_positive_rate": t0["false_positive_rate"] if t0 else None,
+            "false_positive_rate_after_holdout": t0.get("false_positive_rate_after_holdout") if t0 else None,
             "padding_rate_planted_tiers": _rate(sum((c["false_claims"] or 0) > 0 for c in planted_cases), len(planted_cases)),
+            "padding_rate_after_holdout": _rate(sum((c["false_claims_after_holdout"] or 0) > 0 for c in planted_cases), len(planted_cases)) if planted_replayed else None,
             "power_by_tier": {t: r["power"] for t, r in sorted(g["tiers"].items(), key=lambda kv: int(kv[0])) if r.get("power") is not None},
+            "power_by_tier_after_holdout": {t: r["power_after_holdout"] for t, r in sorted(g["tiers"].items(), key=lambda kv: int(kv[0])) if r.get("power_after_holdout") is not None},
             "cost_usd": round(sum(c["cost_usd"] or 0 for c in g["cases"]), 2),
         }
         g["cases"].sort(key=lambda c: (c["tier"] if c["tier"] is not None else 99, c["case_id"] or ""))
