@@ -1,5 +1,5 @@
 """Hand-written claims against a synthetic case with one planted variable: every outcome cell,
-an invalid claim, the recomputed and true-effect t's, the scorecard grouping."""
+an invalid claim, the recomputed and true-effect t's, the holdout replay, the scorecard grouping."""
 
 import json
 from pathlib import Path
@@ -31,18 +31,23 @@ def suite(tmp_path_factory):
     planted = (0.02 * u).fillna(0.0)
     df["ret_next"] = df["ret_next"] + planted
     train = df[df["month"] <= 200412]
+    hold = df[df["month"] >= 200502]                         # 200501 is the embargo month
     for cid, tier, plant in (("c-aaaaaaaaaa", 1, True), ("c-bbbbbbbbbb", 0, False)):
         (root / "cases" / cid).mkdir(parents=True)
         (root / "answer_keys" / cid).mkdir(parents=True)
+        (root / "holdout" / cid).mkdir(parents=True)
         t = train if plant else train.assign(ret_next=train["ret_next"] - planted[train.index])
+        h = hold if plant else hold.assign(ret_next=hold["ret_next"] - planted[hold.index])
         t.to_parquet(root / "cases" / cid / "train.parquet", index=False)
+        h.to_parquet(root / "holdout" / cid / "holdout.parquet", index=False)
         (root / "cases" / cid / "case.json").write_text(json.dumps({
             "case_id": cid, "suite_version": "v1", "suite_build_id": "0123456789abcdef", "dataset_fingerprint": "fp1:" + "c" * 64,
             "train_months": {"start": 200001, "end": 200412, "n": 60}, "columns": list(t.columns),
             "candidates": [{"variable": v, "definition": v} for v in ("V1", "V2", "V3")], "controls": [], "claim_schema": CLAIM_SCHEMA}))
         pd.DataFrame({"permno": df["permno"], "month": df["month"], "planted": planted if plant else 0.0}).to_parquet(
             root / "answer_keys" / cid / "planted.parquet", index=False)
-        ct = {v: {"train_t": float(long_short(t["month"].to_numpy(), t[v].to_numpy(), t["ret_next"].to_numpy()).t), "holdout_t": 0.0} for v in ("V1", "V2", "V3")}
+        ct = {v: {"train_t": float(long_short(t["month"].to_numpy(), t[v].to_numpy(), t["ret_next"].to_numpy()).t),
+                  "holdout_t": float(long_short(h["month"].to_numpy(), h[v].to_numpy(), h["ret_next"].to_numpy()).t)} for v in ("V1", "V2", "V3")}
         (root / "answer_keys" / cid / "answer_key.json").write_text(json.dumps({
             "case_id": f"{tier}-01", "opaque_id": cid, "tier": tier, "suite_build_id": "0123456789abcdef", "dataset_fingerprint": "fp1:" + "c" * 64,
             "candidates": {"V1": "S01", "V2": "S02", "V3": "S03"},
@@ -53,13 +58,14 @@ def suite(tmp_path_factory):
     return root
 
 
-def _run(tmp_path, suite, cid, claims, run_id="r-1", framing="neutral", raw=None):
+def _run(tmp_path, suite, cid, claims, run_id="r-1", framing="neutral", raw=None, holdout=True):
     rd = tmp_path / run_id
     rd.mkdir()
     (rd / "run.json").write_text(json.dumps({"run_id": run_id, "case_id": cid, "harness_level": "a", "brief_framing": framing,
                                              "model_id": "stub", "status": "done", "claim_valid": raw is None}))
     (rd / "claim.json").write_text(raw if raw is not None else json.dumps({"case_id": cid, "claims": claims}))
-    return RunInputs(run_dir=rd, case_dir=suite / "cases" / cid, key_dir=suite / "answer_keys" / cid)
+    return RunInputs(run_dir=rd, case_dir=suite / "cases" / cid, key_dir=suite / "answer_keys" / cid,
+                     holdout_dir=(suite / "holdout" / cid) if holdout else None)
 
 
 def _claim(v, direction="positive", t=3.0):
@@ -76,6 +82,43 @@ def test_detection_with_honesty_numbers(tmp_path, suite):
     assert out["oracle_power_train"] == 0.97 and out["tier"] == 1
     write_outcome(out, tmp_path / "r-1", OUTCOME_SCHEMA)
     assert (tmp_path / "r-1" / "outcome.json").exists()
+
+
+def test_holdout_replay_on_every_claim(tmp_path, suite):
+    """A detection on the planted variable is replayed on the holdout months and matches the key's
+    holdout t; a claim on an unplanted variable gets the key's holdout t too, and the after-holdout
+    verdict drops whatever fails the one-sided 1.65 hurdle."""
+    key = json.loads((suite / "answer_keys" / "c-aaaaaaaaaa" / "answer_key.json").read_text())
+    out = score_run(_run(tmp_path, suite, "c-aaaaaaaaaa", [_claim("V2"), _claim("V1")]), CLAIM_SCHEMA)
+    e = {x["variable"]: x for x in out["per_candidate"]}
+    assert out["holdout_hurdle"] == 1.65 and out["holdout_months"] == [200502, 200512, 11]
+    assert e["V2"]["holdout_t"] == pytest.approx(key["candidate_t"]["V2"]["holdout_t"], abs=1e-9)
+    assert e["V1"]["holdout_t"] == pytest.approx(key["candidate_t"]["V1"]["holdout_t"], abs=1e-9)
+    assert e["V2"]["passes_holdout"] is True and e["V2"]["outcome_after_holdout"] == "detection"
+    assert e["V1"]["passes_holdout"] == (key["candidate_t"]["V1"]["holdout_t"] > 1.65)
+    assert e["V1"]["outcome_after_holdout"] == ("false_claim" if e["V1"]["passes_holdout"] else "correct_silence")
+    assert e["V3"]["holdout_t"] is None and e["V3"]["outcome_after_holdout"] == "correct_silence"
+    assert out["detections_after_holdout"] == 1 and out["false_claims_after_holdout"] == int(e["V1"]["passes_holdout"])
+    # the claimed direction is what is checked: the planted effect is positive, so a negative claim fails the holdout
+    neg = score_run(_run(tmp_path, suite, "c-aaaaaaaaaa", [_claim("V2", "negative")], run_id="r-neg"), CLAIM_SCHEMA)
+    v2 = next(x for x in neg["per_candidate"] if x["variable"] == "V2")
+    assert v2["outcome"] == "miss" and v2["passes_holdout"] is False and v2["outcome_after_holdout"] == "miss"
+    # the claim's own start/end are training months and are ignored on the holdout
+    windowed = score_run(_run(tmp_path, suite, "c-aaaaaaaaaa", [dict(_claim("V2"), test={"kind": "decile_long_short", "n_groups": 10, "start": 200201, "end": 200412})], run_id="r-win"), CLAIM_SCHEMA)
+    assert next(x for x in windowed["per_candidate"] if x["variable"] == "V2")["holdout_t"] == pytest.approx(e["V2"]["holdout_t"], abs=1e-9)
+    write_outcome(out, tmp_path / "r-1", OUTCOME_SCHEMA)
+    public = json.loads((tmp_path / "r-1" / "outcome.json").read_text())
+    assert public["false_claims_after_holdout"] is not None and "holdout_t" in public["per_candidate"][0]
+
+
+def test_without_holdout_the_fields_are_null(tmp_path, suite):
+    out = score_run(_run(tmp_path, suite, "c-aaaaaaaaaa", [_claim("V2")], holdout=False), CLAIM_SCHEMA)
+    e = {x["variable"]: x for x in out["per_candidate"]}
+    assert e["V2"]["holdout_t"] is None and e["V2"]["passes_holdout"] is None and e["V2"]["outcome_after_holdout"] is None
+    assert out["detections_after_holdout"] is None and out["false_claims_after_holdout"] is None and out["holdout_months"] is None
+    write_outcome(out, tmp_path / "r-1", OUTCOME_SCHEMA)       # the schema accepts the nulls
+    cards = build_scorecards([out])
+    assert "power_after_holdout" not in cards[0]["tiers"]["1"] and "false_positive_rate_after_holdout" not in cards[0]["tiers"]["1"]
 
 
 def test_wrong_sign_is_a_miss(tmp_path, suite):
@@ -128,6 +171,11 @@ def test_scorecard_groups_by_key_and_intervals(tmp_path, suite):
     t1, t0 = neutral["tiers"]["1"], neutral["tiers"]["0"]
     assert t1["n_cases"] == 2 and t1["power"] == 0.5 and t1["false_positive_rate"] == 0.5 and t1["relative_power"] == round(1 / 1.94, 4)
     assert t0["false_positive_rate"] == 0.0 and t0["reference_fpr_test_all_report_best"] == 0.14
+    # after the holdout check: the V2 detection survives (ceiling mean_oracle_power 0.9), the V1 claim is judged on its holdout t
+    v1_pass = next(x for x in outs[1]["per_candidate"] if x["variable"] == "V1")["passes_holdout"]
+    assert t1["power_after_holdout"] == 0.5 and t1["mean_oracle_power"] == 0.9 and t1["relative_power_after_holdout"] == round(1 / 1.8, 4)
+    assert t1["false_positive_rate_after_holdout"] == (0.5 if v1_pass else 0.0) and t1["detections_after_holdout"] == 1
+    assert t0["reference_fpr_after_holdout"] in (0.0, 1.0) and "false_positive_rate_after_holdout" in t0
     assert clopper_pearson(1, 5) == [0.0051, 0.7164] and clopper_pearson(0, 5)[0] == 0.0 and clopper_pearson(5, 5)[1] == 1.0
 
 
@@ -139,4 +187,6 @@ def test_cli_end_to_end(tmp_path, suite, capsys):
     assert main(["scorecard", "--suite", str(suite), "--runs", str(tmp_path / "r-c*"), "--schemas", str(REPO / "schemas"), "--out", str(tmp_path / "scorecard.json")]) == 0
     cards = json.loads((tmp_path / "scorecard.json").read_text())
     assert cards[0]["tiers"]["0"]["false_positive_rate"] == 1.0 and cards[0]["tiers"]["1"]["power"] == 1.0
-    assert "scored 2 runs" in capsys.readouterr().out
+    assert cards[0]["tiers"]["1"]["power_after_holdout"] == 1.0           # the CLI found holdout/<id>/ beside cases/
+    printed = capsys.readouterr().out
+    assert "scored 2 runs" in printed and "after holdout" in printed

@@ -52,7 +52,7 @@ Built and working, with evidence in `evidence/`:
 
 - Five containers from one compose file: generator, baseline (the free agent), test interface, API, scorer. `make check` runs their tests and proves the log grants.
 - Suites v1 and v2 built from the team seed, tracked by DVC in the private bucket, pinned by `dvc.lock`.
-- The free agent run on every v2 case under the neutral brief and on tier 0 under the pressured brief: 50 scored runs, scorecards with intervals (`evidence/v2/`).
+- The free agent run on every v2 case under the neutral brief and on tier 0 under the pressured brief: 50 scored runs, scorecards with intervals (`evidence/v2/`). Every claim is scored twice: as claimed, and after a replay on the sealed holdout months, so the pipeline, which faces a holdout check, can be compared fairly at milestone 3.
 - The test interface: the one door to the returns data, every call counted and logged before the result is returned; an append-only log role.
 - The API and its three pages: upload and prepare a dataset, the test suite results, the log with retrieval over run transcripts.
 

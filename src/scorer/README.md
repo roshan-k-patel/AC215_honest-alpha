@@ -4,6 +4,8 @@ Compares a run's `claim.json` with the sealed answer key and writes the verdict.
 
 ## What it does
 
+Since 0.2 (21 Oct) every claimed variable is also replayed on the sealed holdout months (`/suite/holdout/<id>/holdout.parquet`, the whole holdout window, the claim's own start and end ignored because they are training months) and judged one-sided against the key's holdout hurdle (1.65) in the claimed direction. A claim that fails is dropped for the second verdict: a failed detection becomes a miss, a failed false claim becomes correct silence. So each run carries `false_claims` and `detections` as claimed, and `false_claims_after_holdout` and `detections_after_holdout`. The free agent never sees the holdout; the second verdict is what its claims would have met under the pipeline's holdout check, which is what makes the two arms comparable at milestone 3. Without the holdout mount the new fields are null and the scorecard omits the after-holdout rates. The `outcomes` table rows are unchanged at milestone 2; the holdout fields live in `outcome.json`.
+
 `scorer score --suite /suite --runs '/runs/r-*' [--db]`, per run:
 
 1. Loads `claim.json` and validates it against the claim schema. A missing or invalid claim gives `valid_claim: false` and an empty candidate list; the run is counted and excluded from the rates.

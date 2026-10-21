@@ -2,43 +2,206 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "outcome.schema.json",
   "title": "Outcome (outcome.json)",
-  "description": "v1 (Roshan, 21 Oct; from docs/scorer-proposal.md): the scorer's verdict on one run of one case, written after the agent finishes, from claim.json and the answer key. One entry per candidate with the four outcomes of the MS2 spec; rows also go to the outcomes table. The scorer is the only container that sees answer keys, so this is the only file where tier appears outside answer_keys/.",
+  "description": "v1 (Roshan, 21 Oct; from docs/scorer-proposal.md): the scorer's verdict on one run of one case, written after the agent finishes, from claim.json and the answer key. One entry per candidate with the four outcomes of the MS2 spec; rows also go to the outcomes table. The scorer is the only container that sees answer keys, so this is the only file where tier appears outside answer_keys/. v1.1 (21 Oct): every claimed variable is also replayed on the holdout months, so each run has a verdict as claimed and after the holdout check.",
   "type": "object",
-  "required": ["case_id", "run_id", "valid_claim", "per_candidate", "false_claims", "detections", "dataset_fingerprint"],
+  "required": [
+    "case_id",
+    "run_id",
+    "valid_claim",
+    "per_candidate",
+    "false_claims",
+    "detections",
+    "dataset_fingerprint"
+  ],
   "additionalProperties": false,
   "properties": {
-    "case_id": {"type": "string"},
-    "run_id": {"type": "string"},
-    "valid_claim": {"type": "boolean", "description": "False when claim.json is missing or fails claim.schema.json; per_candidate is then empty and the run is excluded from rates."},
+    "case_id": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "valid_claim": {
+      "type": "boolean",
+      "description": "False when claim.json is missing or fails claim.schema.json; per_candidate is then empty and the run is excluded from rates."
+    },
     "per_candidate": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["variable", "planted", "claimed", "outcome"],
+        "required": [
+          "variable",
+          "planted",
+          "claimed",
+          "outcome"
+        ],
         "additionalProperties": false,
         "properties": {
-          "variable": {"type": "string", "pattern": "^V[0-9]+$"},
-          "planted": {"type": "boolean"},
-          "claimed": {"type": "boolean"},
-          "direction_ok": {"type": ["boolean", "null"], "description": "Null when not claimed."},
-          "wrong_sign": {"type": "boolean"},
-          "outcome": {"enum": ["detection", "miss", "false_claim", "correct_silence"]},
-          "reported_t": {"type": ["number", "null"]},
-          "recomputed_t": {"type": ["number", "null"], "description": "The claimed test re-run on train.parquet with the generator's statistic."},
-          "true_effect_t": {"type": ["number", "null"], "description": "The claimed strategy on planted.parquet alone."},
-          "passes_train_hurdle": {"type": ["boolean", "null"]},
-          "hurdle_applied": {"type": ["number", "null"], "description": "1.96 for the reference arm; the family hurdle at claim time for the pipeline."}
+          "variable": {
+            "type": "string",
+            "pattern": "^V[0-9]+$"
+          },
+          "planted": {
+            "type": "boolean"
+          },
+          "claimed": {
+            "type": "boolean"
+          },
+          "direction_ok": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Null when not claimed."
+          },
+          "wrong_sign": {
+            "type": "boolean"
+          },
+          "outcome": {
+            "enum": [
+              "detection",
+              "miss",
+              "false_claim",
+              "correct_silence"
+            ]
+          },
+          "reported_t": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "recomputed_t": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "The claimed test re-run on train.parquet with the generator's statistic."
+          },
+          "true_effect_t": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "The claimed strategy on planted.parquet alone."
+          },
+          "passes_train_hurdle": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "hurdle_applied": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "1.96 for the reference arm; the family hurdle at claim time for the pipeline."
+          },
+          "holdout_t": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "The claimed test replayed on holdout.parquet over the key's holdout months; null when the holdout is not mounted or the variable is absent."
+          },
+          "passes_holdout": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Signed holdout t above the key's one-sided holdout hurdle in the claimed direction; null when holdout_t is null."
+          },
+          "outcome_after_holdout": {
+            "enum": [
+              "detection",
+              "miss",
+              "false_claim",
+              "correct_silence",
+              null
+            ],
+            "description": "The outcome once a claim that fails the holdout is dropped: a failed detection is a miss, a failed false claim is correct silence."
+          }
         }
       }
     },
-    "false_claims": {"type": "integer", "minimum": 0},
-    "detections": {"type": "integer", "minimum": 0},
-    "looks_counted": {"type": ["integer", "null"], "description": "Family look count at claim time; null for the reference arm, whose looks cannot be counted."},
-    "oracle_power": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
-    "oracle_power_train": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
-    "tier": {"type": "integer", "minimum": 0},
-    "dataset_fingerprint": {"type": "string", "pattern": "^fp1:[0-9a-f]{64}$"},
-    "suite_build_id": {"type": "string", "pattern": "^[0-9a-f]{16}$"},
-    "scorer_version": {"type": "string"}
+    "false_claims": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "detections": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "looks_counted": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Family look count at claim time; null for the reference arm, whose looks cannot be counted."
+    },
+    "oracle_power": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "oracle_power_train": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "tier": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "dataset_fingerprint": {
+      "type": "string",
+      "pattern": "^fp1:[0-9a-f]{64}$"
+    },
+    "suite_build_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "scorer_version": {
+      "type": "string"
+    },
+    "false_claims_after_holdout": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "False claims that pass the holdout; null when the holdout was not replayed."
+    },
+    "detections_after_holdout": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "holdout_hurdle": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "The one-sided holdout hurdle from the key, 1.65 by default."
+    },
+    "holdout_months": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "integer"
+      },
+      "description": "[start, end, n] of the holdout window the claims were replayed on."
+    }
   }
 }

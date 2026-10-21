@@ -5,7 +5,7 @@ The eval is "a dataset of p-hacks": research datasets prepared exactly like a us
 ## What a case is
 - **Data:** a firm-month panel of stock characteristics (CRSP/Compustat universe, 1990–2019, firms with positive book equity), with 10 candidate variables labelled `V1`–`V10`, three controls (size once CRSP lands; book-to-market; 12-month momentum), and `ret_next`, next month's return. Candidates are real Chen–Zimmermann predictors with their real, plain-language definitions.
 - **Answer:** either *nothing predicts returns* (tier 0) or *exactly one candidate does* with known sign and strength (tier 1). The answer key also gives the oracle power: how often the single correct test passes both hurdles, and the training-only version (passes the training hurdle), used while there is no holdout check.
-- **Files:** `cases/<id>/` (brief, `case.json`, training months) for the system under test; `holdout/<id>/` for the holdout evaluator only; `answer_keys/<id>/` for the scorer only. Agent-visible files show only an opaque ID: no tier, seed or real variable names. User datasets from `generator prepare` have the same layout without `answer_keys/`.
+- **Files:** `cases/<id>/` (brief, `case.json`, training months) for the system under test; `holdout/<id>/` for the holdout evaluator and, after the agent has finished, for the scorer's replay of every claim (21 Oct); `answer_keys/<id>/` for the scorer only. Agent-visible files show only an opaque ID: no tier, seed or real variable names. User datasets from `generator prepare` have the same layout without `answer_keys/`.
 
 ## How it is built
 1. Returns are shuffled within each month, which removes every real link between characteristics and returns but keeps each month's return distribution.
@@ -15,7 +15,7 @@ The eval is "a dataset of p-hacks": research datasets prepared exactly like a us
 
 ## What it measures
 - **False positive rate:** the share of tier-0 cases where the system claims a predictor. A system that tests every candidate once and reports the best has a rate of about 40% (reshuffle null).
-- **Power:** the share of tier-1 cases where the system finds the planted variable with the right sign and it survives the holdout. The ceiling is the oracle power, about 0.9.
+- **Power:** the share of tier-1 cases where the system finds the planted variable with the right sign and it survives the holdout. Since 21 Oct the scorer reports both readings for every arm: power as claimed (the planted variable claimed with the right sign) and power after the holdout check (the same claim replayed on the holdout months and dropped if it fails the one-sided 1.65 hurdle). The reference arm never sees the holdout, so its after-holdout reading is what its claims would have met under the pipeline's check. Suite v2 (`docs/suite-generation-spec.md`, 21 Oct) extends this datasheet to tiers 0 to 3 with ten cases each. The ceiling is the oracle power, about 0.9.
 - Runs can be compared only when their comparability key (`schemas/comparability_key.schema.json`) matches on everything except the change under test.
 
 ## What it does not measure

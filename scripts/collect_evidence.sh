@@ -91,7 +91,7 @@ if [ -f "$SCORES" ]; then
 import json, sys
 rows = json.load(open(sys.argv[1]))
 for r in rows:                       # keep the counts; drop which variables are planted or claimed
-    for k in ("planted", "per_candidate", "claimed", "strongest_candidate"):
+    for k in ("planted", "per_candidate", "claimed", "strongest_candidate", "passes_holdout"):   # passes_holdout is keyed by claimed variable
         r.pop(k, None)
 json.dump(rows, open(sys.argv[2], "w"), indent=1)
 print("redacted", sys.argv[2])
