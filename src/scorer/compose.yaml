@@ -1,0 +1,28 @@
+# Scorer job, included from the root compose.yaml; behind the `jobs` profile so `make up` never
+# starts it. The only service that mounts answer_keys/. Runs after the agent has finished.
+#
+#   make score RUNS='data/runs/r-pilot-*'      outcome.json per run and rows in `outcomes`
+#   make scorecard RUNS='data/runs/r-pilot-*'  data/runs/scorecard.json
+services:
+  scorer:
+    build:
+      context: ..
+      dockerfile: scorer/Dockerfile
+    image: honest-alpha-scorer:latest
+    profiles: ["jobs"]
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      DATABASE_URL: postgresql://${APP_DB_USER:-app}:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in ../secrets/honest-alpha.env}@postgres:5432/${POSTGRES_DB:-honest_alpha}
+      SUITE_DIR: /suite
+      SCHEMAS_DIR: /schemas
+      GIT_COMMIT: ${GIT_COMMIT:-}
+    volumes:
+      - ../../data/suite/v1/cases:/suite/cases:ro
+      - ../../data/suite/v1/answer_keys:/suite/answer_keys:ro
+      - ../../data/runs:/runs
+      - ../../schemas:/schemas:ro
+    networks:
+      - backend
+    depends_on:
+      postgres:
+        condition: service_healthy

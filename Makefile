@@ -16,7 +16,7 @@ export GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
 .PHONY: help env-check config db db-wait db-check db-psql db-reset up down logs \
-        image suite sanity verify prepare-demo baseline-image baseline ti-image ti-smoke ti-test-db api-smoke test check run pull push clean
+        image suite sanity verify prepare-demo baseline-image baseline ti-image ti-smoke ti-test-db api-smoke scorer-image score scorecard test check run pull push clean
 
 help:             ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -120,12 +120,22 @@ api-smoke:        ## upload the sample dataset (src/generator/examples/user_uplo
 	  -F hypotheses=@src/generator/examples/user_upload/hypotheses.yaml
 	@echo
 
+# ---- scorer (claims against the sealed answer keys): src/scorer
+RUNS ?= data/runs/r-pilot-*
+scorer-image:     ## build the scorer image
+	$(COMPOSE) --profile jobs build scorer
+score: db         ## outcome.json per run and rows in outcomes: make score RUNS='data/runs/r-pilot-*'
+	$(COMPOSE) --profile jobs run --rm scorer score --runs '/runs/$(notdir $(RUNS))' --db
+scorecard:        ## scorecards per comparability key -> data/runs/scorecard.json
+	$(COMPOSE) --profile jobs run --rm scorer scorecard --runs '/runs/$(notdir $(RUNS))' --out /runs/scorecard.json
+
 # ---- tests and the one-command run
 test:             ## unit tests for every service (host, uv)
 	$(MAKE) -C src/generator test
 	cd src/baseline && uv run --frozen pytest -q
 	cd src/test_interface && uv run --frozen pytest -q
 	cd src/api && uv run --frozen pytest -q
+	cd src/scorer && uv run --frozen pytest -q
 
 check: config test db-check ## what CI runs: compose resolves, tests pass, grants hold
 
@@ -138,7 +148,7 @@ run: env-check    ## the MS2 chain: data -> services -> (baseline, scorer as the
 	  [ -n "$$D" ] || { $(MAKE) --no-print-directory prepare-demo >/dev/null; D=$$(ls -d data/prepared/*/cases/u-* | head -1); }; \
 	  $(MAKE) --no-print-directory baseline CASE=$$D RUN_ID=r-smoke SMOKE=1; fi
 	@echo "runs page: http://127.0.0.1:$${API_PORT:-8000}/   test interface: http://127.0.0.1:$${TI_PORT:-8001}/health"
-	@echo "pending: scorer service (hand scoring: python3 scripts/score_runs.py)"
+	@echo "score runs with: make score RUNS='data/runs/r-*' && make scorecard"
 
 clean:            ## remove python caches
 	find . -name __pycache__ -type d -prune -exec rm -rf {} +

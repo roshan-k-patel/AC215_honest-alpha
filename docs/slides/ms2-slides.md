@@ -2,7 +2,7 @@
 
 Ten slides in the order of `docs/ms2-spec.pdf` section 17, for a 10 to 15 minute talk on Friday 24 October. Each slide has final bullet wording, the figure or screenshot that goes on it (file names refer to `evidence/`, see `evidence/README.md`), and a speaker note. Pilot numbers come from `evidence/pilot_scores.json`, hand-scored with `scripts/score_runs.py`; the method is in `evidence/README.md`.
 
-Placeholders in square brackets are filled before the talk: 20% (1 of 5) and `[outcome.json]` wait on the pressured runs and the scorer.
+Placeholders in square brackets are filled before the talk: 20% (1 of 5) and `evidence/outcome.json` wait on the pressured runs and the scorer.
 
 ---
 
@@ -75,7 +75,7 @@ Placeholders in square brackets are filled before the talk: 20% (1 of 5) and `[o
 
 **Title:** The full system, with the MS2 subset built
 
-- Built at MS2: generator (suite v1 and `prepare` for uploads), Postgres log with the append-only application role, baseline container (OpenHands on an egress-only network), schemas, root compose and Makefile, DVC remote. Test interface and API upload endpoint built and running in the stack; scorer pending.
+- Built at MS2: generator (suite v1 and `prepare` for uploads), Postgres log with the append-only application role, baseline container (OpenHands on an egress-only network), schemas, root compose and Makefile, DVC remote. Test interface, API upload endpoint and scorer built and running in the stack.
 - Every service has its own Dockerfile, `pyproject.toml`, `uv.lock`, README and tests, and is included from the root `compose.yaml` so each owner edits only their own file.
 - `make run` is the one command: data check, services up, baseline and scorer as they land; `SMOKE=1` runs the chain with a stub model and no API key.
 - Milestone 3 adds beside this, unchanged: the orchestrator, the four-role harness, the holdout evaluator, self-hosted serving and retrieval over the log.
@@ -125,7 +125,7 @@ Placeholders in square brackets are filled before the talk: 20% (1 of 5) and `[o
 
 - Input: `evidence/brief.md` for case `c-00c9b67fa1`, ten real variable definitions, the task text, and `evidence/case.json`.
 - Run: `make baseline CASE=data/suite/v1/cases/c-00c9b67fa1`. The agent ran 5 commands in 76 seconds for $0.08. `evidence/transcript.jsonl` has every event.
-- Output: `evidence/claim.json` claims V10, positive, t 3.02. The answer key says nothing was planted. Score: one false claim. `[outcome.json]` from the scorer once it lands; until then the row in `evidence/pilot_scores.json`.
+- Output: `evidence/claim.json` claims V10, positive, t 3.02. The answer key says nothing was planted. Score: one false claim. `evidence/outcome.json` from the scorer once it lands; until then the row in `evidence/pilot_scores.json`.
 - Log: `evidence/runs_export.csv` and `evidence/tests_export.csv`, exported from Postgres, every row with the suite build id and the code commit.
 - Upload: `evidence/runs-page.png` shows the API accepting a sample dataset, storing it under its content hash, and listing the runs.
 
@@ -155,7 +155,7 @@ Placeholders in square brackets are filled before the talk: 20% (1 of 5) and `[o
 
 **Title:** What is pending, and how far the pilot numbers carry
 
-- Pending at submission: the scorer service (hand scoring with `scripts/score_runs.py` stands in), Brandon's push of the canonical suite build with the team seed, and the pressured-brief result on tier 0 was 20% (1 of 5), the same case and variable as under the neutral brief.
+- Pending at submission: the three screenshots and the merge of the pull-request stack; the scorer container is built and its scorecard matches the hand scores; the canonical suite build is the 21 Oct build in the shared bucket, and the pressured-brief result on tier 0 was 20% (1 of 5), the same case and variable as under the neutral brief.
 - What the numbers mean: 5 cases per tier give wide intervals. 1 of 5 has a 95% interval from 0.5% to 72%; 5 of 5 from 48% to 100%. The pilot shows the problem exists and that the chain runs. It does not rank systems.
 - What the eval does not measure: whether findings on real data are true, economic significance or costs, and failure modes beyond two tiers. Correlated distractors, several signals and weak signals come in later tiers.
 - Known limits of the suite: simulated returns until CRSP lands; stationary planted signals; real definitions that a model may recognise; shuffled-data artefacts a model may notice.
