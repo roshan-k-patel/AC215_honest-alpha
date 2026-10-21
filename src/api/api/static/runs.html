@@ -43,6 +43,14 @@
 </form>
 <pre id="result" hidden></pre>
 
+<h2>Datasets</h2>
+<p class="lead">Uploads stored by content hash and prepared into the case layout (training months for the run, holdout sealed). Runs on uploads start at milestone 3, when the pipeline lands; the runs below are the free agent on the evaluation suite.</p>
+<p id="datasets-note" class="lead">Loading…</p>
+<table id="datasets" hidden>
+  <thead><tr><th>dataset</th><th>upload hash</th><th>return panel</th><th>train rows</th><th>holdout rows</th><th>candidates</th><th>uploaded</th></tr></thead>
+  <tbody></tbody>
+</table>
+
 <h2>Runs</h2>
 <p id="runs-note" class="lead">Loading…</p>
 <table id="runs" hidden>
@@ -74,6 +82,7 @@
           "\nrows: train " + b.prepare_manifest.rows.train + ", holdout " + b.prepare_manifest.rows.holdout +
           "\ncandidates: " + Object.keys(b.prepare_manifest.candidates).map(function (v) { return v + " = " + b.prepare_manifest.candidates[v]; }).join(", ") +
           (b.prepare_manifest.warnings.length ? "\nwarnings:\n- " + b.prepare_manifest.warnings.join("\n- ") : "");
+        if (window.loadDatasets) window.loadDatasets();
       } else {
         var problems = (x.body && x.body.problems) || [JSON.stringify(x.body)];
         result.textContent = "Rejected (" + x.status + "):\n- " + problems.join("\n- ");
@@ -90,6 +99,31 @@
     if (cls) td.className = cls;
     return td;
   }
+  function loadDatasets() {
+    var dnote = document.getElementById("datasets-note");
+    var dtable = document.getElementById("datasets");
+    var dbody = dtable.querySelector("tbody");
+    fetch("/datasets").then(function (r) { return r.json(); }).then(function (rows) {
+      dbody.innerHTML = "";
+      if (!rows.length) { dnote.textContent = "No datasets uploaded yet."; dtable.hidden = true; return; }
+      dnote.hidden = true;
+      dtable.hidden = false;
+      rows.forEach(function (d) {
+        var pm = d.prepare_manifest || {};
+        var tr = document.createElement("tr");
+        tr.appendChild(cell(d.case_id || ""));
+        tr.appendChild(cell((d.dataset_hash || "").slice(0, 12)));
+        tr.appendChild(cell((d.return_panel_id || "").slice(0, 16)));
+        tr.appendChild(cell(pm.rows ? pm.rows.train : ""));
+        tr.appendChild(cell(pm.rows ? pm.rows.holdout : ""));
+        tr.appendChild(cell(pm.candidates ? Object.keys(pm.candidates).length : ""));
+        tr.appendChild(cell((d.uploaded_at || "").slice(0, 16).replace("T", " ")));
+        dbody.appendChild(tr);
+      });
+    }).catch(function (e) { dnote.textContent = "Could not load datasets: " + e; });
+  }
+  window.loadDatasets = loadDatasets;
+  loadDatasets();
   fetch("/runs").then(function (r) { return r.json(); }).then(function (runs) {
     if (!runs.length) { note.textContent = "No runs yet. Runs appear here once data/runs/<run_id>/run.json exists."; return; }
     note.hidden = true;
