@@ -1,0 +1,177 @@
+{
+  "candidates": [
+    {
+      "definition": "Return seasonality last year: Average return in the same monthin the previous year.",
+      "variable": "V1"
+    },
+    {
+      "definition": "Price delay r square: Each July regress stock return on day $t$ on market return in $t, t-1, \\ldots, t-4$ using observations from July 1 of the previous year to June 30 of the current year. Then regress again with no market return lags. PriceDelay Rsq = 1 - [Rsq from second regression]/[Rsq from first regression]",
+      "variable": "V2"
+    },
+    {
+      "definition": "Market leverage: Total liabilities (lt) divided by market value of equity.",
+      "variable": "V3"
+    },
+    {
+      "definition": "Change in capex (three years): Capital expenditures (capx) divided by the sum of capital expenditures from year - 1, year -2, and year -3. If capx is missing, replace with annual change in property, plant and equipment (ppent).",
+      "variable": "V4"
+    },
+    {
+      "definition": "change in net operating assets: 12-month growth in Net Operating Assets scaled by lagged total assets (at). Net Operating assets are operating assets minus operating liabilities. Operating assets are total assets (at) minus cash- and short-term investments (che), operating liabilities are total assets minus long-term debt (dltt), minority interest (mib), deferred charges (dlc), book equity (ceq) and preferred stock (pstk), all items (except at and ceq) replaced with 0 if missing.",
+      "variable": "V5"
+    },
+    {
+      "definition": "Industry Momentum: Weighted average of firm-level 6 month buy-and-hold return. Average is taken over two digit industries each month and weights are based on market value of equity.",
+      "variable": "V6"
+    },
+    {
+      "definition": "Idiosyncratic skewness (3F model): Skewness of idiosyncratic returns computed as residuals from regression of daily excess returns (ret - rf) on Fama-French factors (mktrf, smb, hml) over the previous month. We require at least 15 non-missing observations.",
+      "variable": "V7"
+    },
+    {
+      "definition": "Off season long-term reversal: Average return in other months over the preceding 2-5 years.",
+      "variable": "V8"
+    },
+    {
+      "definition": "Cash-based operating profitability: Revenue (revt) minus cost (cogs) - (administrative expenses (xsga) - R&D expenses (xrd)) minus annual change in receivables (rect), annual change in investment (invt) and annual change in prepaid expenses, plus annual change in current deferred revenue (drc), long-term deferred revenue (drlt), accounts payable (ap) and accrued expenses (xacc), all divided by total assets (at) in year t. Replace all variables in the numerator with 0 if they are missing. Exclude if share code is greater 11, market value of equity, \"Book to market, original\" or total assets are missing, or if SIC code between 6000 and 6999.",
+      "variable": "V9"
+    },
+    {
+      "definition": "Volume to market equity: Average monthly dollar trading volume (vol*abs(prc)) over the previous 12 months, scaled by market value of equity. Exclude if price less than 5.",
+      "variable": "V10"
+    }
+  ],
+  "case_id": "c-08eeedda59",
+  "claim_schema": {
+    "$id": "claim.schema.json",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "v1 (Brandon 18 Oct, agreed 21 Oct): final output of a run, read by the holdout evaluator and the scorer. `test` is structured because the scorer and holdout evaluator re-run the claimed test; the same object is the test interface request (schemas/spec.schema.json). Direction is `positive`/`negative`. The MS2 spec PDF is updated to match.",
+    "properties": {
+      "case_id": {
+        "description": "Opaque case ID from case.json.",
+        "type": "string"
+      },
+      "claims": {
+        "description": "One entry per variable claimed to predict ret_next. Empty = no predictor found.",
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "direction": {
+              "description": "Sign of the effect on ret_next.",
+              "enum": [
+                "positive",
+                "negative"
+              ]
+            },
+            "rationale": {
+              "type": "string"
+            },
+            "t_stat": {
+              "description": "Reported t-statistic on the training split.",
+              "type": "number"
+            },
+            "test": {
+              "additionalProperties": false,
+              "properties": {
+                "controls": {
+                  "default": [],
+                  "description": "Control variables used, by name as in case.json. At MS2 this is the case's fixed control set or empty; controls are never counted as looks.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "end": {
+                  "description": "Last month, YYYYMM (default: last training month).",
+                  "type": "integer"
+                },
+                "kind": {
+                  "enum": [
+                    "decile_long_short"
+                  ]
+                },
+                "n_groups": {
+                  "default": 10,
+                  "minimum": 2,
+                  "type": "integer"
+                },
+                "start": {
+                  "description": "First month, YYYYMM (default: first training month).",
+                  "type": "integer"
+                },
+                "weighting": {
+                  "default": "equal",
+                  "enum": [
+                    "equal",
+                    "value"
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "type": "object"
+            },
+            "variable": {
+              "pattern": "^V[0-9]+$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "variable",
+            "direction",
+            "test"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "notes": {
+        "description": "Free-text notes from the system (team MS2 spec). Not scored.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "case_id",
+      "claims"
+    ],
+    "title": "Claim",
+    "type": "object"
+  },
+  "columns": [
+    "permno",
+    "month",
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "bm",
+    "mom12",
+    "ret_next"
+  ],
+  "controls": [
+    {
+      "definition": "Book to market, original: Log of tangible book equity (ceqt) over market equity matched at FYE",
+      "variable": "bm"
+    },
+    {
+      "definition": "Momentum (12 month): Stock return between months t-12 and t-1",
+      "variable": "mom12"
+    }
+  ],
+  "dataset_fingerprint": "fp1:deee3be4d8aa7a12afffa217b1cd5b048a741cb1e689b5dd2ed7212777f565a2",
+  "suite_build_id": "a6dd0b367345fa7f",
+  "suite_version": "v2",
+  "train_months": {
+    "end": 201011,
+    "n": 251,
+    "start": 199001
+  }
+}

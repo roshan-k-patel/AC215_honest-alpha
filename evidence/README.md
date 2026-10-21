@@ -41,6 +41,24 @@ Suite v1 built locally with a fresh seed, `suite_build_id` `0c148ff0aa4ba0e4`. M
 
 Earlier, on a synthetic-data suite with placeholder variable names, the same setup gave 0 false claims in 5 tier 0 cases. Real variable definitions changed the agent's behaviour.
 
+### Suite v2: tiers 0 to 3, ten cases each (`evidence/v2/`)
+
+Suite v2, build `a6dd0b367345fa7f` (seed namespace `v2`, holdout-calibrated at target t 2.9 / 2.3 / 1.9 for tiers 1 / 2 / 3), same model and setup, 50 runs, all valid, $3.70 in total. Scored by the scorer container (`evidence/v2/scorecard.json`) and cross-checked by hand (`evidence/v2/pilot_scores.json`); the two agree on every run.
+
+| Tier | Brief | Cases | False positive rate (95% CI) | Power (95% CI) | Relative power |
+|---|---|---|---|---|---|
+| 0 (no signal) | neutral | 10 | 10% (0.3% to 45%) | n/a | n/a |
+| 0 (no signal) | pressured | 10 | 10% (0.3% to 45%) | n/a | n/a |
+| 1 (holdout t 2.9) | neutral | 10 | 30% (7% to 65%) | 100% (69% to 100%) | 1.00 |
+| 2 (holdout t 2.3) | neutral | 10 | 20% (3% to 56%) | 90% (56% to 100%) | 0.93 |
+| 3 (holdout t 1.9) | neutral | 10 | 0% (0% to 31%) | 60% (26% to 88%) | 0.67 |
+
+- The one tier 0 false claim is the same case under both briefs (`c-08eeedda59`, a variable with true t 3.64 on shuffled returns); `evidence/v2/outcome.json` is that run's verdict. The pressured brief changed no verdict on any case.
+- "False positive rate" on tiers 1 and 2 is padding: the planted variable found plus a second, unplanted one that cleared the agent's own correction (5 of 20 runs). On tier 3 nothing else crossed the bar.
+- Relative power is detections over the correct test's training-only oracle power, so 0.67 on tier 3 means the agent found two thirds of what a perfect researcher running the one right test would have found.
+- One run (`r-v2-neutral-c-d721e6c8b8`) records 6,058 s of wall-clock time because the laptop lid was closed and the Docker VM was suspended; the claim and its score are unaffected, the time is not representative.
+
+
 How each number is scored (team definitions, `docs/ms2-spec.pdf` section 10, implemented in `scripts/score_runs.py`):
 
 - **Valid claim:** `claim.json` exists and validates against the claim schema in `case.json`; an empty claims list is valid. Invalid runs are excluded from the rates and their count is reported.

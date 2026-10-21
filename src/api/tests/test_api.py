@@ -166,6 +166,7 @@ def test_runs_list_and_detail(env):
     assert set(runs) == {"r-0001", "r-0002", "r-0003"}
     assert runs["r-0001"]["harness_level"] == "a" and runs["r-0001"]["wall_seconds"] == 1.5
     assert runs["r-0001"]["claim_valid"] is True and runs["r-0001"]["n_claims"] == 0 and runs["r-0001"]["has_files"]
+    assert runs["r-0001"]["scored"] is False and runs["r-0001"]["tier"] is None   # no outcome.json until the scorer runs
     assert runs["r-0002"]["status"] == "failed"
     assert runs["r-0003"]["status"] == "running" and runs["r-0003"]["in_table"] and not runs["r-0003"]["has_files"]
 

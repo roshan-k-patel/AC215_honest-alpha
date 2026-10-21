@@ -46,6 +46,18 @@ make -C src/generator prepare-demo   # research mode on the sample upload
 
 Needs Docker Desktop with ≥ 10 GB memory and the suite seed in `../secrets/suite_seed`, the team secrets folder one level above the repo (shared privately through a password manager, never in git, DVC or an image). Without the team seed, `make -C src/generator suite` still builds a valid suite with a fresh seed; it gets a different `suite_build_id`, so `make verify` against the committed `dvc.lock` will report a mismatch, which is expected. The shared data lives in the private DVC remote `gs://honest-alpha-dvc` (`dvc pull` after `gcloud auth application-default login`; access is granted per Google account). Evidence: `data/suite/v1/sanity/report.md` and plots, copied under `docs/evidence/` for readers without DVC access.
 
+## Milestone 2 deliverables, where to find them
+
+| Course deliverable | Where |
+|---|---|
+| Environment setup and running instances | This README ("Running it"); `evidence/docker-compose-ps.txt` and the screenshot |
+| Containerised pipeline: Dockerfiles, a uv `pyproject.toml` per container, compose, run instructions | `src/generator`, `src/baseline`, `src/test_interface`, `src/api`, `src/scorer`, root `compose.yaml` and `Makefile`, one README per service |
+| Evidence it works end to end: logs plus a sample input and output | `evidence/` (v1 pilot) and `evidence/v2/` (v2 pilot): case input, the agent's claim, the scorer's verdict, transcript, make run log, grants log, scorecards; `evidence/README.md` explains each file |
+| Data versioning and which data version each container uses | `dvc.yaml`, `dvc.lock`, the private bucket, `docs/data-versions.md` (mount table) |
+| Retrieval flow (LLM teams): collection, chunking, vector store, one documented query | `src/api/api/retrieval.py`, pgvector in `db/01-schema.sql`, `docs/retrieval-flow.md`, `evidence/ask-the-log.json` |
+| Application mock-up and working skeleton | `docs/wireframe.png`; the runs page served by `src/api` (`make up`, then http://127.0.0.1:8000/) |
+| Design documents and decisions | `docs/` (PDF notes, generator spec, datasheet, proposals with the 21 Oct decisions), `docs/slides/ms2-slides.md` |
+
 ## Design figures
 
 - `docs/architecture.png`: the system, every container and what passes between them (from `docs/system-design.pdf`).

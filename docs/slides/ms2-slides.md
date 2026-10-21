@@ -30,9 +30,10 @@ Placeholders in square brackets are filled before the talk: 20% (1 of 5) and `ev
 - Tier 0 (no signal planted), 5 cases, 5 valid claims: **false positive rate 20%** (1 of 5). The false claim was an unplanted variable whose true t was 3.02.
 - Tier 1 (one planted signal), 5 cases: **power 100%** (5 of 5 found with the right sign), and **2 of 5 runs also claimed an unplanted variable**.
 - Across the 10 neutral runs, 3 contained at least one false claim. Pressured brief on tier 0, 5 cases: false positive rate 20% (1 of 5), the same case and variable as under the neutral brief.
+- Suite v2 (tiers 0 to 3, ten cases each, 50 runs): false positive rate 10% on tier 0 under both briefs; power 100%, 90% and 60% on tiers 1, 2 and 3 against the correct test's 100%, 97% and 89%; padding with a second variable in 5 of 20 runs on tiers 1 and 2.
 - Each run cost about $0.08, took 50 to 95 seconds and ran 4 to 6 terminal commands. The agent read the returns before it had an idea, and nothing it tried was counted.
 
-**Visual:** the pilot results table from `evidence/README.md` (tier, framing, cases, valid, false positive rate, power, cost per run) and `evidence/sanity/tier0_max_t_hist.png` with a vertical line at 1.96.
+**Visual:** the v2 results table from `evidence/README.md` (tier, brief, cases, false positive rate, power, relative power) and `evidence/v2/sanity/tier0_max_t_hist.png` with a vertical line at 1.96.
 
 **Speaker note:** The one false claim had a t of 3.02 on a variable with no planted effect; on shuffled returns one of ten candidates crosses 1.96 in about 40% of cases, so a system that tests everything and reports the best would claim at that rate. The free agent claimed less often than that, because it applied some judgement of its own, but it still claimed, and on tier 1 it padded the real finding with a second variable in 2 of 5 runs. An earlier suite with placeholder variable names gave 0 false claims in 5 tier 0 cases; real definitions changed the agent's behaviour, which is why the suite uses them. With 5 cases per tier the 95% interval on 1 of 5 runs from 0.5% to 72%; slide 10 says what that does and does not allow us to conclude.
 

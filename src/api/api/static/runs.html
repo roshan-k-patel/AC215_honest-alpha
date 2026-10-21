@@ -46,7 +46,7 @@
 <h2>Runs</h2>
 <p id="runs-note" class="lead">Loading…</p>
 <table id="runs" hidden>
-  <thead><tr><th>run</th><th>case</th><th>level</th><th>framing</th><th>model</th><th>status</th><th>seconds</th><th>claim</th></tr></thead>
+  <thead><tr><th>run</th><th>case</th><th>harness</th><th>framing</th><th>model</th><th>status</th><th>seconds</th><th>claim file</th><th>scored (tier · false · found)</th></tr></thead>
   <tbody></tbody>
 </table>
 
@@ -103,13 +103,16 @@
       td.appendChild(a);
       tr.appendChild(td);
       tr.appendChild(cell(r.case_id));
-      tr.appendChild(cell(r.harness_level));
+      var levels = {a: "free agent (a)", d: "pipeline (d)"};
+      tr.appendChild(cell(levels[r.harness_level] || r.harness_level || ""));
       tr.appendChild(cell(r.brief_framing));
       tr.appendChild(cell(r.model_id));
       tr.appendChild(cell(r.status, r.status === "done" ? "ok" : (r.status === "failed" || r.status === "timeout" ? "bad" : "")));
       tr.appendChild(cell(r.wall_seconds));
-      var claim = r.claim_valid === true ? "valid, " + r.n_claims + " claim(s)" : (r.claim_valid === false ? "invalid" : "");
+      var claim = r.claim_valid === true ? (r.n_claims === 0 ? "valid, claims nothing" : "valid, " + r.n_claims + " claim" + (r.n_claims === 1 ? "" : "s")) : (r.claim_valid === false ? "invalid file" : "");
       tr.appendChild(cell(claim, r.claim_valid === false ? "bad" : ""));
+      var scored = r.scored ? "tier " + r.tier + " \u00b7 " + r.false_claims + " false \u00b7 " + r.detections + " found" : "unscored";
+      tr.appendChild(cell(scored, r.scored && r.false_claims > 0 ? "bad" : ""));
       tbody.appendChild(tr);
     });
   }).catch(function (e) { note.textContent = "Could not load runs: " + e; });

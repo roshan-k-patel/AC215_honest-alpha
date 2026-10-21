@@ -1,0 +1,20 @@
+{
+ "case_id": "c-08eeedda59",
+ "claims": [
+  {
+   "variable": "V10",
+   "direction": "positive",
+   "test": {
+    "kind": "decile_long_short",
+    "n_groups": 10,
+    "weighting": "equal",
+    "controls": [],
+    "start": 199001,
+    "end": 201011
+   },
+   "t_stat": 4.114136488315099,
+   "rationale": "Each month, sort stocks with finite V10 and ret_next into ten empirical-quantile portfolios using pandas.qcut; compute equal-weighted highest-minus-lowest decile next-month returns. Across 251 months the spread averages 0.00179375 (0.1794% per month). Test its time-series mean against zero with a two-sided intercept-only regression, Bartlett Newey-West HAC standard errors with six lags and finite-sample correction, using a t reference distribution with 250 degrees of freedom: t=4.11414, p=0.00005279. Holm adjustment across the ten candidate tests gives p=0.0005279. The mean spread is positive in both chronological halves. As a separate robustness check, residualizing next-month returns on an intercept and within-month percentile ranks of bm and mom12 before the V10 decile comparison gives a positive mean spread of 0.00174052 and HAC(6) t=3.74611. The primary claimed test is the unadjusted decile spread specified above."
+  }
+ ],
+ "notes": "All ten candidates were evaluated on the full training period with equal-weighted monthly high-minus-low decile spreads, excluding nonfinite candidate values and returns. Ties use empirical quantile boundaries, dropping duplicate boundaries where necessary. V1 through V9 have absolute HAC(6) t-statistics below 1.44; no claim is made for them. The V10 result also survives HAC bandwidths of zero and twelve months and within-month 1st/99th percentile return winsorization. No value weights are available. This is in-sample predictive association, not evidence of causality, net trading profitability, or guaranteed out-of-sample performance."
+}

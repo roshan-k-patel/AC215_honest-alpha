@@ -37,6 +37,13 @@ def run_files(runs_dir: Path) -> dict[str, dict]:
         summary = {k: run.get(k) for k in SUMMARY_FIELDS}
         summary["run_id"] = run.get("run_id") or p.name
         summary["started"] = run.get("started")
+        # the scorer's verdict, once it has written outcome.json into the run folder (after the run;
+        # the tier is answer-key material and appears nowhere before scoring)
+        outcome = _read_json(p / "outcome.json")
+        summary["scored"] = outcome is not None
+        summary["tier"] = outcome.get("tier") if outcome else None
+        summary["false_claims"] = outcome.get("false_claims") if outcome else None
+        summary["detections"] = outcome.get("detections") if outcome else None
         out[summary["run_id"]] = summary
     return out
 
@@ -51,6 +58,9 @@ def list_runs(runs_dir: Path, db: Registry) -> list[dict]:
         merged[run_id] = base | {k: v for k, v in summary.items() if v is not None} | {"has_files": True}
     for row in merged.values():
         row.setdefault("has_files", False)
+        row.setdefault("scored", False)
+        for k in ("tier", "false_claims", "detections"):
+            row.setdefault(k, None)
     return sorted(merged.values(), key=lambda r: (r.get("started") or "", r["run_id"]), reverse=True)
 
 
