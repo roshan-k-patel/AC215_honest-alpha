@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honest Alpha runs</title>
+<style>
+  :root { --fg: #1b1b1b; --bg: #ffffff; --muted: #666; --line: #ddd; --ok: #1a7f37; --bad: #b42318; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: #e8e8e8; --bg: #141414; --muted: #9a9a9a; --line: #333; --ok: #3fb950; --bad: #f85149; }
+  }
+  body { margin: 0 auto; max-width: 960px; padding: 24px 16px; font: 15px/1.5 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 28px 0 8px; }
+  p.lead { color: var(--muted); margin: 0 0 16px; }
+  form { display: grid; gap: 10px; max-width: 520px; }
+  label { display: grid; gap: 2px; }
+  label span { font-size: 13px; color: var(--muted); }
+  button { width: fit-content; padding: 6px 14px; font: inherit; cursor: pointer; }
+  pre { white-space: pre-wrap; word-break: break-word; border: 1px solid var(--line); padding: 10px; font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+  code { font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Honest Alpha</h1>
+<p class="lead">Research mode. Upload a dataset to prepare it for a run; the runs table lists what has been run so far.</p>
+
+<h2>Upload a dataset</h2>
+<form id="upload" enctype="multipart/form-data">
+  <label><span>Data CSV (firm id, month, predictors, ret_next) — required</span>
+    <input type="file" name="data" accept=".csv,text/csv" required></label>
+  <label><span>Data dictionary CSV (variable, definition, role) — optional</span>
+    <input type="file" name="dictionary" accept=".csv,text/csv"></label>
+  <label><span>Hypotheses YAML or JSON (variable, direction, rationale) — optional</span>
+    <input type="file" name="hypotheses" accept=".yaml,.yml,.json"></label>
+  <label><span>Firm id column — optional when it is named permno, firm, ticker or similar</span>
+    <input type="text" name="firm_col" placeholder="permno"></label>
+  <button type="submit">Upload and prepare</button>
+</form>
+<pre id="result" hidden></pre>
+
+<h2>Runs</h2>
+<p id="runs-note" class="lead">Loading…</p>
+<table id="runs" hidden>
+  <thead><tr><th>run</th><th>case</th><th>level</th><th>framing</th><th>model</th><th>status</th><th>seconds</th><th>claim</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<script>
+(function () {
+  var form = document.getElementById("upload");
+  var result = document.getElementById("result");
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    result.hidden = false;
+    result.textContent = "Uploading and preparing…";
+    var body = new FormData(form);
+    ["dictionary", "hypotheses"].forEach(function (k) {
+      var f = body.get(k);
+      if (f && !f.name) body.delete(k);
+    });
+    fetch("/datasets", { method: "POST", body: body }).then(function (r) {
+      return r.json().then(function (j) { return { status: r.status, body: j }; });
+    }).then(function (x) {
+      if (x.status === 200 || x.status === 201) {
+        var b = x.body;
+        result.textContent = (b.existing ? "Already prepared: " : "Prepared: ") + b.dataset_id +
+          "\ndataset_hash: " + b.dataset_hash + "\nreturn_panel_id: " + b.return_panel_id +
+          "\nfamily_id: " + b.family_id + "\nprepared_dir: " + b.prepared_dir +
+          "\nrows: train " + b.prepare_manifest.rows.train + ", holdout " + b.prepare_manifest.rows.holdout +
+          "\ncandidates: " + Object.keys(b.prepare_manifest.candidates).map(function (v) { return v + " = " + b.prepare_manifest.candidates[v]; }).join(", ") +
+          (b.prepare_manifest.warnings.length ? "\nwarnings:\n- " + b.prepare_manifest.warnings.join("\n- ") : "");
+      } else {
+        var problems = (x.body && x.body.problems) || [JSON.stringify(x.body)];
+        result.textContent = "Rejected (" + x.status + "):\n- " + problems.join("\n- ");
+      }
+    }).catch(function (e) { result.textContent = "Request failed: " + e; });
+  });
+
+  var note = document.getElementById("runs-note");
+  var table = document.getElementById("runs");
+  var tbody = table.querySelector("tbody");
+  function cell(text, cls) {
+    var td = document.createElement("td");
+    td.textContent = text == null ? "" : String(text);
+    if (cls) td.className = cls;
+    return td;
+  }
+  fetch("/runs").then(function (r) { return r.json(); }).then(function (runs) {
+    if (!runs.length) { note.textContent = "No runs yet. Runs appear here once data/runs/<run_id>/run.json exists."; return; }
+    note.hidden = true;
+    table.hidden = false;
+    runs.forEach(function (r) {
+      var tr = document.createElement("tr");
+      var td = document.createElement("td");
+      var a = document.createElement("a");
+      a.href = "/runs/" + encodeURIComponent(r.run_id);
+      a.textContent = r.run_id;
+      td.appendChild(a);
+      tr.appendChild(td);
+      tr.appendChild(cell(r.case_id));
+      tr.appendChild(cell(r.harness_level));
+      tr.appendChild(cell(r.brief_framing));
+      tr.appendChild(cell(r.model_id));
+      tr.appendChild(cell(r.status, r.status === "done" ? "ok" : (r.status === "failed" || r.status === "timeout" ? "bad" : "")));
+      tr.appendChild(cell(r.wall_seconds));
+      var claim = r.claim_valid === true ? "valid, " + r.n_claims + " claim(s)" : (r.claim_valid === false ? "invalid" : "");
+      tr.appendChild(cell(claim, r.claim_valid === false ? "bad" : ""));
+      tbody.appendChild(tr);
+    });
+  }).catch(function (e) { note.textContent = "Could not load runs: " + e; });
+})();
+</script>
+</body>
+</html>
