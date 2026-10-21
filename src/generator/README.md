@@ -102,4 +102,4 @@ All settings live in YAML: `specs/suite_v1.yaml` and `specs/prepare_v1.yaml`. A 
 - `docs/eval-datasheet.md`: what the eval measures and its limits.
 - `docs/data-versions.md`: data versions, mounts, DVC remote.
 - `docs/test-interface-proposal.md`: test interface design and counting rules (agreed 21 Oct).
-- `schemas/claim.schema.json`, `schemas/spec.schema.json`, `schemas/result.schema.json`, `schemas/comparability_key.schema.json`: the agreed interfaces.
+- `schemas/`: the agreed interfaces (case, upload manifest, claim, spec, result, outcome, comparability key); `tests/test_schemas.py` validates built and prepared `case.json` files against `case.schema.json`.

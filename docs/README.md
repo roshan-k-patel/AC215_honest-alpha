@@ -15,6 +15,6 @@ Generator and evaluation suite (Brandon, Markdown):
 - `test-interface-proposal.md`: test interface design with the counting rules and the 21 Oct decisions (to build).
 - `scorer-proposal.md`: scorer design and decisions (to build).
 
-Schemas (`schemas/`): `claim.schema.json` (run output), `spec.schema.json` and `result.schema.json` (test interface request and response), `comparability_key.schema.json` (which eval runs may be compared).
+Schemas (`schemas/`): `case.schema.json` (what the agent is given), `upload_manifest.schema.json` (what the API writes on upload), `claim.schema.json` (run output), `spec.schema.json` and `result.schema.json` (test interface request and response), `outcome.schema.json` (scorer verdict), `comparability_key.schema.json` (which eval runs may be compared). `src/generator/tests/test_schemas.py` validates real generator output against them.
 
 Sources (`.tex`) are kept in the team's shared folder; PDFs here are regenerated from them.

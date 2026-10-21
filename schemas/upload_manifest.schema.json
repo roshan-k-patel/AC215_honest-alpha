@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "upload_manifest.schema.json",
+  "title": "Upload manifest (upload_manifest.json)",
+  "description": "v1 (Roshan, 21 Oct): written by the API on POST /datasets into data/uploads/<sha256>/ next to the uploaded file, and read by generator prepare (which checks dataset_hash against the file). dataset_hash and file are what prepare needs; the rest describes the upload for the runs page and the datasets table. Research mode only.",
+  "type": "object",
+  "required": ["dataset_hash", "file"],
+  "additionalProperties": false,
+  "properties": {
+    "dataset_hash": {"type": "string", "pattern": "^(sha256:)?[0-9a-f]{64}$", "description": "sha256 of the data file; also the folder name."},
+    "file": {"type": "string", "description": "Data file name inside the folder, e.g. data.csv."},
+    "team_id": {"type": "string", "description": "Owner of the upload; part of the test-count family key."},
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "type": {"enum": ["firm_id", "month", "predictor", "return", "other"]},
+          "dtype": {"type": "string"}
+        }
+      }
+    },
+    "months": {
+      "type": "object",
+      "required": ["start", "end"],
+      "additionalProperties": false,
+      "properties": {
+        "start": {"type": "integer"},
+        "end": {"type": "integer"}
+      }
+    },
+    "rows": {"type": "integer", "minimum": 1},
+    "candidates": {"type": "array", "items": {"type": "string"}, "description": "Optional shortlist of predictor column names the researcher wants tested."},
+    "hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["variable", "direction", "rationale"],
+        "additionalProperties": false,
+        "properties": {
+          "variable": {"type": "string"},
+          "direction": {"enum": ["positive", "negative"]},
+          "rationale": {"type": "string"}
+        }
+      }
+    },
+    "uploaded_at": {"type": "string", "format": "date-time"},
+    "uploaded_by": {"type": "string"}
+  }
+}
