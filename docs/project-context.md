@@ -31,7 +31,7 @@ The headline comparison is (a) vs (d). After MS2, an eval tier will add 2–3 us
 ## Why separate containers
 The variable being tested is **enforced process**. Containers are the enforcement mechanism for two conditions the statistics depend on:
 1. **The test count is complete.** The multiple-testing correction is valid only if every test is counted, so the test interface is the only path to computing a statistic.
-2. **The holdout is untouched.** The holdout split is mounted only in the holdout evaluator.
+2. **The holdout is untouched.** During a run the holdout split is mounted only in the holdout evaluator; the scorer mounts it after the agent has finished, to replay every claim on it (21 Oct).
 Plus: the hypothesis role cannot see returns (ideas before evidence). Separating design/auditor/robustness is modularity and adds no rigor; we concede this openly. Decision of 16 Oct: the four model roles run in one harness container (the single sandbox our TF suggested), and ordinary code, the orchestrator, runs them in a fixed order and builds each role's input from the files its rule allows. The two boundaries that carry statistics stay as containers: the test interface and the holdout evaluator.
 
 **Interfaces between containers.** Each boundary needs: what is passed (a JSON schema), what each container can read and write, and what is logged. Example: Hypothesis → Design passes {variable, expected sign, economic reason}; Design → Execution passes a frozen, hashed spec; Execution → test interface is one call = one logged test.

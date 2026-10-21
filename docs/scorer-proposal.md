@@ -56,7 +56,7 @@ Grouped by **comparability key** (`schemas/comparability_key.schema.json`): runs
 }
 ```
 - **False positive rate** = share of valid cases with at least one false claim, as in the team spec. On tier 1, false claims on the 9 non-planted candidates count too.
-- **Power** = detections ÷ planted signals. **Relative power** = detections ÷ Σ oracle power (training-only `oracle_power_train` at MS2, while there is no holdout check), so 1.0 means "as good as a perfect researcher on these cases". With 5 cases the 95% intervals are wide (Clopper–Pearson), and the scorecard always prints them.
+- **Power** = detections ÷ planted signals. **Relative power** = detections ÷ Σ oracle power (training-only `oracle_power_train` for the as-claimed reading; `oracle_power` for the after-holdout reading, see the addendum below; the original text continues: at MS2, while there is no holdout check), so 1.0 means "as good as a perfect researcher on these cases". With 5 cases the 95% intervals are wide (Clopper–Pearson), and the scorecard always prints them.
 - **Reference line for tier 0:** the reshuffle null's P(some |t| > 1.96) ≈ 0.40, the rate of "test everything once, report the best", from the answer keys' `reshuffle_sims`.
 - **Output:** `scorecard.json` per comparability key, plus a CSV export for the slides (`evidence/`).
 
