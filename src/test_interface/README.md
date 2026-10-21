@@ -19,7 +19,7 @@ The only path by which a statistic that involves returns can be computed, so eve
 
 ## The log
 
-One row per call in Postgres `tests`, written inside the same transaction as the family lock, before the response. The application role can insert and select and can never update or delete (`db/schema_grants.sql`). A failed write returns 503 and no result. Unit tests use an in-memory log; `tests/test_postgres.py` runs against the real database when `TEST_DATABASE_URL` is set.
+One row per call in Postgres `tests`, written inside the same transaction as the family lock, before the response. The application role can insert and select and can never update or delete (`db/02-grants.sql`). A failed write returns 503 and no result. Unit tests use an in-memory log; `tests/test_postgres.py` runs against the real database when `TEST_DATABASE_URL` is set.
 
 ## Running it
 

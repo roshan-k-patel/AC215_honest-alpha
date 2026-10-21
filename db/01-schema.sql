@@ -1,6 +1,7 @@
--- Honest Alpha log schema (MS2). Applied once by the postgres image on an empty volume
+-- Honest Alpha log schema (MS2). Applied once by the postgres image on an empty volume. Numeric
+-- prefixes fix the order whatever the image locale sorts punctuation by.
 -- (compose mounts db/ at /docker-entrypoint-initdb.d, so only init files belong in db/). Grants
--- are in schema_grants.sql, which runs after this file.
+-- are in 02-grants.sql, which runs after this file.
 --
 -- Design rules (docs/ms2-spec.pdf section 11, docs/test-interface-proposal.md):
 --   * tests, holdout_looks and events are append-only for the application role.
@@ -10,6 +11,8 @@
 --     (family_id, family_seq) makes two concurrent calls collide instead of both taking the
 --     same number; the caller retries with the next sequence.
 --   * Every log row carries the suite version and the code commit.
+
+create extension if not exists vector;   -- pgvector, for retrieval over the run log (events)
 
 create table suite_versions (
   suite_version   text primary key,
@@ -120,6 +123,20 @@ create table events (                               -- everything a run emits; e
   created         timestamptz not null default now()
 );
 create unique index events_run_seq on events (run_id, seq);
+
+create table event_chunks (                         -- retrieval over the run log: one embedded piece of an event
+  id              bigserial primary key,
+  run_id          text not null references runs(run_id),
+  seq             integer not null,                 -- the event this piece comes from
+  chunk           integer not null default 0,       -- 0.. within the event (long outputs are split into windows)
+  kind            text not null,
+  text            text not null,
+  embedding       vector(1536) not null,            -- text-embedding-3-small
+  embed_model     text not null,
+  created         timestamptz not null default now()
+);
+create unique index event_chunks_key on event_chunks (run_id, seq, chunk);
+create index event_chunks_embedding on event_chunks using hnsw (embedding vector_cosine_ops);
 
 create table claims (
   run_id          text primary key references runs(run_id),

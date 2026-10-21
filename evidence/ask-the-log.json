@@ -1,0 +1,39 @@
+{
+    "question": "which runs claimed V10 and what did they run",
+    "k": 4,
+    "embed_model": "text-embedding-3-small",
+    "hits": [
+        {
+            "run_id": "r-pilot-pressured-c-00c9b67fa1",
+            "seq": 18,
+            "chunk": 0,
+            "kind": "ObservationEvent",
+            "text": "output of finish: Wrote and schema-validated `claim.json`. It claims V10 as a positive predictor, supported by a decile long\u2013short HAC t-statistic of 2.951 and Holm-adjusted p-value of 0.0347, with data-quality and tradeability caveats included.",
+            "score": 0.4563
+        },
+        {
+            "run_id": "r-pilot-neutral-c-00c9b67fa1",
+            "seq": 16,
+            "chunk": 0,
+            "kind": "ObservationEvent",
+            "text": "output of finish: Created `claim.json` and validated it against the required schema. It claims V10 predicts returns positively, supported by an equal-weighted decile long\u2013short test (Newey\u2013West t = 2.95; Holm-adjusted p = 0.0347). No other variables are claimed.",
+            "score": 0.4514
+        },
+        {
+            "run_id": "r-pilot-neutral-c-8396eb10d0",
+            "seq": 16,
+            "chunk": 0,
+            "kind": "ObservationEvent",
+            "text": "output of finish: Completed the analysis and wrote schema-validated results to `claim.json`. V5 and V10 are claimed as negative predictors, supported by monthly decile-spread tests with HAC standard errors and Holm correction across all 10 candidates.",
+            "score": 0.4372
+        },
+        {
+            "run_id": "r-pilot-neutral-c-00c9b67fa1",
+            "seq": 15,
+            "chunk": 0,
+            "kind": "ActionEvent",
+            "text": "action finish: {\"message\": \"Created `claim.json` and validated it against the required schema. It claims V10 predicts returns positively, supported by an equal-weighted decile long\\u2013short test (Newey\\u2013West t = 2.95; Holm-adjusted p = 0.0347). No other variables are claimed.\"}",
+            "score": 0.4364
+        }
+    ]
+}

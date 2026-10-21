@@ -16,7 +16,7 @@ export GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
 .PHONY: help env-check config db db-wait db-check db-psql db-reset up down logs \
-        image suite sanity verify prepare-demo baseline-image baseline ti-image ti-smoke ti-test-db api-smoke scorer-image score scorecard test check run pull push clean
+        image suite sanity verify prepare-demo baseline-image baseline ti-image ti-smoke ti-test-db api-smoke ingest ask scorer-image score scorecard test check run pull push clean
 
 help:             ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -120,6 +120,12 @@ api-smoke:        ## upload the sample dataset (src/generator/examples/user_uplo
 	  -F hypotheses=@src/generator/examples/user_upload/hypotheses.yaml
 	@echo
 
+ingest:           ## embed run transcripts into the log store: make ingest RUNS='r-pilot-*'
+	@curl -sS -X POST $(API_URL)/ingest -H 'content-type: application/json' -d '{"runs": "$(if $(RUNS),$(notdir $(RUNS)),r-*)"}' | python3 -m json.tool
+Q ?= which runs claimed V10 and what did they run
+ask:              ## retrieval over the run log: make ask Q="..." [K=5]
+	@curl -sS -G $(API_URL)/ask --data-urlencode "q=$(Q)" --data-urlencode "k=$(or $(K),5)" | python3 -m json.tool
+
 # ---- scorer (claims against the sealed answer keys): src/scorer
 RUNS ?= data/runs/r-pilot-*
 scorer-image:     ## build the scorer image
@@ -147,7 +153,7 @@ run: env-check    ## the MS2 chain: data -> services -> (baseline, scorer as the
 	@if [ -n "$(SMOKE)" ]; then D=$$(ls -d data/prepared/*/cases/u-* 2>/dev/null | head -1); \
 	  [ -n "$$D" ] || { $(MAKE) --no-print-directory prepare-demo >/dev/null; D=$$(ls -d data/prepared/*/cases/u-* | head -1); }; \
 	  $(MAKE) --no-print-directory baseline CASE=$$D RUN_ID=r-smoke SMOKE=1; fi
-	@echo "runs page: http://127.0.0.1:$${API_PORT:-8000}/   test interface: http://127.0.0.1:$${TI_PORT:-8001}/health"
+	@a=$$(grep -s '^API_PORT=' .env | cut -d= -f2); t=$$(grep -s '^TI_PORT=' .env | cut -d= -f2); echo "runs page: http://127.0.0.1:$${a:-8000}/   test interface: http://127.0.0.1:$${t:-8001}/health"
 	@echo "score runs with: make score RUNS='data/runs/r-*' && make scorecard"
 
 clean:            ## remove python caches

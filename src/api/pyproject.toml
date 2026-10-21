@@ -25,6 +25,7 @@ dev = [
 
 [project.scripts]
 api = "api.app:main"
+api-cli = "api.cli:main"
 
 [build-system]
 requires = ["hatchling"]
