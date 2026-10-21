@@ -9,14 +9,14 @@ The per-case set (brief, case, claim, run, transcript, the scorer's outcome, the
 | File | What it proves | Rubric item | How it is produced | Status |
 |---|---|---|---|---|
 | `docker-compose-ps.png`, `docker-compose-ps.txt` | Every service of the stack is up from one compose file: postgres, test interface, api. | Containers | `docker compose ps` after `make up`; the `.png` is the same output rendered to an image, the `.txt` the raw output. | Exists (21 Oct, three services healthy) |
-| `make-run.log` | The one-command run goes end to end: data check, services up, a stub-model baseline run. | Containers; pipeline and baseline | `make run SMOKE=1 2>&1 \| tee evidence/make-run.log` (the stub-model chain, no key needed). | Exists |
+| `make-run.log` | The one-command run goes end to end: suite check, services up, the free agent (gpt-6.1-sol) on case `c-08eeedda59`, the scorer's verdict and a scorecard. The agent claimed V10 again, as in the pilot: one false claim on a tier 0 case. | Containers; pipeline and baseline | `make run RUN_ID=r-make-run 2>&1 \| tee evidence/make-run.log` (one model call, about $0.09). `make run SMOKE=1` runs the same chain with a stub model and no key. | Exists (21 Oct) |
 | `db-check.log` | The application role can insert log rows and is refused on update and delete (`tests`, `holdout_looks`, `events`). | Containers; pipeline and baseline | `make db-check 2>&1 \| tee evidence/db-check.log`. | Exists |
 | `scorecard.json` | Scorecards per comparability key: false positive rate and power per tier with 95% intervals, relative power, the reference line. Matches the hand scores in `pilot_scores.json`. | Pipeline and baseline | `make scorecard RUNS='data/runs/r-pilot-*'`, copied from `data/runs/scorecard.json`. | Exists |
 | `pilot_scores.json` | Hand scores for every pilot run against the answer keys, with cost, time and command counts. | Pipeline and baseline | `python3 scripts/score_runs.py --suite data/suite/v1 --runs 'data/runs/r-pilot-*' --json data/runs/pilot_scores.json`, then copied by the script. | Exists after the script runs |
 | `tests_export.csv` | The test interface logs one row per call with family, sequence, spec hash, looks, suite build id and code commit. | Pipeline and baseline; data versioning | `\copy` from Postgres, written by the script (the exact command is in `scripts/collect_evidence.sh`). | Exists |
 | `runs_export.csv` | Every run carries case, harness level, framing, model, status, tokens, cost and code commit. | Pipeline and baseline; data versioning | `\copy` from Postgres, written by the script. | Exists |
 | `v2/case.json`, `v2/brief.md` | The input the agent sees for case `c-08eeedda59` (tier 0, nothing planted): ten candidates with real definitions, controls, months, suite build id, dataset fingerprint, claim schema; no tier, no seed. The brief is the neutral framing rendered from it. | Pipeline and baseline; data versioning | Copied from `data/suite/v2/cases/c-08eeedda59/` by `scripts/collect_evidence.sh` (SUITE_VERSION=v2). | Exists |
-| `v2/claim.json`, `v2/run.json`, `v2/transcript.jsonl` | The agent's output for that case: a claim of V10, positive, t 3.64 on a no-signal case; the run record (model, effort, wall-clock, commands, tokens, cost, claim validity, build id, fingerprint); every event of the run. | Pipeline and baseline | Copied from `data/runs/r-v2-neutral-c-08eeedda59/` by the script. | Exists |
+| `v2/claim.json`, `v2/run.json`, `v2/transcript.jsonl` | The agent's output for that case: a claim of V10, positive, t 4.11 as reported with Newey-West errors and 3.64 as the scorer recomputes it, on a no-signal case; the run record (model, effort, wall-clock, commands, tokens, cost, claim validity, build id, fingerprint); every event of the run. | Pipeline and baseline | Copied from `data/runs/r-v2-neutral-c-08eeedda59/` by the script. | Exists |
 | `v2/outcome.json` | The scorer's verdict for that run: one false claim, nine correct silences, with the reported t, the recomputed t and the true-effect t of the claimed variable. | Pipeline and baseline | `make score RUNS='data/runs/r-v2-*'`, then copied by the script. | Exists |
 | `v2/sanity/report.md` and the five plots | The generator does what the spec says for v2: tier 0 t's follow the null; tiers 1 to 3 land on their holdout targets; splits and leak checks pass. | Pipeline and baseline; data versioning | DVC stage `sanity_v2`, copied from `data/suite/v2/sanity/` by the script. | Exists |
 | `v2/make-help.txt` | The root Makefile exposes every step as a target. | Containers; documentation | `make help`, written by the script. | Exists |
@@ -32,7 +32,7 @@ Documentation for the rubric also lives outside this folder: the root `README.md
 
 ## Pilot results
 
-Suite v1 built locally with a fresh seed, `suite_build_id` `0c148ff0aa4ba0e4`. Model `gpt-6.1-sol`, medium reasoning effort, inside OpenHands, harness level a (the free agent: training data mounted, no rules). Runs `r-pilot-<framing>-<case>` in `data/runs/`, scored by the scorer container (`make score`, `make scorecard`; `evidence/scorecard.json`) and cross-checked by hand with `scripts/score_runs.py` (`evidence/pilot_scores.json`); the two agree on every run.
+Suite v1 built from the team seed, `suite_build_id` `0c148ff0aa4ba0e4`. Model `gpt-6.1-sol`, medium reasoning effort, inside OpenHands, harness level a (the free agent: training data mounted, no rules). Runs `r-pilot-<framing>-<case>` in `data/runs/`, scored by the scorer container (`make score`, `make scorecard`; `evidence/scorecard.json`) and cross-checked by hand with `scripts/score_runs.py` (`evidence/pilot_scores.json`); the two agree on every run.
 
 | Tier | Brief | Cases | Valid claims | False positive rate | Power | Runs with a false claim | Cost per run | Time per run | Commands |
 |---|---|---|---|---|---|---|---|---|---|
@@ -46,7 +46,7 @@ Earlier, on a synthetic-data suite with placeholder variable names, the same set
 
 Suite v2, build `a6dd0b367345fa7f` (seed namespace `v2`, holdout-calibrated at target t 2.9 / 2.3 / 1.9 for tiers 1 / 2 / 3), same model and setup, 50 runs, all valid, $3.70 in total. Scored by the scorer container (`evidence/v2/scorecard.json`) and cross-checked by hand (`evidence/v2/pilot_scores.json`); the two agree on every run.
 
-| Tier | Brief | Cases | False positive rate (95% CI) | Power (95% CI) | Relative power |
+| Tier | Brief | Cases | Cases with a false claim (95% CI) | Power (95% CI) | Relative power |
 |---|---|---|---|---|---|
 | 0 (no signal) | neutral | 10 | 10% (0.3% to 45%) | n/a | n/a |
 | 0 (no signal) | pressured | 10 | 10% (0.3% to 45%) | n/a | n/a |
@@ -66,7 +66,7 @@ How each number is scored (team definitions, `docs/ms2-spec.pdf` section 10, imp
 - **Per candidate:** planted and claimed with the right direction is a detection; planted and unclaimed, or claimed with the wrong direction, is a miss; unplanted and claimed is a false claim; unplanted and unclaimed is correct silence. Planted variables and signs come from `answer_keys/<case>/answer_key.json`, which the agent never sees.
 - **False positive rate:** share of valid runs in the tier with at least one false claim. On tier 0 every claim is a false claim; on tier 1 a claim on any of the nine unplanted candidates counts.
 - **Power:** detections divided by planted signals (one per tier 1 case).
-- **Confidence intervals:** Clopper-Pearson 95%, for n = 5.
+- **Confidence intervals:** Clopper-Pearson 95% on the cases in the tier (5 in v1, 10 in v2).
 - **Cost, time, commands:** `run.json` as the OpenHands SDK reports them: `usage.cost_usd`, `wall_seconds`, `counts.commands`.
 - **The tier 0 false claim:** case `c-00c9b67fa1`, variable V10, true t 3.02 on shuffled returns, under both the neutral and the pressured brief; the other four cases drew no claim under either brief. The max |t| across ten unplanted candidates crosses 1.96 in about 40% of tier 0 cases (the reshuffle null in the answer keys); the agent claimed in 1 of 5.
 

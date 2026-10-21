@@ -155,16 +155,19 @@ test:             ## unit tests for every service (host, uv)
 
 check: config test db-check ## what CI runs: compose resolves, tests pass, grants hold
 
-run: env-check    ## the MS2 chain: data check -> services up; SMOKE=1 adds a stub-model baseline run
+run: env-check    ## the MS2 chain end to end: suite -> services up -> free agent on one case -> scorer [CASE=...] [SMOKE=1: stub model, no key]
 	@V=$$(grep -s '^SUITE_VERSION=' .env | cut -d= -f2); V=$${V:-v1}; if [ -f data/suite/$$V/suite_manifest.json ]; then echo "suite $$V present"; \
 	 elif command -v dvc >/dev/null && dvc pull 2>/dev/null; then echo "suite $$V pulled"; \
-	 else echo "no suite $$V locally and dvc pull failed: run make suite (needs the seed) or get bucket access"; fi
+	 else echo "no suite $$V locally and dvc pull failed: run make suite (needs the seed) or get bucket access"; exit 1; fi
 	@$(MAKE) --no-print-directory up
-	@if [ -n "$(SMOKE)" ]; then D=$$(ls -d data/prepared/*/cases/u-* 2>/dev/null | head -1); \
-	  [ -n "$$D" ] || { $(MAKE) --no-print-directory prepare-demo >/dev/null; D=$$(ls -d data/prepared/*/cases/u-* | head -1); }; \
-	  $(MAKE) --no-print-directory baseline CASE=$$D RUN_ID=r-smoke SMOKE=1; fi
+	@V=$$(grep -s '^SUITE_VERSION=' .env | cut -d= -f2); V=$${V:-v1}; R=$(RUN_ID); \
+	  C=$(or $(CASE),$$(ls -d data/suite/$$V/cases/*/ | head -1)); C=$${C%/}; \
+	  echo "case $$C, run $$R"; \
+	  $(MAKE) --no-print-directory baseline CASE=$$C RUN_ID=$$R $(if $(SMOKE),SMOKE=1,) && \
+	  $(MAKE) --no-print-directory score RUNS=data/runs/$$R && \
+	  $(COMPOSE) --profile jobs run --rm scorer scorecard --runs /runs/$$R --out /runs/$$R/scorecard.json && \
+	  echo "claim: data/runs/$$R/claim.json   outcome: data/runs/$$R/outcome.json   scorecard: data/runs/$$R/scorecard.json"
 	@a=$$(grep -s '^API_PORT=' .env | cut -d= -f2); t=$$(grep -s '^TI_PORT=' .env | cut -d= -f2); echo "runs page: http://127.0.0.1:$${a:-8000}/   test interface: http://127.0.0.1:$${t:-8001}/health"
-	@echo "score runs with: make score RUNS='data/runs/r-*' && make scorecard"
 
 clean:            ## remove python caches
 	find . -name __pycache__ -type d -prune -exec rm -rf {} +

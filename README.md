@@ -58,7 +58,7 @@ Built and working, with evidence in `evidence/`:
 
 Arrives at milestone 3 (12 November), and marked as such on the pages and in the docs:
 
-- The pipeline itself: the four-role harness (hypothesis, design, execution, audit), the orchestrator and job queue, the holdout evaluator with its isolation test. "Run the analysis" on the home page is the button for it.
+- The pipeline itself: one harness container running four model roles (hypothesis, design, audit, robustness) in a fixed order set by the orchestrator, with every test as one call to the test interface; the job queue; the holdout evaluator with its isolation test. "Run the analysis" on the home page is the button for it.
 - Every test of the pipeline routed through the test interface, so the log page fills with counted tests. Today the free agent has the data in its own folder and never calls it.
 - The headline comparison: the pipeline against the free agent on identical cases, same model, same brief.
 
@@ -100,7 +100,7 @@ make baseline CASE=data/suite/v1/cases/<id>   # the free agent on one case (src/
 make run SMOKE=1              # the MS2 chain end to end with a stub model, no key needed
 make ingest RUNS='r-pilot-*'  # embed run transcripts into the log store (pgvector); then make ask Q="..."
 # SUITE_VERSION in .env (v2 in .env.example) picks which data/suite/<v> the test interface and scorer mount
-make run                      # the MS2 chain: data check -> services up -> where to look
+make run                      # the MS2 chain end to end: suite -> services up -> free agent on one case -> scorer [CASE=...]
 make help                     # every target
 ```
 
