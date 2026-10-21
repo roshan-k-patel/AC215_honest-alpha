@@ -1,6 +1,6 @@
 # Proposal: scorer (not built)
 
-Status: draft, design decisions taken (see Decisions); not built. Owner: Brandon. Follows `docs/ms2-spec.pdf` §10 (scorer), §7 (`outcome.json`) and §11 (`outcomes` table); where it departs from them, the decisions are listed at the end.
+Status: design decisions taken (see Decisions); to build. Owner: Brandon. Follows `docs/ms2-spec.pdf` §10 (scorer), §7 (`outcome.json`) and §11 (`outcomes` table); where it departs from them, the decisions are listed at the end.
 
 ## Inputs
 | Input | From | Used for |
@@ -67,7 +67,13 @@ Resolved from the conflicts with the eval design that this draft listed:
 3. **Invalid claims are excluded** from FPR and power, and `n_invalid` is reported next to every rate, so a crashing agent cannot look disciplined.
 4. **Wrong sign on the planted variable** stays a miss for power, and is flagged per claim (`wrong_sign`) and counted per tier (`n_wrong_sign`).
 5. **Multiple claims per case:** headline FPR is "at least one false claim per case" (family-wise); the mean number of false claims is reported as well.
-6. **Direction encoding:** the scorer accepts both `+` / `−` and `positive` / `negative` until the claim schema is agreed.
+6. **Direction encoding:** `positive` / `negative`, as in `claim.schema.json` (agreed 21 Oct).
+
+## Decisions (21 Oct, Roshan)
+7. **Structured `test` object in the claim is agreed.** The scorer and the holdout evaluator re-run it with `stats.long_short`; the test interface's request uses the same object (`schemas/spec.schema.json`).
+8. **The reference arm (harness level a) is scored at the uncorrected 1.96 bar.** It has the training data mounted and makes no interface calls, so its look count is unavailable and the scorecard prints it as such. Level d is scored against the interface's family hurdle (`looks_so_far` at the time of the claim). The scorecard shows both bars side by side; that gap is the problem demonstration.
+9. **Repeats do not count** toward the hurdle the scorer applies; it reads `family_seq` from the `tests` table, which already excludes repeats.
+10. **Harness levels are a and d only** (`schemas/comparability_key.schema.json`); the three brief framings stay as variants.
 
 ## Tests (with hand-written claims)
 - One claim JSON per outcome cell (detection, wrong-sign miss, unclaimed miss, false claim, correct silence).
