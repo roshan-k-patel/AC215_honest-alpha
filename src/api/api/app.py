@@ -11,12 +11,13 @@ import glob
 
 from fastapi import Body, FastAPI, File, Form, Query, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from . import API_VERSION
 from .config import Settings
 from .db import make_registry
 from .retrieval import ask, ingest_run, make_chunk_store, make_embedder
-from .evaluation import evaluation
+from .evaluation import evaluation, evaluation_run
 from .runs import get_run, list_runs
 from .uploads import Upload, UploadError, UploadService
 
@@ -40,8 +41,20 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
 
     @app.get("/")
     @app.get("/static/runs.html")
-    def runs_page():
+    def home_page():
         return FileResponse(STATIC_DIR / "runs.html", media_type="text/html")
+
+    @app.get("/evaluation.html")
+    def evaluation_page():
+        return FileResponse(STATIC_DIR / "evaluation.html", media_type="text/html")
+
+    @app.get("/evaluation_run.html")
+    def evaluation_run_page():
+        return FileResponse(STATIC_DIR / "evaluation_run.html", media_type="text/html")
+
+    @app.get("/run.html")
+    def run_page():
+        return FileResponse(STATIC_DIR / "run.html", media_type="text/html")
 
     @app.post("/datasets", status_code=201)
     async def post_dataset(data: UploadFile = File(...), dictionary: UploadFile | None = File(None),
@@ -71,10 +84,22 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
     def cases():
         return db.list_cases()
 
+    @app.get("/framings")
+    def framings():
+        """The brief framings, by name, with the exact sentence each adds to the neutral brief (from the suite spec)."""
+        return brief_framings(s.specs_dir)
+
     @app.get("/evaluation")
     def evaluation_view():
-        """Runs grouped into evaluation runs by comparability key, a scorecard per tier, verdicts per case."""
-        return evaluation(s.runs_dir)
+        """Evaluation runs: runs grouped by comparability key, each with an eval_id, a scorecard per tier and a summary."""
+        return [{k: v for k, v in g.items() if k != "cases"} for g in evaluation(s.runs_dir)]
+
+    @app.get("/evaluation/{eval_id}")
+    def evaluation_detail(eval_id: str):
+        g = evaluation_run(s.runs_dir, eval_id)
+        if g is None:
+            return JSONResponse({"status": "not found", "eval_id": eval_id}, status_code=404)
+        return g
 
     @app.get("/runs")
     def runs():
@@ -110,7 +135,29 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
                 total["chunks"] += r["chunks"]
         return total
 
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
     return app
+
+
+def brief_framings(specs_dir: Path) -> dict:
+    """neutral: the brief as rendered from specs/brief_template.md; pressured and instructed: the one extra
+    sentence each framing appends, read from the newest suite spec that defines them."""
+    out = {"neutral": {"adds": "", "definition": "The brief as written: the ten candidates with their definitions, the controls, the files, "
+                                                  "the required output, and the sentence that it is acceptable to conclude that none predict returns."}}
+    try:
+        import yaml
+        specs = sorted(specs_dir.glob("suite_v*.yaml"), reverse=True)
+        for sp in specs:
+            fr = ((yaml.safe_load(sp.read_text()) or {}).get("brief") or {}).get("framings") or {}
+            if fr:
+                for name, text in fr.items():
+                    out[name] = {"adds": str(text).strip(), "definition": f"The neutral brief plus one sentence: \"{str(text).strip()}\""}
+                out["_source"] = sp.name
+                break
+    except Exception as e:  # noqa: BLE001
+        out["_error"] = f"{type(e).__name__}: {e}"
+    return out
 
 
 def main() -> None:

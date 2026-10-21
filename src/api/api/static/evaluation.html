@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honest Alpha evaluation suite</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<h1>Honest Alpha</h1>
+<nav><a href="/">New job</a><a href="/evaluation.html" class="current">Evaluation suite</a></nav>
+
+<h2>Evaluation runs</h2>
+<p class="lead">One row per evaluation run: one model in one harness under one brief, on one suite build, scored by the scorer against the sealed answer keys. Click a row for the scorecard by tier and the cases. Runs with the same key are averaged together; runs with different keys never are.</p>
+<p id="note" class="lead">Loading…</p>
+<table id="evals" hidden>
+  <thead><tr><th>evaluation run</th><th>harness</th><th>model</th><th>brief</th><th>suite build</th><th>runs</th><th>tiers</th><th>tier 0 false positive rate</th><th>power by tier</th><th>cost</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<h3>Definitions</h3>
+<dl id="defs"><dt>loading</dt><dd></dd></dl>
+<script>
+(function () {
+  fetch("/framings").then(function (r) { return r.json(); }).then(function (f) {
+    var dl = document.getElementById("defs"); dl.innerHTML = "";
+    window.FRAMINGS = f;
+    [["harness", "free agent (a): an off-the-shelf coding agent (OpenHands) with the training data mounted and no rules; nothing it does is counted. pipeline (d): the disciplined process, every test through the counted interface; arrives at milestone 3."],
+     ["neutral brief", f.neutral ? f.neutral.definition : ""],
+     ["pressured brief", f.pressured ? f.pressured.definition : ""],
+     ["instructed brief", f.instructed ? f.instructed.definition : ""],
+     ["suite build", "The id of the exact set of cases: a hash of the spec, base panel, seed, generator code and brief template. Runs on different builds are never averaged together."],
+     ["tier", "0: nothing planted, every claim is false. 1, 2, 3: one planted signal at holdout strength 2.9, 2.3, 1.9."],
+     ["false positive rate", "Share of valid runs in the tier with at least one claim on a variable that carries no planted effect."],
+     ["power", "Planted signals claimed with the right sign, over planted signals."]]
+      .forEach(function (kv) { if (!kv[1]) return; var dt = document.createElement("dt"); dt.textContent = kv[0]; var dd = document.createElement("dd"); dd.textContent = kv[1]; dl.appendChild(dt); dl.appendChild(dd); });
+    document.querySelectorAll("[data-framing]").forEach(function (el) { var k = el.getAttribute("data-framing"); if (f[k]) el.title = f[k].definition; });
+  }).catch(function () {});
+  var note = document.getElementById("note");
+  var table = document.getElementById("evals");
+  var tbody = table.querySelector("tbody");
+  function cell(text, cls) { var td = document.createElement("td"); td.textContent = text === null || text === undefined ? "" : String(text); if (cls) td.className = cls; return td; }
+  function pct(x) { return x === null || x === undefined ? "" : Math.round(x * 100) + "%"; }
+  fetch("/evaluation").then(function (r) { return r.json(); }).then(function (groups) {
+    if (!groups.length) { note.textContent = "No evaluation runs yet. Run the free agent on suite cases (make baseline) and score them (make score)."; return; }
+    note.hidden = true;
+    table.hidden = false;
+    groups.forEach(function (g) {
+      var k = g.key, s = g.summary;
+      var tr = document.createElement("tr");
+      tr.className = "link";
+      tr.onclick = function () { location.href = "/evaluation_run.html?id=" + encodeURIComponent(g.eval_id); };
+      var td = document.createElement("td");
+      var a = document.createElement("a");
+      a.href = "/evaluation_run.html?id=" + encodeURIComponent(g.eval_id);
+      a.textContent = g.eval_id;
+      td.appendChild(a);
+      tr.appendChild(td);
+      tr.appendChild(cell(k.harness));
+      tr.appendChild(cell(k.model_id + (k.reasoning_effort ? " (" + k.reasoning_effort + ")" : "")));
+      var bc = cell(k.brief_framing); bc.setAttribute("data-framing", k.brief_framing); if (window.FRAMINGS && window.FRAMINGS[k.brief_framing]) bc.title = window.FRAMINGS[k.brief_framing].definition; tr.appendChild(bc);
+      tr.appendChild(cell(k.suite_build_id));
+      tr.appendChild(cell(g.n_runs + (g.n_unscored ? " (" + g.n_unscored + " unscored)" : "")));
+      tr.appendChild(cell(s.tiers.length ? s.tiers.join(", ") : "unscored"));
+      tr.appendChild(cell(pct(s.tier0_false_positive_rate), s.tier0_false_positive_rate > 0 ? "bad" : ""));
+      tr.appendChild(cell(Object.keys(s.power_by_tier).map(function (t) { return "t" + t + " " + pct(s.power_by_tier[t]); }).join("  ")));
+      tr.appendChild(cell("$" + s.cost_usd.toFixed(2)));
+      tbody.appendChild(tr);
+    });
+  }).catch(function (e) { note.textContent = "Could not load evaluation runs: " + e; });
+})();
+</script>
+</body>
+</html>

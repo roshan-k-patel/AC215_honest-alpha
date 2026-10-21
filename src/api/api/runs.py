@@ -73,7 +73,8 @@ def get_run(runs_dir: Path, db: Registry, run_id: str) -> dict | None:
     if run is None and table is None:
         return None
     claim = _read_json(folder / "claim.json") if folder.is_dir() else None
-    return {"run_id": run_id, "run": run, "claim": claim, "table": table, "tests": db.run_tests(run_id)}
+    outcome = _read_json(folder / "outcome.json") if folder.is_dir() else None   # the scorer's verdict, once scored
+    return {"run_id": run_id, "run": run, "claim": claim, "outcome": outcome, "table": table, "tests": db.run_tests(run_id)}
 
 
 def _table_rows(db: Registry) -> list[dict]:

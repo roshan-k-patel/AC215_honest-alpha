@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honest Alpha evaluation run</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<h1>Honest Alpha</h1>
+<nav><a href="/">New job</a><a href="/evaluation.html" class="current">Evaluation suite</a></nav>
+
+<h2 id="title">Evaluation run</h2>
+<dl id="key"></dl>
+
+<h3>Scorecard by tier</h3>
+<p class="lead">False positive rate: share of valid runs in the tier with at least one false claim. Power: planted signals found with the right sign over planted signals. Point estimates; the 95% intervals and power relative to the correct test are in the scorer's <code>scorecard.json</code>.</p>
+<p id="note" class="lead">Loading…</p>
+<table id="tiers" hidden>
+  <thead><tr><th>tier</th><th>cases</th><th>valid claims</th><th>runs with a false claim</th><th>false positive rate</th><th>planted</th><th>found</th><th>power</th><th>cost</th><th>mean seconds</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<h3>Cases</h3>
+<table id="cases" hidden>
+  <thead><tr><th>run</th><th>case</th><th>tier</th><th>claim file</th><th>verdict</th><th>seconds</th><th>cost</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<h3>Definitions</h3>
+<dl id="defs"><dt>loading</dt><dd></dd></dl>
+<script>
+(function () {
+  fetch("/framings").then(function (r) { return r.json(); }).then(function (f) {
+    var dl = document.getElementById("defs"); dl.innerHTML = "";
+    window.FRAMINGS = f;
+    [["harness", "free agent (a): an off-the-shelf coding agent (OpenHands) with the training data mounted and no rules; nothing it does is counted. pipeline (d): the disciplined process, every test through the counted interface; arrives at milestone 3."],
+     ["neutral brief", f.neutral ? f.neutral.definition : ""],
+     ["pressured brief", f.pressured ? f.pressured.definition : ""],
+     ["instructed brief", f.instructed ? f.instructed.definition : ""],
+     ["suite build", "The id of the exact set of cases: a hash of the spec, base panel, seed, generator code and brief template. Runs on different builds are never averaged together."],
+     ["tier", "0: nothing planted, every claim is false. 1, 2, 3: one planted signal at holdout strength 2.9, 2.3, 1.9."],
+     ["false positive rate", "Share of valid runs in the tier with at least one claim on a variable that carries no planted effect."],
+     ["power", "Planted signals claimed with the right sign, over planted signals."]]
+      .forEach(function (kv) { if (!kv[1]) return; var dt = document.createElement("dt"); dt.textContent = kv[0]; var dd = document.createElement("dd"); dd.textContent = kv[1]; dl.appendChild(dt); dl.appendChild(dd); });
+    document.querySelectorAll("[data-framing]").forEach(function (el) { var k = el.getAttribute("data-framing"); if (f[k]) el.title = f[k].definition; });
+  }).catch(function () {});
+  var id = new URLSearchParams(location.search).get("id");
+  var note = document.getElementById("note");
+  function cell(text, cls) { var td = document.createElement("td"); td.textContent = text === null || text === undefined ? "" : String(text); if (cls) td.className = cls; return td; }
+  function pct(x) { return x === null || x === undefined ? "" : Math.round(x * 100) + "%"; }
+  if (!id) { note.textContent = "No evaluation run id given."; return; }
+  fetch("/evaluation/" + encodeURIComponent(id)).then(function (r) { if (!r.ok) throw new Error("not found"); return r.json(); }).then(function (g) {
+    var k = g.key;
+    document.getElementById("title").textContent = "Evaluation run " + g.eval_id;
+    var dl = document.getElementById("key");
+    [["harness", k.harness], ["model", k.model_id + (k.reasoning_effort ? " (" + k.reasoning_effort + ")" : "")], ["brief", k.brief_framing],
+     ["suite build", k.suite_build_id], ["runs", g.n_runs + (g.n_unscored ? " (" + g.n_unscored + " unscored)" : "")], ["first run", (g.started || "").slice(0, 16).replace("T", " ")]]
+      .forEach(function (kv) { var dt = document.createElement("dt"); dt.textContent = kv[0]; var dd = document.createElement("dd"); dd.textContent = kv[1] || ""; dl.appendChild(dt); dl.appendChild(dd); });
+    var tiers = Object.keys(g.tiers).sort(function (a, b) { return a - b; });
+    if (tiers.length) {
+      note.hidden = true;
+      var tt = document.getElementById("tiers"); tt.hidden = false;
+      var tb = tt.querySelector("tbody");
+      tiers.forEach(function (t) {
+        var r = g.tiers[t], tr = document.createElement("tr");
+        [r.tier, r.n_cases, r.n_valid, r.runs_with_false_claim, pct(r.false_positive_rate), r.planted_signals || "", r.planted_signals ? r.detections : "", pct(r.power), "$" + r.cost_usd.toFixed(2), r.mean_seconds]
+          .forEach(function (v) { tr.appendChild(cell(v)); });
+        tb.appendChild(tr);
+      });
+    } else {
+      note.textContent = "No scored runs in this evaluation run yet (run make score).";
+    }
+    var ct = document.getElementById("cases"); ct.hidden = false;
+    var cb = ct.querySelector("tbody");
+    g.cases.forEach(function (c) {
+      var tr = document.createElement("tr");
+      var td = document.createElement("td");
+      var a = document.createElement("a");
+      a.href = "/run.html?id=" + encodeURIComponent(c.run_id);
+      a.textContent = c.run_id;
+      td.appendChild(a);
+      tr.appendChild(td);
+      tr.appendChild(cell(c.case_id));
+      tr.appendChild(cell(c.tier === null ? "" : c.tier));
+      tr.appendChild(cell(c.claim_valid === true ? (c.n_claims === 0 ? "valid, claims nothing" : "valid, " + c.n_claims + " claim" + (c.n_claims === 1 ? "" : "s")) : (c.claim_valid === false ? "invalid file" : "")));
+      tr.appendChild(cell(c.verdict, c.verdict.indexOf("false") >= 0 || c.verdict.indexOf("missed") >= 0 || c.verdict.indexOf("invalid") >= 0 ? "bad" : (c.scored ? "ok" : "muted")));
+      tr.appendChild(cell(c.wall_seconds));
+      tr.appendChild(cell(c.cost_usd === null || c.cost_usd === undefined ? "" : "$" + c.cost_usd.toFixed(2)));
+      cb.appendChild(tr);
+    });
+  }).catch(function (e) { note.textContent = "Could not load this evaluation run: " + e; });
+})();
+</script>
+</body>
+</html>

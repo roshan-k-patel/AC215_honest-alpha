@@ -187,7 +187,7 @@ def test_runs_page_served(env):
     for path in ("/", "/static/runs.html"):
         r = client.get(path)
         assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
-        assert 'fetch("/datasets"' in r.text and 'fetch("/runs")' in r.text and 'name="data"' in r.text
+        assert 'fetch("/datasets"' in r.text and 'href="/evaluation.html"' in r.text and 'name="data"' in r.text
 
 
 def test_evaluation_groups_and_scores(env, tmp_path):
@@ -216,5 +216,26 @@ def test_evaluation_groups_and_scores(env, tmp_path):
     t0, t1 = neutral["tiers"]["0"], neutral["tiers"]["1"]
     assert t0["n_cases"] == 2 and t0["false_positive_rate"] == 0.5 and t0["power"] is None
     assert t1["planted_signals"] == 2 and t1["detections"] == 1 and t1["power"] == 0.5 and t1["cost_usd"] == 0.1
-    verdicts = {c["run_id"]: c["verdict"] for c in neutral["cases"]}
+    verdicts = {c["run_id"]: c["verdict"] for c in client.get("/evaluation/" + neutral["eval_id"]).json()["cases"]}
     assert verdicts == {"r-e1": "correct silence", "r-e2": "1 false claim", "r-e3": "found", "r-e4": "missed (0 of 1)"}
+
+
+def test_pages_framings_and_evaluation_detail(env, tmp_path):
+    client, _, settings = env
+    for path in ("/", "/evaluation.html", "/evaluation_run.html", "/run.html", "/static/style.css"):
+        assert client.get(path).status_code == 200, path
+    f = client.get("/framings").json()
+    assert f["neutral"]["adds"] == "" and "end of the day" in f["pressured"]["adds"] and "specifications" in f["instructed"]["adds"]
+    runs = settings.runs_dir
+    d = runs / "r-e9"
+    d.mkdir(parents=True)
+    (d / "run.json").write_text(json.dumps({"run_id": "r-e9", "case_id": "c-aaaaaaaaaa", "harness_level": "a", "brief_framing": "neutral",
+                                            "model_id": "m", "suite_build_id": "b" * 16, "status": "done", "claim_valid": True, "n_claims": 0}))
+    (d / "outcome.json").write_text(json.dumps({"case_id": "c-aaaaaaaaaa", "run_id": "r-e9", "valid_claim": True, "tier": 0, "false_claims": 0, "detections": 0,
+                                                "per_candidate": [{"variable": "V1", "planted": False, "claimed": False, "outcome": "correct_silence"}]}))
+    groups = client.get("/evaluation").json()
+    assert len(groups) == 1 and groups[0]["eval_id"].startswith("e-") and "cases" not in groups[0]
+    detail = client.get("/evaluation/" + groups[0]["eval_id"]).json()
+    assert detail["cases"][0]["run_id"] == "r-e9" and detail["summary"]["tier0_false_positive_rate"] == 0.0
+    assert client.get("/evaluation/e-000000000000").status_code == 404
+    assert client.get("/runs/r-e9").json()["outcome"]["tier"] == 0

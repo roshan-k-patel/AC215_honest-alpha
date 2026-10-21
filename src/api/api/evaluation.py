@@ -9,6 +9,7 @@ relative-power column are in the scorer's scorecard.json, which this view links 
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -51,6 +52,7 @@ def evaluation(runs_dir: Path) -> list[dict]:
             "planted": sum(e.get("planted", False) for e in out.get("per_candidate", [])) if out else None,
             "verdict": _verdict(out),
             "wall_seconds": run.get("wall_seconds"), "cost_usd": usage.get("cost_usd"), "status": run.get("status"),
+            "started": run.get("started"),
         })
     for g in groups.values():
         by_tier: dict[int, list[dict]] = defaultdict(list)
@@ -71,6 +73,15 @@ def evaluation(runs_dir: Path) -> list[dict]:
             }
         g["n_runs"] = len(g["cases"])
         g["n_unscored"] = sum(not c["scored"] for c in g["cases"])
+        g["eval_id"] = eval_id(g["key"])
+        g["started"] = min((c.get("started") or "" for c in g["cases"]), default="") or None
+        t0 = g["tiers"].get("0")
+        g["summary"] = {
+            "tiers": [int(t) for t in sorted(g["tiers"], key=int)],
+            "tier0_false_positive_rate": t0["false_positive_rate"] if t0 else None,
+            "power_by_tier": {t: r["power"] for t, r in sorted(g["tiers"].items(), key=lambda kv: int(kv[0])) if r["power"] is not None},
+            "cost_usd": round(sum(r["cost_usd"] for r in g["tiers"].values()), 2),
+        }
         g["cases"].sort(key=lambda c: (c["tier"] if c["tier"] is not None else 99, c["case_id"] or ""))
     return sorted(groups.values(), key=lambda g: (-g["n_runs"], str(g["key"])))
 
@@ -90,3 +101,13 @@ def _verdict(out: dict | None) -> str:
     if not parts:
         parts.append("correct silence" if not planted else "found")
     return ", ".join(parts)
+
+
+def eval_id(key: dict) -> str:
+    """A stable id for an evaluation run: a hash of its comparability-key fields, e-<12 hex>."""
+    canon = "|".join(str(key.get(f) or "") for f in KEY_FIELDS)
+    return "e-" + hashlib.sha256(canon.encode()).hexdigest()[:12]
+
+
+def evaluation_run(runs_dir: Path, eid: str) -> dict | None:
+    return next((g for g in evaluation(runs_dir) if g["eval_id"] == eid), None)

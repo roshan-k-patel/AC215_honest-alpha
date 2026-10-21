@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honest Alpha run</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<h1>Honest Alpha</h1>
+<nav><a href="/">New job</a><a href="/evaluation.html">Evaluation suite</a></nav>
+
+<h2 id="title">Run</h2>
+<p id="note" class="lead">Loading…</p>
+<dl id="summary"></dl>
+
+<h3>Verdict per candidate</h3>
+<p class="lead">From the scorer, against the sealed answer key. Reported t is what the agent wrote; recomputed t is the claimed test re-run on the training data with the generator's statistic; true-effect t is the claimed strategy on the planted component alone.</p>
+<table id="outcome" hidden>
+  <thead><tr><th>candidate</th><th>planted</th><th>claimed</th><th>verdict</th><th>reported t</th><th>recomputed t</th><th>true-effect t</th></tr></thead>
+  <tbody></tbody>
+</table>
+<p id="outcome-note" class="lead" hidden>Not scored yet.</p>
+
+<h3>Claim file</h3>
+<pre id="claim">–</pre>
+
+<h3>Counted tests (test interface log)</h3>
+<p class="lead">Rows the test interface wrote for this run. The free agent makes no calls, so this is empty for harness level a.</p>
+<table id="tests" hidden>
+  <thead><tr><th>#</th><th>family sequence</th><th>status</th><th>looks</th><th>spec</th><th>result</th></tr></thead>
+  <tbody></tbody>
+</table>
+<p id="tests-note" class="lead">No counted tests.</p>
+
+<script>
+(function () {
+  var id = new URLSearchParams(location.search).get("id");
+  var note = document.getElementById("note");
+  function cell(text, cls) { var td = document.createElement("td"); td.textContent = text === null || text === undefined ? "" : String(text); if (cls) td.className = cls; return td; }
+  function num(x) { return x === null || x === undefined ? "" : Number(x).toFixed(2); }
+  if (!id) { note.textContent = "No run id given."; return; }
+  fetch("/runs/" + encodeURIComponent(id)).then(function (r) { if (!r.ok) throw new Error("not found"); return r.json(); }).then(function (d) {
+    var run = d.run || d.summary || {};
+    document.getElementById("title").textContent = "Run " + id;
+    note.hidden = true;
+    var dl = document.getElementById("summary");
+    var levels = {a: "free agent (a)", d: "pipeline (d)"};
+    [["case", run.case_id], ["harness", levels[run.harness_level] || run.harness_level], ["brief", run.brief_framing],
+     ["model", (run.model_id || "") + (run.reasoning_effort ? " (" + run.reasoning_effort + ")" : "")], ["agent", run.agent_version],
+     ["status", run.status], ["seconds", run.wall_seconds], ["commands run", run.counts ? run.counts.commands : ""],
+     ["tokens", run.usage && run.usage.tokens ? run.usage.tokens.prompt_tokens + " prompt (" + run.usage.tokens.cache_read_tokens + " cached), " + run.usage.tokens.completion_tokens + " completion" : ""],
+     ["cost", run.usage && run.usage.cost_usd !== undefined ? "$" + Number(run.usage.cost_usd).toFixed(3) : ""],
+     ["claim file", run.claim_valid === true ? (run.n_claims === 0 ? "valid, claims nothing" : "valid, " + run.n_claims + " claim(s)") : (run.claim_valid === false ? "invalid: " + (run.claim_error || "") : "")],
+     ["suite build", run.suite_build_id], ["data fingerprint", run.dataset_fingerprint], ["code commit", run.code_commit],
+     ["prompt version", run.prompt_version], ["schema version", run.schema_version], ["started", (run.started || "").slice(0, 19).replace("T", " ")]]
+      .forEach(function (kv) { if (kv[1] === undefined || kv[1] === null || kv[1] === "") return; var dt = document.createElement("dt"); dt.textContent = kv[0]; var dd = document.createElement("dd"); dd.textContent = kv[1]; dl.appendChild(dt); dl.appendChild(dd); });
+    var out = d.outcome;
+    if (out && out.per_candidate) {
+      var ot = document.getElementById("outcome"); ot.hidden = false;
+      var ob = ot.querySelector("tbody");
+      out.per_candidate.forEach(function (e) {
+        var tr = document.createElement("tr");
+        tr.appendChild(cell(e.variable));
+        tr.appendChild(cell(e.planted ? "yes" : ""));
+        tr.appendChild(cell(e.claimed ? "yes" : ""));
+        tr.appendChild(cell(e.outcome.replace("_", " "), e.outcome === "false_claim" || e.outcome === "miss" ? "bad" : (e.outcome === "detection" ? "ok" : "muted")));
+        tr.appendChild(cell(num(e.reported_t)));
+        tr.appendChild(cell(num(e.recomputed_t)));
+        tr.appendChild(cell(num(e.true_effect_t)));
+        ob.appendChild(tr);
+      });
+      var h = document.getElementById("title");
+      h.textContent += " · tier " + out.tier + " · " + out.false_claims + " false claim" + (out.false_claims === 1 ? "" : "s") + " · " + out.detections + " found";
+    } else {
+      document.getElementById("outcome-note").hidden = false;
+    }
+    document.getElementById("claim").textContent = d.claim ? JSON.stringify(d.claim, null, 1) : "no claim file";
+    var tests = d.tests || [];
+    if (tests.length) {
+      var tt = document.getElementById("tests"); tt.hidden = false;
+      document.getElementById("tests-note").hidden = true;
+      var tb = tt.querySelector("tbody");
+      tests.forEach(function (t) {
+        var tr = document.createElement("tr");
+        tr.appendChild(cell(t.test_index));
+        tr.appendChild(cell(t.family_seq));
+        tr.appendChild(cell(t.status, t.status === "rejected" ? "bad" : ""));
+        tr.appendChild(cell(t.looks));
+        tr.appendChild(cell(JSON.stringify(t.spec)));
+        tr.appendChild(cell(t.result ? JSON.stringify(t.result.results || t.result) : ""));
+        tb.appendChild(tr);
+      });
+    }
+  }).catch(function (e) { note.textContent = "Could not load this run: " + e; });
+})();
+</script>
+</body>
+</html>
