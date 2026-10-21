@@ -27,31 +27,33 @@
 </head>
 <body>
 <h1>Honest Alpha</h1>
-<p class="lead">Research mode. Upload a dataset to prepare it for a run; the runs table lists what has been run so far.</p>
+<p class="lead">Milestone 2 skeleton. What works today: upload a dataset, and it is stored, checked, split into training and sealed holdout months, and registered. What comes at milestone 3: running the disciplined analysis on an upload. The runs listed below are the free agent on the evaluation suite.</p>
 
-<h2>Upload a dataset</h2>
+<h2>Step 1. Upload a dataset</h2>
+<p class="lead">One row per firm per month. Columns: a firm id, a month (YYYYMM or a date), your predictor columns, and ret_next, the next month's return as a decimal.</p>
 <form id="upload" enctype="multipart/form-data">
-  <label><span>Data CSV (firm id, month, predictors, ret_next) — required</span>
+  <label><span>Your data, as a CSV file (required)</span>
     <input type="file" name="data" accept=".csv,text/csv" required></label>
-  <label><span>Data dictionary CSV (variable, definition, role) — optional</span>
+  <label><span>Column descriptions, as a CSV with the columns variable, definition, role (optional; role is candidate or control)</span>
     <input type="file" name="dictionary" accept=".csv,text/csv"></label>
-  <label><span>Hypotheses YAML or JSON (variable, direction, rationale) — optional</span>
+  <label><span>Your hypotheses, as a YAML or JSON list of variable, direction and rationale (optional)</span>
     <input type="file" name="hypotheses" accept=".yaml,.yml,.json"></label>
-  <label><span>Firm id column — optional when it is named permno, firm, ticker or similar</span>
+  <label><span>Name of the firm id column (leave blank if it is called permno, firm, ticker or id)</span>
     <input type="text" name="firm_col" placeholder="permno"></label>
-  <button type="submit">Upload and prepare</button>
+  <button type="submit">Upload, check and store</button>
 </form>
 <pre id="result" hidden></pre>
 
-<h2>Datasets</h2>
-<p class="lead">Uploads stored by content hash and prepared into the case layout (training months for the run, holdout sealed). Runs on uploads start at milestone 3, when the pipeline lands; the runs below are the free agent on the evaluation suite.</p>
+<h2>Step 2. Your datasets</h2>
+<p class="lead">Each upload is stored under its content hash and prepared: training months are kept for the analysis, the last 30 percent of months are sealed as the holdout, and the dataset is registered so every later test on it is counted. Step 3, running the analysis on an upload, arrives at milestone 3.</p>
 <p id="datasets-note" class="lead">Loading…</p>
 <table id="datasets" hidden>
   <thead><tr><th>dataset</th><th>upload hash</th><th>return panel</th><th>train rows</th><th>holdout rows</th><th>candidates</th><th>uploaded</th></tr></thead>
   <tbody></tbody>
 </table>
 
-<h2>Runs</h2>
+<h2>Runs so far (evaluation suite)</h2>
+<p class="lead">The free agent, an off-the-shelf coding agent with the data and no rules, on the planted-signal cases. The scored column is the verdict against the sealed answer key.</p>
 <p id="runs-note" class="lead">Loading…</p>
 <table id="runs" hidden>
   <thead><tr><th>run</th><th>case</th><th>harness</th><th>framing</th><th>model</th><th>status</th><th>seconds</th><th>claim file</th><th>scored (tier · false · found)</th></tr></thead>
