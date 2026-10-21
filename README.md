@@ -54,6 +54,8 @@ mkdir -p ../secrets && cp secrets.env.example ../secrets/honest-alpha.env   # pa
 make check                    # compose resolves, unit tests pass, the log grants hold
 make db                       # postgres with the schema (db/schema.sql) and the append-only application role
 make up                       # every long-running service; `make down` stops them
+make baseline CASE=data/suite/v1/cases/<id>   # the free agent on one case (src/baseline/README.md)
+make run SMOKE=1              # the MS2 chain end to end with a stub model, no key needed
 make run                      # the MS2 chain, as far as it is built: data check -> services
 make help                     # every target
 ```

@@ -16,7 +16,7 @@ export GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
 .PHONY: help env-check config db db-wait db-check db-psql db-reset up down logs \
-        image suite sanity verify prepare-demo test check run pull push clean
+        image suite sanity verify prepare-demo baseline-image baseline test check run pull push clean
 
 help:             ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -81,9 +81,23 @@ pull:             ## dvc pull the data version pinned by dvc.lock
 push:             ## dvc push local data versions to the shared remote
 	dvc push
 
+# ---- baseline (free agent, reference arm): src/baseline
+CASE   ?=
+RUN_ID ?= r-$(shell date -u +%Y%m%dT%H%M%S)
+SMOKE  ?=
+baseline-image:   ## build the baseline image
+	$(COMPOSE) --profile jobs build baseline
+baseline: env-check ## run the free agent on one case: make baseline CASE=data/suite/v1/cases/<id> [SMOKE=1]
+	@test -n "$(CASE)" || { echo "usage: make baseline CASE=data/suite/v1/cases/<id> [RUN_ID=r-...] [SMOKE=1]"; exit 1; }
+	@test -f "$(CASE)/case.json" || { echo "$(CASE)/case.json not found"; exit 1; }
+	@mkdir -p data/runs
+	CASE=$(abspath $(CASE)) $(COMPOSE) --profile jobs run --rm baseline --case-dir /case --out-dir /runs/$(RUN_ID) --run-id $(RUN_ID) $(if $(SMOKE),--stub,)
+	@echo "run written to data/runs/$(RUN_ID)"
+
 # ---- tests and the one-command run
 test:             ## unit tests for every service (host, uv)
 	$(MAKE) -C src/generator test
+	cd src/baseline && uv run --frozen pytest -q
 
 check: config test db-check ## what CI runs: compose resolves, tests pass, grants hold
 
@@ -92,7 +106,10 @@ run: env-check    ## the MS2 chain: data -> services -> (baseline, scorer as the
 	 elif command -v dvc >/dev/null && dvc pull 2>/dev/null; then echo "suite v1 pulled"; \
 	 else echo "no suite v1 locally and dvc pull failed: run make suite (needs the seed) or get bucket access"; fi
 	@$(MAKE) --no-print-directory up
-	@echo "pending in later PRs: baseline run on the pilot cases, scorer, api runs page"
+	@if [ -n "$(SMOKE)" ]; then D=$$(ls -d data/prepared/*/cases/u-* 2>/dev/null | head -1); \
+	  [ -n "$$D" ] || { $(MAKE) --no-print-directory prepare-demo >/dev/null; D=$$(ls -d data/prepared/*/cases/u-* | head -1); }; \
+	  $(MAKE) --no-print-directory baseline CASE=$$D RUN_ID=r-smoke SMOKE=1; fi
+	@echo "pending in later PRs: scorer, api runs page"
 
 clean:            ## remove python caches
 	find . -name __pycache__ -type d -prune -exec rm -rf {} +
