@@ -82,6 +82,8 @@ Strength is the expected t of the correct test on one split: **τ_holdout** (β 
 
 Tiers 2–7 keep τ_train for now; revisit (τ_train vs τ_holdout) once the CRSP universe is fixed and the oracle powers are known.
 
+**Suite v2 (21 Oct, `specs/suite_v2.yaml`) [changed]:** tiers 0–3, 10 cases each, every planted tier on τ_holdout: tier 1 = 2.9, tier 2 = 2.3, tier 3 = 1.9, aiming at oracle power ≈ 0.9 / 0.75 / 0.6. Realized mean oracle power on the simulated-returns build: 0.865 / 0.704 / 0.545, with mean implied training t 4.76 / 3.75 / 3.25. The shortfall is the training hurdle: Φ(τ_holdout − 1.65) assumes the training t always clears 1.96, which holds at tier 1 (training-only power 0.996) but less at tiers 2 and 3 (0.966, 0.891). v2 sets `seed_namespace: v2` so its cases are independent of v1's under the same team seed.
+
 MS2: tiers 0 and 1, 5 cases each. Strengths are spec settings, not code.
 
 ## Sanity checks (the MS2 "evidence it works")

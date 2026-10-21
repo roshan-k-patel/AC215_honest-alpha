@@ -66,6 +66,18 @@ def seed_hash(suite_seed: str) -> str:
     return hashlib.sha256(suite_seed.encode()).hexdigest()
 
 
+def namespaced_seed(suite_seed: str, namespace: str | None) -> str:
+    """The seed one suite version builds from: the team seed itself (namespace None, as in
+    suite v1), else sha256(team seed : namespace) as 64 hex characters.
+
+    Case seeds are hash(seed, case_id), so without a namespace two suite versions sharing
+    the team seed would build identical cases under the same case IDs ("1-01" in v1 and in
+    v2), and anything learned about a v1 case would carry over to v2."""
+    if namespace is None:
+        return suite_seed
+    return _sha256(suite_seed, "suite", namespace).hex()
+
+
 def case_seed(suite_seed: str, case_id: str) -> int:
     """256-bit integer seed for one case (spec: seed per case = hash(suite seed, case_id))."""
     return int.from_bytes(_sha256(suite_seed, case_id), "big")

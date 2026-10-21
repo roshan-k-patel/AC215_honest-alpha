@@ -11,9 +11,12 @@ Which data each container reads, where it comes from and how it is versioned. Da
 | `data/base/` | DVC stage `build_base` | `base_meta.json` records the returns source, window, simulation settings, raw-file hashes and the seed hash | `panel.parquet` (permno, month, ret_next, 209 predictors, float32), `signal_doc.csv` |
 | `data/uploads/<hash>/` | API `POST /datasets` (Roshan); `make -C src/generator prepare-demo` stages the sample the same way | `upload_manifest.json` (`dataset_hash` = sha256 of the data file) | A user upload as stored |
 | `data/prepared/<hash>/` | `generator prepare --upload data/uploads/<hash>` | `prepare_manifest.json`: input file sha256s, upload hash, `prepare_spec_hash`, `dataset_fingerprint` | User upload in the eval-case layout: `cases/<u-id>/`, `holdout/<u-id>/`, no answer key |
-| `data/suite/v1/` | DVC stages `build_suite`, `sanity` | `suite_manifest.json`: `suite_build_id`, spec / base panel / signal doc / seed / code / template hashes, sha256 of every file | `cases/`, `briefs/`, `holdout/`, `answer_keys/`, `sanity/` |
+| `data/suite/v1/` | DVC stages `build_suite`, `sanity` (frozen: released) | `suite_manifest.json`: `suite_build_id`, spec / base panel / signal doc / seed / code / template hashes, sha256 of every file | `cases/`, `briefs/`, `holdout/`, `answer_keys/`, `sanity/` |
+| `data/suite/v2/` | DVC stages `build_suite_v2`, `sanity_v2` | as v1 | as v1; 40 cases (tiers 0–3, 10 each) |
 
-Current base panel: **simulated returns** (`returns_source: simulated`), because WRDS access is not ready. The canonical suite v1 is build `0c148ff0aa4ba0e4` (21 Oct, fresh team seed, raw files byte-identical to the committed pointer), adopted in place of the 20 Oct build `d3c5697f45f5fd04` whose objects were never pushed; the pilot runs and the evidence refer to it. Switching to CRSP is `returns_source: crsp` in the spec plus the CRSP extract; everything downstream is unchanged, and the spec hash and build id change, so the two versions can never be confused.
+Current base panel: **simulated returns** (`returns_source: simulated`), because WRDS access is not ready. The canonical suite v1 is build `0c148ff0aa4ba0e4` (21 Oct, fresh team seed, raw files byte-identical to the committed pointer), adopted in place of the 20 Oct build `d3c5697f45f5fd04` whose objects were never pushed; the pilot runs and the evidence refer to it. Suite v2 is build `a6dd0b367345fa7f` (21 Oct, `specs/suite_v2.yaml`): the same base panel as v1 (rebuilt from the team seed, byte-identical to the locked `data/base`), tiers 0–3 with 10 cases each, every planted tier calibrated on the holdout t (2.9, 2.3, 1.9). Its draws use `seed_namespace: v2`, i.e. sha256(team seed : v2), so it shares no case with v1 although both use the team seed and the same case IDs. **Not yet in the bucket:** `dvc.lock` pins it, but its objects are pushed only once Brandon has bucket access; until then `dvc pull` fetches v1 and reports v2 missing.
+
+Switching to CRSP is `returns_source: crsp` in the spec plus the CRSP extract; everything downstream is unchanged, and the spec hash and build id change, so the two versions can never be confused.
 
 ## Which container sees which version
 
@@ -41,7 +44,7 @@ make -C src/generator verify                # stored files match manifest hashes
                            # one case per tier rebuilds byte-identical
 ```
 
-`make -C src/generator suite` (= `dvc repro`, every stage in the generator container) rebuilds only stages whose inputs changed. Rebuilding needs the suite seed in `../secrets/suite_seed`, the team secrets folder one level above the repo, mounted read-only at `/secrets` (not in git, DVC or the image; shared privately, e.g. via a password manager). Byte-identical rebuilds are guaranteed inside the container image. A macOS build and a Linux build may differ.
+`make -C src/generator suite` (= `dvc repro`, every stage in the generator container) rebuilds only stages whose inputs changed. Released suite versions (v1) are `frozen` in `dvc.yaml`, because the build id hashes the generator code: re-running a released version after any code change would replace it with a new build. **Run `dvc pull` before `dvc repro`.** DVC rewrites even a frozen stage's `dvc.lock` entry from whatever is in the working tree, so a repro with a stale local `data/suite/v1/` repoints v1 in the lock; check `git diff dvc.lock` before committing. Rebuilding needs the suite seed in `../secrets/suite_seed`, the team secrets folder one level above the repo, mounted read-only at `/secrets` (not in git, DVC or the image; shared privately, e.g. via a password manager). Byte-identical rebuilds are guaranteed inside the container image. A macOS build and a Linux build may differ.
 
 ## DVC remote
 

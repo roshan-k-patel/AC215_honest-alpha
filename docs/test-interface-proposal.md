@@ -35,7 +35,8 @@ Parameters, all in `specs/test_interface_v1.yaml` once the service exists: `alph
   - every variable is in the case's candidate list;
   - the months lie within the case's training months, since the holdout is not mounted;
   - `n_groups` is between 2 and 20;
-  - `test.controls` equals the case's fixed control set or is empty (MS2 rule; see Decisions 6).
+  - `test.controls` is empty (MS2 rule; see Decisions 6).
+  - every requested variable has at least 2 months with a long-short spread in the window, so a t-statistic exists; otherwise the whole request is rejected (no t = 0 result).
 - **Rejected requests** return 422 and are **still logged** with `status: "rejected"`. A rejected request counts zero looks, since no statistic was returned.
 - **`weighting: value`** needs a size column, which arrives with CRSP; until then it is rejected with a clear message.
 
@@ -85,6 +86,7 @@ Columns:
 4. **The caller sees the count.** Every result carries `looks_so_far` and `hurdle`.
 5. **Log write is a Postgres insert** (Option B), fail closed. One source of truth; the retrieval store at MS3 reads the same table.
 6. **Controls are fixed at MS2.** The control set comes from `case.json` or the upload's prepare manifest and a request may use it or none. From MS3 the agent may choose a control set, and each distinct set on the same candidate is a new look.
+   **Amended 21 Oct (Brandon):** at MS2 a request's `controls` must be empty. The decile sort does not apply controls (double sort, residualizing and Fama–MacBeth give different statistics, and none is agreed), so accepting the case's control set returned the uncontrolled t under a new `spec_hash`: the same test counted again. Non-empty controls are rejected, logged and uncounted until a controlled test exists (MS3).
 7. **Bonferroni at MS2**; a permutation max-t correction later, reusing the generator's reshuffle machinery.
 8. **The reference arm is uncounted.** The free agent (harness level a) has the training data mounted and does not call the interface, so its looks cannot be counted. The scorer scores it at the uncorrected 1.96 bar and the scorecard shows the count as unavailable. That is the problem demonstration.
 

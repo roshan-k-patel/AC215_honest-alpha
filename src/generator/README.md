@@ -2,7 +2,7 @@
 
 Builds the evaluation suite, "a dataset of p-hacks", and prepares user uploads for research mode:
 
-- **Eval suite:** semi-synthetic datasets with known answers (nothing, or one planted signal of known strength), built from the public Chen–Zimmermann predictors. Output: `data/suite/v1/`.
+- **Eval suite:** semi-synthetic datasets with known answers (nothing, or one planted signal of known strength), built from the public Chen–Zimmermann predictors. Output: `data/suite/v1/` (tiers 0–1, 5 cases each; released, frozen) and `data/suite/v2/` (tiers 0–3, 10 cases each).
 - **`prepare`:** turns a user upload (`data/uploads/<hash>/`) into the same layout as an eval case, without an answer key. Output: `data/prepared/<hash>/`.
 
 Owner: Brandon. One container: `Dockerfile` (multi-stage), `pyproject.toml`, `uv.lock`, `compose.yaml`, `Makefile`. The data pipeline is versioned with DVC: root `dvc.yaml`, `dvc.lock`.
@@ -13,7 +13,7 @@ Owner: Brandon. One container: `Dockerfile` (multi-stage), `pyproject.toml`, `uv
 |---|---|
 | `data/raw/cz/` | Chen–Zimmermann release 2025.10 (`data/raw/cz.dvc`; sha256 per file in `cz_meta.json`) |
 | `data/base/` | Built by stage `build_base` from the raw data with **simulated returns** until WRDS/CRSP works; hashes in `dvc.lock` |
-| `specs/suite_v1.yaml`, `specs/prepare_v1.yaml` | In git; the spec hash is recorded in every manifest |
+| `specs/suite_v1.yaml`, `specs/suite_v2.yaml`, `specs/prepare_v1.yaml` | In git; the spec hash is recorded in every manifest |
 | `../secrets/suite_seed` | Not in git or DVC; only its sha256 is recorded |
 
 Every `case.json` records `suite_build_id` and `dataset_fingerprint`; a prepared user dataset also records `return_panel_id`, the hash of its firm, month and return triples, which keys the test-count family (`docs/test-interface-proposal.md`). Mounts per container are in `docs/data-versions.md`.
@@ -53,8 +53,8 @@ Run from the repo root with `make -C src/generator <target>`; the root Makefile 
 | Target | What it does | Produces | Time (awake, M-series Mac) |
 |---|---|---|---|
 | `suite` | Builds the image, then `dvc repro`: `build_base → build_suite → sanity`, each in the container. Reruns only stages whose inputs changed. | `data/base/`, `data/suite/v1/{cases,briefs,holdout,answer_keys,suite_manifest.json}`, `data/suite/v1/sanity/`, `dvc.lock` | ~7 min end to end (`build_base` 107 s, `build` 291 s, `sanity` 4 s); ~5 min if the base panel is unchanged |
-| `verify` | Checks that the stored files match the manifest hashes, that the inputs reproduce `suite_build_id`, and that one case per tier rebuilds byte-identical. Exits 1 on any failure. | `data/logs/verify.log` | ~2 min |
-| `sanity` | Regenerates the sanity report. | `data/suite/v1/sanity/report.md` + 3 plots | ~5 s |
+| `verify` | Checks that the stored files match the manifest hashes, that the inputs reproduce `suite_build_id`, and that one case per tier rebuilds byte-identical. Exits 1 on any failure. `VERSION=v2` for suite v2. | `data/logs/verify_<version>.log` | ~2 min |
+| `sanity` | Regenerates the sanity report (`VERSION=v2` for suite v2). | `data/suite/<version>/sanity/report.md` + plots (one per planted tier, two for tier 0) | ~5 s |
 | `test` | pytest on the host, synthetic data only: determinism, shuffle, planting, calibration, oracle, split, leak checks, prepare, hurdle values. | — | ~30 s |
 | `prepare-demo` | Stages `examples/user_upload/` as an API upload would (`data/uploads/<sha256>/`), then runs `prepare --upload` on it in the container. | `data/uploads/<hash>/`, `data/prepared/<hash>/` | ~5 s |
 | `push` / `pull` | `dvc push` / `dvc pull` | — | — |

@@ -66,6 +66,7 @@ def prepare_context(spec: SuiteSpec, base: Base, suite_seed: str, template: str,
     """Universe, pool, split and input hashes: everything the cases share.
 
     Releases base.panel (only the universe-filtered copy is kept)."""
+    suite_seed = seeds.namespaced_seed(suite_seed, spec.seed_namespace)
     if base.meta.get("returns_source") != spec.returns_source:
         log.warning("spec says returns_source=%s but the base panel is %s; the manifest records the base panel's",
                     spec.returns_source, base.meta.get("returns_source"))

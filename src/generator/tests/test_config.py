@@ -1,8 +1,13 @@
+from pathlib import Path
+
 import pytest
 import yaml
 from pydantic import ValidationError
 
+from generator import seeds
 from generator.config import SuiteSpec, load_spec
+
+V2 = Path(__file__).resolve().parents[3] / "specs" / "suite_v2.yaml"
 
 
 def _raw(spec_path):
@@ -55,4 +60,25 @@ def test_no_seed_in_public_spec(spec_path):
             for v in x:
                 yield from keys(v)
 
-    assert not [k for k in keys(_raw(spec_path)) if "seed" in str(k).lower()]
+    # seed_namespace is a public label (validated to <= 16 chars), the only allowed "seed" key
+    for path in (spec_path, V2):
+        assert not [k for k in keys(_raw(path)) if "seed" in str(k).lower() and k != "seed_namespace"]
+
+
+def test_suite_v2_tiers():
+    spec = load_spec(V2)
+    assert [(t.id, t.n_cases) for t in spec.tiers] == [(0, 10), (1, 10), (2, 10), (3, 10)]
+    assert [[p.tau_holdout for p in t.planted] for t in spec.tiers] == [[], [2.9], [2.3], [1.9]]
+    assert spec.seed_namespace == "v2"
+
+
+def test_unset_seed_namespace_keeps_the_hash(spec_path):
+    # v1 was built before seed_namespace existed; leaving it unset must not move v1's build id
+    raw = _raw(spec_path)
+    assert SuiteSpec.model_validate({**raw, "seed_namespace": None}).spec_hash() == load_spec(spec_path).spec_hash()
+    assert SuiteSpec.model_validate({**raw, "seed_namespace": "v2"}).spec_hash() != load_spec(spec_path).spec_hash()
+
+
+def test_seed_namespace_rejects_seed_like_values(spec_path):
+    with pytest.raises(ValidationError):
+        SuiteSpec.model_validate({**_raw(spec_path), "seed_namespace": "ab" * 16})

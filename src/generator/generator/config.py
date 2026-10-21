@@ -149,6 +149,11 @@ class Tier(_Strict):
 
 class SuiteSpec(_Strict):
     suite_version: str
+    # Separates this version's random draws from other versions built with the same team
+    # seed (seeds.namespaced_seed). None = the team seed itself, as suite v1 was built.
+    # A public label such as "v2", never a seed: at most 16 characters, so a 128-bit hex
+    # seed cannot be pasted here by mistake.
+    seed_namespace: str | None = Field(default=None, pattern=r"^[a-z0-9_-]{1,16}$")
     returns_source: Literal["simulated", "crsp"]
     window: Window
     universe: Universe
@@ -178,7 +183,10 @@ class SuiteSpec(_Strict):
         Hashing the parsed model (not the file bytes) means comments and key order don't
         change the hash; any change to a value does.
         """
-        canon = json.dumps(self.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+        # seed_namespace is left out when unset, so specs written before it existed (v1) keep
+        # their hash and build id
+        dump = self.model_dump(mode="json", exclude={"seed_namespace"} if self.seed_namespace is None else None)
+        canon = json.dumps(dump, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(canon.encode()).hexdigest()
 
 

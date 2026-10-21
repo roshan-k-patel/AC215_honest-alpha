@@ -4,7 +4,9 @@
 Counting (docs/test-interface-proposal.md, decisions of 21 Oct):
   * one look per candidate variable in the request; controls count nothing;
   * an identical spec_hash in the same family is served from the stored result and counts zero;
-  * a rejected request is logged and counts zero;
+  * a rejected request is logged and counts zero: among others, any non-empty control set
+    (controls are not applied at MS2, so a control set would be the same test counted again)
+    and any variable with fewer than min_months monthly spreads (no t-statistic exists);
   * the family is '<return_panel_id>|<team_id>' for user datasets (across runs and re-uploads)
     and '<run_id>|<case_id>' for eval cases (each agent instance starts blank);
   * the hurdle is two-sided Bonferroni at alpha on the family's running count.
@@ -93,9 +95,12 @@ class TestService:
             errors.append(f"n_groups must be between {self.s.min_groups} and {self.s.max_groups}")
         if t["weighting"] == "value":
             errors.append("value weighting needs a size column, which arrives with CRSP")
-        ctrls = sorted(t.get("controls") or [])
-        if ctrls and ctrls != sorted(case.controls):
-            errors.append(f"controls must be the case's fixed set {sorted(case.controls)} or empty (MS2 rule)")
+        if t.get("controls"):
+            # A decile sort has no agreed way to "control" (double sort, residualize, Fama-MacBeth
+            # all give different statistics), so controls are not applied at MS2. Accepting them
+            # would return the uncontrolled t under a new spec_hash: the same test counted again.
+            errors.append("controls must be empty at MS2: they are not applied to the decile sort, so a control "
+                          "set would repeat the uncontrolled test under a new count (controlled tests arrive at MS3)")
         if errors:
             raise Rejected(errors)
         return case
@@ -134,9 +139,19 @@ class TestService:
                 msg = f"cap of {self.s.max_looks_per_run} counted looks per run reached"
                 self._log_rejected(spec, case, run_id, [msg], locked=True)   # the family lock is already held
                 return Outcome(422, {"status": "rejected", "errors": [msg], "counted": False})
+            results = [self._compute(case, v, canon) for v in canon["variables"]]
+            # Checked here, not in validate(): the number of usable months depends on the
+            # variable's coverage in the window, which is only known once the sort has run.
+            # Rejected before the insert, so nothing is counted.
+            short = [f"{r['variable']} ({r['n_months']})" for r in results
+                     if r["n_months"] < self.s.min_months or r["t_stat"] is None]
+            if short:
+                msg = (f"fewer than {self.s.min_months} months with a long-short spread, or no variation in the "
+                       f"spread, so no t-statistic exists: {', '.join(short)}")
+                self._log_rejected(spec, case, run_id, [msg], locked=True)   # the family lock is already held
+                return Outcome(422, {"status": "rejected", "errors": [msg], "counted": False})
             seq = count + looks
             hurdle = round(bonferroni_hurdle(seq, self.s.alpha, self.s.two_sided), 4)
-            results = [self._compute(case, v, canon) for v in canon["variables"]]
             for r in results:
                 r["passes_hurdle"] = bool(r["signed_t"] > hurdle)
             body = {"test_index": test_index, "spec_hash": h, "family_id": fam.family_id,
@@ -152,9 +167,10 @@ class TestService:
         m = df["month"].to_numpy()
         mask = (m >= t["start"]) & (m <= t["end"])
         ls = long_short(m[mask], df[variable].to_numpy()[mask], df["ret_next"].to_numpy()[mask], int(t["n_groups"]))
-        tstat = float(ls.t) if ls.n_months > 1 else float("nan")
-        signed = tstat if canon["direction"] == "positive" else -tstat
-        return {"variable": variable, "t_stat": _num(tstat), "signed_t": _num(signed), "mean_ls_return": _num(ls.mean),
+        # t_stat None = undefined (too few months or a constant spread); run() rejects the request
+        tstat = float(ls.t) if ls.n_months >= 2 and np.isfinite(ls.t) else None
+        signed = None if tstat is None else (tstat if canon["direction"] == "positive" else -tstat)
+        return {"variable": variable, "t_stat": tstat, "signed_t": signed, "mean_ls_return": _num(ls.mean),
                 "n_months": int(ls.n_months), "passes_hurdle": False}
 
     def _insert(self, fam, case, run_id, test_index, seq, h, canon, body, status, looks, repeat_of) -> None:

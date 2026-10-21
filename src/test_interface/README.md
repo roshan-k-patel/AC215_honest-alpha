@@ -13,7 +13,7 @@ The only path by which a statistic that involves returns can be computed, so eve
 
 - One look per candidate variable in the request. Controls count nothing. Several candidates in one request count one each.
 - An identical specification in the same family (same `spec_hash`, which excludes `run_id`) is served from the stored result, logged with `repeat_of`, and counts zero.
-- A rejected request is logged with `status: rejected` and counts zero. Rejections: a variable outside the case's candidate list, months outside the training split, `n_groups` outside 2 to 20, value weighting (no size column until CRSP), a control set other than the case's fixed one or empty, the per-run cap of 20 counted looks.
+- A rejected request is logged with `status: rejected` and counts zero. Rejections: a variable outside the case's candidate list, months outside the training split, `n_groups` outside 2 to 20, value weighting (no size column until CRSP), any non-empty control set (controls are not applied to the sort at MS2, so they would repeat the uncontrolled test under a new count), a variable with fewer than 2 months of long-short spreads in the window (no t-statistic; the whole request is rejected), the per-run cap of 20 counted looks.
 - The family is `<return_panel_id>|<team_id>` for a prepared user dataset, across runs and re-uploads, and `<run_id>|<case_id>` for an eval case.
 - The hurdle is two-sided Bonferroni at 5 percent on the family's count after the call: 1.96 at one look, 2.81 at ten, 3.02 at twenty. `signed_t` is the t in the pre-specified direction; `passes_hurdle` is `signed_t > hurdle`.
 
