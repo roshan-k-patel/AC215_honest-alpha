@@ -1,4 +1,4 @@
-# Generator service, self-contained so the root docker-compose.yml (Roshan's) can pull it in
+# Generator service, self-contained so the root compose.yaml (Roshan's) can pull it in
 # with one line:   include: [src/generator/compose.yaml]
 # Paths are relative to this file (src/generator/).
 services:

@@ -48,4 +48,13 @@ Needs Docker Desktop with ≥ 10 GB memory and the suite seed in `../secrets/sui
 
 ## Running it
 
-Added with the milestone 2 work: `cp .env.example .env`, then `make run`.
+```bash
+cp .env.example .env          # fill in POSTGRES_PASSWORD and APP_DB_PASSWORD (any values), LLM_* for model runs
+make check                    # compose resolves, unit tests pass, the log grants hold
+make db                       # postgres with the schema (db/schema.sql) and the append-only application role
+make up                       # every long-running service; `make down` stops them
+make run                      # the MS2 chain, as far as it is built: data check -> services
+make help                     # every target
+```
+
+The root `compose.yaml` includes each service's own compose file (`src/<service>/compose.yaml`), so an owner edits only their file. `.env` is read by compose alone and never by an image. The log tables `tests`, `holdout_looks` and `events` are append-only for the application role; `make db-check` proves it by trying to update and delete as that role. `make db-reset` destroys the local database volume.
