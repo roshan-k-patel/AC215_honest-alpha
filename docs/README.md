@@ -4,6 +4,7 @@
 - `enforcement-and-interfaces.pdf` — the five rules and what enforces each; the files that pass between steps and their fields; how the test count spans runs.
 - `evaluation-suite.pdf` — how one planted-signal case is built, run and scored, and how scorecards work as a regression test. The suite-generation spec (Brandon) governs generator details where they differ.
 - `ms2-spec.pdf` — the Milestone 2 build specification: deliverables, repository, containers, one-command run, interfaces, ownership, timeline.
+- `retrieval-flow.md` — retrieval over the run log: the flow, the worked example on the pilot runs, limits.
 - `architecture.png`, `wireframe.png` — the system figure and the four-screen mock-up from the design note, as images.
 
 Generator and evaluation suite (Brandon, Markdown):

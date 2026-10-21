@@ -1,5 +1,5 @@
 """FastAPI surface. POST /datasets, GET /datasets, GET /runs, GET /runs/{id}, GET /cases,
-GET /health, and the runs page at / (static/runs.html).
+GET /ask (retrieval over the run log), POST /ingest, GET /health, and the runs page at / (static/runs.html).
 Run: api  (uvicorn with the create_app factory, port 8000)"""
 
 from __future__ import annotations
@@ -7,12 +7,15 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, UploadFile
+import glob
+
+from fastapi import Body, FastAPI, File, Form, Query, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 
 from . import API_VERSION
 from .config import Settings
 from .db import make_registry
+from .retrieval import ask, ingest_run, make_chunk_store, make_embedder
 from .runs import get_run, list_runs
 from .uploads import Upload, UploadError, UploadService
 
@@ -20,10 +23,12 @@ log = logging.getLogger("api")
 STATIC_DIR = Path(__file__).parent / "static"
 
 
-def create_app(settings: Settings | None = None, registry=None) -> FastAPI:
+def create_app(settings: Settings | None = None, registry=None, chunk_store=None, embedder=None) -> FastAPI:
     s = settings or Settings.from_env()
     db = registry or make_registry(s.database_url)
     uploads = UploadService(s, db)
+    store = chunk_store or make_chunk_store(s.database_url)
+    emb = embedder or make_embedder(s.llm_api_key, s.embed_model, s.llm_base_url)
     app = FastAPI(title="Honest Alpha API", version=API_VERSION)
     app.state.settings, app.state.db, app.state.uploads = s, db, uploads
 
@@ -75,6 +80,29 @@ def create_app(settings: Settings | None = None, registry=None) -> FastAPI:
         if out is None:
             return JSONResponse({"status": "not found", "run_id": run_id}, status_code=404)
         return out
+
+    @app.get("/ask")
+    def ask_the_log(q: str = Query(..., min_length=2, description="a question about past runs"), k: int = Query(5, ge=1, le=50)):
+        """Retrieval over the run log: the nearest event chunks, each traceable to a run and a step."""
+        return ask(q, store, emb, k)
+
+    @app.post("/ingest")
+    def ingest(body: dict = Body(default={})):
+        """Embed the transcripts of run folders into the log store. body: {"runs": "<glob under runs/>"}."""
+        pattern = str(s.runs_dir / (body.get("runs") or "r-*"))
+        total = {"runs": 0, "events": 0, "chunks": 0, "skipped": 0, "embed_model": emb.model}
+        for d in sorted(glob.glob(pattern)):
+            rd = Path(d)
+            if not (rd / "run.json").exists():
+                continue
+            r = ingest_run(rd, store, emb)
+            if r["skipped"]:
+                total["skipped"] += 1
+            else:
+                total["runs"] += 1
+                total["events"] += r["events"]
+                total["chunks"] += r["chunks"]
+        return total
 
     return app
 

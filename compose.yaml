@@ -18,13 +18,13 @@ include:
 
 services:
   postgres:
-    image: postgres:17.11-alpine      # exact pin (course rule); bump deliberately
+    image: pgvector/pgvector:0.8.1-pg17   # postgres 17 with the vector extension (retrieval over the log); exact pin
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-honest}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-honest_alpha}
       # application role: select on everything, insert on the log tables, no update or
-      # delete on tests, holdout_looks and events (db/schema_grants.sql)
+      # delete on tests, holdout_looks and events (db/02-grants.sql)
       APP_DB_USER: ${APP_DB_USER:-app}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
     volumes:

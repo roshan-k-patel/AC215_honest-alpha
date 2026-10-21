@@ -21,6 +21,8 @@
   ti-smoke       POST the correct test on one eval case and print the counted result
   ti-test-db     the Postgres-backed interface test against the running stack
   api-smoke      upload the sample dataset (src/generator/examples/user_upload) to the running api and print the response
+  ingest         embed run transcripts into the log store: make ingest RUNS='r-pilot-*'
+  ask            retrieval over the run log: make ask Q="..." [K=5]
   scorer-image   build the scorer image
   score          outcome.json per run and rows in outcomes: make score RUNS='data/runs/r-pilot-*'
   scorecard      scorecards per comparability key -> data/runs/scorecard.json

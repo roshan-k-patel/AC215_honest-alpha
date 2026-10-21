@@ -75,10 +75,10 @@ Placeholders in square brackets are filled before the talk: 20% (1 of 5) and `ev
 
 **Title:** The full system, with the MS2 subset built
 
-- Built at MS2: generator (suite v1 and `prepare` for uploads), Postgres log with the append-only application role, baseline container (OpenHands on an egress-only network), schemas, root compose and Makefile, DVC remote. Test interface, API upload endpoint and scorer built and running in the stack.
+- Built at MS2: generator (suite v1 and `prepare` for uploads), Postgres log with the append-only application role, baseline container (OpenHands on an egress-only network), schemas, root compose and Makefile, DVC remote. Test interface, API upload endpoint and scorer built and running in the stack; retrieval over the run log (pgvector) with one documented flow, `docs/retrieval-flow.md`.
 - Every service has its own Dockerfile, `pyproject.toml`, `uv.lock`, README and tests, and is included from the root `compose.yaml` so each owner edits only their own file.
 - `make run` is the one command: data check, services up, baseline and scorer as they land; `SMOKE=1` runs the chain with a stub model and no API key.
-- Milestone 3 adds beside this, unchanged: the orchestrator, the four-role harness, the holdout evaluator, self-hosted serving and retrieval over the log.
+- Milestone 3 adds beside this, unchanged: the orchestrator, the four-role harness, the holdout evaluator, self-hosted serving, and the retrieval flow grown into the audit step's repeat check.
 - The free agent is never turned into the product. It stays as the reference arm, scored by the same scorer on the same cases.
 
 **Visual:** figure 2 from `docs/ms2-spec.pdf` (the full system) with the MS2 boxes filled and the MS3 boxes outlined, next to `evidence/docker-compose-ps.png`.

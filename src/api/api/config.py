@@ -16,6 +16,9 @@ class Settings:
     team_id: str                          # research-mode family = return_panel_id | team_id
     git_commit: str | None = None
     prepare_spec: str = "prepare_v1.yaml"
+    llm_api_key: str | None = None          # for embeddings (retrieval over the run log); the same key as the model runs
+    llm_base_url: str | None = None
+    embed_model: str = "text-embedding-3-small"
 
     @property
     def uploads_dir(self) -> Path:
@@ -38,4 +41,7 @@ class Settings:
             database_url=os.environ.get("DATABASE_URL") or None,
             team_id=os.environ.get("TEAM_ID", "team-honest-alpha"),
             git_commit=os.environ.get("GIT_COMMIT") or None,
+            llm_api_key=os.environ.get("LLM_API_KEY") or None,
+            llm_base_url=os.environ.get("LLM_BASE_URL") or None,
+            embed_model=os.environ.get("EMBED_MODEL") or "text-embedding-3-small",
         )

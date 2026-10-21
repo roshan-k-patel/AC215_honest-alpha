@@ -16,7 +16,7 @@ export GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
 .PHONY: help env-check config db db-wait db-check db-psql db-reset up down logs \
-        image suite sanity verify prepare-demo baseline-image baseline ti-image ti-smoke ti-test-db api-smoke scorer-image score scorecard test check run pull push clean
+        image suite sanity verify prepare-demo baseline-image baseline ti-image ti-smoke ti-test-db api-smoke ingest ask scorer-image score scorecard test check run pull push clean
 
 help:             ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -119,6 +119,12 @@ api-smoke:        ## upload the sample dataset (src/generator/examples/user_uplo
 	  -F dictionary=@src/generator/examples/user_upload/dictionary.csv \
 	  -F hypotheses=@src/generator/examples/user_upload/hypotheses.yaml
 	@echo
+
+ingest:           ## embed run transcripts into the log store: make ingest RUNS='r-pilot-*'
+	@curl -sS -X POST $(API_URL)/ingest -H 'content-type: application/json' -d '{"runs": "$(if $(RUNS),$(notdir $(RUNS)),r-*)"}' | python3 -m json.tool
+Q ?= which runs claimed V10 and what did they run
+ask:              ## retrieval over the run log: make ask Q="..." [K=5]
+	@curl -sS -G $(API_URL)/ask --data-urlencode "q=$(Q)" --data-urlencode "k=$(or $(K),5)" | python3 -m json.tool
 
 # ---- scorer (claims against the sealed answer keys): src/scorer
 RUNS ?= data/runs/r-pilot-*

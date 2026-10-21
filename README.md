@@ -50,6 +50,7 @@ Needs Docker Desktop with ≥ 10 GB memory and the suite seed in `../secrets/sui
 
 - `docs/architecture.png`: the system, every container and what passes between them (from `docs/system-design.pdf`).
 - `docs/wireframe.png`: the four screens of the application, in the order a researcher meets them. The MS2 skeleton is the first screen's upload form and the runs list, served by the `api` service.
+- `docs/retrieval-flow.md`: retrieval over the run log ("ask the log"), the one documented flow at MS2: transcripts embedded into pgvector, a question, the retrieved steps.
 
 ## Running it
 
@@ -57,10 +58,11 @@ Needs Docker Desktop with ≥ 10 GB memory and the suite seed in `../secrets/sui
 cp .env.example .env          # settings: model id, ports, team id (no secrets)
 mkdir -p ../secrets && cp secrets.env.example ../secrets/honest-alpha.env   # passwords, API key: one level above the repo
 make check                    # compose resolves, unit tests pass, the log grants hold
-make db                       # postgres with the schema (db/schema.sql) and the append-only application role
+make db                       # postgres with the schema (db/01-schema.sql) and the append-only application role
 make up                       # every long-running service; `make down` stops them
 make baseline CASE=data/suite/v1/cases/<id>   # the free agent on one case (src/baseline/README.md)
 make run SMOKE=1              # the MS2 chain end to end with a stub model, no key needed
+make ingest RUNS='r-pilot-*'  # embed run transcripts into the log store (pgvector); then make ask Q="..."
 make run                      # the MS2 chain, as far as it is built: data check -> services
 make help                     # every target
 ```

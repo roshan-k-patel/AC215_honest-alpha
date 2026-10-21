@@ -14,7 +14,7 @@ grant connect on database :"db" to :"app_user";
 grant usage on schema public to :"app_user";
 grant select on all tables in schema public to :"app_user";
 grant usage, select on all sequences in schema public to :"app_user";
-grant insert on suite_versions, cases, datasets, families, runs, tests, holdout_looks, events, claims, outcomes to :"app_user";
+grant insert on suite_versions, cases, datasets, families, runs, tests, holdout_looks, events, event_chunks, claims, outcomes to :"app_user";
 grant update on runs, datasets, cases, claims to :"app_user";
--- no update or delete on tests, holdout_looks, events (append-only); no delete anywhere
+-- no update or delete on tests, holdout_looks, events, event_chunks (append-only); no delete anywhere
 \echo schema_grants: application role created; tests, holdout_looks and events are append-only for it

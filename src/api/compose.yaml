@@ -15,6 +15,10 @@ services:
       SCHEMAS_DIR: /schemas
       TEAM_ID: ${TEAM_ID:-team-honest-alpha}
       GIT_COMMIT: ${GIT_COMMIT:-}
+      # retrieval over the run log: embeddings through the same OpenAI key as the model runs
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      EMBED_MODEL: ${EMBED_MODEL:-text-embedding-3-small}
     volumes:
       - ../../data:/data
       - ../../specs:/specs:ro
