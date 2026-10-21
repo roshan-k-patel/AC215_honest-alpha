@@ -1,5 +1,6 @@
 # Scorer job, included from the root compose.yaml; behind the `jobs` profile so `make up` never
-# starts it. The only service that mounts answer_keys/. Runs after the agent has finished.
+# starts it. The only service that mounts answer_keys/, and the only one besides the holdout
+# evaluator (milestone 3) that mounts holdout/. Runs after the agent has finished.
 #
 #   make score RUNS='data/runs/r-pilot-*'      outcome.json per run and rows in `outcomes`
 #   make scorecard RUNS='data/runs/r-pilot-*'  data/runs/scorecard.json
@@ -19,6 +20,7 @@ services:
     volumes:
       - ../../data/suite/${SUITE_VERSION:-v1}/cases:/suite/cases:ro
       - ../../data/suite/${SUITE_VERSION:-v1}/answer_keys:/suite/answer_keys:ro
+      - ../../data/suite/${SUITE_VERSION:-v1}/holdout:/suite/holdout:ro      # to replay every claim on the sealed months
       - ../../data/runs:/runs
       - ../../schemas:/schemas:ro
     networks:

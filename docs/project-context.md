@@ -43,7 +43,7 @@ Plus: the hypothesis role cannot see returns (ideas before evidence). Separating
 
 ## Milestones
 - MS2 (Oct 20; delivered as planned plus the scorer and suite v2): generator + eval suites v1 (tiers 0–1, 5 cases per tier) and v2 (tiers 0–3, 10 per tier) + `prepare` for a sample user dataset, test interface with the counting rules and the append-only log, baseline container (the free agent), scorer and scorecards, API with three pages, retrieval over run transcripts. Numbers: free agent on all 50 v2 runs: tier 0 false positive rate 10%, power 100/90/60% at tiers 1/2/3, about $0.08 and 80 s per run. The root README's "Status at milestone 2" is the current list.
-- MS3 (Nov 12): the harness container (four model roles in a fixed-order loop), orchestrator, holdout evaluator + isolation test, level (d) running through the test interface. Number: FPR and power at (a) vs (d) on the same v2 cases, each arm scored both at its own bar and with its claims replayed on the holdout, so the holdout's effect is separated from the process's.
+- MS3 (Nov 12): the harness container (four model roles in a fixed-order loop), orchestrator, holdout evaluator + isolation test, level (d) running through the test interface. Number: FPR and power at (a) vs (d) on the same v2 cases, each arm scored both at its own bar and with its claims replayed on the holdout (the scorer does this since 21 Oct), so the holdout's effect is separated from the process's.
 - MS4 (Dec 1): full front end, model registry, CI, vendor model, fine-tune demo (auditor LoRA).
 - MS5 (Dec 11): Kubernetes, write-up, video, showcase.
 

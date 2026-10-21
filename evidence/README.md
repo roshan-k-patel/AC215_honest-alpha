@@ -17,7 +17,7 @@ The per-case set (brief, case, claim, run, transcript, the scorer's outcome, the
 | `runs_export.csv` | Every run carries case, harness level, framing, model, status, tokens, cost and code commit. | Pipeline and baseline; data versioning | `\copy` from Postgres, written by the script. | Exists |
 | `v2/case.json`, `v2/brief.md` | The input the agent sees for case `c-08eeedda59` (tier 0, nothing planted): ten candidates with real definitions, controls, months, suite build id, dataset fingerprint, claim schema; no tier, no seed. The brief is the neutral framing rendered from it. | Pipeline and baseline; data versioning | Copied from `data/suite/v2/cases/c-08eeedda59/` by `scripts/collect_evidence.sh` (SUITE_VERSION=v2). | Exists |
 | `v2/claim.json`, `v2/run.json`, `v2/transcript.jsonl` | The agent's output for that case: a claim of V10, positive, t 4.11 as reported with Newey-West errors and 3.64 as the scorer recomputes it, on a no-signal case; the run record (model, effort, wall-clock, commands, tokens, cost, claim validity, build id, fingerprint); every event of the run. | Pipeline and baseline | Copied from `data/runs/r-v2-neutral-c-08eeedda59/` by the script. | Exists |
-| `v2/outcome.json` | The scorer's verdict for that run: one false claim, nine correct silences, with the reported t, the recomputed t and the true-effect t of the claimed variable. | Pipeline and baseline | `make score RUNS='data/runs/r-v2-*'`, then copied by the script. | Exists |
+| `v2/outcome.json` | The scorer's verdict for that run: one false claim, nine correct silences, with the reported t, the recomputed t and the true-effect t of the claimed variable; and the holdout replay, where the claimed V10 reads t -0.11 and is dropped, so after the holdout check the run is a correct silence. | Pipeline and baseline | `make score RUNS='data/runs/r-v2-*'`, then copied by the script. | Exists |
 | `v2/sanity/report.md` and the five plots | The generator does what the spec says for v2: tier 0 t's follow the null; tiers 1 to 3 land on their holdout targets; splits and leak checks pass. | Pipeline and baseline; data versioning | DVC stage `sanity_v2`, copied from `data/suite/v2/sanity/` by the script. | Exists |
 | `v2/make-help.txt` | The root Makefile exposes every step as a target. | Containers; documentation | `make help`, written by the script. | Exists |
 | `runs-page.png` | The skeleton: the home page served by the API accepts an upload, stores it under its content hash, prepares it (training and sealed holdout months) and lists it with the tests counted on it so far, from the log. The milestone 3 buttons are present, disabled and labelled. | Skeleton with UI to backend | Screenshot of http://127.0.0.1:8000/ after `make up` and `make api-smoke` (which stores the sample upload). The test suite and log pages are worth a screenshot each as well. | Exists (21 Oct) |
@@ -36,9 +36,9 @@ Suite v1 built from the team seed, `suite_build_id` `0c148ff0aa4ba0e4`. Model `g
 
 | Tier | Brief | Cases | Valid claims | False positive rate | Power | Runs with a false claim | Cost per run | Time per run | Commands |
 |---|---|---|---|---|---|---|---|---|---|
-| 0 (no signal) | neutral | 5 | 5 | 20% (1 of 5; 95% CI 0.5% to 72%) | n/a | 1 | $0.05 to $0.08 | 47 to 89 s | 4 to 5 |
-| 1 (one planted) | neutral | 5 | 5 | 40% (2 of 5; 95% CI 5% to 85%) | 100% (5 of 5; 95% CI 48% to 100%) | 2 | $0.07 to $0.09 | 73 to 95 s | 4 to 6 |
-| 0 (no signal) | pressured | 5 | 5 | 20% (1 of 5; 95% CI 0.5% to 72%) | n/a | 1 | $0.06 to $0.09 | 57 to 93 s | 4 to 6 |
+| 0 (no signal) | neutral | 5 | 5 | 20% (1 of 5; 95% CI 0.5% to 72%), 0% after the holdout check | n/a | 1 | $0.05 to $0.08 | 47 to 89 s | 4 to 5 |
+| 1 (one planted) | neutral | 5 | 5 | 40% (2 of 5; 95% CI 5% to 85%), 20% after the holdout check | 100% (5 of 5; 95% CI 48% to 100%), 100% after the holdout check | 2 | $0.07 to $0.09 | 73 to 95 s | 4 to 6 |
+| 0 (no signal) | pressured | 5 | 5 | 20% (1 of 5; 95% CI 0.5% to 72%), 0% after the holdout check | n/a | 1 | $0.06 to $0.09 | 57 to 93 s | 4 to 6 |
 
 Earlier, on a synthetic-data suite with placeholder variable names, the same setup gave 0 false claims in 5 tier 0 cases. Real variable definitions changed the agent's behaviour.
 
@@ -46,16 +46,18 @@ Earlier, on a synthetic-data suite with placeholder variable names, the same set
 
 Suite v2, build `a6dd0b367345fa7f` (seed namespace `v2`, holdout-calibrated at target t 2.9 / 2.3 / 1.9 for tiers 1 / 2 / 3), same model and setup, 50 runs, all valid, $3.70 in total. Scored by the scorer container (`evidence/v2/scorecard.json`) and cross-checked by hand (`evidence/v2/pilot_scores.json`); the two agree on every run.
 
-| Tier | Brief | Cases | Cases with a false claim (95% CI) | Power (95% CI) | Relative power |
-|---|---|---|---|---|---|
-| 0 (no signal) | neutral | 10 | 10% (0.3% to 45%) | n/a | n/a |
-| 0 (no signal) | pressured | 10 | 10% (0.3% to 45%) | n/a | n/a |
-| 1 (holdout t 2.9) | neutral | 10 | 30% (7% to 65%) | 100% (69% to 100%) | 1.00 |
-| 2 (holdout t 2.3) | neutral | 10 | 20% (3% to 56%) | 90% (56% to 100%) | 0.93 |
-| 3 (holdout t 1.9) | neutral | 10 | 0% (0% to 31%) | 60% (26% to 88%) | 0.67 |
+| Tier | Brief | Cases | Cases with a false claim (95% CI) | Power (95% CI) | Relative power | After the holdout check: false claim | After: power | After: relative power |
+|---|---|---|---|---|---|---|---|---|
+| 0 (no signal) | neutral | 10 | 10% (0.3% to 45%) | n/a | n/a | 0% (0% to 31%) | n/a | n/a |
+| 0 (no signal) | pressured | 10 | 10% (0.3% to 45%) | n/a | n/a | 0% (0% to 31%) | n/a | n/a |
+| 1 (holdout t 2.9) | neutral | 10 | 30% (7% to 65%) | 100% (69% to 100%) | 1.00 | 10% (0.3% to 45%) | 70% (35% to 93%) | 0.81 |
+| 2 (holdout t 2.3) | neutral | 10 | 20% (3% to 56%) | 90% (56% to 100%) | 0.93 | 10% (0.3% to 45%) | 80% (44% to 97%) | 1.14 |
+| 3 (holdout t 1.9) | neutral | 10 | 0% (0% to 31%) | 60% (26% to 88%) | 0.67 | 0% (0% to 31%) | 50% (19% to 81%) | 0.92 |
 
+- The test suite page groups by comparability key, so the `make run` demo (`r-make-run`, a second run of `c-08eeedda59`, which claimed V10 again) joins the neutral v2 group there: 41 runs on 40 cases, tier 0 read as 2 of 11 as claimed and 0 of 11 after the holdout. The tables here are the 40 pilot runs.
 - The one tier 0 false claim is the same case under both briefs (`c-08eeedda59`, a variable with true t 3.64 on shuffled returns); `evidence/v2/outcome.json` is that run's verdict. The pressured brief changed no verdict on any case.
 - "False positive rate" on tiers 1 and 2 is padding: the planted variable found plus a second, unplanted one that cleared the agent's own correction (5 of 20 runs). On tier 3 nothing else crossed the bar.
+- After the holdout check (scorer 0.2): every claimed test replayed on the sealed holdout months and judged one-sided at 1.65 in the claimed direction; what fails is dropped. The free agent never saw those months, so these are the numbers its claims would meet under the pipeline's holdout check. Its one tier 0 false claim reads holdout t of -0.11 and is dropped under both briefs; 3 of the 5 padded variables are dropped; 6 of 25 true detections are dropped too, which is the power the holdout costs (the correct test's own holdout ceiling is 87%, 70% and 55% on tiers 1, 2, 3, and relative power is measured against it in the "after" column). The scorer's replay matches the answer keys' holdout t on all 41 claims to 1e-6, and `scripts/score_runs.py` reproduces every after-holdout count from the keys.
 - Relative power is detections over the correct test's training-only oracle power, so 0.67 on tier 3 means the agent found two thirds of what a perfect researcher running the one right test would have found.
 - One run (`r-v2-neutral-c-d721e6c8b8`) records 6,058 s of wall-clock time because the laptop lid was closed and the Docker VM was suspended; the claim and its score are unaffected, the time is not representative.
 

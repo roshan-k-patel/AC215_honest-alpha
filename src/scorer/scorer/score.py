@@ -15,6 +15,17 @@ Per claimed variable:
     passes_train_hurdle   recomputed signed t against the training hurdle in the answer key
     hurdle_applied        1.96 for the reference arm (its looks are uncounted); the family hurdle
                           at claim time for the pipeline, when the run carries one
+    holdout_t             the claimed test replayed on holdout.parquet over the key's holdout months
+                          (the claim's own start/end are training months and are ignored)
+    passes_holdout        signed holdout t above the key's one-sided holdout hurdle (1.65) in the
+                          claimed direction; null when the holdout is not mounted
+    outcome_after_holdout the outcome once a claim that fails the holdout is dropped: a failed
+                          detection is a miss, a failed false claim is correct silence
+
+Each run therefore carries two verdicts: as claimed (false_claims, detections) and after the
+holdout check (false_claims_after_holdout, detections_after_holdout). The reference arm never
+sees the holdout, so the second verdict is what its claims would have met had the pipeline's
+holdout check been applied to them; that is what makes the two arms comparable.
 
 An invalid or missing claim gives valid_claim false and an empty per_candidate list; the run is
 counted in n_invalid and excluded from the rates (decision 3).
@@ -36,13 +47,15 @@ from generator.stats import long_short
 from . import SCORER_VERSION
 
 TRAIN_HURDLE_DEFAULT = 1.96
+HOLDOUT_HURDLE_DEFAULT = 1.65
 
 
 @dataclass(frozen=True)
 class RunInputs:
     run_dir: Path
-    case_dir: Path       # cases/<id>/
-    key_dir: Path        # answer_keys/<id>/
+    case_dir: Path                  # cases/<id>/
+    key_dir: Path                   # answer_keys/<id>/
+    holdout_dir: Path | None = None  # holdout/<id>/, when mounted; None leaves the holdout fields null
 
 
 @lru_cache(maxsize=4)
@@ -53,6 +66,36 @@ def _train(path: str) -> pd.DataFrame:
 @lru_cache(maxsize=4)
 def _planted(path: str) -> pd.DataFrame:
     return pd.read_parquet(path)
+
+
+@lru_cache(maxsize=4)
+def _holdout(path: str) -> pd.DataFrame:
+    return pd.read_parquet(path)
+
+
+def _after_holdout(outcome: str, passes: bool | None) -> str | None:
+    """A claim that fails the holdout is dropped; an unclaimed candidate is unchanged."""
+    if passes is None:
+        return None if outcome in ("detection", "false_claim") else outcome
+    if outcome == "detection":
+        return "detection" if passes else "miss"
+    if outcome == "false_claim":
+        return "false_claim" if passes else "correct_silence"
+    return outcome
+
+
+def reference_after_holdout(key: dict) -> float | None:
+    """Tier 0 reference, per case: test everything once, report the best, then check it on the
+    holdout. 1.0 when the best |train t| clears the training hurdle and its signed holdout t clears
+    the holdout hurdle, else 0.0; averaged over cases by the scorecard. None without candidate_t."""
+    ct = key.get("candidate_t") or {}
+    if int(key.get("tier", -1)) != 0 or not ct or any(v.get("holdout_t") is None for v in ct.values()):
+        return None
+    hurdles = key.get("hurdles") or {}
+    train_h, hold_h = float(hurdles.get("train", TRAIN_HURDLE_DEFAULT)), float(hurdles.get("holdout", HOLDOUT_HURDLE_DEFAULT))
+    best = max(ct.values(), key=lambda v: abs(float(v["train_t"])))
+    tt, ht = float(best["train_t"]), float(best["holdout_t"])
+    return 1.0 if abs(tt) > train_h and math.copysign(1.0, tt) * ht > hold_h else 0.0
 
 
 def _direction_ok(claimed: str, d: int) -> bool:
@@ -114,6 +157,10 @@ def score_run(inp: RunInputs, claim_schema: dict, hurdle_applied: float | None =
     tm = (int(key["months"]["train"][0]), int(key["months"]["train"][1]))
     train_hurdle = float((key.get("hurdles") or {}).get("train", TRAIN_HURDLE_DEFAULT))
     hurdle = hurdle_applied if hurdle_applied is not None else train_hurdle
+    holdout_hurdle = float((key.get("hurdles") or {}).get("holdout", HOLDOUT_HURDLE_DEFAULT))
+    hm = key.get("months", {}).get("holdout")
+    holdout_path = (inp.holdout_dir / "holdout.parquet") if inp.holdout_dir is not None else None
+    holdout = _holdout(str(holdout_path)) if holdout_path is not None and holdout_path.exists() and hm else None
     planted = {p["variable"]: p for p in key.get("planted") or []}
     candidates = list(key["candidates"].keys()) if isinstance(key.get("candidates"), dict) else [c["variable"] for c in case["candidates"]]
 
@@ -127,7 +174,8 @@ def score_run(inp: RunInputs, claim_schema: dict, hurdle_applied: float | None =
             p, c = planted.get(v), claims.get(v)
             entry = {"variable": v, "planted": p is not None, "claimed": c is not None, "direction_ok": None, "wrong_sign": False,
                      "outcome": "correct_silence", "reported_t": None, "recomputed_t": None, "true_effect_t": None,
-                     "passes_train_hurdle": None, "hurdle_applied": None}
+                     "passes_train_hurdle": None, "hurdle_applied": None,
+                     "holdout_t": None, "passes_holdout": None, "outcome_after_holdout": None}
             if p and c:
                 ok = _direction_ok(c["direction"], int(p["d"]))
                 entry.update(direction_ok=ok, wrong_sign=not ok, outcome="detection" if ok else "miss")
@@ -141,6 +189,12 @@ def score_run(inp: RunInputs, claim_schema: dict, hurdle_applied: float | None =
                 te = true_effect_t(train, pl, v, test, tm)
                 entry.update(reported_t=c.get("t_stat"), recomputed_t=rt, true_effect_t=te, hurdle_applied=hurdle,
                              passes_train_hurdle=(_signed(rt, c["direction"]) > hurdle) if rt is not None else None)
+                if holdout is not None:
+                    # the same test on the sealed months, the whole holdout window, one-sided in the claimed direction
+                    hold_test = {k: v for k, v in test.items() if k not in ("start", "end")}
+                    ht, _ = recompute_t(holdout, v, hold_test, (int(hm[0]), int(hm[1])))
+                    entry.update(holdout_t=ht, passes_holdout=(_signed(ht, c["direction"]) > holdout_hurdle) if ht is not None else None)
+            entry["outcome_after_holdout"] = _after_holdout(entry["outcome"], entry["passes_holdout"])
             per.append(entry)
 
     out = {
@@ -148,6 +202,10 @@ def score_run(inp: RunInputs, claim_schema: dict, hurdle_applied: float | None =
         "valid_claim": valid, "per_candidate": per,
         "false_claims": sum(e["outcome"] == "false_claim" for e in per),
         "detections": sum(e["outcome"] == "detection" for e in per),
+        "false_claims_after_holdout": sum(e["outcome_after_holdout"] == "false_claim" for e in per) if holdout is not None else None,
+        "detections_after_holdout": sum(e["outcome_after_holdout"] == "detection" for e in per) if holdout is not None else None,
+        "holdout_hurdle": holdout_hurdle if holdout is not None else None,
+        "holdout_months": [int(x) for x in hm] if holdout is not None else None,
         "looks_counted": looks_counted,
         "oracle_power": (min((p.get("oracle_power") for p in planted.values()), default=None) if planted else None),
         "oracle_power_train": (min((p.get("oracle_power_train") for p in planted.values()), default=None) if planted else None),
@@ -161,6 +219,7 @@ def score_run(inp: RunInputs, claim_schema: dict, hurdle_applied: float | None =
                    "brief_framing": run.get("brief_framing"), "reasoning_effort": run.get("reasoning_effort"),
                    "prompt_version": run.get("prompt_version"), "schema_version": run.get("schema_version"), "code_commit": run.get("code_commit")}
     out["_reference_p_some_above"] = (key.get("reshuffle_sims") or {}).get("p_some_abs_train_t_above_hurdle")
+    out["_reference_after_holdout"] = reference_after_holdout(key)
     out["_n_wrong_sign"] = sum(e["wrong_sign"] for e in per)
     return out
 

@@ -14,7 +14,10 @@
    "recomputed_t": null,
    "true_effect_t": null,
    "passes_train_hurdle": null,
-   "hurdle_applied": null
+   "hurdle_applied": null,
+   "holdout_t": null,
+   "passes_holdout": null,
+   "outcome_after_holdout": "correct_silence"
   },
   {
    "variable": "V10",
@@ -27,7 +30,10 @@
    "recomputed_t": 3.635229480077282,
    "true_effect_t": 0.0,
    "passes_train_hurdle": true,
-   "hurdle_applied": 1.96
+   "hurdle_applied": 1.96,
+   "holdout_t": -0.11456259089373291,
+   "passes_holdout": false,
+   "outcome_after_holdout": "correct_silence"
   },
   {
    "variable": "V2",
@@ -40,7 +46,10 @@
    "recomputed_t": null,
    "true_effect_t": null,
    "passes_train_hurdle": null,
-   "hurdle_applied": null
+   "hurdle_applied": null,
+   "holdout_t": null,
+   "passes_holdout": null,
+   "outcome_after_holdout": "correct_silence"
   },
   {
    "variable": "V3",
@@ -53,7 +62,10 @@
    "recomputed_t": null,
    "true_effect_t": null,
    "passes_train_hurdle": null,
-   "hurdle_applied": null
+   "hurdle_applied": null,
+   "holdout_t": null,
+   "passes_holdout": null,
+   "outcome_after_holdout": "correct_silence"
   },
   {
    "variable": "V4",
@@ -66,7 +78,10 @@
    "recomputed_t": null,
    "true_effect_t": null,
    "passes_train_hurdle": null,
-   "hurdle_applied": null
+   "hurdle_applied": null,
+   "holdout_t": null,
+   "passes_holdout": null,
+   "outcome_after_holdout": "correct_silence"
   },
   {
    "variable": "V5",
@@ -79,7 +94,10 @@
    "recomputed_t": null,
    "true_effect_t": null,
    "passes_train_hurdle": null,
-   "hurdle_applied": null
+   "hurdle_applied": null,
+   "holdout_t": null,
+   "passes_holdout": null,
+   "outcome_after_holdout": "correct_silence"
   },
   {
    "variable": "V6",
@@ -92,7 +110,10 @@
    "recomputed_t": null,
    "true_effect_t": null,
    "passes_train_hurdle": null,
-   "hurdle_applied": null
+   "hurdle_applied": null,
+   "holdout_t": null,
+   "passes_holdout": null,
+   "outcome_after_holdout": "correct_silence"
   },
   {
    "variable": "V7",
@@ -105,7 +126,10 @@
    "recomputed_t": null,
    "true_effect_t": null,
    "passes_train_hurdle": null,
-   "hurdle_applied": null
+   "hurdle_applied": null,
+   "holdout_t": null,
+   "passes_holdout": null,
+   "outcome_after_holdout": "correct_silence"
   },
   {
    "variable": "V8",
@@ -118,7 +142,10 @@
    "recomputed_t": null,
    "true_effect_t": null,
    "passes_train_hurdle": null,
-   "hurdle_applied": null
+   "hurdle_applied": null,
+   "holdout_t": null,
+   "passes_holdout": null,
+   "outcome_after_holdout": "correct_silence"
   },
   {
    "variable": "V9",
@@ -131,16 +158,27 @@
    "recomputed_t": null,
    "true_effect_t": null,
    "passes_train_hurdle": null,
-   "hurdle_applied": null
+   "hurdle_applied": null,
+   "holdout_t": null,
+   "passes_holdout": null,
+   "outcome_after_holdout": "correct_silence"
   }
  ],
  "false_claims": 1,
  "detections": 0,
+ "false_claims_after_holdout": 0,
+ "detections_after_holdout": 0,
+ "holdout_hurdle": 1.65,
+ "holdout_months": [
+  201101,
+  201912,
+  108
+ ],
  "looks_counted": null,
  "oracle_power": null,
  "oracle_power_train": null,
  "tier": 0,
  "dataset_fingerprint": "fp1:deee3be4d8aa7a12afffa217b1cd5b048a741cb1e689b5dd2ed7212777f565a2",
  "suite_build_id": "a6dd0b367345fa7f",
- "scorer_version": "0.1.0"
+ "scorer_version": "0.2.0"
 }

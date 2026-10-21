@@ -1,8 +1,9 @@
 """scorer score --suite <suite dir> --runs '<glob>' [--db]      outcome.json per run (+ outcomes rows)
 scorer scorecard --runs '<glob>' --out <file>                   scorecards per comparability key
 
-The suite directory holds cases/ and answer_keys/ (the scorer is the only container that mounts
-answer_keys/). Each run directory holds run.json and claim.json from the baseline or the pipeline.
+The suite directory holds cases/, answer_keys/ and, when mounted, holdout/ (the scorer is the only
+container that mounts answer_keys/, and it mounts holdout/ to replay every claim on the sealed
+months). Each run directory holds run.json and claim.json from the baseline or the pipeline.
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ import sys
 from pathlib import Path
 
 from .db import make_sink
-from .score import RunInputs, score_run, write_outcome
+from .score import RunInputs, reference_after_holdout, score_run, write_outcome
 from .scorecard import build_scorecards
 
 
@@ -35,7 +36,9 @@ def cmd_score(a) -> int:
     for rd in _run_dirs(a.runs):
         run = json.loads((rd / "run.json").read_text())
         cid = run["case_id"]
-        inp = RunInputs(run_dir=rd, case_dir=a.suite / "cases" / cid, key_dir=a.suite / "answer_keys" / cid)
+        hd = a.suite / "holdout" / cid
+        inp = RunInputs(run_dir=rd, case_dir=a.suite / "cases" / cid, key_dir=a.suite / "answer_keys" / cid,
+                        holdout_dir=hd if (hd / "holdout.parquet").exists() else None)
         if not (inp.key_dir / "answer_key.json").exists():
             print(f"skip {rd.name}: no answer key for {cid} (user dataset?)", file=sys.stderr)
             continue
@@ -45,7 +48,9 @@ def cmd_score(a) -> int:
         rows = sink.write(out, case_meta)
         n += 1
         invalid += not out["valid_claim"]
-        print(f"{rd.name}: tier {out['tier']} valid={out['valid_claim']} false_claims={out['false_claims']} detections={out['detections']} -> {p} ({rows} rows)")
+        after = (f" after holdout: false_claims={out['false_claims_after_holdout']} detections={out['detections_after_holdout']}"
+                 if out.get("false_claims_after_holdout") is not None else " (no holdout mounted)")
+        print(f"{rd.name}: tier {out['tier']} valid={out['valid_claim']} false_claims={out['false_claims']} detections={out['detections']}{after} -> {p} ({rows} rows)")
     print(f"scored {n} runs, {invalid} invalid")
     return 0
 
@@ -65,6 +70,7 @@ def cmd_scorecard(a) -> int:
                      "brief_framing": run.get("brief_framing"), "reasoning_effort": run.get("reasoning_effort"),
                      "prompt_version": run.get("prompt_version"), "schema_version": run.get("schema_version"), "code_commit": run.get("code_commit")}
         o["_reference_p_some_above"] = (key.get("reshuffle_sims") or {}).get("p_some_abs_train_t_above_hurdle")
+        o["_reference_after_holdout"] = reference_after_holdout(key) if key else None
         o["_n_wrong_sign"] = sum(e.get("wrong_sign", False) for e in o["per_candidate"])
         outs.append(o)
     cards = build_scorecards(outs)
@@ -81,6 +87,13 @@ def cmd_scorecard(a) -> int:
             if "reference_fpr_test_all_report_best" in r:
                 line += f" reference(test all, report best)={r['reference_fpr_test_all_report_best']:.0%}"
             print(line)
+            if "false_positive_rate_after_holdout" in r:
+                after = f"    after holdout: FPR={r['false_positive_rate_after_holdout']:.0%} CI={r['fpr_after_holdout_ci95']}"
+                if "power_after_holdout" in r:
+                    after += f" power={r['power_after_holdout']:.0%} CI={r['power_after_holdout_ci95']} relative={r['relative_power_after_holdout']} (ceiling {r['mean_oracle_power']})"
+                if "reference_fpr_after_holdout" in r:
+                    after += f" reference(best, then holdout)={r['reference_fpr_after_holdout']:.0%}"
+                print(after)
     print(f"wrote {a.out}")
     return 0
 

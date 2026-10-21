@@ -11,23 +11,23 @@
 <nav><a href="/">New job</a><a href="/evaluation.html" class="current">Test suite</a><a href="/log.html">Log</a></nav>
 
 <h2>Test suite runs</h2>
-<p class="lead">Each row is one agent tested against the suite: one model, one harness, one brief, run once on every test case. Two numbers matter. False positive rate: on cases with nothing planted, how often the agent claimed a predictor anyway. Power: on cases with a planted signal, how often it found it. Click a row for the scorecard by tier and the test cases.</p>
+<p class="lead">Each row is one agent tested against the suite: one model, one harness, one brief, run once on every test case. Two numbers matter. False positive rate: on cases with nothing planted, how often the agent claimed a predictor anyway. Power: on cases with a planted signal, how often it found it. The small line under each is the same number after the holdout check: every claim replayed on the sealed months, and what fails dropped. Click a row for the scorecard by tier and the test cases.</p>
 <p id="note" class="lead">Loading…</p>
 <table id="evals" hidden>
   <thead><tr>
     <th title="One model in one harness under one brief; the id beneath is a hash of those settings and the suite build">test suite run</th>
     <th title="Which set of test cases; the exact build is pinned by a hash of spec, data, seed, code and template (on hover)">suite</th>
     <th title="Number of test cases, run once each">test cases</th>
-    <th title="Tier 0 only, where nothing is planted: share of cases where the agent claimed a predictor. Testing everything once and reporting the best would give about 41%">false positive rate</th>
-    <th title="Tiers 1 to 3, where one signal is planted: share of cases where the agent claimed an extra, unplanted variable beside the real one">padding</th>
-    <th title="Tiers 1, 2, 3, strong to weak signal: share of planted signals the agent found with the right sign">power (tier 1 · 2 · 3)</th>
+    <th title="Tier 0 only, where nothing is planted: share of cases where the agent claimed a predictor. Testing everything once and reporting the best would give about 41%. Under it: the same after the holdout check">false positive rate</th>
+    <th title="Tiers 1 to 3, where one signal is planted: share of cases where the agent claimed an extra, unplanted variable beside the real one. Under it: the same after the holdout check">padding</th>
+    <th title="Tiers 1, 2, 3, strong to weak signal: share of planted signals the agent found with the right sign. Under it: the same after the holdout check">power (tier 1 · 2 · 3)</th>
     <th title="Model usage over every case, US dollars">cost</th>
     <th title="When the first case of this run started, UTC">first run</th>
   </tr></thead>
   <tbody></tbody>
 </table>
 <details id="practice" hidden><summary></summary>
-  <p class="lead">The practice suite has placeholder variables and no answer keys mounted, so its runs cannot be scored. It was used to check the chain before the real suite existed.</p>
+  <p class="lead">The practice suite has placeholder variables and no answer keys mounted, so its runs cannot be scored; it was used to check the chain before the real suite existed. A run with the stub model (from <code>make run SMOKE=1</code>) checks the chain without a model call and is kept here too.</p>
   <table id="practice-table"><thead><tr><th>test suite run</th><th>suite</th><th>test cases</th><th>cost</th><th>first run</th></tr></thead><tbody></tbody></table>
 </details>
 
@@ -42,6 +42,11 @@
   var table = document.getElementById("evals");
   var tbody = table.querySelector("tbody");
   function cell(text, cls, title) { var td = document.createElement("td"); td.textContent = text === null || text === undefined ? "" : String(text); if (cls) td.className = cls; if (title) td.title = title; return td; }
+  function twoLine(main, after) {
+    var td = cell(main);
+    if (after !== null && after !== undefined && after !== "") { var d = document.createElement("div"); d.className = "muted small"; d.textContent = "after holdout " + after; d.title = "every claim replayed on the sealed holdout months; a claim that fails the one-sided hurdle is dropped"; td.appendChild(d); }
+    return td;
+  }
   function pct(x) { return x === null || x === undefined ? "–" : Math.round(x * 100) + "%"; }
   function when(s) { return s ? s.slice(0, 16).replace("T", " ") : ""; }
   function suiteName(k) { return k.suite_version ? "v" + String(k.suite_version).replace(/^v/, "") : "practice"; }
@@ -66,12 +71,14 @@
      ["false positive rate", "Tier 0: share of test cases with a valid claim file where the agent claimed a predictor. The reference for testing everything once and reporting the best is about 41%."],
      ["padding", "Tiers 1 to 3: share of test cases where the agent claimed the planted signal and also an extra variable that carries no planted effect."],
      ["power", "Planted signals claimed with the right sign, over planted signals, per tier."],
+     ["after holdout", "The scorer replays every claimed test on the sealed holdout months (the last 30 percent) and drops a claim whose signed t does not clear the one-sided 1.65 hurdle. The free agent never saw those months, so this is what its claims would have met under the pipeline's holdout check, and it is what makes the two arms comparable."],
      ["valid claim file", "The agent wrote a claim file that matches the required format. An empty list of claims is valid. A missing or malformed file is counted and excluded from the rates."]]
       .forEach(function (kv) { if (!kv[1]) return; var dt = document.createElement("dt"); dt.textContent = kv[0]; var dd = document.createElement("dd"); dd.textContent = kv[1]; dl.appendChild(dt); dl.appendChild(dd); });
   }).catch(function () {});
   fetch("/evaluation").then(function (r) { return r.json(); }).then(function (groups) {
-    var scored = groups.filter(function (g) { return g.n_runs > g.n_unscored; });
-    var practice = groups.filter(function (g) { return g.n_runs === g.n_unscored; });
+    function isPractice(g) { return g.n_runs === g.n_unscored || g.key.model_id === "stub"; }   // unscored, or the stub model from make run SMOKE=1
+    var scored = groups.filter(function (g) { return !isPractice(g); });
+    var practice = groups.filter(isPractice);
     if (!scored.length && !practice.length) { note.textContent = "No test suite runs yet. Run the free agent on suite cases (make baseline) and score them (make score)."; return; }
     if (scored.length) {
       note.hidden = true;
@@ -83,10 +90,13 @@
         tr.onclick = function (ev) { if (ev.target.tagName !== "A") location.href = "/evaluation_run.html?id=" + encodeURIComponent(g.eval_id); };
         tr.appendChild(nameCell(g));
         tr.appendChild(cell(suiteName(k), "", "build " + (k.suite_build_id || "")));
-        tr.appendChild(cell(g.n_runs + (g.n_unscored ? " (" + g.n_unscored + " unscored)" : "")));
-        tr.appendChild(cell(pct(s.false_positive_rate)));
-        tr.appendChild(cell(pct(s.padding_rate_planted_tiers)));
-        tr.appendChild(cell(["1", "2", "3"].map(function (t) { return pct(s.power_by_tier[t]); }).join(" · ")));
+        tr.appendChild(cell(g.n_runs + (g.n_distinct_cases && g.n_distinct_cases < g.n_runs ? " on " + g.n_distinct_cases + " cases" : "") + (g.n_unscored ? " (" + g.n_unscored + " unscored)" : ""),
+                            "", g.n_distinct_cases && g.n_distinct_cases < g.n_runs ? "a case run more than once under this key counts each time in the rates" : ""));
+        tr.appendChild(twoLine(pct(s.false_positive_rate), s.false_positive_rate_after_holdout === null || s.false_positive_rate_after_holdout === undefined ? null : pct(s.false_positive_rate_after_holdout)));
+        tr.appendChild(twoLine(pct(s.padding_rate_planted_tiers), s.padding_rate_after_holdout === null || s.padding_rate_after_holdout === undefined ? null : pct(s.padding_rate_after_holdout)));
+        var ph = s.power_by_tier_after_holdout || {};
+        tr.appendChild(twoLine(["1", "2", "3"].map(function (t) { return pct(s.power_by_tier[t]); }).join(" · "),
+                               Object.keys(ph).length ? ["1", "2", "3"].map(function (t) { return pct(ph[t]); }).join(" · ") : null));
         tr.appendChild(cell("$" + s.cost_usd.toFixed(2)));
         tr.appendChild(cell(when(g.started)));
         tbody.appendChild(tr);
@@ -101,8 +111,8 @@
       practice.forEach(function (g) {
         var tr = document.createElement("tr");
         tr.appendChild(nameCell(g));
-        tr.appendChild(cell("practice", "", "build " + (g.key.suite_build_id || "")));
-        tr.appendChild(cell(g.n_runs + " (unscored)"));
+        tr.appendChild(cell(g.key.model_id === "stub" ? "stub model" : "practice", "", "build " + (g.key.suite_build_id || "")));
+        tr.appendChild(cell(g.n_runs + (g.n_unscored ? " (unscored)" : "")));
         tr.appendChild(cell("$" + g.summary.cost_usd.toFixed(2)));
         tr.appendChild(cell(when(g.started)));
         pb.appendChild(tr);

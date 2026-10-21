@@ -81,3 +81,7 @@ Resolved from the conflicts with the eval design that this draft listed:
 - An invalid claim.
 - A near-copy claim, to check `true_effect_t` > 0 for a variable correlated with the planted one.
 - Scorecard grouping that refuses to merge runs with different comparability keys.
+
+## Addendum, 21 Oct: every claim replayed on the holdout
+
+The reference arm is scored on training claims at 1.96 and never sees the holdout, while the pipeline's claims must pass a one-sided 1.65 holdout check that a false claim on shuffled returns passes one time in twenty. To keep the two arms comparable the scorer (0.2) replays every claimed test on the sealed holdout months and reports each tier both ways: as claimed, and after the claims that fail the holdout are dropped. The scorecard carries `false_positive_rate_after_holdout`, `power_after_holdout`, `relative_power_after_holdout` against the correct test's holdout ceiling (`mean_oracle_power`), and on tier 0 `reference_fpr_after_holdout`, the rate of "test everything, report the best, then check it on the holdout" on the actual cases. The scorer therefore mounts `holdout/` read-only beside `answer_keys/`; it already held the keys and runs after the agent, so nothing new is exposed. On the v2 pilot the free agent's tier 0 rate falls from 10% to 0% after the holdout, its power from 100/90/60% to 70/80/50%, and its padding from 5 of 20 to 2 of 20.

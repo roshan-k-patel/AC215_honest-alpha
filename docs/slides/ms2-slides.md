@@ -80,12 +80,13 @@ The order tells one story: the product, why it counts tests across runs, what is
 - Each test case is a dataset prepared exactly like a user upload, with a known answer: nothing planted (tier 0), or one planted signal of known sign and strength (tiers 1 to 3, calibrated so the correct test reads about 2.9, 2.3 and 1.9 on the holdout). Returns are shuffled within month, so nothing real survives; ten real predictors with real definitions are drawn as candidates.
 - Suite v2: four tiers, ten cases each, built from a secret team seed; build id `a6dd0b367345fa7f`. Suite v1 was the first cut, two tiers of five.
 - Two numbers per system: false positive rate on tier 0, power on the planted tiers. Padding is the third: the real signal plus a false one beside it.
-- Pilot, the free agent, 50 runs: false positive rate **10%** on tier 0 under the neutral and the pressured brief; power **100%, 90%, 60%** on tiers 1, 2, 3 against the correct test's 100%, 97%, 89% (its ceiling with no holdout check, the right one for this arm; with the holdout check the ceiling is 87%, 70% and 55%); padding in **5 of 20** runs on tiers 1 and 2, none on tier 3. About $0.08 and 80 seconds per run.
+- Pilot, the free agent, 50 runs, as claimed: false positive rate **10%** on tier 0 under the neutral and the pressured brief; power **100%, 90%, 60%** on tiers 1, 2, 3 against the correct test's 100%, 97%, 89%; padding in **5 of 20** runs on tiers 1 and 2, none on tier 3. About $0.08 and 80 seconds per run.
+- The same claims after the holdout check (every claimed test replayed on the sealed months, one-sided at 1.65): false positive rate **0%**, power **70%, 80%, 50%** against the correct test's own holdout ceiling of 87%, 70%, 55%, padding **2 of 20**. The holdout removes the false claim and three of the five padded variables, and costs six of the 25 true detections.
 - Runs are comparable only when their key matches: suite build, model, harness level, brief, reasoning effort. The test suite page groups by that key.
 
-**Visual:** `evidence/test-suite-page.png` (the four scored rows) and the v2 results table from `evidence/README.md` with the 95 percent intervals.
+**Visual:** `evidence/test-suite-page.png` (the four scored rows, each number with its after-holdout value beneath) and the v2 results table from `evidence/README.md` with the 95 percent intervals and the after-holdout columns.
 
-**Speaker note:** The false claim on tier 0 was an unplanted variable whose t on the training months was 3.64, a one-in-a-hundred draw on shuffled returns; the agent's correction passed it, and the holdout says it is nothing. The padded variables read holdout t near zero. At ten cases the intervals are wide (1 of 10 runs from 0.3% to 45%), so the pilot shows the problem exists and the measurement works; ranking systems needs the paired comparison on identical cases at milestone 3. Testing everything once and reporting the best would give about 41% on tier 0; the agent's 10% shows it is careful within a session. Its false claim passed a correct correction, which is what the holdout is for; whether agents fish across sessions is the milestone 3 experiment.
+**Speaker note:** The false claim on tier 0 was an unplanted variable whose t on the training months was 3.64, a one-in-a-hundred draw on shuffled returns; the agent's correction passed it, and the holdout says it is nothing. The padded variables read holdout t near zero. At ten cases the intervals are wide (1 of 10 runs from 0.3% to 45%), so the pilot shows the problem exists and the measurement works; ranking systems needs the paired comparison on identical cases at milestone 3. Testing everything once and reporting the best would give about 41% on tier 0, and 0% once that best claim is checked on the holdout; the agent's 10% shows it is careful within a session. Its false claim passed a correct correction, and the holdout replay drops it: holdout t of -0.11. The test suite page shows 41 runs on 40 cases for this key, because the `make run` demo repeated the tier 0 case and claimed V10 again; the page counts it, so it reads 18% as claimed on tier 0 and 0% after the holdout, while the pilot table is the 40 first runs. Both verdicts are on the page and in the scorecard, so at milestone 3 the pipeline, which faces the holdout check, is compared with the free agent's after-holdout numbers, and the holdout's effect is separated from the process's. Whether agents fish across sessions is the milestone 3 experiment.
 
 ---
 
@@ -114,12 +115,12 @@ The order tells one story: the product, why it counts tests across runs, what is
 - Input: `evidence/v2/brief.md` and `evidence/v2/case.json` for case `c-08eeedda59`: ten real definitions, the months, the claim schema, no tier, no seed.
 - Run: `make baseline CASE=data/suite/v2/cases/c-08eeedda59`. Six commands, 91 seconds, $0.08. `evidence/v2/transcript.jsonl` has every event. The agent read the returns, tested all ten candidates in one script and applied a Holm correction, then ran fifteen robustness variants on V10, the one that looked best: 25 t-statistics in all.
 - Output: `evidence/v2/claim.json` claims V10, positive, t 4.11 with Newey-West errors; the scorer's plain recomputation reads 3.64. The sealed answer key says nothing was planted.
-- Verdict: `evidence/v2/outcome.json` from the scorer: one false claim, nine correct silences. `evidence/v2/scorecard.json` folds it into the rates with intervals; `evidence/v2/pilot_scores.json` is the hand score, and the two agree on every run.
+- Verdict: `evidence/v2/outcome.json` from the scorer: one false claim, nine correct silences. Replayed on the sealed holdout months the claimed V10 reads t -0.11 and is dropped, so after the holdout check the run is a correct silence. `evidence/v2/scorecard.json` folds both verdicts into the rates with intervals; `evidence/v2/pilot_scores.json` is the hand score, and the two agree on every run.
 - Record: `evidence/v2/run.json` holds the model, effort, time, commands, tokens, cost and suite build id. No test rows exist for this run, because the free agent never calls the test interface. The same case under the pressured brief gave the same claim.
 
 **Visual:** a four-panel strip: `brief.md` excerpt, the transcript steps where the agent loops over the ten candidates and then reruns V10 fifteen ways, `claim.json`, the outcome row. Below it the v2 row on the test suite page.
 
-**Speaker note:** Pick the false-claim case on purpose: it shows the whole chain and it shows the problem. Nothing in the run stopped the agent from reading the outcome column first, and nothing outside the agent counted its 25 t-statistics. The pipeline's version of the same case at milestone 3 will show the spec hash, the count and the bar on every test. V10 at 3.64 still clears the bar for ten looks, 2.81, so the count alone would not have stopped this claim; the holdout would have rejected it.
+**Speaker note:** Pick the false-claim case on purpose: it shows the whole chain and it shows the problem. Nothing in the run stopped the agent from reading the outcome column first, and nothing outside the agent counted its 25 t-statistics. The pipeline's version of the same case at milestone 3 will show the spec hash, the count and the bar on every test. V10 at 3.64 still clears the bar for ten looks, 2.81, so the count alone would not have stopped this claim; the holdout does, and the scorer's replay shows it: holdout t of -0.11.
 
 ---
 
@@ -147,7 +148,7 @@ The order tells one story: the product, why it counts tests across runs, what is
 - Saul (harness): the baseline container around OpenHands, task template, caps and transcript capture, model endpoint configuration, test interface service.
 - Roshan (platform): repository layout, compose and Makefile, environment and secrets split, Postgres schema and grants, API with upload and the three pages, retrieval index, README, evidence and slides.
 - Nothing on the course list is pending. Pending is milestone 3 (12 November): the four-role harness, the orchestrator, the holdout evaluator with its isolation test, every pipeline test through the door. Headline number: false positive rate and power, pipeline against free agent, on the same v2 cases.
-- The milestone 3 comparison has to separate the holdout from the process: a false claim on shuffled returns passes a one-sided 1.65 holdout check one time in twenty, so the holdout alone would cut the free agent's tier 0 rate. The scorer will therefore report each arm both ways, its claims at its own bar and the same claims replayed on the holdout, and the paired comparison uses the replayed numbers.
+- The milestone 3 comparison separates the holdout from the process: a false claim on shuffled returns passes a one-sided 1.65 holdout check one time in twenty, so the holdout alone cuts a false positive rate. The scorer already reports each arm both ways, its claims at its own bar and the same claims replayed on the holdout, and the paired comparison uses the replayed numbers.
 - Risks: agent reliability on open-weight models (fallback: a minimal agent loop of our own); WRDS timing (returns stay simulated and shuffled, which leaves the ground truth unaffected); the CRSP licence (the suite stays in a private bucket; the repo holds the generator and the spec); wide intervals at ten cases per tier (the paired design, and more cases per tier as cost allows).
 
 **Visual:** the ownership table and a three-row timeline (milestone 2 done, milestone 3, milestones 4 and 5) with the headline number for each.
@@ -170,16 +171,16 @@ The order tells one story: the product, why it counts tests across runs, what is
 
 ## Backup B. The pilot by tier, with intervals
 
-| Tier | Brief | Cases | False positive rate | Power | Relative power | Padded |
-|---|---|---|---|---|---|---|
-| 0 | neutral | 10 | 10% (1 of 10; 0.3% to 45%) | n/a | n/a | n/a |
-| 0 | pressured | 10 | 10% (1 of 10; 0.3% to 45%) | n/a | n/a | n/a |
-| 1 | neutral | 10 | n/a | 100% (10 of 10; 69% to 100%) | 1.00 | 3 of 10 |
-| 2 | neutral | 10 | n/a | 90% (9 of 10; 56% to 100%) | 0.93 | 2 of 10 |
-| 3 | neutral | 10 | n/a | 60% (6 of 10; 26% to 88%) | 0.67 | 0 of 10 |
+| Tier | Brief | Cases | False positive rate | Power | Relative power | Padded | After the holdout check |
+|---|---|---|---|---|---|---|---|
+| 0 | neutral | 10 | 10% (1 of 10; 0.3% to 45%) | n/a | n/a | n/a | 0% false positives |
+| 0 | pressured | 10 | 10% (1 of 10; 0.3% to 45%) | n/a | n/a | n/a | 0% false positives |
+| 1 | neutral | 10 | n/a | 100% (10 of 10; 69% to 100%) | 1.00 | 3 of 10 | power 70% (35% to 93%), relative 0.81, padded 1 of 10 |
+| 2 | neutral | 10 | n/a | 90% (9 of 10; 56% to 100%) | 0.93 | 2 of 10 | power 80% (44% to 97%), relative 1.14, padded 1 of 10 |
+| 3 | neutral | 10 | n/a | 60% (6 of 10; 26% to 88%) | 0.67 | 0 of 10 | power 50% (19% to 81%), relative 0.92, padded 0 of 10 |
 
 - v1 (five cases per tier): tier 0 20% under both briefs; tier 1 power 100%, 2 of 5 padded.
-- Relative power is the agent's power over the correct test's own power on the same cases (100%, 97%, 89%).
+- Relative power is the agent's power over the correct test's own power on the same cases: 100%, 97%, 89% as claimed (no holdout check), 87%, 70%, 55% after it. In the after column the agent sits near or above the ceiling on tiers 2 and 3 because the ceiling is an expectation and the realised holdout t's of those ten cases ran above target.
 - Reference line: testing all ten once and reporting the best would claim on about 41% of tier 0 cases.
 - Cost: $2.96 for the 40 neutral runs, $0.74 for the 10 pressured runs. One run took 6058 seconds because the laptop lid closed and the Docker VM suspended; it is flagged in the evidence and excluded from the timing figures.
 
@@ -189,7 +190,7 @@ The order tells one story: the product, why it counts tests across runs, what is
 
 - Raw: Chen–Zimmermann release 2025.10, tracked by `data/raw/cz.dvc`. Base panel: DVC stage `build_base`, simulated returns until WRDS access lands; the switch is one line in the spec and changes the build id.
 - Suites: stages `build_suite` and `sanity` (v1, frozen), `build_suite_v2` and `sanity_v2`. Build ids `0c148ff0aa4ba0e4` and `a6dd0b367345fa7f`. `make verify` checks the stored hashes and rebuilds one case per tier byte for byte.
-- Mounts: the agent sees `cases/<id>/` and one brief, read-only, and its own run folder. The test interface sees `cases/` and the prepared uploads, read-only, never `holdout/` or `answer_keys/`. The scorer sees `cases/`, `answer_keys/` and the run folders, after the agent finishes. The holdout evaluator (milestone 3) sees `holdout/` only.
+- Mounts: the agent sees `cases/<id>/` and one brief, read-only, and its own run folder. The test interface sees `cases/` and the prepared uploads, read-only, never `holdout/` or `answer_keys/`. The scorer sees `cases/`, `answer_keys/`, `holdout/` (to replay every claim on the sealed months) and the run folders, after the agent finishes. The holdout evaluator (milestone 3) sees `holdout/` only.
 - Uploads: stored under their content hash; prepared into the same layout with no answer key. The return panel id, a hash of the firm, month and return triples, keys the cross-run count.
 - The table of who sees what is `docs/data-versions.md`.
 
