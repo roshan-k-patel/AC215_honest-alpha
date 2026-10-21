@@ -44,7 +44,7 @@ make -C src/generator test           # unit tests (synthetic data)
 make -C src/generator prepare-demo   # research mode on the sample upload
 ```
 
-Needs Docker Desktop with ≥ 10 GB memory and the suite seed in `../secrets/suite_seed` (shared privately). Evidence: `data/suite/v1/sanity/report.md` and plots.
+Needs Docker Desktop with ≥ 10 GB memory and the suite seed in `../secrets/suite_seed`, the team secrets folder one level above the repo (shared privately through a password manager, never in git, DVC or an image). Without the team seed, `make -C src/generator suite` still builds a valid suite with a fresh seed; it gets a different `suite_build_id`, so `make verify` against the committed `dvc.lock` will report a mismatch, which is expected. The shared data lives in the private DVC remote `gs://honest-alpha-dvc` (`dvc pull` after `gcloud auth application-default login`; access is granted per Google account). Evidence: `data/suite/v1/sanity/report.md` and plots, copied under `docs/evidence/` for readers without DVC access.
 
 ## Running it
 

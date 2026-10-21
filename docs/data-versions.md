@@ -38,20 +38,16 @@ make -C src/generator verify                # stored files match manifest hashes
                            # one case per tier rebuilds byte-identical
 ```
 
-`make -C src/generator suite` (= `dvc repro`, every stage in the generator container) rebuilds only stages whose inputs changed. Rebuilding needs the suite seed in `../secrets/suite_seed`, the team secrets folder one level above the repo, mounted read-only at `/secrets` (not in git, DVC or the image; shared privately, e.g. via a password manager). Byte-identical rebuilds are guaranteed inside the container image, not between macOS and Linux builds.
+`make -C src/generator suite` (= `dvc repro`, every stage in the generator container) rebuilds only stages whose inputs changed. Rebuilding needs the suite seed in `../secrets/suite_seed`, the team secrets folder one level above the repo, mounted read-only at `/secrets` (not in git, DVC or the image; shared privately, e.g. via a password manager). Byte-identical rebuilds are guaranteed inside the container image. A macOS build and a Linux build may differ.
 
 ## DVC remote
 
-For now the default remote is a local directory outside the repo, configured per machine (`.dvc/config.local`, not committed):
+The shared remote is the private bucket `gs://honest-alpha-dvc` (GCP project `ac215-508515`, us-central1, uniform bucket-level access, public access prevention on), created 21 Oct. `.dvc/config` is committed with it as the default remote, so everyone shares it. Credentials come from `gcloud auth application-default login` or `GOOGLE_APPLICATION_CREDENTIALS`; never commit them. The bucket must stay private (CRSP licence). Each teammate needs the Storage Object Admin role on the bucket; the project owner grants it per Google account.
 
 ```bash
-dvc remote add --local -d localstore ~/dvc-store
+gcloud auth application-default login
+dvc push            # after a build on your machine
+dvc pull            # to get the version that the checked-out dvc.lock pins
 ```
 
-When the team has a GCP project, switch with one line (committed, so everyone shares it):
-
-```bash
-dvc remote add -d gcs gs://<private-bucket>/dvc && dvc remote remove --local localstore
-```
-
-Credentials come from `gcloud auth application-default login` or `GOOGLE_APPLICATION_CREDENTIALS`; never commit them. The bucket must be private (CRSP licence). Then run `dvc push`.
+A per-machine local remote is still possible for offline work: `dvc remote add --local localstore ~/dvc-store` (goes in `.dvc/config.local`, which is ignored).
