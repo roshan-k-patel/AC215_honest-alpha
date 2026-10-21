@@ -1,0 +1,34 @@
+# API service, included from the root compose.yaml. Paths are relative to this file.
+# Receives uploads into data/uploads/<sha256>/, prepares them into data/prepared/<sha256>/,
+# registers them through the application role, serves the runs page on localhost:8000.
+services:
+  api:
+    build:
+      context: ..                      # src/: the generator package is a path dependency
+      dockerfile: api/Dockerfile
+    image: honest-alpha-api:latest
+    user: "${UID:-1000}:${GID:-1000}"  # files under data/ belong to the host user
+    environment:
+      DATABASE_URL: postgresql://${APP_DB_USER:-app}:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in ../secrets/honest-alpha.env}@postgres:5432/${POSTGRES_DB:-honest_alpha}
+      DATA_DIR: /data
+      SPECS_DIR: /specs
+      SCHEMAS_DIR: /schemas
+      TEAM_ID: ${TEAM_ID:-team-honest-alpha}
+      GIT_COMMIT: ${GIT_COMMIT:-}
+    volumes:
+      - ../../data:/data
+      - ../../specs:/specs:ro
+      - ../../schemas:/schemas:ro
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    networks:
+      - backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    restart: unless-stopped

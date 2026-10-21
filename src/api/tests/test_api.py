@@ -1,0 +1,189 @@
+"""Unit tests with the in-memory registry and the sample upload from the generator's examples.
+No Docker, no network. The Postgres path is covered by test_postgres.py when TEST_DATABASE_URL
+is set."""
+
+import json
+from pathlib import Path
+
+import jsonschema
+import pandas as pd
+import pytest
+from fastapi.testclient import TestClient
+
+from api.app import create_app
+from api.config import Settings
+from api.db import MemoryRegistry
+
+REPO = Path(__file__).resolve().parents[3]
+SAMPLE = REPO / "src" / "generator" / "examples" / "user_upload"
+MANIFEST_SCHEMA = json.loads((REPO / "schemas" / "upload_manifest.schema.json").read_text())
+
+
+@pytest.fixture
+def env(tmp_path):
+    s = Settings(data_dir=tmp_path / "data", specs_dir=REPO / "specs", schemas_dir=REPO / "schemas",
+                 database_url=None, team_id="team-t", git_commit="abc123")
+    mem = MemoryRegistry()
+    return TestClient(create_app(s, mem)), mem, s
+
+
+def _files(data: Path, dictionary: Path | None = SAMPLE / "dictionary.csv", hypotheses: Path | None = SAMPLE / "hypotheses.yaml"):
+    files = {"data": ("panel.csv", data.read_bytes(), "text/csv")}
+    if dictionary is not None:
+        files["dictionary"] = ("dictionary.csv", dictionary.read_bytes(), "text/csv")
+    if hypotheses is not None:
+        files["hypotheses"] = (hypotheses.name, hypotheses.read_bytes(), "application/x-yaml")
+    return files
+
+
+def _fake_run(runs_dir: Path, run_id: str, case_id: str = "u-0123456789", status: str = "done") -> None:
+    d = runs_dir / run_id
+    d.mkdir(parents=True)
+    (d / "run.json").write_text(json.dumps({
+        "run_id": run_id, "case_id": case_id, "harness_level": "a", "brief_framing": "neutral", "model_id": "stub",
+        "status": status, "wall_seconds": 1.5, "claim_valid": True, "n_claims": 0, "counts": {"events": 0},
+        "started": "2026-10-21T00:00:00+00:00"}))
+    (d / "claim.json").write_text(json.dumps({"case_id": case_id, "claims": [], "notes": "stub"}))
+
+
+def test_health(env):
+    client, _, _ = env
+    body = client.get("/health").json()
+    assert body["ok"] is True and body["registry"] == "MemoryRegistry" and body["db"] is True
+
+
+def test_upload_sample_prepares_and_registers(env):
+    client, mem, s = env
+    r = client.post("/datasets", files=_files(SAMPLE / "panel.csv"))
+    assert r.status_code == 201, r.text
+    body = r.json()
+    h = body["dataset_hash"]
+    assert len(h) == 64 and body["existing"] is False
+
+    # the upload folder, with a manifest that validates against the schema
+    up = s.uploads_dir / h
+    assert {p.name for p in up.iterdir()} == {"data.csv", "dictionary.csv", "hypotheses.yaml", "upload_manifest.json"}
+    assert (up / "data.csv").read_bytes() == (SAMPLE / "panel.csv").read_bytes()
+    manifest = json.loads((up / "upload_manifest.json").read_text())
+    jsonschema.validate(manifest, MANIFEST_SCHEMA)
+    assert manifest["dataset_hash"] == h and manifest["file"] == "data.csv" and manifest["team_id"] == "team-t"
+    assert manifest["rows"] == 14400 and manifest["months"]["start"] == 201201
+    types = {c["name"]: c["type"] for c in manifest["columns"]}
+    assert types["firm"] == "firm_id"
+    assert types["month"] == "month" and types["ret_next"] == "return" and types["accruals"] == "predictor"
+    assert body["upload_manifest"] == manifest
+
+    # prepare output, exactly as the CLI writes it
+    pre = s.prepared_dir / h
+    pm = json.loads((pre / "prepare_manifest.json").read_text())
+    assert pm == body["prepare_manifest"]
+    assert pm["return_panel_id"].startswith("rp1:") and pm["dataset_id"].startswith("u-")
+    assert pm["upload"]["dataset_hash"] == h and pm["n_hypotheses"] == 3 and pm["controls"] == ["log_size"]
+    case = json.loads((pre / "cases" / pm["dataset_id"] / "case.json").read_text())
+    assert case["return_panel_id"] == pm["return_panel_id"] and case["dataset_kind"] == "user"
+    assert (pre / "cases" / pm["dataset_id"] / "train.parquet").exists()
+    assert (pre / "holdout" / pm["dataset_id"] / "holdout.parquet").exists()
+    assert body["return_panel_id"] == pm["return_panel_id"] and body["dataset_id"] == pm["dataset_id"]
+
+    # the three rows in the registry
+    assert mem.cases[pm["dataset_id"]]["dataset_kind"] == "user"
+    assert mem.cases[pm["dataset_id"]]["dataset_fingerprint"] == pm["dataset_fingerprint"]
+    ds = mem.datasets[h]
+    assert ds["team_id"] == "team-t" and ds["case_id"] == pm["dataset_id"] and ds["return_panel_id"] == pm["return_panel_id"]
+    assert ds["manifest"] == manifest and ds["prepare_manifest"] == pm
+    fam = f"{pm['return_panel_id']}|team-t"
+    assert body["family_id"] == fam
+    assert mem.families[fam]["kind"] == "research" and mem.families[fam]["team_id"] == "team-t"
+
+    # the list endpoints see them
+    assert [d["dataset_hash"] for d in client.get("/datasets").json()] == [h]
+    assert [c["case_id"] for c in client.get("/cases").json()] == [pm["dataset_id"]]
+
+
+def test_same_file_again_is_idempotent(env):
+    client, mem, s = env
+    a = client.post("/datasets", files=_files(SAMPLE / "panel.csv"))
+    b = client.post("/datasets", files=_files(SAMPLE / "panel.csv"))
+    assert a.status_code == 201 and b.status_code == 200
+    assert b.json()["existing"] is True and b.json()["prepare_manifest"] == a.json()["prepare_manifest"]
+    assert len(mem.datasets) == 1 and len(mem.cases) == 1 and len(mem.families) == 1
+
+
+def test_data_only_upload_works(env):
+    client, _, s = env
+    r = client.post("/datasets", files=_files(SAMPLE / "panel.csv", dictionary=None, hypotheses=None))
+    assert r.status_code == 201, r.text
+    up = s.uploads_dir / r.json()["dataset_hash"]
+    assert {p.name for p in up.iterdir()} == {"data.csv", "upload_manifest.json"}
+    assert r.json()["prepare_manifest"]["n_hypotheses"] == 0
+
+
+def test_bad_csv_returns_422_with_every_problem(env, tmp_path):
+    client, mem, s = env
+    df = pd.read_csv(SAMPLE / "panel.csv")
+    df["ret_next"] = df["ret_next"] * 100                  # percent units
+    df = df[df["month"] != "2012-06"]                      # a gap
+    df = pd.concat([df, df.iloc[:3]])                      # duplicates
+    bad = tmp_path / "bad.csv"
+    df.to_csv(bad, index=False)
+    r = client.post("/datasets", files=_files(bad))
+    assert r.status_code == 422, r.text
+    problems = r.json()["problems"]
+    assert isinstance(problems, list) and len(problems) >= 3
+    text = "\n".join(problems)
+    assert "percent" in text and "not consecutive" in text and "duplicate" in text
+    # nothing stored, nothing registered
+    assert not any(s.uploads_dir.iterdir()) if s.uploads_dir.exists() else True
+    assert not s.prepared_dir.exists() or not any(s.prepared_dir.iterdir())
+    assert not mem.datasets and not mem.cases and not mem.families
+
+
+def test_missing_columns_returns_422(env, tmp_path):
+    client, _, _ = env
+    bad = tmp_path / "cols.csv"
+    bad.write_text("id,date,x,y\n1,2020-01,0.1,0.2\n")
+    r = client.post("/datasets", files=_files(bad, dictionary=None, hypotheses=None))
+    assert r.status_code == 422
+    assert any("missing required columns" in p for p in r.json()["problems"])
+
+
+def test_hypothesis_about_unknown_variable_returns_422(env, tmp_path):
+    client, _, _ = env
+    hyp = tmp_path / "hyp.json"
+    hyp.write_text(json.dumps([{"variable": "nope", "direction": "positive", "rationale": "none"}]))
+    r = client.post("/datasets", files=_files(SAMPLE / "panel.csv", hypotheses=hyp))
+    assert r.status_code == 422 and any("nope" in p for p in r.json()["problems"])
+
+
+def test_runs_list_and_detail(env):
+    client, mem, s = env
+    _fake_run(s.runs_dir, "r-0001")
+    _fake_run(s.runs_dir, "r-0002", status="failed")
+    mem.runs["r-0003"] = {"run_id": "r-0003", "case_id": "u-0123456789", "family_id": None, "harness_level": "d",
+                          "brief_framing": "neutral", "model_id": "m", "status": "running", "started": None}
+    mem.tests.append({"id": 1, "run_id": "r-0001", "case_id": "u-0123456789", "test_index": 1, "status": "ok", "looks": 1})
+    runs = {r["run_id"]: r for r in client.get("/runs").json()}
+    assert set(runs) == {"r-0001", "r-0002", "r-0003"}
+    assert runs["r-0001"]["harness_level"] == "a" and runs["r-0001"]["wall_seconds"] == 1.5
+    assert runs["r-0001"]["claim_valid"] is True and runs["r-0001"]["n_claims"] == 0 and runs["r-0001"]["has_files"]
+    assert runs["r-0002"]["status"] == "failed"
+    assert runs["r-0003"]["status"] == "running" and runs["r-0003"]["in_table"] and not runs["r-0003"]["has_files"]
+
+    detail = client.get("/runs/r-0001").json()
+    assert detail["run"]["model_id"] == "stub" and detail["claim"]["claims"] == []
+    assert detail["tests"][0]["test_index"] == 1 and detail["table"] is None
+    assert client.get("/runs/r-0003").json()["table"]["status"] == "running"
+    assert client.get("/runs/r-nope").status_code == 404
+
+
+def test_runs_empty_without_folder(env):
+    client, _, _ = env
+    assert client.get("/runs").json() == []
+
+
+def test_runs_page_served(env):
+    client, _, _ = env
+    for path in ("/", "/static/runs.html"):
+        r = client.get(path)
+        assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
+        assert 'fetch("/datasets"' in r.text and 'fetch("/runs")' in r.text and 'name="data"' in r.text

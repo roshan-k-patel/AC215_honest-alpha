@@ -16,7 +16,7 @@ export GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
 .PHONY: help env-check config db db-wait db-check db-psql db-reset up down logs \
-        image suite sanity verify prepare-demo baseline-image baseline ti-image ti-smoke ti-test-db test check run pull push clean
+        image suite sanity verify prepare-demo baseline-image baseline ti-image ti-smoke ti-test-db api-smoke test check run pull push clean
 
 help:             ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -111,11 +111,21 @@ ti-smoke: db      ## POST the correct test on one eval case and print the counte
 ti-test-db: db    ## the Postgres-backed interface test against the running stack
 	@cd src/test_interface && TEST_DATABASE_URL="postgresql://$$(grep '^APP_DB_USER=' ../../.env | cut -d= -f2 | sed 's/^$$/app/'):$$(grep '^APP_DB_PASSWORD=' $(SECRETS) | cut -d= -f2)@127.0.0.1:$$(grep '^POSTGRES_PORT=' ../../.env | cut -d= -f2 | sed 's/^$$/5432/')/$$(grep '^POSTGRES_DB=' ../../.env | cut -d= -f2 | sed 's/^$$/honest_alpha/')" uv run --frozen pytest -q tests/test_postgres.py
 
+# ---- api (research-mode ingress): src/api
+API_URL ?= http://127.0.0.1:8000
+api-smoke:        ## upload the sample dataset (src/generator/examples/user_upload) to the running api and print the response
+	@curl -sS -X POST $(API_URL)/datasets \
+	  -F data=@src/generator/examples/user_upload/panel.csv \
+	  -F dictionary=@src/generator/examples/user_upload/dictionary.csv \
+	  -F hypotheses=@src/generator/examples/user_upload/hypotheses.yaml
+	@echo
+
 # ---- tests and the one-command run
 test:             ## unit tests for every service (host, uv)
 	$(MAKE) -C src/generator test
 	cd src/baseline && uv run --frozen pytest -q
 	cd src/test_interface && uv run --frozen pytest -q
+	cd src/api && uv run --frozen pytest -q
 
 check: config test db-check ## what CI runs: compose resolves, tests pass, grants hold
 

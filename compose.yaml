@@ -14,6 +14,7 @@ include:
   - src/generator/compose.yaml
   - src/baseline/compose.yaml
   - src/test_interface/compose.yaml
+  - src/api/compose.yaml
 
 services:
   postgres:
