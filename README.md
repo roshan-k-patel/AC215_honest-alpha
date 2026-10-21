@@ -58,7 +58,7 @@ Built and working, with evidence in `evidence/`:
 
 Arrives at milestone 3 (12 November), and marked as such on the pages and in the docs:
 
-- The pipeline itself: the four-role harness (hypothesis, design, execution, audit), the orchestrator and job queue, the holdout evaluator with its isolation test. "Run the analysis" on the home page is the button for it.
+- The pipeline itself: one harness container running four model roles (hypothesis, design, audit, robustness) in a fixed order set by the orchestrator, with every test as one call to the test interface; the job queue; the holdout evaluator with its isolation test. "Run the analysis" on the home page is the button for it.
 - Every test of the pipeline routed through the test interface, so the log page fills with counted tests. Today the free agent has the data in its own folder and never calls it.
 - The headline comparison: the pipeline against the free agent on identical cases, same model, same brief.
 

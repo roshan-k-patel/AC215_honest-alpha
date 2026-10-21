@@ -32,7 +32,7 @@ The headline comparison is (a) vs (d). After MS2, an eval tier will add 2–3 us
 The variable being tested is **enforced process**. Containers are the enforcement mechanism for two conditions the statistics depend on:
 1. **The test count is complete.** The multiple-testing correction is valid only if every test is counted, so the test interface is the only path to computing a statistic.
 2. **The holdout is untouched.** The holdout split is mounted only in the holdout evaluator.
-Plus: the hypothesis agent cannot see returns (ideas before evidence). Separating design/auditor/robustness is modularity and adds no rigor; we concede this openly.
+Plus: the hypothesis role cannot see returns (ideas before evidence). Separating design/auditor/robustness is modularity and adds no rigor; we concede this openly. Decision of 16 Oct: the four model roles run in one harness container (the single sandbox our TF suggested), and ordinary code, the orchestrator, runs them in a fixed order and builds each role's input from the files its rule allows. The two boundaries that carry statistics stay as containers: the test interface and the holdout evaluator.
 
 **Interfaces between containers.** Each boundary needs: what is passed (a JSON schema), what each container can read and write, and what is logged. Example: Hypothesis → Design passes {variable, expected sign, economic reason}; Design → Execution passes a frozen, hashed spec; Execution → test interface is one call = one logged test.
 
@@ -43,7 +43,7 @@ Plus: the hypothesis agent cannot see returns (ideas before evidence). Separatin
 
 ## Milestones
 - MS2 (Oct 20; delivered as planned plus the scorer and suite v2): generator + eval suites v1 (tiers 0–1, 5 cases per tier) and v2 (tiers 0–3, 10 per tier) + `prepare` for a sample user dataset, test interface with the counting rules and the append-only log, baseline container (the free agent), scorer and scorecards, API with three pages, retrieval over run transcripts. Numbers: free agent on all 50 v2 runs: tier 0 false positive rate 10%, power 100/90/60% at tiers 1/2/3, about $0.08 and 80 s per run. The root README's "Status at milestone 2" is the current list.
-- MS3 (Nov 12): four agent containers, orchestrator, holdout evaluator + isolation test, level (d) running through the test interface. Number: FPR and power at (a) vs (d) on the same v2 cases.
+- MS3 (Nov 12): the harness container (four model roles in a fixed-order loop), orchestrator, holdout evaluator + isolation test, level (d) running through the test interface. Number: FPR and power at (a) vs (d) on the same v2 cases, each arm scored both at its own bar and with its claims replayed on the holdout, so the holdout's effect is separated from the process's.
 - MS4 (Dec 1): full front end, model registry, CI, vendor model, fine-tune demo (auditor LoRA).
 - MS5 (Dec 11): Kubernetes, write-up, video, showcase.
 

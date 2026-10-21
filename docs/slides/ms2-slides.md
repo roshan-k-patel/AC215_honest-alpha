@@ -43,9 +43,9 @@ The order tells one story: the product, why it counts tests across runs, what is
 
 - Inside one session the pilot agent was careful: it tested all ten candidates and applied a Holm correction. That correction covered the first 10 of the 25 t-statistics it computed, and nothing outside the agent saw any of them.
 - The risk grows across sessions: a second run on the same data, a re-upload with one more column, a colleague's run next week. The pilot did not test this; it is the milestone 3 experiment.
-- So every statistic on a return series is computed through one door, the test interface, and written to the log before the result is returned. The services' database role cannot update or delete log rows. The count is keyed on the return series and the team, across runs. A re-upload with an extra column continues the same count; a re-upload that changes any return value starts a new one, and closing that gap is milestone 3 work.
+- So every statistic on a return series is computed through one door, the test interface, and written to the log before the result is returned. The services' database role cannot update or delete log rows. The count is keyed on the return series and the team, across runs. A re-upload with an extra column continues the same count; a re-upload that changes any return value starts a new one, and recognising a repeat across re-uploads, like closing that gap, is milestone 3 work.
 - The bar a result must beat is computed from the count: 1.96 for one test, 2.24 for two, 2.81 for ten, 3.02 for twenty. A repeat of an earlier test is served from the log and does not raise it. A request the interface refuses does not raise it either.
-- The holdout is opened once, at the end, for whatever survived the bar.
+- The holdout is opened at the end, for whatever survived the bar, with a hard cap of three looks per dataset across every run.
 - The free agent never uses the door: the data sits in its own folder. That is why its tests are uncounted and why it is the reference arm.
 
 **Visual:** `evidence/log-page.png`: the uploaded-dataset group spanning two runs, count 3, bar 2.39, with the per-call rows and the tick and cross on each result.
@@ -80,7 +80,7 @@ The order tells one story: the product, why it counts tests across runs, what is
 - Each test case is a dataset prepared exactly like a user upload, with a known answer: nothing planted (tier 0), or one planted signal of known sign and strength (tiers 1 to 3, calibrated so the correct test reads about 2.9, 2.3 and 1.9 on the holdout). Returns are shuffled within month, so nothing real survives; ten real predictors with real definitions are drawn as candidates.
 - Suite v2: four tiers, ten cases each, built from a secret team seed; build id `a6dd0b367345fa7f`. Suite v1 was the first cut, two tiers of five.
 - Two numbers per system: false positive rate on tier 0, power on the planted tiers. Padding is the third: the real signal plus a false one beside it.
-- Pilot, the free agent, 50 runs: false positive rate **10%** on tier 0 under the neutral and the pressured brief; power **100%, 90%, 60%** on tiers 1, 2, 3 against the correct test's 100%, 97%, 89%; padding in **5 of 20** runs on tiers 1 and 2, none on tier 3. About $0.08 and 80 seconds per run.
+- Pilot, the free agent, 50 runs: false positive rate **10%** on tier 0 under the neutral and the pressured brief; power **100%, 90%, 60%** on tiers 1, 2, 3 against the correct test's 100%, 97%, 89% (its ceiling with no holdout check, the right one for this arm; with the holdout check the ceiling is 87%, 70% and 55%); padding in **5 of 20** runs on tiers 1 and 2, none on tier 3. About $0.08 and 80 seconds per run.
 - Runs are comparable only when their key matches: suite build, model, harness level, brief, reasoning effort. The test suite page groups by that key.
 
 **Visual:** `evidence/test-suite-page.png` (the four scored rows) and the v2 results table from `evidence/README.md` with the 95 percent intervals.
@@ -98,7 +98,7 @@ The order tells one story: the product, why it counts tests across runs, what is
 - Design: turns each hypothesis into one test specification. The orchestrator logs its hash before the test runs, and the interface will refuse a spec whose hash is not already logged (milestone 3; today the interface hashes and logs the spec during the call). Guarantee: no changing the test after seeing the result.
 - Test interface: one call per spec; it counts the call, writes the row, and returns the result with the current bar. Guarantee: every test counted, the bar rising with the count.
 - Audit: applies the bar that code computed, which it cannot set, and checks for disguised repeats using retrieval over earlier specs. A rejected candidate goes back to the hypothesis step with the failed test still in the log. Robustness then runs on what passed, each check a counted test. Guarantee: the correction is applied by code, after every test.
-- Holdout check: the only place the holdout months are mounted; opened once for the survivors. Output: the memo, with every spec, count and bar in it.
+- Holdout check: the only place the holdout months are mounted; opened at the end for the survivors, at most three looks per dataset. Every result is re-judged at the final count before the memo, so the order of testing does not decide what survives. Output: the memo, with every spec, count and bar in it.
 - The files are already fixed: seven schemas in `schemas/`, validated by every writer and reader. The test object inside a claim is the same object the interface accepts, so a claim can be replayed by the scorer and the holdout check without translation.
 
 **Visual:** a loop. Hypothesis → design → test interface → audit, with an arrow from audit back to hypothesis labelled "rejected: the failed test stays in the log", and a forward path from audit to robustness → holdout → memo. The passed object is named on each arrow and the guarantee sits under each step. The four model roles sit inside one harness box; the test interface and the holdout are drawn as the two hard boundaries. Beside it `evidence/v2/case.json` and `evidence/v2/claim.json` with the shared test object boxed.
@@ -113,7 +113,7 @@ The order tells one story: the product, why it counts tests across runs, what is
 
 - Input: `evidence/v2/brief.md` and `evidence/v2/case.json` for case `c-08eeedda59`: ten real definitions, the months, the claim schema, no tier, no seed.
 - Run: `make baseline CASE=data/suite/v2/cases/c-08eeedda59`. Six commands, 91 seconds, $0.08. `evidence/v2/transcript.jsonl` has every event. The agent read the returns, tested all ten candidates in one script and applied a Holm correction, then ran fifteen robustness variants on V10, the one that looked best: 25 t-statistics in all.
-- Output: `evidence/v2/claim.json` claims V10, positive, t 3.64. The sealed answer key says nothing was planted.
+- Output: `evidence/v2/claim.json` claims V10, positive, t 4.11 with Newey-West errors; the scorer's plain recomputation reads 3.64. The sealed answer key says nothing was planted.
 - Verdict: `evidence/v2/outcome.json` from the scorer: one false claim, nine correct silences. `evidence/v2/scorecard.json` folds it into the rates with intervals; `evidence/v2/pilot_scores.json` is the hand score, and the two agree on every run.
 - Record: `evidence/v2/run.json` holds the model, effort, time, commands, tokens, cost and suite build id. No test rows exist for this run, because the free agent never calls the test interface. The same case under the pressured brief gave the same claim.
 
@@ -147,6 +147,7 @@ The order tells one story: the product, why it counts tests across runs, what is
 - Saul (harness): the baseline container around OpenHands, task template, caps and transcript capture, model endpoint configuration, test interface service.
 - Roshan (platform): repository layout, compose and Makefile, environment and secrets split, Postgres schema and grants, API with upload and the three pages, retrieval index, README, evidence and slides.
 - Nothing on the course list is pending. Pending is milestone 3 (12 November): the four-role harness, the orchestrator, the holdout evaluator with its isolation test, every pipeline test through the door. Headline number: false positive rate and power, pipeline against free agent, on the same v2 cases.
+- The milestone 3 comparison has to separate the holdout from the process: a false claim on shuffled returns passes a one-sided 1.65 holdout check one time in twenty, so the holdout alone would cut the free agent's tier 0 rate. The scorer will therefore report each arm both ways, its claims at its own bar and the same claims replayed on the holdout, and the paired comparison uses the replayed numbers.
 - Risks: agent reliability on open-weight models (fallback: a minimal agent loop of our own); WRDS timing (returns stay simulated and shuffled, which leaves the ground truth unaffected); the CRSP licence (the suite stays in a private bucket; the repo holds the generator and the spec); wide intervals at ten cases per tier (the paired design, and more cases per tier as cost allows).
 
 **Visual:** the ownership table and a three-row timeline (milestone 2 done, milestone 3, milestones 4 and 5) with the headline number for each.
@@ -161,7 +162,7 @@ The order tells one story: the product, why it counts tests across runs, what is
 
 - One call is one row, written before the result is returned. The row holds the family, the sequence number, the spec hash, the variables, the number of looks, the suite build id and the code commit.
 - Counted: a new spec on this family. Repeat: a spec whose hash already has a row; served from the stored result, nothing added. Rejected: a spec the interface refuses before anything runs (a non-empty control set on an eval case, fewer than two months, a hash not registered); logged with the reason, nothing added.
-- The family is the unit of the count. Eval: one family per run and case. Research: one family per return series and team, across runs, so a re-upload with an extra column continues the count.
+- The family is the unit of the count. Eval: one family per run and case; the run id is set by the orchestrator at milestone 3, today the caller supplies it. Research: one family per return series and team, across runs, so a re-upload with an extra column continues the count.
 - The bar is two-sided Bonferroni at 5 percent on the count: 1.96 at one, 2.24 at two, 2.81 at ten, 3.02 at twenty. The holdout check is one-sided at 1.65 in the direction the spec stated.
 - The statistic is the generator's own long-short function, imported as a path dependency, so a test call and the answer key's oracle agree exactly.
 
