@@ -1,0 +1,47 @@
+# Root compose: the whole stack from one file. Service files that are self-contained live next
+# to their code and are pulled in with `include` (compose v2.20+), so each owner edits only
+# their own file. Settings come from .env (git-ignored; template in .env.example); nothing
+# secret is written here or in any image.
+#
+#   make db      postgres up with the schema and the insert-only role
+#   make up      every long-running service (postgres, test_interface, api as they land)
+#   make suite   generator pipeline (dvc repro, each stage in the generator container)
+#
+# Services added by later PRs: test_interface, api, baseline, scorer (src/<name>/compose.yaml,
+# each included below once it exists).
+
+include:
+  - src/generator/compose.yaml
+
+services:
+  postgres:
+    image: postgres:17.11-alpine      # exact pin (course rule); bump deliberately
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-honest}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-honest_alpha}
+      # application role: select on everything, insert on the log tables, no update or
+      # delete on tests, holdout_looks and events (db/schema_grants.sql)
+      APP_DB_USER: ${APP_DB_USER:-app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro   # runs once, on an empty volume (make db-reset to redo)
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"   # host access for psql and tests only; never on the LAN
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+# Networks: services that may talk to postgres join `backend`. The baseline (free agent) will
+# get its own network whose only reachable endpoint is the model, per the MS2 spec section 4.
+networks:
+  backend:
+
+volumes:
+  pgdata:

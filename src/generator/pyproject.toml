@@ -17,7 +17,10 @@ dependencies = [
 generator = "generator.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8.0"]
+dev = [
+    "jsonschema>=4.23",
+    "pytest>=8.0",
+]
 
 [build-system]
 requires = ["hatchling"]

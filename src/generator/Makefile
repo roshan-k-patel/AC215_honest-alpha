@@ -1,5 +1,5 @@
 # Generator targets. Run from anywhere: `make -C src/generator <target>`. The root Makefile
-# (Roshan's) can delegate, e.g.  suite: ; $(MAKE) -C src/generator suite
+# (Roshan's) delegates, e.g.  suite: ; $(MAKE) -C src/generator suite
 # Every container step runs in the generator image; DVC runs on the host from the repo root.
 
 ROOT    := $(abspath $(CURDIR)/../..)
