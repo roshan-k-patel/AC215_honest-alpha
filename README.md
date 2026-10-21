@@ -4,7 +4,7 @@ Can software stop an LLM agent from p-hacking? An auditable alpha-research pipel
 
 A quant uploads a dataset (firm, month, predictors, next-month return) and gets back findings with the full record of how they were reached. The pipeline enforces research discipline in code: ideas are written before the data is seen, every test is specified before it runs and counted after, the significance threshold rises with the count, and the final claim is checked once on months no step has touched. A suite of semi-synthetic datasets with planted signals and known answers is the pipeline's evaluation: a regression test run whenever the pipeline, its prompts, its interfaces or its model change.
 
-Design notes are in `docs/` (added with the milestone 2 work).
+Design notes are in `docs/`. The state of the build is in "Status at milestone 2" below.
 
 ## Branches
 
@@ -35,16 +35,32 @@ Design notes are in `docs/` (added with the milestone 2 work).
 
 ## Generator (evaluation suite and `prepare`)
 
-Builds suite v1, the planted-signal evaluation, from the public Chen–Zimmermann predictors, and prepares user uploads (`data/uploads/<hash>/`) in the same layout. Details, commands and data versions: [`src/generator/README.md`](src/generator/README.md).
+Builds the planted-signal evaluation suites (v1: tiers 0 and 1, five cases each; v2: tiers 0 to 3, ten each) from the public Chen–Zimmermann predictors, and prepares user uploads (`data/uploads/<hash>/`) in the same layout. Details, commands and data versions: [`src/generator/README.md`](src/generator/README.md).
 
 ```bash
-make -C src/generator suite          # base panel -> suite v1 -> sanity report (DVC, in Docker; ~7 min)
+make -C src/generator suite          # base panel -> suite v1 and v2 -> sanity reports (DVC, in Docker; ~7 min)
 make -C src/generator verify         # hashes, build id, byte-identical rebuild of one case per tier
 make -C src/generator test           # unit tests (synthetic data)
 make -C src/generator prepare-demo   # research mode on the sample upload
 ```
 
 Needs Docker Desktop with ≥ 10 GB memory and the suite seed in `../secrets/suite_seed`, the team secrets folder one level above the repo (shared privately through a password manager, never in git, DVC or an image). Without the team seed, `make -C src/generator suite` still builds a valid suite with a fresh seed; it gets a different `suite_build_id`, so `make verify` against the committed `dvc.lock` will report a mismatch, which is expected. The shared data lives in the private DVC remote `gs://honest-alpha-dvc` (`dvc pull` after `gcloud auth application-default login`; access is granted per Google account). Evidence: `data/suite/v1/sanity/report.md` and plots, copied under `docs/evidence/` for readers without DVC access.
+
+## Status at milestone 2
+
+Built and working, with evidence in `evidence/`:
+
+- Five containers from one compose file: generator, baseline (the free agent), test interface, API, scorer. `make check` runs their tests and proves the log grants.
+- Suites v1 and v2 built from the team seed, tracked by DVC in the private bucket, pinned by `dvc.lock`.
+- The free agent run on every v2 case under the neutral brief and on tier 0 under the pressured brief: 50 scored runs, scorecards with intervals (`evidence/v2/`).
+- The test interface: the one door to the returns data, every call counted and logged before the result is returned; an append-only log role.
+- The API and its three pages: upload and prepare a dataset, the test suite results, the log with retrieval over run transcripts.
+
+Arrives at milestone 3 (12 November), and marked as such on the pages and in the docs:
+
+- The pipeline itself: the four-role harness (hypothesis, design, execution, audit), the orchestrator and job queue, the holdout evaluator with its isolation test. "Run the analysis" on the home page is the button for it.
+- Every test of the pipeline routed through the test interface, so the log page fills with counted tests. Today the free agent has the data in its own folder and never calls it.
+- The headline comparison: the pipeline against the free agent on identical cases, same model, same brief.
 
 ## Milestone 2 deliverables, where to find them
 
@@ -75,8 +91,8 @@ make up                       # every long-running service; `make down` stops th
 make baseline CASE=data/suite/v1/cases/<id>   # the free agent on one case (src/baseline/README.md)
 make run SMOKE=1              # the MS2 chain end to end with a stub model, no key needed
 make ingest RUNS='r-pilot-*'  # embed run transcripts into the log store (pgvector); then make ask Q="..."
-# SUITE_VERSION in .env (default v1) picks which data/suite/<v> the test interface and scorer mount
-make run                      # the MS2 chain, as far as it is built: data check -> services
+# SUITE_VERSION in .env (v2 in .env.example) picks which data/suite/<v> the test interface and scorer mount
+make run                      # the MS2 chain: data check -> services up -> where to look
 make help                     # every target
 ```
 

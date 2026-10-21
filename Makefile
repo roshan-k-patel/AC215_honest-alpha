@@ -55,7 +55,7 @@ db-reset:         ## DESTROYS the local database volume and re-applies the schem
 	@$(MAKE) --no-print-directory db
 
 # ---- services
-up: db            ## every long-running service (more are added as they land)
+up: db            ## every long-running service: postgres, test interface, api
 	$(COMPOSE) up -d
 	$(COMPOSE) ps
 
@@ -68,7 +68,7 @@ logs:             ## follow logs
 # ---- generator (delegated to src/generator/Makefile)
 image:            ## build the generator image
 	$(MAKE) -C src/generator image
-suite:            ## base panel -> suite v1 -> sanity report (needs ../secrets/suite_seed; ~7 min)
+suite:            ## base panel -> suites v1 and v2 -> sanity reports (needs ../secrets/suite_seed; ~7 min)
 	$(MAKE) -C src/generator suite
 sanity:           ## regenerate the sanity report
 	$(MAKE) -C src/generator sanity
@@ -107,7 +107,7 @@ ti-image:         ## build the test interface image
 ti-smoke: db      ## POST the correct test on one eval case and print the counted result
 	@$(COMPOSE) up -d test_interface >/dev/null && for i in $$(seq 1 30); do curl -sf $(TI_URL)/health >/dev/null && break; sleep 1; done
 	@C=$$(curl -s $(TI_URL)/cases | python3 -c 'import sys,json; cs=json.load(sys.stdin); print(cs[0]["case_id"] if cs else "")'); \
-	  test -n "$$C" || { echo "no cases mounted (build or pull suite v1 first)"; exit 1; }; \
+	  test -n "$$C" || { echo "no cases mounted (build or pull the suite first: make suite, or dvc pull)"; exit 1; }; \
 	  echo "case $$C"; curl -s -X POST $(TI_URL)/tests -H 'content-type: application/json' \
 	  -d "{\"run_id\": \"r-5a0ce\", \"case_id\": \"$$C\", \"variables\": [\"V1\", \"V2\"], \"direction\": \"positive\", \"test\": {\"kind\": \"decile_long_short\"}}" | python3 -m json.tool
 ti-smoke-upload: db ## two runs test the prepared sample upload: one counting group spanning runs (the cross-run count)
@@ -155,10 +155,10 @@ test:             ## unit tests for every service (host, uv)
 
 check: config test db-check ## what CI runs: compose resolves, tests pass, grants hold
 
-run: env-check    ## the MS2 chain: data -> services -> (baseline, scorer as they land)
+run: env-check    ## the MS2 chain: data check -> services up; SMOKE=1 adds a stub-model baseline run
 	@V=$$(grep -s '^SUITE_VERSION=' .env | cut -d= -f2); V=$${V:-v1}; if [ -f data/suite/$$V/suite_manifest.json ]; then echo "suite $$V present"; \
-	 elif command -v dvc >/dev/null && dvc pull 2>/dev/null; then echo "suite v1 pulled"; \
-	 else echo "no suite v1 locally and dvc pull failed: run make suite (needs the seed) or get bucket access"; fi
+	 elif command -v dvc >/dev/null && dvc pull 2>/dev/null; then echo "suite $$V pulled"; \
+	 else echo "no suite $$V locally and dvc pull failed: run make suite (needs the seed) or get bucket access"; fi
 	@$(MAKE) --no-print-directory up
 	@if [ -n "$(SMOKE)" ]; then D=$$(ls -d data/prepared/*/cases/u-* 2>/dev/null | head -1); \
 	  [ -n "$$D" ] || { $(MAKE) --no-print-directory prepare-demo >/dev/null; D=$$(ls -d data/prepared/*/cases/u-* | head -1); }; \

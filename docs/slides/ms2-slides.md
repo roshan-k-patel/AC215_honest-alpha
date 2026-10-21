@@ -126,9 +126,9 @@ All numbers are final for the pilot: suite v2 (tiers 0 to 3, ten cases each) is 
 
 - Input: `evidence/brief.md` for case `c-00c9b67fa1`, ten real variable definitions, the task text, and `evidence/case.json`.
 - Run: `make baseline CASE=data/suite/v1/cases/c-00c9b67fa1`. The agent ran 5 commands in 76 seconds for $0.08. `evidence/transcript.jsonl` has every event.
-- Output: `evidence/claim.json` claims V10, positive, t 3.02. The answer key says nothing was planted. Score: one false claim. `evidence/outcome.json` from the scorer once it lands; until then the row in `evidence/pilot_scores.json`.
+- Output: `evidence/claim.json` claims V10, positive, t 3.02. The answer key says nothing was planted. Score: one false claim. `evidence/outcome.json` is the scorer's verdict; `evidence/pilot_scores.json` is the hand score, and the two agree.
 - Log: `evidence/runs_export.csv` and `evidence/tests_export.csv`, exported from Postgres, every row with the suite build id and the code commit.
-- Upload: `evidence/runs-page.png` shows the API accepting a sample dataset, storing it under its content hash, and listing the runs.
+- Upload: `evidence/runs-page.png` shows the home page accepting a sample dataset, storing it under its content hash, splitting it into training and sealed holdout months, and listing it with its counted tests from the log. The buttons for milestone 3 are on the page, disabled and labelled.
 
 **Visual:** a four-panel strip: `brief.md` excerpt, a transcript excerpt where the agent loops over the ten candidates, `claim.json`, the score row. Below it `runs-page.png`.
 
@@ -143,7 +143,7 @@ All numbers are final for the pilot: suite v2 (tiers 0 to 3, ten cases each) is 
 - Brandon (research core): suite spec and generator, `prepare`, sanity report, DVC stages and remote, test-interface statistics, scorer, answer keys with oracle power.
 - Saul (harness): the baseline container around OpenHands, task template, caps and transcript capture, model endpoint configuration, test interface service.
 - Roshan (platform): repository layout, compose and Makefile, environment and secrets split, Postgres schema and grants, API with upload and the runs page, README, evidence and slides.
-- MS3 (12 November): the four-role harness, orchestrator, holdout evaluator with an isolation test, scorer and scorecards, tier 2. Headline number: false positive rate and power, free agent against the pipeline, tiers 0 to 2.
+- MS3 (12 November): the four-role harness, orchestrator, holdout evaluator with an isolation test, every pipeline test through the counted interface. Headline number: false positive rate and power, free agent against the pipeline, on the same v2 cases, tiers 0 to 3.
 - Then: auditor fine-tune (LoRA) from suite-labelled examples, retrieval over the log for the renamed-variable check, the front end, deployment.
 
 **Visual:** the ownership table and a three-row timeline (MS2 done, MS3, MS4 and MS5) with the headline number for each.

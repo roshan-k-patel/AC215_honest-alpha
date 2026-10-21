@@ -1,0 +1,7 @@
+{
+    "runs": 50,
+    "events": 878,
+    "chunks": 2310,
+    "skipped": 0,
+    "embed_model": "text-embedding-3-small"
+}
