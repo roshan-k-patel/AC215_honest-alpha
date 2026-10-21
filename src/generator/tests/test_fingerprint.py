@@ -22,3 +22,16 @@ def test_fingerprint_changes_with_any_value_or_name():
     d = _df(); d.loc[0, "ret_next"] = 0.0100001
     assert dataset_fingerprint(d) != a
     assert dataset_fingerprint(_df().rename(columns={"V1": "V2"})) != a
+
+
+def test_return_panel_id_keys_on_returns_only():
+    from generator.fingerprint import return_panel_id
+    a = return_panel_id(_df())
+    assert a.startswith("rp1:")
+    assert return_panel_id(_df().iloc[[2, 0, 1]]) == a                      # row order normalized
+    extra = _df(); extra["V9"] = 1.0
+    assert return_panel_id(extra) == a and dataset_fingerprint(extra) != dataset_fingerprint(_df())  # new predictor: same family
+    assert return_panel_id(_df().astype({"ret_next": "float32"})) == a       # storage type
+    d = _df(); d.loc[0, "ret_next"] = 0.02
+    assert return_panel_id(d) != a                                           # different returns: different family
+    assert return_panel_id(_df().iloc[:2]) != a                              # dropped row: different panel

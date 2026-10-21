@@ -41,7 +41,7 @@ import yaml
 
 from .brief import fmt_month
 from .config import PrepareSpec
-from .fingerprint import dataset_fingerprint
+from .fingerprint import dataset_fingerprint, return_panel_id
 from .io import sha256_file, write_json, write_parquet, write_text
 from .split import month_masks, split_months
 
@@ -283,6 +283,7 @@ def prepare(data_csv: Path, out_dir: Path, spec: PrepareSpec, template: str, cla
     for c in list(labels) + controls:
         data[c] = data[c].astype("float32")  # as in the eval base panel
     fingerprint = dataset_fingerprint(data[train | holdout])
+    panel_id = return_panel_id(data[train | holdout])  # keys the test-count family (test-interface design)
     did = "u-" + fingerprint.split(":")[1][:10]
 
     defs = dict(zip(dictionary["variable"], dictionary["definition"]))
@@ -300,6 +301,7 @@ def prepare(data_csv: Path, out_dir: Path, spec: PrepareSpec, template: str, cla
         "dataset_kind": "user",
         "prepare_version": spec.prepare_version,
         "dataset_fingerprint": fingerprint,
+        "return_panel_id": panel_id,
         "train_months": {"start": split.train[0], "end": split.train[-1], "n": len(split.train)},
         "columns": list(data.columns),
         "candidates": [{"variable": v, "name": c, "definition": describe(c)} for v, c in labels.items()],
@@ -315,6 +317,7 @@ def prepare(data_csv: Path, out_dir: Path, spec: PrepareSpec, template: str, cla
     manifest = {
         "dataset_id": did,
         "dataset_fingerprint": fingerprint,
+        "return_panel_id": panel_id,
         "prepare_version": spec.prepare_version,
         "prepare_spec_hash": spec.spec_hash(),
         "template_hash": hashlib.sha256(template.encode()).hexdigest(),
@@ -369,6 +372,7 @@ def _report_md(m: dict, rep: Report) -> str:
     lines = [f"# Validation report: {m['dataset_id']}", "",
              f"- data: `{m['inputs']['data']['file']}` (sha256 `{m['inputs']['data']['sha256'][:16]}`)",
              f"- dataset fingerprint: `{m['dataset_fingerprint']}`",
+             f"- return panel id: `{m['return_panel_id']}` (keys the test-count family)",
              f"- split: train {m['split']['train'][0]}-{m['split']['train'][1]} ({m['split']['train'][2]} months, "
              f"{m['rows']['train']:,} rows), embargo {m['split']['embargo']}, holdout {m['split']['holdout'][0]}-"
              f"{m['split']['holdout'][1]} ({m['split']['holdout'][2]} months, {m['rows']['holdout']:,} rows)",
