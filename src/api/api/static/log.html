@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honest Alpha log</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<h1>Honest Alpha</h1>
+<nav><a href="/">New job</a><a href="/evaluation.html">Test suite</a><a href="/log.html" class="current">Log</a></nav>
+
+<h2>The log</h2>
+<p class="lead">Every counted test, every run, every event, in Postgres. The tables <code>tests</code>, <code>holdout_looks</code>, <code>events</code> and <code>event_chunks</code> are append-only for the services that write them: they can insert and read, never update or delete. The free agent makes no counted calls, so <code>tests</code> holds only calls through the test interface.</p>
+<dl id="counts"><dt>loading</dt><dd></dd></dl>
+
+<h3>Ask the log</h3>
+<p class="lead">Retrieval over the run transcripts: the question is embedded and the nearest moments come back, each naming its run and step.</p>
+<form id="askform" onsubmit="return false;">
+  <label><span>Question</span><input type="text" id="q" value="which runs claimed V10 and what did they run" style="font: inherit; padding: 4px 6px;"></label>
+  <button id="askbtn" type="submit">Ask</button>
+</form>
+<table id="hits" hidden>
+  <thead><tr><th>score</th><th>run</th><th>step</th><th>kind</th><th>text</th></tr></thead>
+  <tbody></tbody>
+</table>
+<p id="ask-note" class="lead" hidden></p>
+
+<h3>Counted tests, most recent first</h3>
+<p class="lead">One row per call to the test interface. Family sequence is the running count the hurdle is computed from; looks is what this call added (0 for a repeat or a rejected request).</p>
+<p id="tests-note" class="lead">Loading…</p>
+<table id="tests" hidden>
+  <thead><tr><th>id</th><th>run</th><th>test case</th><th>family</th><th>family sequence</th><th>status</th><th>looks</th><th>variables</th><th>hurdle</th><th>when</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<script>
+(function () {
+  function cell(text, cls) { var td = document.createElement("td"); td.textContent = text === null || text === undefined ? "" : String(text); if (cls) td.className = cls; return td; }
+  fetch("/log").then(function (r) { return r.json(); }).then(function (d) {
+    var dl = document.getElementById("counts"); dl.innerHTML = "";
+    Object.keys(d.counts).forEach(function (t) { var dt = document.createElement("dt"); dt.textContent = t; var dd = document.createElement("dd"); dd.textContent = d.counts[t]; dl.appendChild(dt); dl.appendChild(dd); });
+    var note = document.getElementById("tests-note");
+    if (!d.tests.length) { note.textContent = "No counted tests yet (run make ti-smoke)."; return; }
+    note.hidden = true;
+    var t = document.getElementById("tests"); t.hidden = false;
+    var tb = t.querySelector("tbody");
+    d.tests.forEach(function (x) {
+      var tr = document.createElement("tr");
+      var td = document.createElement("td"); var a = document.createElement("a"); a.href = "/run.html?id=" + encodeURIComponent(x.run_id); a.textContent = x.run_id; td.appendChild(a); tr.appendChild(td);
+      tr.insertBefore(cell(x.id), td);
+      tr.appendChild(cell(x.case_id));
+      tr.appendChild(cell((x.family_id || "").slice(0, 28)));
+      tr.appendChild(cell(x.family_seq));
+      tr.appendChild(cell(x.status, x.status === "rejected" ? "bad" : ""));
+      tr.appendChild(cell(x.looks));
+      tr.appendChild(cell(x.spec && x.spec.variables ? x.spec.variables.join(", ") : ""));
+      tr.appendChild(cell(x.result && x.result.hurdle !== undefined ? x.result.hurdle : ""));
+      tr.appendChild(cell((x.created || "").slice(0, 19).replace("T", " ")));
+      tb.appendChild(tr);
+    });
+  }).catch(function (e) { document.getElementById("tests-note").textContent = "Could not load the log: " + e; });
+  document.getElementById("askform").addEventListener("submit", function () {
+    var q = document.getElementById("q").value;
+    var note = document.getElementById("ask-note"); note.hidden = false; note.textContent = "Searching…";
+    fetch("/ask?q=" + encodeURIComponent(q) + "&k=5").then(function (r) { return r.json(); }).then(function (d) {
+      var t = document.getElementById("hits"); var tb = t.querySelector("tbody"); tb.innerHTML = "";
+      if (!d.hits || !d.hits.length) { note.textContent = "No stored events match (run make ingest first)."; t.hidden = true; return; }
+      note.hidden = true; t.hidden = false;
+      d.hits.forEach(function (h) {
+        var tr = document.createElement("tr");
+        tr.appendChild(cell(h.score));
+        var td = document.createElement("td"); var a = document.createElement("a"); a.href = "/run.html?id=" + encodeURIComponent(h.run_id); a.textContent = h.run_id; td.appendChild(a); tr.appendChild(td);
+        tr.appendChild(cell(h.seq)); tr.appendChild(cell(h.kind.replace("Event", "")));
+        tr.appendChild(cell(h.text.length > 300 ? h.text.slice(0, 300) + "…" : h.text));
+        tb.appendChild(tr);
+      });
+    }).catch(function (e) { note.textContent = "Could not ask the log: " + e; });
+  });
+})();
+</script>
+</body>
+</html>

@@ -56,6 +56,8 @@ class Registry(Protocol):
     def list_cases(self) -> list[dict]: ...
     def list_runs(self) -> list[dict]: ...
     def run_tests(self, run_id: str) -> list[dict]: ...
+    def recent_tests(self, limit: int = 50) -> list[dict]: ...
+    def table_counts(self) -> dict: ...
     def ping(self) -> bool: ...
 
 
@@ -97,6 +99,13 @@ class MemoryRegistry:
 
     def run_tests(self, run_id: str) -> list[dict]:
         return [t for t in self.tests if t.get("run_id") == run_id]
+
+    def recent_tests(self, limit: int = 50) -> list[dict]:
+        return list(reversed(self.tests))[:limit]
+
+    def table_counts(self) -> dict:
+        return {"datasets": len(self.datasets), "cases": len(self.cases), "families": len(self.families), "runs": 0,
+                "tests": len(self.tests), "holdout_looks": 0, "events": 0, "event_chunks": 0, "claims": 0, "outcomes": 0}
 
     def ping(self) -> bool:
         return True
@@ -156,6 +165,14 @@ class PostgresRegistry:
 
     def run_tests(self, run_id: str) -> list[dict]:
         return self._select(f"select {', '.join(TEST_FIELDS)} from tests where run_id = %s order by test_index", (run_id,))
+
+    def recent_tests(self, limit: int = 50) -> list[dict]:
+        return self._select(f"select {', '.join(TEST_FIELDS)} from tests order by id desc limit %s", (limit,))
+
+    def table_counts(self) -> dict:
+        tables = ("datasets", "cases", "families", "runs", "tests", "holdout_looks", "events", "event_chunks", "claims", "outcomes")
+        rows = self._select(" union all ".join(f"select '{t}' as t, count(*) as n from {t}" for t in tables))
+        return {r["t"]: r["n"] for r in rows}
 
     def ping(self) -> bool:
         try:

@@ -56,6 +56,19 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
     def run_page():
         return FileResponse(STATIC_DIR / "run.html", media_type="text/html")
 
+    @app.get("/log.html")
+    def log_page():
+        return FileResponse(STATIC_DIR / "log.html", media_type="text/html")
+
+    @app.get("/log")
+    def log_view(limit: int = Query(50, ge=1, le=500)):
+        """Row counts per log table and the most recent counted tests."""
+        try:
+            counts = db.table_counts()
+        except Exception as e:  # noqa: BLE001
+            counts = {"error": f"{type(e).__name__}: {e}"}
+        return {"counts": counts, "tests": db.recent_tests(limit)}
+
     @app.post("/datasets", status_code=201)
     async def post_dataset(data: UploadFile = File(...), dictionary: UploadFile | None = File(None),
                            hypotheses: UploadFile | None = File(None), uploaded_by: str | None = Form(None),

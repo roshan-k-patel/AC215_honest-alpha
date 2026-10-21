@@ -239,3 +239,10 @@ def test_pages_framings_and_evaluation_detail(env, tmp_path):
     assert detail["cases"][0]["run_id"] == "r-e9" and detail["summary"]["tier0_false_positive_rate"] == 0.0
     assert client.get("/evaluation/e-000000000000").status_code == 404
     assert client.get("/runs/r-e9").json()["outcome"]["tier"] == 0
+
+
+def test_log_view(env):
+    client, _, _ = env
+    assert client.get("/log.html").status_code == 200
+    d = client.get("/log").json()
+    assert d["counts"]["tests"] == 0 and d["tests"] == []
