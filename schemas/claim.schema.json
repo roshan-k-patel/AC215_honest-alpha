@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "claim.schema.json",
   "title": "Claim",
-  "description": "DRAFT v1 (Brandon, 18 Oct): final output of a run, read by the holdout evaluator and the scorer. NEEDS AGREEMENT with Saul and Roshan: the team MS2 spec has direction as +/- and `test` as free text; this draft keeps a structured `test` because the scorer and holdout evaluator must re-run the claimed test, which they cannot do from free text. Adds the team spec's `notes` field.",
+  "description": "v1 (Brandon 18 Oct, agreed 21 Oct): final output of a run, read by the holdout evaluator and the scorer. `test` is structured because the scorer and holdout evaluator re-run the claimed test; the same object is the test interface request (schemas/spec.schema.json). Direction is `positive`/`negative`. The MS2 spec PDF is updated to match.",
   "type": "object",
   "required": [
     "case_id",
@@ -68,6 +68,12 @@
               "end": {
                 "type": "integer",
                 "description": "Last month, YYYYMM (default: last training month)."
+              },
+              "controls": {
+                "type": "array",
+                "items": {"type": "string"},
+                "default": [],
+                "description": "Control variables used, by name as in case.json. At MS2 this is the case's fixed control set or empty; controls are never counted as looks."
               }
             }
           },

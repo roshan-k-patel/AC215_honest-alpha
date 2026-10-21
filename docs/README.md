@@ -12,6 +12,9 @@ Generator and evaluation suite (Brandon, Markdown):
 - `data-versions.md`: data versions, which container mounts what, DVC remote.
 - `ms2-generator-plan.md`: decisions and progress log.
 - `project-context.md`: background and the research-mode direction.
-- `test-interface-proposal.md`: draft test interface (not built).
+- `test-interface-proposal.md`: test interface design with the counting rules and the 21 Oct decisions (to build).
+- `scorer-proposal.md`: scorer design and decisions (to build).
+
+Schemas (`schemas/`): `claim.schema.json` (run output), `spec.schema.json` and `result.schema.json` (test interface request and response), `comparability_key.schema.json` (which eval runs may be compared).
 
 Sources (`.tex`) are kept in the team's shared folder; PDFs here are regenerated from them.

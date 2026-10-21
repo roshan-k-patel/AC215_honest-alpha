@@ -1,1 +1,4 @@
-
+[core]
+    remote = gcs
+['remote "gcs"']
+    url = gs://honest-alpha-dvc/dvc

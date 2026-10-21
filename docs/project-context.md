@@ -19,22 +19,20 @@ Primary user: a quant researcher or research lead using AI agents on their own d
 
 Consequences for the design:
 - User datasets and eval cases share one prepared layout (`cases/` = brief + train, `holdout/` separate); eval cases add `answer_keys/`. The generator's `prepare` command produces this layout from a user CSV.
-- Every prepared dataset carries a **dataset fingerprint** (content hash), so tests from earlier runs on the same data can count toward the hurdle.
+- Every prepared dataset carries a **dataset fingerprint** (content hash of the whole upload) and a **return panel id** (hash of the firm, month and return triples). The test count is keyed on the return panel id and the team, across runs, so a re-upload with an extra column continues the same count. Eval runs count per run and case. Rules in `docs/test-interface-proposal.md`.
 - Eval runs are comparable only when their **comparability key** matches (`schemas/comparability_key.schema.json`).
 
 ## Harness levels (eval reference points)
-The levels are now reference configurations for the eval, not the product: (d) is the product's research mode; (a)–(c) are baselines the eval compares it against.
-- (a) Baseline: off-the-shelf coding agent (Claude Code / Codex CLI / OpenHands) with the training split; tests not counted.
-- (b) Baseline + "don't data mine" instruction.
-- (c) Baseline + one-shot holdout of its final claim.
+Two levels remain (decisions log, 17 and 21 Oct): (d) is the product's research mode; (a) is the reference line the eval compares it against. The former (b) "don't data mine" instruction and (c) one-shot holdout were dropped as separate levels; the instruction survives as a brief framing variant.
+- (a) Reference: off-the-shelf coding agent (Claude Code / Codex CLI / OpenHands) with the training split; tests uncounted, scored at the uncorrected 1.96 bar.
 - (d) Full pipeline: hypothesis → design (frozen spec) → execution via logged test interface → auditor → robustness → holdout evaluator.
 The headline comparison is (a) vs (d). After MS2, an eval tier will add 2–3 user-supplied hypotheses to the brief, some deliberately wrong, to test whether the system rubber-stamps a researcher's ideas.
 
 ## Why separate containers
-The variable being tested is **enforced process**, not containers. Containers are the enforcement mechanism for two conditions the statistics depend on:
+The variable being tested is **enforced process**. Containers are the enforcement mechanism for two conditions the statistics depend on:
 1. **The test count is complete.** The multiple-testing correction is valid only if every test is counted, so the test interface is the only path to computing a statistic.
 2. **The holdout is untouched.** The holdout split is mounted only in the holdout evaluator.
-Plus: the hypothesis agent cannot see returns (ideas before evidence). Separating design/auditor/robustness is modularity, not rigor; we concede this openly.
+Plus: the hypothesis agent cannot see returns (ideas before evidence). Separating design/auditor/robustness is modularity and adds no rigor; we concede this openly.
 
 **Interfaces between containers.** Each boundary needs: what is passed (a JSON schema), what each container can read and write, and what is logged. Example: Hypothesis → Design passes {variable, expected sign, economic reason}; Design → Execution passes a frozen, hashed spec; Execution → test interface is one call = one logged test.
 
@@ -44,8 +42,8 @@ Plus: the hypothesis agent cannot see returns (ideas before evidence). Separatin
 - **Brandon:** research core: eval suite (spec, generator, datasheet), `prepare` for user datasets, test-interface statistics and correction, holdout evaluator, scorer, oracle power; fine-tuning later.
 
 ## Milestones
-- MS2 (Oct 20): generator + eval suite v1 (tiers 0–1) + `prepare` for a sample user dataset, test interface with portfolio sorts, log, model client, baseline container, runner, API + one page, retrieval demo. Numbers: baseline false positive rate on a few tier-0 cases; measured cost/time per run.
-- MS3 (Nov 12): four agent containers, orchestrator, holdout evaluator + isolation test, levels (a)–(d), scorer, tier 2. Number: FPR and power at (a) vs (d), tiers 0–2.
+- MS2 (Oct 20): generator + eval suite v1 (tiers 0–1, 5 cases per tier; 10 from MS3) + `prepare` for a sample user dataset, test interface with portfolio sorts, log, model client, baseline container, runner, API + one page, retrieval demo. Numbers: baseline false positive rate on a few tier-0 cases; measured cost/time per run.
+- MS3 (Nov 12): four agent containers, orchestrator, holdout evaluator + isolation test, levels (a) and (d), scorer, tier 2. Number: FPR and power at (a) vs (d), tiers 0–2.
 - MS4 (Dec 1): full front end, model registry, CI, vendor model, fine-tune demo (auditor LoRA).
 - MS5 (Dec 11): Kubernetes, write-up, video, showcase.
 

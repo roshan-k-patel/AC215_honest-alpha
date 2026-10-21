@@ -16,7 +16,7 @@ Owner: Brandon. One container: `Dockerfile` (multi-stage), `pyproject.toml`, `uv
 | `specs/suite_v1.yaml`, `specs/prepare_v1.yaml` | In git; the spec hash is recorded in every manifest |
 | `../secrets/suite_seed` | Not in git or DVC; only its sha256 is recorded |
 
-Every `case.json` records `suite_build_id` and `dataset_fingerprint`. Mounts per container are in `docs/data-versions.md`.
+Every `case.json` records `suite_build_id` and `dataset_fingerprint`; a prepared user dataset also records `return_panel_id`, the hash of its firm, month and return triples, which keys the test-count family (`docs/test-interface-proposal.md`). Mounts per container are in `docs/data-versions.md`.
 
 ## Prerequisites
 
@@ -72,7 +72,7 @@ docker compose -f src/generator/compose.yaml run --rm generator prepare --upload
 - **Optional inputs:** the dictionary is `variable,definition,role` (role is `candidate` or `control`); hypotheses are a list of `{variable, direction, rationale}`.
 - **Output:** `data/prepared/<hash>/` with the eval-case layout and no answer key: `cases/<u-id>/{brief.md,case.json,train.parquet}`, `holdout/<u-id>/holdout.parquet`, `prepare_manifest.json` and `validation_report.md`.
 - **Failures:** a bad upload exits with code 2 and lists every problem at once.
-- **IDs:** `<u-id>` comes from the dataset fingerprint, so the same data always gets the same ID.
+- **IDs:** `<u-id>` comes from the dataset fingerprint, so the same data always gets the same ID. `return_panel_id` in the manifest and `case.json` stays the same when a predictor column is added to the same returns, so a re-upload continues the same test count.
 
 ## Outputs and who may read them
 
@@ -101,5 +101,5 @@ All settings live in YAML: `specs/suite_v1.yaml` and `specs/prepare_v1.yaml`. A 
 - `docs/ms2-generator-plan.md`: decisions and progress log.
 - `docs/eval-datasheet.md`: what the eval measures and its limits.
 - `docs/data-versions.md`: data versions, mounts, DVC remote.
-- `docs/test-interface-proposal.md`: proposed test interface.
-- `schemas/claim.schema.json`, `schemas/comparability_key.schema.json`: interfaces, drafts needing team agreement.
+- `docs/test-interface-proposal.md`: test interface design and counting rules (agreed 21 Oct).
+- `schemas/claim.schema.json`, `schemas/spec.schema.json`, `schemas/result.schema.json`, `schemas/comparability_key.schema.json`: the agreed interfaces.

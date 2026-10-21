@@ -113,3 +113,12 @@ def test_upload_hash_mismatch_fails(tmp_path):
     d = _upload_dir(tmp_path, lambda h: {"dataset_hash": "0" * 64})
     with pytest.raises(DatasetError, match="dataset_hash"):
         load_upload(d)
+
+
+def test_return_panel_id_survives_extra_predictor(tmp_path):
+    a = _prepare(tmp_path, "a")
+    b = _prepare(tmp_path, "b", mutate=lambda d: d.assign(S04=d["S01"] * 2))
+    assert a["return_panel_id"].startswith("rp1:") and a["return_panel_id"] == b["return_panel_id"]
+    assert a["dataset_fingerprint"] != b["dataset_fingerprint"]
+    case = json.loads((tmp_path / "a" / "cases" / a["dataset_id"] / "case.json").read_text())
+    assert case["return_panel_id"] == a["return_panel_id"]
