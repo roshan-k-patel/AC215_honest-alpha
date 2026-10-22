@@ -36,3 +36,4 @@ table{border-collapse:collapse;text-align:left;width:100%;font-variant-numeric:t
 .explanatory-next .academic-next{margin-top:28px}
 .explanatory-next .experiment-table td,.explanatory-next .experiment-table tbody th{padding-top:11px;padding-bottom:11px}
 .comparison-measures{margin-top:20px;font-size:29px;line-height:1.4}
+.explanatory-results .evaluation-note{position:static;margin-top:26px}

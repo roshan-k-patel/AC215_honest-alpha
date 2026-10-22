@@ -37,9 +37,7 @@ source('README.md','Product and current scope'),cls='purpose-slide'))
 <tr><th scope="row">4. Audit and freeze claims</th><td data-edit>Review records, run budgeted checks and freeze final claims.</td><td data-edit>Fix what will be tested before opening reserved data.</td></tr>
 <tr><th scope="row">5. Validate and report</th><td data-edit>Check survivors on reserved data and produce an evidence memo.</td><td data-edit>Report findings with their executed tests and research record.</td></tr>
 </tbody></table>'''
-    deck.append(slide('How the proposed research workflow works', heading('How the proposed research workflow works', 'The agent proposes and investigates. Ordinary code controls access, computes statistics, and records tests.')+workflow+'''
-<p class="workflow-context" data-edit>Context management: each step receives permitted data, structured test records and relevant prior evidence, rather than the entire conversation.</p>
-''',
+    deck.append(slide('How the proposed research workflow works', heading('How the proposed research workflow works', 'The agent proposes and investigates. Ordinary code controls access, computes statistics, and records tests.')+workflow,
 '''TIME: 2:00–4:30. Spend about two and a half minutes here. Explain one row at a time; pause briefly after each. This is the proposed workflow.
 
 SAY — ORIENT THE AUDIENCE:
@@ -68,9 +66,8 @@ Q&A ONLY: Four role prompts do not enforce isolation. The data mounts, tool acce
 source('docs/project-context.md','Workflow design')+' · '+source('src/test_interface/README.md','Implemented test service'),cls='workflow-slide'))
 
     deck.append(slide('What works at Milestone 2', heading('What works at Milestone 2', 'Current baseline: the agent investigates training data. Separate code scores its findings.')+'''
-<div class="implementation-demo"><figure class="application-figure">'''+image('evidence/runs-page.png','Implemented page with a working dataset upload form. The sample dataset lists five candidate variables, 9900 training rows and 4350 holdout rows. The Run analysis button is disabled.')+'''<figcaption data-edit>Figure 1. Upload interface.</figcaption></figure>
-<div class="implementation-detail"><section><h3 data-edit>1. Upload and prepare a dataset</h3><p data-edit>The app validates the file, stores it, and separates training from reserved months.</p></section><section><h3 data-edit>2. Execute a benchmark investigation</h3><p data-edit><code>make run</code> launches OpenHands to write and run Python, saves its claim and transcript, and invokes the independent scorer.</p></section><section><h3 data-edit>3. Inspect previous analysis</h3><p data-edit>A query retrieves source passages from stored transcripts. Chunking, embeddings and pgvector make the run history searchable.</p></section><p class="implementation-isolation" data-edit>The agent sees training data. A separate scorer reads reserved months and hidden benchmark answers after the run.</p><p class="implementation-boundary" data-edit>The upload and benchmark run are separate demonstrations. The app’s analysis button is not yet connected to the harness.</p></div></div>
-<p class="academic-note implementation-foundation" data-edit>Reproducibility: five application containers and Postgres, Dockerfiles with uv locks, DVC data versions, and saved input/output artifacts.</p>
+<div class="implementation-demo"><figure class="application-figure">'''+image('evidence/runs-page.png','Implemented page with a working dataset upload form. The sample dataset lists five candidate variables, 9900 training rows and 4350 holdout rows. The Run analysis button is disabled.')+'''</figure>
+<div class="implementation-detail"><section><h3 data-edit>1. Upload and prepare a dataset</h3><p data-edit>The app validates the file, stores it, and separates training from reserved months.</p></section><section><h3 data-edit>2. Execute a benchmark investigation</h3><p data-edit>The coding agent writes and runs Python, saves its claim and transcript, and passes its findings to the independent scorer.</p></section><section><h3 data-edit>3. Inspect previous analysis</h3><p data-edit>A question retrieves passages from saved analyses, linked to the original run.</p></section><p class="implementation-boundary" data-edit>The upload and benchmark run are separate demonstrations. The app’s analysis button is not yet connected to the harness.</p></div></div>
 ''',
 '''TIME: 4:30–9:00. Reserve four and a half minutes for one walkthrough, including switching tabs. Follow docs/demo/DEMO_SCRIPT.md. The narrated backup takes 4:08.
 
@@ -89,7 +86,7 @@ PRESENT ONE WALKTHROUGH: Use the live sequence; switch to the matching video cha
 
 BEFORE ADVANCING: The audience should understand which interactions were live, which executions were completed beforehand, and what each output tells us. The UI analysis button remains disabled.
 TRANSITION: “That was one example. Next is how we evaluate performance across known-answer datasets.”
-Q&A ONLY: The local benchmark view contains one saved case, not the forty-case pilot. A fresh canonical run needs DVC access. The baseline does not yet call the counted-test interface.''',
+Q&A ONLY: The local benchmark view contains one saved case, not the forty-case pilot. A fresh canonical run needs DVC access. The baseline does not yet call the counted-test interface. The baseline sees training data; the scorer reads reserved months and hidden answers after the run. Reproducibility uses five application containers and Postgres, Dockerfiles with uv locks, DVC versions and saved artifacts. The make run command launches OpenHands and invokes the scorer. Search uses transcript chunks, embeddings and pgvector; details are on the reproducibility backup slide.''',
 source('Makefile','One-command baseline')+' · '+source('evidence/make-run.log','Execution evidence')+' · '+source('evidence/v2/ask-the-log.json','Retrieval example'),cls='implementation-slide'))
 
     def pct(v):
@@ -104,7 +101,7 @@ source('Makefile','One-command baseline')+' · '+source('evidence/make-run.log',
                  '<tr><th scope="row">Unplanted predictors claimed<br><span>False under the benchmark definition</span></th><td>'+str(false_before)+'</td><td>'+str(false_after)+'</td></tr>')
     deck.append(slide('Baseline pilot: independent validation', heading('Baseline pilot: independent validation', '40 real agent investigations with known answers. The agent sees training data; separate code checks its claims on reserved months.')+'''
 <table class="pilot-table"><caption data-edit>Table 1. Neutral brief; 10 no-signal cases and 30 cases with one planted predictor. Returns are simulated.</caption><thead><tr><th scope="col">Finding across all 40 cases</th><th scope="col">Agent claims</th><th scope="col">After holdout</th></tr></thead><tbody>'''+result_rows+'''</tbody></table>
-<p class="table-note" data-edit>Unplanted-claim counts include extra claims in cases where the correct predictor was also found. Per-condition rates and intervals are in Q&A.</p>
+<p class="table-note" data-edit>Unplanted-claim counts include extra claims in cases where the correct predictor was also found.</p>
 <div class="result-interpretation"><p data-edit>Validation removes '''+str(false_before-false_after)+''' false claims and '''+str(found-retained)+''' true detections. '''+str(false_after)+''' false claims remain.</p><p data-edit>Worked example: V10 survived multiple-testing correction and robustness checks, then failed on reserved months.</p></div>
 <p class="academic-note evaluation-note" data-edit>These measure the baseline and a separate holdout check. The controlled workflow still needs its own comparison.</p>
 ''',
@@ -137,7 +134,7 @@ Q&A ONLY: The two rows use different denominators: 30 planted opportunities vers
 source('evidence/v2/scorecard.json','Measured baseline')+' · '+source('evidence/v2/outcome.json','Worked null case')+' · '+source('docs/eval-datasheet.md','Evaluation design'),cls='results-slide explanatory-results'))
 
     deck.append(slide('Integration and a fair comparison', heading('Next: integration and a fair comparison', 'Build one controlled investigation, then measure what the workflow adds.')+'''
-<div class="academic-next"><section><h3 data-edit>First integrated workflow</h3><ol class="planned-controls"><li data-edit>Tighten case identity, supported tests and faithful statistical replay.</li><li data-edit>Connect upload, agent, recorded tests and protected validation.</li><li data-edit>Freeze claims before validation; return a concise evidence memo.</li></ol><p class="contribution-question" data-edit>Goal: useful findings with an inspectable research record.</p></section>
+<div class="academic-next"><section><h3 data-edit>First integrated workflow</h3><ol class="planned-controls"><li data-edit>Tighten case identity, supported tests and faithful statistical replay.</li><li data-edit>Connect upload, agent, recorded tests and protected validation.</li><li data-edit>Freeze claims before validation; return a concise evidence memo.</li></ol></section>
 <section><h3 data-edit>Three-way comparison</h3><table class="experiment-table"><thead><tr><th scope="col">Approach</th><th scope="col">Investigation</th></tr></thead><tbody><tr><th scope="row">Fixed code</th><td>Predefined tests</td></tr><tr><th scope="row">Free agent</th><td>Flexible analysis</td></tr><tr><th scope="row">Controlled agent</th><td>Enforced workflow</td></tr></tbody></table><p class="experiment-condition" data-edit>Same cases and final holdout; same model for both agent approaches.</p><p class="comparison-measures" data-edit>Measure false claims, signal recovery, cost, runtime and completion failures.</p></section></div>
 <div class="academic-team"><div><strong>Brandon</strong><span>Data, statistics, scoring</span></div><div><strong>Saul</strong><span>Agent runtime, prompts, tools</span></div><div><strong>Roshan</strong><span>Platform, API, database, application</span></div></div>
 ''',
@@ -186,7 +183,7 @@ Retrieval uses 1,500-character chunks with 200-character overlap, text-embedding
 source('docs/data-versions.md', 'Versions and mounts') + ' · ' + source('evidence/make-run.log', 'Execution evidence') + ' · ' + source('evidence/v2/ask-the-log.json', 'Retrieval evidence'),appendix=True))
 
     # Optional Q&A C: deliberate workflow/context design, clearly marked as planned.
-    roles='<div class="harness-box"><span class="harness-label">Design option to evaluate: one harness container, four model roles</span>'
+    roles='<div class="harness-box"><span class="harness-label">Design option: four model roles</span>'
     for no,title,inp,out in [('1','Hypothesis','Dictionary and hypotheses','Candidate ideas'),('2','Design','Ideas and allowed summaries','Frozen specification'),('3','Audit','Specification, result, history','Accept or revise'),('4','Robustness','Surviving claim and budget','Counted checks')]:
         roles+='<div class="role"><span>'+no+'</span><h3>'+title+'</h3><p>'+inp+'</p><small>'+out+'</small></div>'
     roles+='</div><div class="harness-bottom"><div><h3>Counted execution</h3><p>Code runs frozen tests through the interface.<br>The count survives the agent session.</p></div><div><h3>Protected final check</h3><p>A separate evaluator checks sealed months.<br>Code builds the final evidence memo.</p></div></div>'

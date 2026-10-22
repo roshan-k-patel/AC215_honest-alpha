@@ -26,7 +26,7 @@ def asset(path):
 
 
 def source(path, label=None):
-    return '<a href="' + GH + path + '" target="_blank" rel="noopener">' + html.escape(label or path) + '</a>'
+    return '[' + (label or path) + '](' + GH + path + ')'
 
 
 def image(path, alt, cls=''):
@@ -40,11 +40,12 @@ def slide(title, body, notes, src='', cls='', appendix=False):
     i = len(SLIDES) + 1
     if appendix: cls += ' appendix'
     mark = ('Backup ' + chr(65 + i - MAIN - 1)) if appendix else str(i) + ' / ' + str(MAIN)
+    if src:
+        notes += '\n\nREFERENCE SOURCES (for preparation):\n' + src
     SLIDES.append({'title': title, 'notes': notes, 'appendix': appendix})
     return ('<section class="slide ' + cls + '" id="s' + str(i) + '" data-title="' + html.escape(title, quote=True) + '" aria-label="' + html.escape(title, quote=True) + '">'
             '<header class="slide-header"><span>Honest Alpha</span><span>' + mark + '</span></header>'
-            '<div class="slide-content">' + body + '</div>'
-            '<footer class="slide-footer"><span>' + src + '</span><span>Milestone 2 · 21 October 2026</span></footer></section>')
+            '<div class="slide-content">' + body + '</div></section>')
 
 
 def heading(text, sub=''):

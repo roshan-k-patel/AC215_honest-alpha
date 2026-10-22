@@ -40,7 +40,8 @@ The official 10–15 minute presentation window leaves about 75 seconds of buffe
 | Escape | Close the index, editing, or blank screen |
 
 Text edits autosave in this browser's local storage. Use **Save HTML** to retain a
-portable copy. Source links require GitHub access; the slides themselves work
+portable copy. Reference sources are in the presenter notes, rather than on-slide
+footers. Source links require GitHub access; the slides themselves work
 offline. Sharing this HTML includes its embedded speaker notes and backup slides.
 Printing uses one landscape slide per page.
 
