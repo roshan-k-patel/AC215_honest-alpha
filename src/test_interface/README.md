@@ -26,6 +26,7 @@ One row per call in Postgres `tests`, written inside the same transaction as the
 ```bash
 make up                                  # postgres + test_interface (http://localhost:8001)
 make ti-smoke                            # POST the correct test on one case and print the result
+make ti-smoke-upload                     # two runs on the prepared sample upload share one counting group: count 3, bar 2.39
 make -C src/test_interface test          # unit tests (memory log)
 make ti-test-db                          # the Postgres test against the running stack
 ```

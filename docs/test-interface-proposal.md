@@ -1,6 +1,6 @@
-# Test interface: design (to build)
+# Test interface: design (built; the service is `src/test_interface/`)
 
-Status: open questions resolved 21 Oct (Roshan); see Decisions at the end. Owner: Brandon for the statistics and correction, Roshan for the log and service plumbing. Nothing is built yet except `stats.bonferroni_hurdle`, which is tested. Aligned with `docs/ms2-spec.pdf` §7–8 and §11; additions are marked **[added]**.
+Status: open questions resolved 21 Oct (Roshan); see Decisions at the end. Owner: Brandon for the statistics and correction, Roshan for the log and service plumbing. The service was built on 21 Oct to this design; `src/test_interface/README.md` describes it as it runs. Aligned with `docs/ms2-spec.pdf` §7–8 and §11; additions are marked **[added]**.
 
 ## Purpose
 The only path by which a system can compute a statistic that involves returns, so **every look at the outcome is counted**. A FastAPI service (`src/test_interface/`) that reads `data/suite/v1/cases/` (and, for user data, `data/prepared/*/cases/`) read-only. It never sees `holdout/` or `answer_keys/`. The statistic is the generator's `stats.long_short`, the same code as the eval's correct test, so a test call and the answer key's oracle agree exactly.

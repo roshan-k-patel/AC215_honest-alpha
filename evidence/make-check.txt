@@ -1,0 +1,8 @@
+docker compose --env-file /Users/Roshan/Projects/honest-alpha/.env --env-file /Users/Roshan/Projects/secrets/honest-alpha.env -f /Users/Roshan/Projects/honest-alpha/compose.yaml config --quiet && echo "compose config ok"
+compose config ok
+81 passed in 18.90s
+5 passed in 4.67s
+12 passed, 1 skipped, 1 warning in 2.42s
+18 passed, 1 skipped, 1 warning in 1.90s
+10 passed in 2.39s
+grants: all checks passed
