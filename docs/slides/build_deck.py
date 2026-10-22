@@ -91,6 +91,9 @@ class SlidePresentation {
   const saved=(location.hash.match(/^#s(\d+)$/)||[])[1];this.show(saved?Number(saved)-1:0,false,true);
   window.addEventListener('resize',()=>this.scale());window.addEventListener('hashchange',()=>{const v=(location.hash.match(/^#s(\d+)$/)||[])[1];if(v)this.show(Number(v)-1,false,true)});
   document.addEventListener('keydown',e=>this.keyboard(e));
+  // Printing includes every slide in the PDF reading order, then restores screen navigation.
+  window.addEventListener('beforeprint',()=>this.slides.forEach(el=>{el.setAttribute('aria-hidden','false');el.inert=false}));
+  window.addEventListener('afterprint',()=>this.show(this.current,false,true));
   document.getElementById('prev').onclick=()=>this.show(this.current-1);document.getElementById('next').onclick=()=>this.show(this.current+1);
   document.getElementById('notesButton').onclick=()=>this.notes();document.getElementById('closeNotes').onclick=()=>this.notes();
   document.getElementById('overviewButton').onclick=()=>this.overview();document.getElementById('fullButton').onclick=()=>this.full();document.getElementById('editButton').onclick=()=>this.edit();document.getElementById('saveButton').onclick=()=>this.export();

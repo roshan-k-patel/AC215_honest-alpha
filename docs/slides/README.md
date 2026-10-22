@@ -4,6 +4,11 @@ Open `milestone2.html` in Chrome. It is a single offline file with embedded font
 screenshots, charts, speaker notes, and navigation. No server or installation is
 required for presenting.
 
+[PDF version](milestone2.pdf): eight landscape pages, with the five main slides
+followed by three Q&A backups. Presenter notes and navigation controls are omitted.
+Exported from Chrome using the deck's print layout; text remains selectable.
+After changing the HTML, regenerate the PDF through Chrome's Print / Save as PDF.
+
 The main talk has **five slides**, targeting **13 minutes**, including a
 four-minute walkthrough and time for clicks. **Three optional Q&A slides** cover exact metrics,
 reproducibility and container boundaries, and the planned harness. Normal
