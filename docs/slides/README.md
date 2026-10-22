@@ -4,16 +4,32 @@ Open `milestone2.html` in Chrome. It is a single offline file with embedded font
 screenshots, charts, speaker notes, and navigation. No server or installation is
 required for presenting.
 
-The main talk has **five slides**, targeting 11–13 minutes including a
-four-minute walkthrough. **Three optional Q&A slides** cover exact metrics,
+The main talk has **five slides**, targeting **13 minutes 45 seconds**, including a
+four-minute walkthrough and time for clicks. **Three optional Q&A slides** cover exact metrics,
 reproducibility and container boundaries, and the planned harness. Normal
 navigation stops at slide 5; open **Index** to select a Q&A slide.
+
+## Delivery pace
+
+| Slide | Spend | Cumulative checkpoint |
+|---|---|---|
+| 1. Research task and problem | 2:00 | 2:00 |
+| 2. Proposed workflow | 2:30 | 4:30 |
+| 3. Working components and demo | 4:30 | 9:00 |
+| 4. Evaluation results | 2:45 | 11:45 |
+| 5. Next steps and comparison | 2:00 | 13:45 |
+
+Start the timer with **T**. The notes (**N**) separate what to say, where to
+pause, what the audience should understand before advancing, and the transition.
+Give one walkthrough: live, with the video as a fallback. Trackpad scrolling does
+not advance the deck. Exact intervals and method details stay in the Q&A slides.
+The official 10–15 minute presentation window leaves about 75 seconds of buffer.
 
 ## Controls
 
 | Key | Action |
 |---|---|
-| Arrow keys, Space, Page Up/Down | Move between slides |
+| Arrow keys, Space, Page Up/Down | Move one slide per press; held keys do not skip slides |
 | N | Show or hide presenter notes beside the slide |
 | O | Open the slide index |
 | F | Full screen |

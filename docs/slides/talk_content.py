@@ -5,16 +5,29 @@ def build_talk(slide, heading, source, image, node, arrows, tiers):
     deck = []
     deck.append(slide('The research task, problem and proposed product', '''
 <h1 data-edit>Honest Alpha</h1>
-<p class="explanation-subtitle" data-edit>Investigating financial data with an AI coding agent</p>
+<p class="explanation-subtitle" data-edit>Investigating stock data with an AI coding agent</p>
 <p class="explanation-meta" data-edit>Saul Richardson, Roshan Patel, Brandon Li · Advanced Practical Data Science</p>
-<dl class="project-framing"><div><dt data-edit>Research task</dt><dd data-edit>A researcher uploads historical data: company, month, candidate predictors and next-month stock return. They ask what predicts returns, with or without initial hypotheses.</dd></div><div><dt data-edit>Problem</dt><dd data-edit>An AI model that writes and runs analysis code can try many tests quickly. Reporting only the strongest results can make chance patterns look like discoveries.</dd></div><div><dt data-edit>Proposed product</dt><dd data-edit>An agent investigates the data. A software-controlled workflow records the tests, checks the findings on reserved data, and returns a concise finding with its supporting evidence.</dd></div></dl>
+<dl class="project-framing"><div><dt data-edit>Research task</dt><dd data-edit>A researcher uploads monthly stock characteristics and returns, with optional hypotheses. They want to know which characteristics predict future returns.</dd></div><div><dt data-edit>Problem</dt><dd data-edit>An AI model that writes and runs analysis code can try many tests quickly. Reporting only the strongest results can make chance patterns look like discoveries.</dd></div><div><dt data-edit>Proposed product</dt><dd data-edit>An agent investigates the data. A software-controlled workflow records the tests, checks the findings on reserved data, and returns a concise finding with its supporting evidence.</dd></div></dl>
 <p class="framing-question" data-edit>Research question: can this process reduce false discoveries while retaining useful ones?</p>
 ''',
-'''Target 1½ minutes. Assume the audience has never heard of the project. Begin with the person and the task. A financial researcher has a table with one row per company and month. Columns describe company characteristics, and the outcome is the following month's return. They want to investigate whether a characteristic contains useful predictive information. They can supply a hypothesis, such as whether company growth predicts returns, or ask the agent to develop hypotheses.
+'''TIME: 0:00–2:00. Spend about two minutes here. Speak the three ideas separately: task, problem, proposed product. Leave a short pause between them.
 
-A coding agent is a language model that writes and runs analysis code. It can investigate many specifications quickly. If we examine only the strongest result and lose the history of unsuccessful attempts, chance patterns can look like discoveries. This is the motivation, not a claim that all observed baseline behavior is deliberate p-hacking.
+SAY — THE TASK:
+“Our user is a researcher investigating stock data. Each row describes one stock in one month, with characteristics such as earnings yield and the following month's stock return. They want to know which characteristics might predict returns. They can bring hypotheses or ask the agent to investigate.”
 
-The product we intend to build is a controlled investigation that returns findings with the executed tests and research record. By controlled we mean software rules about data access, when a test is specified, how attempts are recorded, and how final claims are checked. The benchmark is a separate instrument for evaluating whether those rules help. We have built the baseline and evaluation foundations; the full controlled workflow is still planned. State the research question in ordinary language before introducing any component names. The desired user value is a smaller, evidence-backed set of claims to assess, rather than more generated prose.''',
+PAUSE for five seconds. Let the audience understand the input and the question.
+
+SAY — THE PROBLEM:
+“A coding agent is a language model that writes and executes analysis code. It can try many ideas quickly. If we only see its strongest result, and lose the unsuccessful attempts, a chance pattern can look like a discovery.”
+
+PAUSE. Do not move straight into the architecture.
+
+SAY — THE PRODUCT:
+“We are building a workflow that keeps the research record, checks findings on reserved data, and returns findings with their evidence. The question is whether controlling the investigation can reduce false discoveries while preserving useful signals. Today we have the baseline, evaluation tools, initial interface and searchable history. The full controlled workflow is the next integration.”
+
+BEFORE ADVANCING: The audience should know what the researcher supplies and what they expect back.
+TRANSITION: “Let me walk through one investigation, in order.”
+Q&A ONLY: The benchmark evaluates the product; it is not the researcher-facing product itself. Do not claim the harness has already improved results.''',
 source('README.md','Product and current scope'),cls='purpose-slide'))
 
     workflow='''<table class="workflow-table"><caption data-edit>Proposed product workflow. The coordinator around the agent is the harness.</caption><thead><tr><th scope="col">Stage</th><th scope="col">What happens</th><th scope="col">Why it matters</th></tr></thead><tbody>
@@ -27,15 +40,31 @@ source('README.md','Product and current scope'),cls='purpose-slide'))
     deck.append(slide('How the proposed research workflow works', heading('How the proposed research workflow works', 'The agent proposes and investigates. Ordinary code controls access, computes statistics, and records tests.')+workflow+'''
 <p class="workflow-context" data-edit>Context management: each role receives permitted data, structured test records and relevant prior evidence, rather than the entire conversation.</p>
 ''',
-'''Target 2 minutes. Explain one investigation in order and read its purpose out loud, so the audience does not need the table or an architecture drawing. These are the proposed product rules, not a claim that the connected harness is already implemented.
+'''TIME: 2:00–4:30. Spend about two and a half minutes here. Explain one row at a time; pause briefly after each. This is the proposed workflow.
 
-First the preparation code validates the company-month table, makes an earlier training split, and reserves later months. Training data is the portion the agent may investigate. Holdout data is the portion reserved for independent validation. The upload path already performs the split. In a benchmark case we also have hidden planted answers, which real uploads do not have.
+SAY — ORIENT THE AUDIENCE:
+“The harness is the coordinator around the model. It decides what the agent can access, which steps happen next, and what must be recorded. Here is how one investigation would work.”
 
-Second the hypothesis and design roles propose a candidate and emit a frozen specification: variable, expected sign and supported statistical method. Third ordinary code executes the requested test through the counted interface. It writes the request and result to a persistent log, and applies the declared testing policy. The service and its append-only database role already work separately. The baseline does not use them yet.
+“First, prepare the data. The agent investigates earlier months. Later months are held aside for an independent check; that reserved portion is the holdout.”
+PAUSE so the training/holdout distinction lands.
 
-Fourth the audit role sees the specification, result and relevant prior attempts, while robustness receives a surviving claim and an explicit budget. Relevant evidence is retrieved when needed; we do not give every role all tool outputs. A failed or revised attempt stays in the record. Finally a protected validation step checks surviving claims on reserved months and produces a concise memo with the executed evidence and the rejected attempts.
+“Second, specify a test. For example: test whether higher earnings yield predicts higher returns, using a declared comparison. Record that specification before revealing the result.”
 
-The harness is the coordinator and access-control code around the model. Four role prompts by themselves are not isolation. Container mounts, tool access and database permissions must enforce the intended restrictions. A count-based correction also does not by itself establish validity for arbitrary adaptive research or repeated holdout access. This is why the complete process needs evaluation on known null cases and signals. Explain the statistical boundaries first; reserve container details for the next slide or Q&A.''',
+“Third, execute and count. Ordinary code computes the result and records the attempt. Failed attempts stay in the history, and tests on the same dataset share a count across runs.”
+PAUSE. Explain that the count is a record of research attempts, not a count of model messages.
+
+“Fourth, audit the result. Check whether the claim matches the specified test and the actual output. Retrieve relevant prior attempts when needed. Each role receives the evidence it needs and the data it is allowed to see.”
+
+“Finally, validate and report. Check surviving claims on the reserved months and return a concise finding with the supporting tests and research record.”
+
+PAUSE for five seconds. Let the audience finish reading the workflow.
+
+SAY — CURRENT STATUS:
+“Several components work today, but the coordinator that enforces this whole process is still being integrated. The baseline agent currently runs freely; the counted-test service works separately.”
+
+BEFORE ADVANCING: The audience should understand why the software controls access, order and history.
+TRANSITION: “Now I will show the pieces that actually work at this milestone.”
+Q&A ONLY: Four role prompts do not enforce isolation. The data mounts, tool access and database permissions must enforce the protocol. Counting alone does not establish validity for arbitrary adaptive research.''',
 source('docs/project-context.md','Workflow design')+' · '+source('src/test_interface/README.md','Implemented test service'),cls='workflow-slide'))
 
     deck.append(slide('What works at Milestone 2', heading('What works at Milestone 2', 'Current baseline: the agent investigates training data. Separate code scores its findings.')+'''
@@ -43,17 +72,24 @@ source('docs/project-context.md','Workflow design')+' · '+source('src/test_inte
 <div class="implementation-detail"><section><h3 data-edit>1. Upload and prepare a dataset</h3><p data-edit>The app validates the file, stores it, and separates training from reserved months.</p></section><section><h3 data-edit>2. Execute a benchmark investigation</h3><p data-edit><code>make run</code> launches OpenHands to write and run Python, saves its claim and transcript, and invokes the independent scorer.</p></section><section><h3 data-edit>3. Inspect previous analysis</h3><p data-edit>A query retrieves source passages from stored transcripts. Chunking, embeddings and pgvector make the run history searchable.</p></section><p class="implementation-isolation" data-edit>The agent sees training data. A separate scorer reads reserved months and hidden benchmark answers after the run.</p><p class="implementation-boundary" data-edit>The upload and benchmark run are separate demonstrations. The app’s analysis button is not yet connected to the harness.</p></div></div>
 <p class="academic-note implementation-foundation" data-edit>Reproducibility: five application containers and Postgres, Dockerfiles with uv locks, DVC data versions, and saved input/output artifacts.</p>
 ''',
-'''Target about 4 minutes, with a little extra time for clicks. Follow docs/demo/DEMO_SCRIPT.md and the four-minute spoken recording. Describe every action, returned result and interpretation aloud, so someone who cannot see the screen can follow. Complete the agent run before the presentation. Keep the counter and infrastructure for Q&A.
+'''TIME: 4:30–9:00. Reserve four and a half minutes for one walkthrough, including switching tabs. Follow docs/demo/DEMO_SCRIPT.md. The narrated backup takes 4:08.
 
-0:00–1:09: Explain that the input is synthetic stock data, one stock per month, with characteristics and next-month returns. Select panel.csv, dictionary.csv and hypotheses.yaml, then submit. Explain five candidates, 9,900 training rows and 4,350 reserved holdout rows. Define holdout as later data kept aside for an independent check. Already stored on a repeated upload is expected.
+SAY BEFORE OPENING THE APP:
+“I will show the stock-data upload, a completed real agent investigation, a separate benchmark verdict, and a live search of the research history.”
 
-1:09–2:29: Open completed real run r-627c724dc1. Say that the model is launched from the command line because the analysis button is not connected yet. Explain its 56.7 seconds and four commands. Open the actual Python from the controls page. Describe the monthly high-versus-low stock comparisons and size check. Then explain the V3 earnings-yield claim and positive direction. This uploaded-data finding has no independent holdout verdict.
+LIVE SEQUENCE:
+1. Explain the synthetic stock data and the three upload files. Submit, then read the returned result aloud: five candidates, 9,900 training rows and 4,350 holdout rows. Define holdout before moving on.
+2. Open r-627c724dc1. Explain that the agent was launched from the command line, completed in 56.7 seconds and executed four commands. Show its Python and explain the stock comparisons. Then explain V3, earnings yield, and the positive finding. This upload has no independent holdout verdict.
+3. Open the separate saved benchmark case at /evaluation_run.html?id=e-05bdf230aea2#cases. Say the full result: no predictor planted, V10 claimed, fails holdout.
+4. At /log.html#q, read the question aloud, click Search, and explain the returned passage and its run/event reference. The checked query returns r-627c724dc1 event 14.
 
-2:29–2:59: Open /evaluation_run.html?id=e-05bdf230aea2#cases. This is a separate saved benchmark execution. Explain what a planted relationship means, then say the full result aloud: none planted, V10 claimed, fails holdout. The local page contains one saved case, not the forty-case pilot. Its practice label reflects the suite not being registered here; original build and artifacts are preserved.
+PAUSE at each returned result. Name what happened and what it means before changing screens. The full spoken wording is in DEMO_SCRIPT.md.
 
-2:59–3:47: At /log.html#q, read the question aloud in ordinary language: which runs claimed earnings yield, V three, and what analysis did they run? Click Search, then explain a relevant returned passage, run reference and event number. The checked query returns r-627c724dc1 event 14. Explain that passages from transcripts are indexed by meaning and retrieved from the stored history. Ranking can vary; use the returned result.
+PRESENT ONE WALKTHROUGH: Use the live sequence; switch to the matching video chapter if a step stalls. If playing the recording, let its narration speak, then resume the talk. Do not repeat the walkthrough afterward.
 
-3:47–4:08: Return to the deck. Name the four working stages and say that connecting them into the controlled analysis workflow is the next step. If a step stalls, switch to the corresponding chapter of the labelled spoken recording. Keep the local MP4 available. For Q&A, make run needs authenticated DVC access for a new canonical benchmark; the genuine saved execution log remains in evidence/make-run.log. The baseline does not call the separate counted-test service yet.''',
+BEFORE ADVANCING: The audience should understand which interactions were live, which executions were completed beforehand, and what each output tells us. The UI analysis button remains disabled.
+TRANSITION: “That was one example. Next is how we evaluate performance across known-answer datasets.”
+Q&A ONLY: The local benchmark view contains one saved case, not the forty-case pilot. A fresh canonical run needs DVC access. The baseline does not yet call the counted-test interface.''',
 source('Makefile','One-command baseline')+' · '+source('evidence/make-run.log','Execution evidence')+' · '+source('evidence/v2/ask-the-log.json','Retrieval example'),cls='implementation-slide'))
 
     def pct(v):
@@ -65,24 +101,40 @@ source('Makefile','One-command baseline')+' · '+source('evidence/make-run.log',
         null=t=='0'
         before=r['false_positive_rate' if null else 'power']
         after=r['false_positive_rate_after_holdout' if null else 'power_after_holdout']
-        ci=r['fpr_after_holdout_ci95' if null else 'power_after_holdout_ci95']
         n=r['n_valid'] if null else r['planted_signals']
-        result_rows+='<tr><th scope="row">'+label+'</th><td>'+pct(before)+' <span>('+str(round(before*n))+'/'+str(n)+')</span></td><td>'+pct(after)+' <span>('+str(round(after*n))+'/'+str(n)+')</span></td><td>['+str(round(ci[0]*100,1))+', '+str(round(ci[1]*100,1))+']</td></tr>'
+        result_rows+='<tr><th scope="row">'+label+'</th><td>'+pct(before)+' <span>('+str(round(before*n))+'/'+str(n)+')</span></td><td>'+pct(after)+' <span>('+str(round(after*n))+'/'+str(n)+')</span></td></tr>'
     deck.append(slide('How we test whether the system helps', heading('How we test whether the system helps', 'We plant a predictor, or none. Code checks claimed variables and signs against the hidden answer and validates supported claims on reserved months.')+'''
-<table class="pilot-table"><caption data-edit>Table 1. 40 cases, 10 per condition. Chen–Zimmermann predictor definitions with simulated returns.</caption><thead><tr><th scope="col">Condition and metric</th><th scope="col">Agent claims</th><th scope="col">After holdout</th><th scope="col">95% CI after (%)</th></tr></thead><tbody>'''+result_rows+'''</tbody></table>
-<p class="table-note" data-edit>False claim: an unplanted predictor. Power: fraction of planted predictors recovered with the correct sign. CI: confidence interval.</p>
+<table class="pilot-table"><caption data-edit>Table 1. 40 cases, 10 per condition. Chen–Zimmermann predictor definitions with simulated returns.</caption><thead><tr><th scope="col">Condition and metric</th><th scope="col">Agent claims</th><th scope="col">After holdout</th></tr></thead><tbody>'''+result_rows+'''</tbody></table>
+<p class="table-note" data-edit>False claim: an unplanted predictor. Detection power: fraction of planted predictors recovered with the correct sign. Exact uncertainty intervals are in Q&A.</p>
 <div class="result-interpretation"><p data-edit>Holdout removes the null false claim and 5 of 25 true detections. Measure both false claims and signal recovery.</p></div>
 <p class="academic-note evaluation-note" data-edit>Current measurements are for the baseline. Workflow value requires the paired experiment.</p>
 ''',
-'''Target 2½ minutes. Explain why the benchmark exists. On a real uploaded dataset we do not know every true predictor, so an impressive report cannot by itself tell us whether the system is reliable. We make datasets with controlled known answers: some contain no planted predictor, and others contain a predictor of known identity, sign and strength. Those hidden answers let ordinary scoring code count false claims and useful recoveries without a person judging a large volume of generated prose.
+'''TIME: 9:00–11:45. Spend about two minutes and forty-five seconds here. Orient the audience to the table, then explain two findings. Avoid reciting every cell.
 
-The suite has forty distinct datasets, ten in each condition. Predictor definitions are real; returns are currently simulated and signals are planted. The fifty saved runs include forty neutral runs plus ten repeated null cases under a pressured brief, not fifty independent datasets. The main table uses the neutral baseline.
+SAY — WHY WE NEED THE BENCHMARK:
+“With real uploaded data, we do not know every true predictor. To evaluate the system, we build test datasets with controlled answers. Some have no planted relationship; others have a planted predictor of known identity, sign and strength. Code can then score the claims against those answers.”
 
-Define the terms before reading the results. A false claim names an unplanted predictor. Power is the fraction of planted variables claimed with the correct sign. Before holdout this definition does not require independently validated significance. After holdout only claims passing the supported canonical directional test remain. Exact-identity scoring may call correlated proxies false. It is a specified evaluation, not a universal guarantee of statistical validity.
+PAUSE for five seconds before introducing the table.
 
-The baseline claims a false predictor in one of ten null cases. Holdout validation removes it. Stronger, weaker and weakest signal recovery falls from 100/90/60 percent to 70/80/50 percent. Five true detections are lost, from twenty-five to twenty. Extra false claims on the two stronger tiers fall from five of twenty runs to two. With ten cases per tier the intervals are wide: zero of ten null false claims still permits a 95% upper bound near 31%. The pressured brief gives the same null decisions here.
+SAY — HOW TO READ IT:
+“There are forty cases, ten per condition. Each row is one condition, from no signal to different signal strengths. The middle column shows what the agent claimed. The last column shows what remains after the independent holdout check. Percentages are accompanied by counts. Detection power means the fraction of planted predictors recovered with the correct sign.”
 
-Use the worked null case to make the result concrete. The canonical scorer reports training t 3.635 and holdout t −0.1146, so the claimed relationship fails validation. The agent's own HAC t was 4.114, a different method from the canonical replay. It applied Holm correction, so this example is not proof of deliberate p-hacking or that counting would have rejected it. These results measure the baseline and holdout, not a demonstrated benefit of the planned harness.''',
+PAUSE for eight seconds. Let people read the column headings and the first row.
+
+SAY — FIRST FINDING:
+“In the no-signal condition, the agent made a false claim in one of ten cases. The holdout check removed it. This is a small pilot; zero remaining false claims in ten cases does not establish a zero error rate.”
+
+PAUSE before the tradeoff.
+
+SAY — SECOND FINDING:
+“Across the cases with planted predictors, the agent found twenty-five true signals. Twenty survived the holdout check. So validation removed a false claim, but it also lost five true detections. We need to measure both errors and useful discoveries.”
+
+SAY — WHAT THIS ESTABLISHES:
+“These are baseline and holdout results. The proposed workflow still needs its own comparison. The exact uncertainty intervals and statistical details are in the backup slides.”
+
+BEFORE ADVANCING: The audience should understand the false-claim/recovery tradeoff and the limits of the current result.
+TRANSITION: “Our next step is to test whether the controlled workflow improves that tradeoff.”
+Q&A ONLY: Fifty saved runs include forty distinct neutral cases plus ten pressured repeats. Before-holdout recovery is an identity/sign metric. Exact-identity scoring can reject correlated proxies. The agent's HAC statistic differs from canonical replay; the worked case alone does not prove deliberate p-hacking.''',
 source('evidence/v2/scorecard.json','Measured baseline')+' · '+source('evidence/v2/outcome.json','Worked null case')+' · '+source('docs/eval-datasheet.md','Evaluation design'),cls='results-slide explanatory-results'))
 
     deck.append(slide('Next steps and the test of our contribution', heading('Next steps and the test of our contribution', 'The proposed value is a more reliable investigation, supported by a concise and traceable evidence record.')+'''
@@ -90,13 +142,25 @@ source('evidence/v2/scorecard.json','Measured baseline')+' · '+source('evidence
 <section><h3 data-edit>Comparison that isolates workflow value</h3><table class="experiment-table"><thead><tr><th scope="col">Arm</th><th scope="col">Investigation</th><th scope="col">Final check</th></tr></thead><tbody><tr><th scope="row">Baseline</th><td>Unconstrained agent</td><td>Same holdout</td></tr><tr><th scope="row">Proposed</th><td>Controlled workflow</td><td>Same holdout</td></tr></tbody></table><p class="experiment-condition" data-edit>Same model, cases and brief in both arms</p><h3 class="outcomes-heading" data-edit>Success criteria</h3><ul class="outcome-list"><li data-edit>False claims and detection power</li><li data-edit>Cost, latency and completion failures</li><li data-edit>Which controls help, measured by ablation</li></ul></section></div>
 <div class="academic-team"><div><strong>Brandon</strong><span>Data, statistics, scoring</span></div><div><strong>Saul</strong><span>Agent runtime, prompts, tools</span></div><div><strong>Roshan</strong><span>Platform, API, database, application</span></div></div>
 ''',
-'''Target 1–1½ minutes. Return to the researcher rather than ending on a container list. The goal is a concise, inspectable set of findings that deserves further investigation. We must establish that value empirically. A system that rejects everything would have no false claims but no useful discoveries, so false-claim rate and detection power must be read together.
+'''TIME: 11:45–13:45. Spend about two minutes here. End with the next build and the comparison that will test it. The 15-minute limit leaves about 75 seconds of contingency.
 
-The remaining build is the orchestrator, enforced data and tool permissions, mandatory counted execution, protected final validation, evidence memo and upload-to-analysis integration. The four planned model roles are hypothesis, design, audit and robustness. Ordinary code controls the order, context, execution and thresholds. The separate test service and offline scorer already work, but the mandatory product route and protected evaluator remain to be integrated.
+SAY — WHAT WE BUILD NEXT:
+“The next build connects the coordinator, enforced access to data, the counted-test service, protected validation and the final evidence memo. That also connects the upload interface to the investigation. The intended output is a concise set of findings with an inspectable research record.”
 
-Compare the same model, cases and brief through the baseline and controlled workflow. Apply the same holdout check to both. That keeps holdout validation itself from masquerading as a harness improvement. Measure false claims and signal recovery, along with cost, latency and completion failures. Remove controls one at a time in ablations to find which ones help. Counting and correction alone do not establish validity under arbitrary adaptive research or repeated holdout use.
+PAUSE. Let the audience separate the working components from the remaining integration.
 
-Routine hardening remains around scorer identity/specification validation, changed upload metadata and complete UI comparison keys. Mention contributions briefly. Every member should be able to explain the full project, run a component, and discuss the technical choices. Main navigation ends here; the three Q&A slides contain exact metrics, reproducibility boundaries and planned role context. Total target is 11–13 minutes including the demonstration.''',
+SAY — HOW WE TEST THE CONTRIBUTION:
+“We will compare the same model on the same cases and the same research brief. One arm uses the free agent; the other uses the controlled workflow. Both get the same final holdout check, so holdout validation is not mistaken for a benefit of the harness itself.”
+
+“We will measure false claims and useful signal recovery together, along with cost, runtime and completion failures. We can remove one control at a time to learn which parts help; that is an ablation.”
+
+PAUSE for five seconds before closing.
+
+SAY — TEAM AND CLOSE:
+“Brandon covers data, statistics and scoring; Saul covers the agent runtime, prompts and tools; Roshan covers the platform, API, database and application. At this milestone, we have a working foundation and evaluation path. The next deliverable is the integrated workflow and evidence of whether its controls improve research.”
+
+STOP on this slide. Allow questions; use Index only when a backup is relevant.
+Q&A ONLY: Mandatory routing and protected product validation remain to be integrated. A lower false-claim rate alone would not establish value if the system discarded all useful signals.''',
 source('README.md','Implemented status and contributions')+' · '+source('docs/project-context.md','Planned research workflow'),cls='next-slide explanatory-next'))
 
     # Optional Q&A A: exact data and definitions.
