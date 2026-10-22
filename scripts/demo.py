@@ -119,8 +119,8 @@ def check_bundle(root=ROOT):
     if v['variable'] != 'V10' or v['passes_holdout'] is not False:
         raise DemoError('Recorded null-case verdict changed.')
     html = (root / 'docs/slides/milestone2.html').read_text()
-    if html.count('<section class="slide ') != 8:
-        raise DemoError('Expected five main slides and three Q&A slides.')
+    if html.count('<section class="slide ') != 6:
+        raise DemoError('Expected the six-slide Milestone 2 presentation.')
     return {'verified_files': len(m['files']), 'neutral_cases': 40,
             'true_detections_before': before, 'true_detections_after': after,
             'null_false_claims_before': t['0']['false_positive_rate'],

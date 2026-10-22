@@ -1,6 +1,6 @@
 # Milestone 2: four-minute demo
 
-Use this during slide 3. Speak at an unhurried pace and pause after each returned
+Use this during slide 4. Speak at an unhurried pace and pause after each returned
 result. Explain the action and its meaning aloud; the audience should not have
 to read the interface. The [video](recordings/index.html) follows this script in
 4 minutes 8 seconds. Allow a little extra time for your own clicks.
@@ -72,7 +72,7 @@ That completes the milestone walkthrough: prepare stock data, inspect an agent's
 When discussing the benchmark, explain that the saved V10 claim already
 survived multiple-testing correction and robustness checks. Its failure on
 reserved data illustrates independent validation; it does not establish
-p-hacking. Slide 4 then shows the full forty-case totals: correct planted claims
+p-hacking. Slide 5 then shows the full forty-case totals: correct planted claims
 25 to 20, unplanted claims 6 to 2. Keep this explanation for the slide so the
 walkthrough retains its four-minute pace.
 

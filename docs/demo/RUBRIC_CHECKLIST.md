@@ -11,7 +11,7 @@ the rubric. Checked against the official page on October 21, 2026.
 | Data versioning and pipeline | DVC stages, `dvc.lock`, frozen/released suite descriptions and synthetic sample | Confirm authenticated bucket access; a saved result does not verify a new DVC download |
 | Retrieval: one complete query with source context | Live question over the new model transcript; real embeddings, pgvector and run/event citations | `rehearse --retrieval`, then repeat the query through the UI |
 | Initial UI/backend interaction and design | Actual CSV upload, preparation response, dataset table, run details, test log, retrieval; screenshots | Use the real pages; explain the disabled analysis button and remaining integration |
-| Presentation and project understanding | Five slides, operating runbook, implementation/evaluation explanation and twenty Q&A prompts | Every member operates the demo and explains another member's component |
+| Presentation and project understanding | Six slides, operating runbook, implementation/evaluation explanation and twenty Q&A prompts | Every member operates the demo and explains another member's component |
 | Group and individual questions | Trace input → preparation → agent code → claim; explain benchmark scoring, counting, retrieval and restrictions | Approximately 10 minutes group Q&A; approximately 5 minutes / 3–4 questions per individual; know the whole repository |
 
 The presentation is 10–15 minutes. Aim for a four-minute walkthrough within it.

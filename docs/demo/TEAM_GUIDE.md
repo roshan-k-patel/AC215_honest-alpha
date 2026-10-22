@@ -7,7 +7,7 @@ is allowed. [Official presentation and grading guidance](https://harvard-iacs.gi
 
 ## The explanation everyone should be able to give
 
-A financial researcher uploads historical company-month data and asks what might
+A financial researcher uploads historical stock-month data and asks what might
 predict returns. A coding agent writes and runs analysis code. Trying many tests
 and reporting only the strongest can turn chance patterns into apparent findings.
 Our proposed product controls that investigation: specify tests, record attempts,
@@ -87,6 +87,36 @@ rejected it. Each of the five lost planted detections also falls below the
 canonical holdout threshold despite a strong training statistic.
 [Measurements](../../evidence/v2/scorecard.json), [worked verdict](../../evidence/v2/outcome.json),
 [datasheet](../eval-datasheet.md), [scoring code](../../src/scorer/scorer/score.py).
+
+### Detailed intervals for preparation
+
+The six-slide presentation uses aggregate counts. These per-condition intervals
+retain the detailed interpretation from the earlier slides. Each condition has
+ten distinct cases. Exact 95% binomial intervals after holdout are:
+
+| Condition | Measure after holdout | Observed | Exact 95% interval |
+|---|---|---:|---:|
+| No signal | Runs with an unplanted claim / valid runs | 0/10 | 0.0–30.9% |
+| Stronger | Correctly signed planted detections / planted signals | 7/10 | 34.8–93.3% |
+| Weaker | Correctly signed planted detections / planted signals | 8/10 | 44.4–97.5% |
+| Weakest | Correctly signed planted detections / planted signals | 5/10 | 18.7–81.3% |
+
+Intervals come from [the scorecard](../../evidence/v2/scorecard.json), rounded to
+one decimal place. The no-signal row measures false-claim rate; the other rows
+measure power. Before holdout, a detection credits the planted identity and sign
+without requiring the canonical training statistic to pass. Invalid runs would
+be excluded from rate denominators and counted separately. All saved pilot runs
+have valid claim schemas, which is a format check rather than a quality verdict.
+
+### Planned research protocol
+
+The connected product will prepare data, specify a test before exposing its
+result, execute and count attempts, audit and freeze final claims, then validate
+on reserved data and report with evidence. Its coordinator is the harness.
+Each stage should receive only the data and history it needs. Failed attempts
+remain in the research record. These are design goals beyond the current free
+baseline; the counted-test service works separately and mandatory routing is
+still to be integrated.
 
 ## Test counting and enforcement
 

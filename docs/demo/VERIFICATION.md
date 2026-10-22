@@ -6,6 +6,16 @@ October 21 in America/New_York. Application baseline: `88250ffc22e76c8b80b80e428
 The test-interface persistence fix on this branch is described below. Original
 model records retain their actual source revision.
 
+**Presentation update — October 22:** the current deck and PDF contain six
+presentation slides. The component table was replaced by a diagram of container
+boundaries and actual data/artifact flow, with an investigation slide before it.
+All six slides were checked in Chrome Work at 1280×720, the diagram was checked
+at 390×844, and the PDF was verified as six tagged landscape pages and rendered
+for visual review. The index, notes, editing toggle and end-of-deck navigation
+were checked. `python scripts/demo.py check` passes with the six-slide guard.
+The table below preserves the original rehearsal record and its earlier slide
+count; this update changes the presentation, not the recorded model evidence.
+
 ## What was actually done
 
 | Demonstration | Verified result | Evidence |
