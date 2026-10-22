@@ -4,7 +4,7 @@ Open `milestone2.html` in Chrome. It is a single offline file with embedded font
 screenshots, charts, speaker notes, and navigation. No server or installation is
 required for presenting.
 
-The main talk has **five slides**, targeting **12 minutes 30 seconds**, including a
+The main talk has **five slides**, targeting **13 minutes**, including a
 four-minute walkthrough and time for clicks. **Three optional Q&A slides** cover exact metrics,
 reproducibility and container boundaries, and the planned harness. Normal
 navigation stops at slide 5; open **Index** to select a Q&A slide.
@@ -15,15 +15,37 @@ navigation stops at slide 5; open **Index** to select a Q&A slide.
 |---|---|---|
 | 1. Research task and problem | 2:00 | 2:00 |
 | 2. Proposed workflow | 2:30 | 4:30 |
-| 3. Working components and demo | 4:30 | 9:00 |
-| 4. Baseline pilot and validation | 2:45 | 11:45 |
-| 5. Broad next priorities | 0:45 | 12:30 |
+| 3. Working components and demo | 5:00 | 9:30 |
+| 4. Baseline pilot and validation | 2:45 | 12:15 |
+| 5. Broad next priorities | 0:45 | 13:00 |
 
 Start the timer with **T**. The notes (**N**) separate what to say, where to
 pause, what the audience should understand before advancing, and the transition.
 Give one walkthrough: live, with the video as a fallback. Trackpad scrolling does
 not advance the deck. Exact intervals and method details stay in the Q&A slides.
-The official 10–15 minute presentation window leaves about two and a half minutes of buffer.
+The official 10–15 minute presentation window leaves about two minutes of buffer.
+
+## Milestone coverage
+
+Checked against the [official rubric](https://harvard-iacs.github.io/2026-AC215/milestone2/)
+on October 22. Present the five main slides and one walkthrough; use backups and
+repository files when asked for detail.
+
+| Requirement | Presentation or evidence |
+|---|---|
+| Explain the task, progress and choices | Slides 1–3; proposed workflow clearly separated from current components |
+| Containers, environments and one-command execution | Slide 3; Q&A B; `Makefile`, component Dockerfiles/uv locks and `evidence/make-run.log` |
+| Data/version tracking | Slide 3; Q&A B; DVC files and `docs/data-versions.md` |
+| Initial retrieval from query to context | Slide 3 live query; notes explain chunking, embeddings and pgvector; saved input/output evidence |
+| Mock-up and basic UI/backend interaction | Slide 3 live upload; `docs/wireframe.png` and working app |
+| Results and next steps | Slides 4–5; fuller methods and comparison plan in notes |
+| Team and individual technical understanding | Notes, Q&A backups and `docs/demo/TEAM_GUIDE.md` |
+
+The laptop walkthrough uses completed real agent outputs and a saved benchmark
+verdict. A fresh canonical `make run` here still requires authenticated DVC data
+access. The upload, baseline execution and retrieval are demonstrated as working
+components; the UI analysis button and full controlled workflow remain integration
+work. State that boundary once rather than treating the proposed product as complete.
 
 ## Controls
 
@@ -126,9 +148,9 @@ and thin rules replace the previous editorial treatment. All slides use the
 same layout system without decorative animation, tilted figures, or oversized
 numerical graphics.
 
-The main evaluation table reads the counts, rates, and exact confidence intervals
-from the scorecard. The accompanying text defines false claims, detection power,
-and confidence intervals. The application figure preserves the full original screenshot.
+The main evaluation table reads aggregate counts from the scorecard. Per-condition
+rates and exact confidence intervals stay in Q&A A. The application figure preserves
+the full original screenshot.
 Presenter notes hold additional method details and the live demonstration steps.
 
 - [Frontend Slides](https://github.com/zarazhangrui/frontend-slides), retrieved

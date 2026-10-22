@@ -1,6 +1,6 @@
 # Honest Alpha — presenter notes
 
-5 main slides, targeting 12:30 including a four-minute walkthrough and time for clicks. Three optional Q&A slides.
+5 main slides, targeting 13:00 including a four-minute walkthrough, implementation explanation and time for clicks. Three optional Q&A slides.
 
 ## 1. The research task, problem and proposed product
 
@@ -26,7 +26,7 @@ Q&A ONLY: The benchmark evaluates the product; it is not the researcher-facing p
 REFERENCE SOURCES (for preparation):
 [Product and current scope](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/README.md)
 
-## 2. How the proposed research workflow works
+## 2. Proposed research workflow
 
 TIME: 2:00–4:30. Spend about two and a half minutes here. Explain one row at a time; pause briefly after each. This is the proposed workflow.
 
@@ -59,7 +59,12 @@ REFERENCE SOURCES (for preparation):
 
 ## 3. What works at Milestone 2
 
-TIME: 4:30–9:00. Reserve four and a half minutes for one walkthrough, including switching tabs. Follow docs/demo/DEMO_SCRIPT.md. The narrated backup takes 4:08.
+TIME: 4:30–9:30. Reserve five minutes: a brief implementation explanation, one four-minute walkthrough and time for clicks. Follow docs/demo/DEMO_SCRIPT.md. The narrated backup takes 4:08.
+
+SAY — HOW THIS MEETS THE MILESTONE:
+“The baseline runs with one command in Docker. Each component has a locked Python environment, and DVC records the data version. For retrieval, we split saved transcripts into passages, embed them and store them in pgvector, a vector database. The query returns those original passages with run references.”
+
+PAUSE. The reproducibility and retrieval choices are explained; detailed files and configurations stay in Q&A.
 
 SAY BEFORE OPENING THE APP:
 “I will show the stock-data upload, a completed real agent investigation, a separate benchmark verdict, and a live search of the research history.”
@@ -75,7 +80,7 @@ PAUSE at each returned result. Name what happened and what it means before chang
 PRESENT ONE WALKTHROUGH: Use the live sequence; switch to the matching video chapter if a step stalls. If playing the recording, let its narration speak, then resume the talk. Do not repeat the walkthrough afterward.
 
 BEFORE ADVANCING: The audience should understand which interactions were live, which executions were completed beforehand, and what each output tells us. The UI analysis button remains disabled.
-TRANSITION: “That was one example. Next is how we evaluate performance across known-answer datasets.”
+TRANSITION: “That showed the working components. Now we will look at the baseline across forty benchmark datasets.”
 Q&A ONLY: The local benchmark view contains one saved case, not the forty-case pilot. A fresh canonical run needs DVC access. The baseline does not yet call the counted-test interface. The baseline sees training data; the scorer reads reserved months and hidden answers after the run. Reproducibility uses five application containers and Postgres, Dockerfiles with uv locks, DVC versions and saved artifacts. The make run command launches OpenHands and invokes the scorer. Search uses transcript chunks, embeddings and pgvector; details are on the reproducibility backup slide.
 
 REFERENCE SOURCES (for preparation):
@@ -83,7 +88,7 @@ REFERENCE SOURCES (for preparation):
 
 ## 4. Baseline pilot: independent validation
 
-TIME: 9:00–11:45. Spend about two minutes and forty-five seconds here. Explain the task, orient the audience to two rows, then explain the tradeoff. These are baseline results.
+TIME: 9:30–12:15. Spend about two minutes and forty-five seconds here. Explain the task, orient the audience to two rows, then explain the tradeoff. These are baseline results.
 
 SAY — WHY WE NEED THE BENCHMARK:
 “With real uploaded data, we do not know every true predictor. Here we use test datasets with controlled answers. There are forty real coding-agent runs: ten datasets with no planted signal and thirty with one planted predictor. The returns are simulated. Each agent receives ten candidates and investigates which, if any, predict returns.”
@@ -115,7 +120,7 @@ REFERENCE SOURCES (for preparation):
 
 ## 5. Where we go next
 
-TIME: 11:45–12:30. Spend about forty-five seconds here. Close with three broad priorities, leaving a short pause between them.
+TIME: 12:15–13:00. Spend about forty-five seconds here. Close with three broad priorities, leaving a short pause between them.
 
 SAY:
 “Next, we want to connect the components into one experience, from uploading a dataset to reviewing its findings.”

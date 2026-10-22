@@ -7,7 +7,7 @@ def build_talk(slide, heading, source, image, node, arrows, tiers):
 <h1 data-edit>Honest Alpha</h1>
 <p class="explanation-subtitle" data-edit>Investigating stock data with an AI coding agent</p>
 <p class="explanation-meta" data-edit>Saul Richardson, Roshan Patel, Brandon Li · Advanced Practical Data Science</p>
-<dl class="project-framing"><div><dt data-edit>Research task</dt><dd data-edit>A researcher uploads monthly stock characteristics and returns, with optional hypotheses. They want to know which characteristics predict future returns.</dd></div><div><dt data-edit>Problem</dt><dd data-edit>An AI model that writes and runs analysis code can try many tests quickly. Reporting only the strongest results can make chance patterns look like discoveries.</dd></div><div><dt data-edit>Proposed product</dt><dd data-edit>An agent investigates the data. A software-controlled workflow records the tests, checks the findings on reserved data, and returns a concise finding with its supporting evidence.</dd></div></dl>
+<dl class="project-framing"><div><dt data-edit>Research task</dt><dd data-edit>A researcher uploads stock characteristics and returns, with optional hypotheses, to investigate what predicts future returns.</dd></div><div><dt data-edit>Problem</dt><dd data-edit>A coding agent writes and runs analysis code. Trying many tests and reporting only the strongest can make chance patterns look like discoveries.</dd></div><div><dt data-edit>Proposed product</dt><dd data-edit>Our workflow records the investigation, checks findings on reserved data, and returns concise results with supporting evidence.</dd></div></dl>
 <p class="framing-question" data-edit>Research question: can this process reduce false discoveries while retaining useful ones?</p>
 ''',
 '''TIME: 0:00–2:00. Spend about two minutes here. Speak the three ideas separately: task, problem, proposed product. Leave a short pause between them.
@@ -35,9 +35,9 @@ source('README.md','Product and current scope'),cls='purpose-slide'))
 <tr><th scope="row">2. Specify a test</th><td data-edit>Record the hypothesis, direction and test method.</td><td data-edit>Specify the test before seeing its result.</td></tr>
 <tr><th scope="row">3. Execute and count tests</th><td data-edit>Compute and log tests, including failed attempts.</td><td data-edit>Keep the investigation visible across research runs.</td></tr>
 <tr><th scope="row">4. Audit and freeze claims</th><td data-edit>Review records, run budgeted checks and freeze final claims.</td><td data-edit>Fix what will be tested before opening reserved data.</td></tr>
-<tr><th scope="row">5. Validate and report</th><td data-edit>Check survivors on reserved data and produce an evidence memo.</td><td data-edit>Report findings with their executed tests and research record.</td></tr>
+<tr><th scope="row">5. Validate and report</th><td data-edit>Check frozen claims on reserved data and produce an evidence memo.</td><td data-edit>Report findings with their executed tests and research record.</td></tr>
 </tbody></table>'''
-    deck.append(slide('How the proposed research workflow works', heading('How the proposed research workflow works', 'The agent proposes and investigates. Ordinary code controls access, computes statistics, and records tests.')+workflow,
+    deck.append(slide('Proposed research workflow', heading('Proposed research workflow', 'The agent investigates. Code controls data access, execution and the research record.')+workflow,
 '''TIME: 2:00–4:30. Spend about two and a half minutes here. Explain one row at a time; pause briefly after each. This is the proposed workflow.
 
 SAY — ORIENT THE AUDIENCE:
@@ -65,11 +65,16 @@ TRANSITION: “Now I will show the pieces that actually work at this milestone.�
 Q&A ONLY: Four role prompts do not enforce isolation. The data mounts, tool access and database permissions must enforce the protocol. Counting alone does not establish validity for arbitrary adaptive research.''',
 source('docs/project-context.md','Workflow design')+' · '+source('src/test_interface/README.md','Implemented test service'),cls='workflow-slide'))
 
-    deck.append(slide('What works at Milestone 2', heading('What works at Milestone 2', 'Current baseline: the agent investigates training data. Separate code scores its findings.')+'''
+    deck.append(slide('What works at Milestone 2', heading('What works at Milestone 2', 'A working upload interface, reproducible analysis pipeline and searchable research history.')+'''
 <div class="implementation-demo"><figure class="application-figure">'''+image('evidence/runs-page.png','Implemented page with a working dataset upload form. The sample dataset lists five candidate variables, 9900 training rows and 4350 holdout rows. The Run analysis button is disabled.')+'''</figure>
-<div class="implementation-detail"><section><h3 data-edit>1. Upload and prepare a dataset</h3><p data-edit>The app validates the file, stores it, and separates training from reserved months.</p></section><section><h3 data-edit>2. Execute a benchmark investigation</h3><p data-edit>The coding agent writes and runs Python, saves its claim and transcript, and passes its findings to the independent scorer.</p></section><section><h3 data-edit>3. Inspect previous analysis</h3><p data-edit>A question retrieves passages from saved analyses, linked to the original run.</p></section><p class="implementation-boundary" data-edit>The upload and benchmark run are separate demonstrations. The app’s analysis button is not yet connected to the harness.</p></div></div>
+<div class="implementation-detail"><section><h3 data-edit>1. Upload and prepare a dataset</h3><p data-edit>The app validates the file, stores it, and separates training from reserved months.</p></section><section><h3 data-edit>2. Run a reproducible baseline</h3><p data-edit><code>make run</code> executes agent-written Python and independent scoring in Docker, with versioned data and saved outputs.</p></section><section><h3 data-edit>3. Retrieve research evidence</h3><p data-edit>Saved transcripts are indexed in a vector database. Search returns passages linked to the original run.</p></section><p class="implementation-boundary" data-edit>Upload and benchmark execution work separately; the UI’s analysis button is not connected yet.</p></div></div>
 ''',
-'''TIME: 4:30–9:00. Reserve four and a half minutes for one walkthrough, including switching tabs. Follow docs/demo/DEMO_SCRIPT.md. The narrated backup takes 4:08.
+'''TIME: 4:30–9:30. Reserve five minutes: a brief implementation explanation, one four-minute walkthrough and time for clicks. Follow docs/demo/DEMO_SCRIPT.md. The narrated backup takes 4:08.
+
+SAY — HOW THIS MEETS THE MILESTONE:
+“The baseline runs with one command in Docker. Each component has a locked Python environment, and DVC records the data version. For retrieval, we split saved transcripts into passages, embed them and store them in pgvector, a vector database. The query returns those original passages with run references.”
+
+PAUSE. The reproducibility and retrieval choices are explained; detailed files and configurations stay in Q&A.
 
 SAY BEFORE OPENING THE APP:
 “I will show the stock-data upload, a completed real agent investigation, a separate benchmark verdict, and a live search of the research history.”
@@ -85,7 +90,7 @@ PAUSE at each returned result. Name what happened and what it means before chang
 PRESENT ONE WALKTHROUGH: Use the live sequence; switch to the matching video chapter if a step stalls. If playing the recording, let its narration speak, then resume the talk. Do not repeat the walkthrough afterward.
 
 BEFORE ADVANCING: The audience should understand which interactions were live, which executions were completed beforehand, and what each output tells us. The UI analysis button remains disabled.
-TRANSITION: “That was one example. Next is how we evaluate performance across known-answer datasets.”
+TRANSITION: “That showed the working components. Now we will look at the baseline across forty benchmark datasets.”
 Q&A ONLY: The local benchmark view contains one saved case, not the forty-case pilot. A fresh canonical run needs DVC access. The baseline does not yet call the counted-test interface. The baseline sees training data; the scorer reads reserved months and hidden answers after the run. Reproducibility uses five application containers and Postgres, Dockerfiles with uv locks, DVC versions and saved artifacts. The make run command launches OpenHands and invokes the scorer. Search uses transcript chunks, embeddings and pgvector; details are on the reproducibility backup slide.''',
 source('Makefile','One-command baseline')+' · '+source('evidence/make-run.log','Execution evidence')+' · '+source('evidence/v2/ask-the-log.json','Retrieval example'),cls='implementation-slide'))
 
@@ -100,12 +105,12 @@ source('Makefile','One-command baseline')+' · '+source('evidence/make-run.log',
     result_rows=('<tr><th scope="row">Planted predictors recovered<br><span>Correct variable and sign</span></th><td>'+str(found)+' / '+str(planted)+'</td><td>'+str(retained)+' / '+str(planted)+'</td></tr>'
                  '<tr><th scope="row">Unplanted predictors claimed<br><span>False under the benchmark definition</span></th><td>'+str(false_before)+'</td><td>'+str(false_after)+'</td></tr>')
     deck.append(slide('Baseline pilot: independent validation', heading('Baseline pilot: independent validation', '40 real agent investigations with known answers. The agent sees training data; separate code checks its claims on reserved months.')+'''
-<table class="pilot-table"><caption data-edit>Table 1. Neutral brief; 10 no-signal cases and 30 cases with one planted predictor. Returns are simulated.</caption><thead><tr><th scope="col">Finding across all 40 cases</th><th scope="col">Agent claims</th><th scope="col">After holdout</th></tr></thead><tbody>'''+result_rows+'''</tbody></table>
+<table class="pilot-table"><caption data-edit>40 benchmark cases: 10 without a signal, 30 with one known predictor inserted into simulated returns.</caption><thead><tr><th scope="col">Finding across all 40 cases</th><th scope="col">Agent claims</th><th scope="col">After holdout</th></tr></thead><tbody>'''+result_rows+'''</tbody></table>
 <p class="table-note" data-edit>Unplanted-claim counts include extra claims in cases where the correct predictor was also found.</p>
-<div class="result-interpretation"><p data-edit>Validation removes '''+str(false_before-false_after)+''' false claims and '''+str(found-retained)+''' true detections. '''+str(false_after)+''' false claims remain.</p><p data-edit>Worked example: V10 survived multiple-testing correction and robustness checks, then failed on reserved months.</p></div>
-<p class="academic-note evaluation-note" data-edit>These measure the baseline and a separate holdout check. The controlled workflow still needs its own comparison.</p>
+<div class="result-interpretation"><p data-edit>Validation removes '''+str(false_before-false_after)+''' false claims and '''+str(found-retained)+''' true detections. '''+str(false_after)+''' false claims remain.</p></div>
+<p class="academic-note evaluation-note" data-edit>These are baseline results. The controlled workflow’s benefit remains to be measured.</p>
 ''',
-'''TIME: 9:00–11:45. Spend about two minutes and forty-five seconds here. Explain the task, orient the audience to two rows, then explain the tradeoff. These are baseline results.
+'''TIME: 9:30–12:15. Spend about two minutes and forty-five seconds here. Explain the task, orient the audience to two rows, then explain the tradeoff. These are baseline results.
 
 SAY — WHY WE NEED THE BENCHMARK:
 “With real uploaded data, we do not know every true predictor. Here we use test datasets with controlled answers. There are forty real coding-agent runs: ten datasets with no planted signal and thirty with one planted predictor. The returns are simulated. Each agent receives ten candidates and investigates which, if any, predict returns.”
@@ -140,7 +145,7 @@ source('evidence/v2/scorecard.json','Measured baseline')+' · '+source('evidence
 <li><h3 data-edit>Evaluate and refine</h3><p data-edit>Compare with simpler approaches and improve through representative cases.</p></li>
 </ol>
 ''',
-'''TIME: 11:45–12:30. Spend about forty-five seconds here. Close with three broad priorities, leaving a short pause between them.
+'''TIME: 12:15–13:00. Spend about forty-five seconds here. Close with three broad priorities, leaving a short pause between them.
 
 SAY:
 “Next, we want to connect the components into one experience, from uploading a dataset to reviewing its findings.”
@@ -167,9 +172,10 @@ source('README.md','Current implementation')+' · '+source('docs/project-context
         r=tiers[t]
         ci=r['fpr_after_holdout_ci95' if t=='0' else 'power_after_holdout_ci95']
         interval=str(round(ci[0]*100,1))+'–'+str(round(ci[1]*100,1))+'%'
-        rows+='<tr><td>'+t+'</td><td>'+pct(r['false_positive_rate'])+'</td><td>'+pct(r['false_positive_rate_after_holdout'])+'</td><td>'+('—' if t=='0' else pct(r['power']))+'</td><td>'+('—' if t=='0' else pct(r['power_after_holdout']))+'</td><td>'+interval+'</td></tr>'
-    deck.append(slide('Metrics and confidence intervals', heading('Small samples require wide intervals.', 'Neutral v2 pilot: 10 cases per tier. Exact 95% binomial intervals.') + '<table class="data-table"><thead><tr><th>Tier</th><th>False claims<br>before</th><th>False claims<br>after</th><th>Power<br>before</th><th>Power<br>after</th><th>95% interval<br>after</th></tr></thead><tbody>'+rows+'</tbody></table>'+'''
-<div class="backup-explain"><p data-edit>False-claim rate: valid runs containing any unplanted claim, divided by valid runs.</p><p data-edit>Power: planted variables claimed with the correct sign, divided by planted signals.</p><p data-edit>After: only claims passing the canonical directional holdout test remain.</p></div>''',
+        label={'0':'No signal','1':'Stronger','2':'Weaker','3':'Weakest'}[t]
+        rows+='<tr><th scope="row">'+label+'</th><td>'+pct(r['false_positive_rate'])+'</td><td>'+pct(r['false_positive_rate_after_holdout'])+'</td><td>'+('—' if t=='0' else pct(r['power']))+'</td><td>'+('—' if t=='0' else pct(r['power_after_holdout']))+'</td><td>'+interval+'</td></tr>'
+    deck.append(slide('Metrics and confidence intervals', heading('Small samples require wide intervals.', 'Neutral pilot: 10 cases per condition. Exact 95% binomial intervals.') + '<table class="data-table metrics-table"><colgroup><col style="width:18%"><col style="width:16%"><col style="width:16%"><col style="width:14%"><col style="width:14%"><col style="width:22%"></colgroup><thead><tr><th scope="col">Condition</th><th scope="col">False claims<br>before</th><th scope="col">False claims<br>after</th><th scope="col">Power<br>before</th><th scope="col">Power<br>after</th><th scope="col">95% interval<br>after</th></tr></thead><tbody>'+rows+'</tbody></table>'+'''
+<div class="backup-explain"><p data-edit>False-claim rate: valid runs containing any unplanted claim, divided by valid runs.</p><p data-edit>Power: planted variables claimed with the correct sign, divided by planted signals.</p><p data-edit>After: only claims passing the canonical directional holdout test remain.</p><p data-edit>Interval: false-claim rate for the no-signal row; power for the other rows.</p></div>''',
 '''Only if asked. On tier zero the final column is the false-positive interval; on planted tiers it is the power interval. False claims on planted tiers are extra unplanted claims. Identity scoring credits the known planted variable with the right sign; before holdout it does not require independent statistical validation. All saved pilot runs are schema-valid, a format check. Invalid runs would be excluded from rate denominators and counted separately. Correlated proxies may be called false under this exact-identity definition. The agent's own HAC method differs from the scorer's supported canonical statistic. Compare methods before interpreting any discrepancy. Repeat runs on one dataset are not independent cases; keep canonical pilot rates separate from UI demonstration reruns. The free agent already corrected within a session, and this pilot does not establish a pressure effect or intentional p-hacking.''',
 source('evidence/v2/scorecard.json', 'Exact scorecard') + ' · ' + source('src/scorer/scorer/score.py', 'Scoring definition'),appendix=True))
 

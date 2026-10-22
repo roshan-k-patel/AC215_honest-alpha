@@ -43,3 +43,9 @@ table{border-collapse:collapse;text-align:left;width:100%;font-variant-numeric:t
 .next-priorities li{margin:0;padding:0 0 52px}
 .next-priorities h3{font-size:43px;margin-bottom:14px}
 .next-priorities p{font-size:34px;line-height:1.4;color:var(--muted)}
+
+/* === Q&A METRICS: KEEP ALL NUMERIC COLUMNS DISTINCT === */
+.metrics-table{table-layout:fixed}
+.metrics-table tbody th{font-size:31px;font-weight:400;text-align:left;padding:21px 18px;border:0;color:var(--ink)}
+.metrics-table tbody tr:last-child th{border-bottom:1px solid #7b8188}
+.metrics-table th:not(:first-child),.metrics-table td:not(:first-child){text-align:center}
