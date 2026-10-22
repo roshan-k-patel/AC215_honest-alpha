@@ -6,6 +6,8 @@ A quant uploads a dataset (firm, month, predictors, next-month return) and gets 
 
 Design notes are in `docs/`. The state of the build is in "Status at milestone 2" below.
 
+**Presentation/demo branch:** start with [the demo and team preparation guide](docs/demo/README.md) for the deck, setup, rehearsal, recorded evidence and Q&A preparation.
+
 ## Branches
 
 | Branch | Purpose | How changes arrive |

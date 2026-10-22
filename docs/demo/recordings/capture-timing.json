@@ -1,0 +1,142 @@
+{
+  "capture": "Chrome Work Page.screencastFrame",
+  "editing": "page only; pauses shortened, completed states held; no synthetic app states; final code view is a separate screenshot",
+  "seconds": 90.8832810497284,
+  "timeline": [
+    {
+      "frame": 1,
+      "start": 0,
+      "duration": 6.407
+    },
+    {
+      "frame": 2,
+      "start": 6.407,
+      "duration": 0.12
+    },
+    {
+      "frame": 3,
+      "start": 6.527,
+      "duration": 0.874
+    },
+    {
+      "frame": 4,
+      "start": 7.401,
+      "duration": 0.12
+    },
+    {
+      "frame": 5,
+      "start": 7.521,
+      "duration": 0.12
+    },
+    {
+      "frame": 6,
+      "start": 7.641,
+      "duration": 8
+    },
+    {
+      "frame": 7,
+      "start": 15.641,
+      "duration": 0.12
+    },
+    {
+      "frame": 8,
+      "start": 15.761,
+      "duration": 0.12
+    },
+    {
+      "frame": 9,
+      "start": 15.881,
+      "duration": 8
+    },
+    {
+      "frame": 10,
+      "start": 23.881,
+      "duration": 0.12
+    },
+    {
+      "frame": 11,
+      "start": 24.001,
+      "duration": 0.12
+    },
+    {
+      "frame": 12,
+      "start": 24.121,
+      "duration": 8
+    },
+    {
+      "frame": 13,
+      "start": 32.121,
+      "duration": 0.12
+    },
+    {
+      "frame": 14,
+      "start": 32.241,
+      "duration": 0.12
+    },
+    {
+      "frame": 15,
+      "start": 32.361,
+      "duration": 8
+    },
+    {
+      "frame": 16,
+      "start": 40.361,
+      "duration": 3.809
+    },
+    {
+      "frame": 17,
+      "start": 44.171,
+      "duration": 8
+    },
+    {
+      "frame": 18,
+      "start": 52.171,
+      "duration": 8
+    },
+    {
+      "frame": 19,
+      "start": 60.171,
+      "duration": 0.12
+    },
+    {
+      "frame": 20,
+      "start": 60.291,
+      "duration": 0.12
+    },
+    {
+      "frame": 21,
+      "start": 60.411,
+      "duration": 8
+    },
+    {
+      "frame": 22,
+      "start": 68.411,
+      "duration": 3.82
+    },
+    {
+      "frame": 23,
+      "start": 72.231,
+      "duration": 8
+    },
+    {
+      "frame": 24,
+      "start": 80.231,
+      "duration": 0.412
+    },
+    {
+      "frame": 25,
+      "start": 80.643,
+      "duration": 0.12
+    },
+    {
+      "frame": 26,
+      "start": 80.763,
+      "duration": 0.12
+    },
+    {
+      "frame": 27,
+      "start": 80.883,
+      "duration": 10
+    }
+  ]
+}

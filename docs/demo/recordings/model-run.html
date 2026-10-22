@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Actual rehearsal model run</title><style>body{max-width:1000px;margin:36px auto;padding:0 20px;font:19px/1.5 Georgia,serif;color:#182838;background:white}h1{font-size:30px}h2{font-size:23px;margin-top:28px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f5f6;padding:16px;font:14px/1.45 monospace}a{color:#173f68}</style><h1>Actual coding-agent rehearsal</h1><p>This model call ran on October 21, 2026. The page displays saved output from that execution.</p><p><b>r-627c724dc1</b> · 56.7 seconds · 4 executed commands · $0.065</p><p>The model read the prepared training data, wrote and ran Python, and produced a structured V3 claim. This user upload has no benchmark holdout verdict. The controlled harness remains future work.</p><h2>Model execution log</h2><pre> Network honest-alpha-friday-rehearsal_egress  Creating
+ Network honest-alpha-friday-rehearsal_egress  Created
+[10/22/26 02:51:59] INFO     Created new conversation               state.py:592
+                             3a31a0b3-eeee-4b6e-91d7-69fe0d6a2685
+[10/22/26 02:51:59] INFO     FileEditor initialized with cwd:      editor.py:105
+                             /run/workspace
+[10/22/26 02:51:59] INFO     TmuxPanePool initialized:     tmux_pane_pool.py:142
+                             session=openhands-pool-None-c
+                             01ade59-0fd6-4f9a-a5b7-f6022c
+                             bef375, max_panes=4
+[10/22/26 02:51:59] INFO     TerminalExecutor initialized (pool      impl.py:145
+                             mode) working_dir: /run/workspace,
+                             username: None, max_panes: 4
+[10/22/26 02:51:59] INFO     Loaded 2 tools from spec                base.py:579
+[10/22/26 02:52:53] WARNING  LLM produced empty         response_dispatch.py:302
+                             response - continuing
+                             agent loop
+[10/22/26 02:52:53] WARNING  LLM response contained no  response_dispatch.py:381
+                             tool call and no content -
+                             sending corrective
+                             feedback
+{&quot;run_id&quot;: &quot;r-627c724dc1&quot;, &quot;status&quot;: &quot;done&quot;, &quot;wall_seconds&quot;: 56.7, &quot;counts&quot;: {&quot;events&quot;: 14, &quot;commands&quot;: 4, &quot;file_edits&quot;: 0}, &quot;claim_valid&quot;: true, &quot;n_claims&quot;: 1, &quot;usage&quot;: {&quot;cost_usd&quot;: 0.06540309999999999, &quot;tokens&quot;: {&quot;model&quot;: &quot;openai/gpt-6.1-sol&quot;, &quot;prompt_tokens&quot;: 64949, &quot;completion_tokens&quot;: 2537, &quot;cache_read_tokens&quot;: 50971, &quot;cache_write_tokens&quot;: 0, &quot;reasoning_tokens&quot;: 308, &quot;context_window&quot;: 922000, &quot;per_turn_token&quot;: 14047, &quot;response_id&quot;: &quot;&quot;}}}
+</pre><h2>Python written and executed by the model</h2><pre>import numpy as np
+import pandas as pd
+import statsmodels.api as sm
+from statsmodels.stats.multitest import multipletests
+
+D = pd.read_parquet(&#x27;/run/workspace/train.parquet&#x27;)
+V = [&#x27;V1&#x27;, &#x27;V2&#x27;, &#x27;V3&#x27;, &#x27;V4&#x27;, &#x27;V5&#x27;]
+print(&#x27;Shape:&#x27;, D.shape, &#x27;Months:&#x27;, D.month.nunique(), &#x27;Range:&#x27;, D.month.min(), D.month.max())
+print(&#x27;Duplicate firm-months:&#x27;, D.duplicated([&#x27;permno&#x27;, &#x27;month&#x27;]).sum())
+print(&#x27;Missing:&#x27;, D.isna().sum().to_dict())
+print(&#x27;Firms per month:&#x27;, D.groupby(&#x27;month&#x27;).size().agg([&#x27;min&#x27;, &#x27;max&#x27;]).to_dict())
+print(&#x27;Summary:&#x27;)
+print(D[V + [&#x27;log_size&#x27;, &#x27;ret_next&#x27;]].describe().loc[[&#x27;mean&#x27;, &#x27;std&#x27;, &#x27;min&#x27;, &#x27;max&#x27;]].round(4).to_string())
+
+# Fixed primary family: five equal-weight, top-minus-bottom decile tests.
+# Month is the sampling unit; HAC(6) allows serial dependence.
+results = []
+for v in V:
+    spreads = []
+    adjusted = []
+    slopes = []
+    for month, g in D.groupby(&#x27;month&#x27;, sort=True):
+        g = g.dropna(subset=[v, &#x27;ret_next&#x27;]).copy()
+        decile = pd.qcut(g[v], 10, labels=False, duplicates=&#x27;drop&#x27;)
+        low, high = decile == decile.min(), decile == decile.max()
+        spreads.append(g.loc[high, &#x27;ret_next&#x27;].mean() - g.loc[low, &#x27;ret_next&#x27;].mean())
+        g = g.dropna(subset=[&#x27;log_size&#x27;]).copy()
+        # Residualizing the sorting variable tests incremental information beyond size.
+        residual = sm.OLS(g[v], sm.add_constant(g[[&#x27;log_size&#x27;]])).fit().resid
+        adj_decile = pd.qcut(residual, 10, labels=False, duplicates=&#x27;drop&#x27;)
+        adjusted.append(g.loc[adj_decile == adj_decile.max(), &#x27;ret_next&#x27;].mean()
+                        - g.loc[adj_decile == adj_decile.min(), &#x27;ret_next&#x27;].mean())
+        slopes.append(sm.OLS(g.ret_next, sm.add_constant(g[[v, &#x27;log_size&#x27;]])).fit().params[v])
+    row = {&#x27;variable&#x27;: v}
+    for label, values in [(&#x27;raw&#x27;, spreads), (&#x27;size_resid&#x27;, adjusted), (&#x27;fm_size&#x27;, slopes)]:
+        fit = sm.OLS(values, np.ones((len(values), 1))).fit(cov_type=&#x27;HAC&#x27;, cov_kwds={&#x27;maxlags&#x27;: 6}, use_t=True)
+        iid = sm.OLS(values, np.ones((len(values), 1))).fit()
+        row.update({label+&#x27;_mean&#x27;: float(fit.params[0]), label+&#x27;_t&#x27;: float(fit.tvalues[0]),
+                    label+&#x27;_p&#x27;: float(fit.pvalues[0])})
+        if label == &#x27;raw&#x27;:
+            row[&#x27;raw_iid_t&#x27;] = float(iid.tvalues[0])
+            row[&#x27;first_half_mean&#x27;] = float(np.mean(values[:33]))
+            row[&#x27;second_half_mean&#x27;] = float(np.mean(values[33:]))
+            for lag in [3, 12]:
+                robust = sm.OLS(values, np.ones((len(values), 1))).fit(cov_type=&#x27;HAC&#x27;, cov_kwds={&#x27;maxlags&#x27;: lag}, use_t=True)
+                row[f&#x27;raw_t_hac{lag}&#x27;] = float(robust.tvalues[0])
+    results.append(row)
+R = pd.DataFrame(results)
+R[&#x27;raw_p_holm&#x27;] = multipletests(R.raw_p, method=&#x27;holm&#x27;)[1]
+print(&#x27;\nResults:&#x27;)
+print(R.round(6).to_string(index=False))
+R.to_json(&#x27;/run/workspace/analysis_results.json&#x27;, orient=&#x27;records&#x27;, indent=2)
+</pre></html>

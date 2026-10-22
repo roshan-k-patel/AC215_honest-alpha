@@ -1,0 +1,20 @@
+{
+ "case_id": "u-9ee3fa9cb1",
+ "claims": [
+  {
+   "variable": "V3",
+   "direction": "positive",
+   "test": {
+    "kind": "decile_long_short",
+    "n_groups": 10,
+    "weighting": "equal",
+    "controls": [],
+    "start": 201201,
+    "end": 201706
+   },
+   "t_stat": 4.7606257193,
+   "rationale": "Monthly equal-weight highest-minus-lowest decile return spread averages 0.02621537; two-sided intercept test across 66 months, Newey-West HAC with 6 lags and t(65) reference: p=1.11854e-05, Holm p across all five candidates=5.5927e-05. Sorting on monthly residuals after regressing the candidate on log_size also supports the direction (HAC(6) t=5.179429); this size-adjusted check also survives Holm correction across five variables."
+  }
+ ],
+ "notes": "All five candidates tested two-sided over the full sample, with no sign imposed by the hypotheses. Each month, pandas qcut defines ten candidate-sorted portfolios using nonmissing candidate and return observations; returns are equal-weighted and the spread is high minus low. t_stat uses HAC(6), not an independent-firm pooled test. Claims require Holm family-wise p<0.05 both in the primary family and in a size-residualized robustness family, with matching signs. V2 and V5 pass the primary correction, but fail the corrected size check; V1 and V4 fail the primary correction. Size checks use complete cases for the candidate, return, and log_size. No missing values are imputed. V3 has positive raw spreads in both chronological halves and remains significant using HAC lags 3 and 12. These are in-sample predictive associations, not causal claims or independently validated out-of-sample performance."
+}

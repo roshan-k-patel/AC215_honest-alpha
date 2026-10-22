@@ -1,0 +1,38 @@
+{
+  "kind": "live application rehearsal with recorded model evidence",
+  "api": "http://127.0.0.1:18010",
+  "test_interface": "http://127.0.0.1:18011",
+  "dataset_id": "u-9ee3fa9cb1",
+  "upload_existing": true,
+  "api_source_commit": "88250ffc22e76c8b80b80e4282e37f3d890927a8",
+  "counted_tests": {
+    "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|team-honest-alpha",
+    "initial_count": 3,
+    "new_looks": 0,
+    "final_count": 3,
+    "repeat_added": 0,
+    "hurdle": 2.394,
+    "run_ids": [
+      "r-bf99718985a",
+      "r-bf99718985b"
+    ],
+    "rejected_added": 0,
+    "visible_through_independent_api": true
+  },
+  "recorded_runs_visible": true,
+  "retrieval": {
+    "query": "which runs claimed earnings_yield V3 and what analysis did they run",
+    "embed_model": "text-embedding-3-small",
+    "ingest": {
+      "runs": 0,
+      "events": 0,
+      "chunks": 0,
+      "skipped": 1,
+      "embed_model": "text-embedding-3-small"
+    },
+    "source_run": "r-627c724dc1",
+    "source_event": 14,
+    "hits": 8
+  },
+  "utc": "2026-10-22T02:58:00Z"
+}

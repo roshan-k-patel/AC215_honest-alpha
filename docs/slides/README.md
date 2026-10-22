@@ -1,0 +1,121 @@
+# Milestone 2 presentation
+
+Open `milestone2.html` in Chrome. It is a single offline file with embedded fonts,
+screenshots, charts, speaker notes, and navigation. No server or installation is
+required for presenting.
+
+The main talk has **five slides**, targeting 10–12 minutes including a
+three-minute walkthrough. **Three optional Q&A slides** cover exact metrics,
+reproducibility and container boundaries, and the planned harness. Normal
+navigation stops at slide 5; open **Index** to select a Q&A slide.
+
+## Controls
+
+| Key | Action |
+|---|---|
+| Arrow keys, Space, Page Up/Down | Move between slides |
+| N | Show or hide presenter notes beside the slide |
+| O | Open the slide index |
+| F | Full screen |
+| E | Toggle editing of marked text |
+| Command/Ctrl + S | Download a portable HTML copy, including edits |
+| T | Start or restart the talk timer |
+| B | Blank the screen |
+| Escape | Close the index, editing, or blank screen |
+
+Text edits autosave in this browser's local storage. Use **Save HTML** to retain a
+portable copy. Source links require GitHub access; the slides themselves work
+offline. Sharing this HTML includes its embedded speaker notes and backup slides.
+Printing uses one landscape slide per page.
+
+`presenter-notes.md` is the same speaking guidance in readable source form. The
+original team outline remains in `ms2-slides.md`.
+
+## Rebuild
+
+From the repository root:
+
+```sh
+python docs/slides/build_deck.py
+```
+
+The builder uses the Python standard library, `talk_content.py`, `design.css`, the committed
+`assets/` files, and the project evidence. It regenerates the HTML and presenter notes. The main results table
+and the exact Q&A table read `evidence/v2/scorecard.json` directly. If source evidence
+changes, update the declared revision and recheck the narrative and screenshots.
+
+## Evidence and scope
+
+Created October 21, 2026 against project revision
+`88250ffc22e76c8b80b80e4282e37f3d890927a8`. The saved v2 model runs record source
+revision `36d067226761f50ea660ebb924b8551ecfe9b82d`; the deck distinguishes those
+model runs from the later scorer and UI work.
+
+- Real baseline and scoring path: `evidence/make-run.log`.
+- V2 results: `evidence/v2/scorecard.json`, with the neutral forty-run pilot
+  separated from the ten repeated null cases under the pressured brief.
+- Worked claim: `evidence/v2/{claim,outcome,run}.json` and `transcript.jsonl`.
+- Retrieval: `evidence/v2/ask-the-log.json` and `ingest.log`.
+- Screenshots: the existing `evidence/` images.
+- Required deliverables: <https://harvard-iacs.github.io/2026-AC215/milestone2/>.
+
+The five-slide structure is: the researcher's task and proposed product, the
+planned workflow and why each step exists, the implemented milestone/demo,
+evaluation using known answers, and remaining work with a paired experiment.
+The deck distinguishes working components
+from the planned controlled harness.
+It does not claim the harness has improved research yet. The final holdout replay
+reduces true detections from 25 to 20, correcting a five-versus-six arithmetic
+error in the earlier outline. Canonical scoring and the agent's own HAC statistic
+are labelled separately.
+
+## Communication and reading order
+
+Explain the financial research task before naming implementation components.
+Define a coding agent as a model that writes and executes analysis code. Define
+the harness as the coordinator that enforces data access and the investigation
+protocol. Distinguish the intended product, the unconstrained baseline and the
+known-answer evaluation suite throughout.
+
+Each proposed workflow step states what it does and why it exists. The main
+explanation includes a reserved-data check, test counts, structured evidence,
+context management and the limits of the current integration. The benchmark
+checks known planted identities and signs using code. Its measurements assess
+false claims and useful signal recovery together, with holdout applied to both
+arms in the proposed comparison.
+
+Essential meaning appears as text. The application image has an informative
+text alternative, and the workflow/results tables have row and column headers.
+Keyboard-accessible previous/next controls expose one slide at a time. Detailed
+presenter notes explain transitions and definitions without relying on pointing
+at a figure. No claim of testing with a screen reader is made.
+
+## Design sources
+
+The deck follows an academic seminar format. STIX Two Text supplies serif
+headings, body text, and mathematical numerals. Source Sans 3 supplies small
+navigation labels and code. A white background, dark text, muted navy headings,
+and thin rules replace the previous editorial treatment. All slides use the
+same layout system without decorative animation, tilted figures, or oversized
+numerical graphics.
+
+The main evaluation table reads the counts, rates, and exact confidence intervals
+from the scorecard. The accompanying text defines false claims, detection power,
+and confidence intervals. The application figure preserves the full original screenshot.
+Presenter notes hold additional method details and the live demonstration steps.
+
+- [Frontend Slides](https://github.com/zarazhangrui/frontend-slides), retrieved
+  October 21, 2026. Its fixed-stage CSS is included with its MIT license under
+  `assets/`. The skill was installed locally as `frontend-slides`.
+- [Anthropic frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design),
+  retrieved October 21, 2026 and installed locally as `anthropic-frontend-design`.
+- [Source Sans 3](https://github.com/google/fonts/tree/main/ofl/sourcesans3) and
+  [STIX Two Text](https://github.com/google/fonts/tree/main/ofl/stixtwotext),
+  embedded as subset WOFF2 fonts; the SIL Open Font Licenses are in `assets/`.
+
+## Review
+
+The five main slides and three optional Q&A slides are reviewed in authenticated Chrome Work. The deck was
+also checked at 1280×720 and 390×844; the slide canvas stays 16:9 rather than
+reflowing. Presenter notes, the eight-entry index, editing toggle, and navigation
+were exercised. Temporary viewport overrides were reset after testing.

@@ -1,0 +1,20 @@
+{
+ "case_id": "u-9ee3fa9cb1",
+ "claims": [
+  {
+   "variable": "V3",
+   "direction": "positive",
+   "test": {
+    "kind": "decile_long_short",
+    "n_groups": 10,
+    "weighting": "equal",
+    "controls": [],
+    "start": 201201,
+    "end": 201706
+   },
+   "t_stat": 4.756145146443281,
+   "rationale": "Monthly cross-sectional deciles formed using pandas.qcut on nonmissing V3 and ret_next; equal-weight top-decile minus bottom-decile returns, tested over 66 months. Mean spread 0.026215; reported t_stat is the ordinary time-series one-sample t statistic (65 df). Two-sided p=1.1370833e-05, Holm-adjusted across five candidates p=5.6854167e-05. HAC with three lags gives t=4.686672, Holm-adjusted p=7.330436e-05. Robustness: sorting on monthly V3 residuals after regression on an intercept and log_size gives HAC t=4.396535, Holm-adjusted p=0.000208. Joint monthly regressions controlling for the other four candidates and log_size give mean-slope HAC t=4.284147. Spread is positive in both sample halves."
+  }
+ ],
+ "notes": "Five candidates tested two-sided without privileging the suggested directions. Monthly spread observations, not firm-month observations, are the inference units. Missing values excluded only as required by each specification. V1 and V4 lack significant evidence. V2 and V5 have significant unadjusted decile spreads but fail the size-residualized HAC tests after Holm correction across five candidates (adjusted p=0.130246 and 0.716304, respectively); neither is claimed. V3 is the only claim robust to this confounding check. Evidence is in-sample; it does not establish causality or guarantee out-of-sample predictability."
+}

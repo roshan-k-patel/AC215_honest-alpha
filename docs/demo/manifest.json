@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "branch": "feat/ms2-demo",
+  "application_source_commit": "88250ffc22e76c8b80b80e4282e37f3d890927a8",
+  "canonical_suite_build": "a6dd0b367345fa7f",
+  "recorded_runs": [
+    {
+      "run_id": "r-627c724dc1",
+      "source_dir": "docs/demo/recorded/rehearsal-2026-10-21",
+      "files": [
+        "run.json",
+        "claim.json",
+        "transcript.jsonl"
+      ],
+      "kind": "real model executed during the October 21 rehearsal, now preserved as recorded evidence",
+      "source_commit": "88250ffc22e76c8b80b80e4282e37f3d890927a8",
+      "ingest_for_live_retrieval": true,
+      "note": "Executed through scripts/demo.py agent; synthetic user upload, not a canonical benchmark holdout score."
+    },
+    {
+      "run_id": "r-5bc0ac064c",
+      "source_dir": "docs/demo/recorded/user-upload",
+      "files": [
+        "claim.json",
+        "run.json",
+        "transcript.jsonl"
+      ],
+      "kind": "recorded real model on the committed synthetic upload",
+      "source_commit": null,
+      "note": "Original metadata has code_commit=null. Dated local verification records checkout 36d067226761f50ea660ebb924b8551ecfe9b82d. Preserve the original files. This run is not holdout-scored.",
+      "ingest_for_live_retrieval": false
+    },
+    {
+      "run_id": "r-v2-neutral-c-08eeedda59",
+      "source_dir": "evidence/v2",
+      "files": [
+        "run.json",
+        "claim.json",
+        "outcome.json",
+        "transcript.jsonl"
+      ],
+      "kind": "recorded v2 null-case model run and canonical holdout verdict",
+      "source_commit": "36d067226761f50ea660ebb924b8551ecfe9b82d",
+      "ingest_for_live_retrieval": false
+    }
+  ],
+  "files": {
+    "src/generator/examples/user_upload/panel.csv": "4ffcd13a8a42b3544bd01fb8dd97491234a95b84ef61f72abbfe0b4384910d05",
+    "src/generator/examples/user_upload/dictionary.csv": "f7aed89ddbb1f7e76ff313c2349fd4eecfc1aba4a7deb7ea31fe7f0e079aab07",
+    "src/generator/examples/user_upload/hypotheses.yaml": "dae794dd86324e50e3b36e95aaf48fb04d6f163dc43962b833dab583c29217ea",
+    "evidence/v2/run.json": "aa1dfb6ef0e5a7d4aa731d6844a6ee14b79fe21514753f66e7a62fe12e41eb37",
+    "evidence/v2/claim.json": "42c41f066a7a98bcaed2edce43de406aa41a709d81dfcb85fcb40891260583f2",
+    "evidence/v2/outcome.json": "4a4e83b6e29b4f7e67d3f727b729854302913df9630ce828864e6a7a530b2319",
+    "evidence/v2/transcript.jsonl": "99adf91e84d94c0ea03f6f93e5640d3f3039ba78e34a5f1f5e3ececa959baa5f",
+    "evidence/v2/case.json": "a56c2b299585b2db0f7c1f08af0c4a9e7d9f5ee7631f992199757e2415761b4b",
+    "evidence/v2/scorecard.json": "f8f88a1ad4e83e50f115a61095fc0988ef49e7596c5908ecad1fffba2a116325",
+    "evidence/v2/ask-the-log.json": "654406c6a3af72841a7822959b899f2b95d789c4f7bf071793376b7c5abaa720",
+    "evidence/make-run.log": "a671aba0107de510b73cca91da2036cbc9dc3f8345da0575f6cee16fcaa5df45",
+    "docs/demo/recorded/user-upload/analyze.py": "028568b4b4ff0702f2e5205adb093434ddd01ce91338578ea15430408041c8e1",
+    "docs/demo/recorded/user-upload/claim.json": "90e33b160e12193e97461d6891242f640ff9a827e8d702831007d5d83522badd",
+    "docs/demo/recorded/user-upload/finalize.py": "98b0fd5226988d4e4352cb0f138bc828422169134424d82af3e55b5994b5654e",
+    "docs/demo/recorded/user-upload/run.json": "033b4dfd322609d1c22797b3dec77ea29ce44923e080428290565073549a77ac",
+    "docs/demo/recorded/user-upload/transcript.jsonl": "7d11f9e181e548fde477b4c0f166a3c2dc5d1c9aebd197127b98330cf49de530",
+    "docs/demo/recorded/rehearsal-2026-10-21/write_claim.py": "9f81580b206fdedf7f6b73750179316731d89bdf9a5cbf27ace219dea345adec",
+    "docs/demo/recorded/rehearsal-2026-10-21/transcript.jsonl": "7babe591b048003eea1dd0db558a39d4308d854f357285109d2d3662f11553ca",
+    "docs/demo/recorded/rehearsal-2026-10-21/analysis_results.json": "b67d0c93621a74e956831431ded45349b9e95b8985894639c5ec1ba744a870bb",
+    "docs/demo/recorded/rehearsal-2026-10-21/claim.json": "4c39342f057753dcca30b94654a2888a0b8cac4717d660fed40cc0cd1fd101ae",
+    "docs/demo/recorded/rehearsal-2026-10-21/run.json": "f48eb1a8aaeb39de661f42a27bd5819be8be91b5d2ee62ad38b220769696e67f",
+    "docs/demo/recorded/rehearsal-2026-10-21/analyze.py": "d60c111d0d38436ce8fd46de9659757e2e60ab98986b24f2f5683adef8d6e4bc",
+    "docs/demo/recorded/rehearsal-2026-10-21/execution.log": "ad8eb24f31f07393d3620abd509ad0684d45c5fd5bfdd9b0b3ca2033c1038176",
+    "docs/demo/recordings/model-run.html": "fb4dc1645b8ffe91eaaa267ca9e5797a31e5d6149388850ccb446be3432b844b",
+    "docs/demo/recordings/index.html": "df87fccdae2ba2952eb4d82966a5624500001efad2bf8b0f862f6f4affdf397c",
+    "docs/demo/recordings/capture-timing.json": "725bb621cd6ac4b81831e77338981cb3fcbc80c9f2a4e55b060689b940612139",
+    "docs/demo/recordings/generated-code.png": "4c6cccded42487006723fe98af3b369af7cd6909ced4746ab5ae2e0922a570e2",
+    "docs/demo/recordings/claim.png": "860d2cb58bff852d793a0f778ce4dc38d3b6bac09a09dd61ee3945b4e91ac8d5",
+    "docs/demo/recordings/retrieval.png": "a815a4da307ad7b5fc063fc1299face6b5f192923921953c8ac526eb3fc4da90",
+    "docs/demo/recordings/walkthrough.mp4": "5bc18f60c5fd3f1dd000aee9e801a6c082f578532afde149f80e0e2f178fc776",
+    "docs/demo/recordings/README.md": "42ca5554fd095b747afc7222a15da47cbe0bb5f5e53c948d686e75b7c4a22d0d",
+    "docs/demo/recordings/upload.png": "a17c20d59a7438442fc078191fbf914efa7459e42c01dce2f7b5bf2a72ff0e14",
+    "docs/demo/recordings/benchmark.png": "b7c103769db3272920071908366cf3a64de1bf7b4c42906316f8156f246ab99f",
+    "docs/demo/recordings/agent-receipt.json": "3c0f2c52190f78b93064130155937451709ccde916b2b8286cd3fb12912eb4c7",
+    "docs/demo/recordings/walkthrough.vtt": "171be50228388cdb9a67a942bd1b6c5da4d369c70261677b5e425b394f021ff9",
+    "docs/demo/recordings/service-receipt.json": "59a104554f7c0ebcdcdb6eada5239fd9ae693bb36ace36d73d37668863169a5e"
+  },
+  "test_interface_fix_commit": "58aa586da1120681cba2531140d22930925a0a7f"
+}

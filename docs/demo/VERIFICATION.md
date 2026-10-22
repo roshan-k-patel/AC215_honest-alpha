@@ -1,0 +1,90 @@
+# Actual demo verification — October 21, 2026
+
+Rehearsed on macOS in authenticated Chrome Work, against local Docker services.
+Times in original machine records are UTC on October 22; the local date was
+October 21 in America/New_York. Application baseline: `88250ffc22e76c8b80b80e4282e37f3d890927a8`.
+The test-interface persistence fix on this branch is described below. Original
+model records retain their actual source revision.
+
+## What was actually done
+
+| Demonstration | Verified result | Evidence |
+|---|---|---|
+| Browser upload | Chose the committed panel, dictionary and hypotheses in Chrome, submitted them and checked the actual UI response | [Recording](recordings/index.html), [screenshot](recordings/upload.png) |
+| Preparation | Five candidates; 66 training months / 9,900 rows; one embargo month; 29 reserved months / 4,350 rows | Upload response and live UI |
+| Fresh real model, first run | `r-64b5954ed5`: 67.2 seconds, six commands, one V3 claim, about $0.069 | Original ignored local run directory; independent second run preserved below |
+| Fresh real model through the published helper | `r-627c724dc1`: 56.7 seconds, four commands, 14 events, one V3 claim, about $0.065; real OpenHands / `gpt-6.1-sol`, medium | [Original run](recorded/rehearsal-2026-10-21/run.json), [claim](recorded/rehearsal-2026-10-21/claim.json), [transcript](recorded/rehearsal-2026-10-21/transcript.jsonl), [actual stdout](recorded/rehearsal-2026-10-21/execution.log) |
+| Model-written code | Opened the actual generated Python and its analysis output; no stub | [Analysis](recorded/rehearsal-2026-10-21/analyze.py), [claim writer](recorded/rehearsal-2026-10-21/write_claim.py), [analysis output](recorded/rehearsal-2026-10-21/analysis_results.json) |
+| Test service and API persistence | V1/V2 in one run and V3 in another: 0 → 3 looks, hurdle 2.394; reordered duplicate adds zero; V999 rejected with zero looks; API independently reads all rows | Browser log; regression test; [service receipt](recordings/service-receipt.json) |
+| Service restart | Restarted the test-interface container; count stayed at 3; repeated calls added zero and the API still read 3 | Service receipt has starting/final count 3 |
+| Live retrieval | Fresh transcript ingested as 14 events / 40 chunks using `text-embedding-3-small`; live browser search returns event 14, run `r-627c724dc1`, with source text | [Agent receipt](recordings/agent-receipt.json), [retrieval screenshot](recordings/retrieval.png), recording |
+| Saved benchmark verdict | Opened separate original v2 null-case results: V10 falsely claimed; canonical training t 3.635, holdout t −0.1146; fails holdout | [Original outcome](../../evidence/v2/outcome.json), [screenshot](recordings/benchmark.png) |
+| Offline deck and evidence | Five main slides + three Q&A backups; sample and recorded evidence checksums; scorecard arithmetic 25 → 20 true detections | `python scripts/demo.py check`; [manifest](manifest.json) |
+
+The fresh user-upload model runs are exploratory. They do **not** have a canonical
+holdout verdict, and their tests did **not** flow through the counted interface.
+The counted-test demonstration uses separate explicit service calls. The demo
+does not establish the effectiveness of the planned controlled harness.
+
+## Bug found by doing the demonstration
+
+The old test service used a cached Postgres connection with autocommit disabled.
+A family-status read opened an implicit outer transaction. Subsequent explicit
+write transactions became savepoints: the service saw its own counts while the
+API saw zero committed test rows. Restarting could lose those uncommitted writes.
+
+The fix uses a connection per thread with autocommit enabled for standalone
+reads, while keeping explicit write transactions and advisory locks. The new
+Postgres regression reads family status before a test, then checks immediately
+through a **second connection**. It also checks a repeated request. The live
+helper now requires the independent API to see the count, duplicates and
+rejections, so checking only the writer's own response cannot pass the rehearsal.
+
+## Checks run
+
+- `make check`: passed after the fix. Generator 81, baseline 5, test interface 12,
+  API 18, scorer 10 tests passed; three Postgres tests skipped in this unit-test
+  invocation. Compose resolves and every append-only database grant check passes.
+- Explicit real Postgres tests: **2 test-interface tests passed**, including the
+  new second-connection persistence regression; **1 API test passed**. These cover
+  the three tests skipped by the unit-test invocation. They ran on the original
+  local test stack, separate from the browser rehearsal database.
+- `python -m unittest discover -s scripts -p test_demo.py -v`: **6 passed**.
+  These check preservation of existing runs, complete preflight before staging,
+  symlink escape refusal, evidence tampering, local-only endpoints, valid request
+  IDs and pre-existing family history.
+- `python scripts/demo.py rehearse --retrieval`: passed against the isolated live
+  API and test service, including after a test-service restart.
+- `python scripts/demo.py agent --retrieval`: passed with the real model and real
+  embedding service, using the previously approved existing key in memory. No key
+  was written to the repository.
+
+FastAPI/Starlette emitted a dependency deprecation warning during tests. No check
+failed because of it. The record includes an OpenHands empty-response warning;
+the agent recovered and finished with a schema-valid claim.
+
+## Concrete limits and what to do before presenting
+
+1. **Fresh canonical `make run` not verified on this laptop.** The suite is absent
+   and DVC retrieval failed for missing GCS Application Default Credentials. A
+   fresh benchmark/scorer run needs authenticated access to the team bucket. Do
+   not treat the fresh user-upload model run as that benchmark execution.
+2. **The UI analysis button is disabled.** Launch the real baseline with the
+   published CLI helper. The controlled role workflow, mandatory test routing,
+   protected product validation and final research memo remain future work.
+3. **Only a saved benchmark case is staged for the tour.** The local results page
+   has one case, not the pilot's forty. Without the suite registered, its build
+   can be labelled “practice” by the UI; the preserved v2 build is
+   `a6dd0b367345fa7f`. Use the committed scorecard for canonical totals.
+4. **Use a dedicated Compose project for the presenting database.** The earlier
+   test database contains fixture rows. The browser rehearsal used a new volume
+   under `honest-alpha-friday-rehearsal`, leaving the existing volume intact.
+   Both the API and test service must use that same project. New ports were
+   API 18010, test interface 18011 and Postgres 15433; these are local choices,
+   not required defaults. Set the matching values in `.env` on the demo machine.
+5. **Retrieval ranking and model outputs can vary.** Show the actual returned
+   source and run ID. Keep the labelled recording and original artifacts ready.
+
+The [91-second browser recording](recordings/index.html) has captions and a
+written walkthrough. It shortens pauses and holds final states; it records app
+inspection after the real model ran, not an uninterrupted recording of its wait.
