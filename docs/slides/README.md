@@ -210,6 +210,16 @@ Presenter notes hold additional method details and the live demonstration steps.
   [STIX Two Text](https://github.com/google/fonts/tree/main/ofl/stixtwotext),
   embedded as subset WOFF2 fonts; the SIL Open Font Licenses are in `assets/`.
 
+## Diagram reading order
+
+Slide 3 uses two arrows for the main sequence only: evaluation data → agent
+investigation → independent validation. Reserved-data access is stated in one
+sentence. The three supporting responsibilities are grouped below without storage
+wires or floating connector labels. Their exact data/API/database relationships
+remain in the preparation notes. Repeated decorative rules on the investigation
+and experiment step lists are removed; table rules still separate headings and
+results.
+
 ## Review
 
 All six slides are reviewed in authenticated Chrome Work at 1280×720; the

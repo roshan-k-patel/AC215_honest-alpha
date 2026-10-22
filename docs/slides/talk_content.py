@@ -63,30 +63,21 @@ source('docs/data-versions.md','Data and benchmark design')+' · '+source('docs/
 
     deck.append(slide('Implemented architecture', heading('How the research system is organized', 'Preserve prior work, account for repeated testing, and validate findings on unseen data.')+'''
 <figure class="research-architecture" aria-describedby="architecture-description">
-<svg class="architecture-wires" viewBox="0 0 1680 500" aria-hidden="true"><defs><marker id="architecture-arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M1 1 L8 4.5 L1 8" fill="none" stroke="currentColor" stroke-width="1.5"/></marker></defs>
+<svg class="architecture-wires" viewBox="0 0 1680 480" aria-hidden="true"><defs><marker id="architecture-arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M1 1 L8 4.5 L1 8" fill="none" stroke="currentColor" stroke-width="1.5"/></marker></defs>
 <g fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#architecture-arrow)">
-<path d="M360 152 H620"/><path d="M1060 152 H1320"/>
-<path d="M180 80 V34 H1500 V80"/>
-<path d="M840 225 V278 H225 V355"/>
-<path d="M450 428 H535 V330 H1390 V355"/>
-<path d="M1060 428 H1320"/><path d="M1500 225 V355"/>
+<path d="M500 105 H590"/><path d="M1090 105 H1180"/>
 </g></svg>
-<div class="architecture-unit generator-unit"><h3 data-edit>Build evaluation data</h3><p data-edit>Known signals +<br>reserved validation data</p></div>
-<div class="architecture-unit agent-unit"><h3 data-edit>Investigate signals</h3><p data-edit>A coding agent writes<br>and runs analysis code</p></div>
-<div class="architecture-unit scorer-unit"><h3 data-edit>Validate findings</h3><p data-edit>Check hidden answers<br>and reserved months</p></div>
-<div class="architecture-unit api-unit"><h3 data-edit>Work with datasets</h3><p data-edit>Upload, inspect runs<br>and search evidence</p></div>
-<div class="architecture-unit tests-unit"><h3 data-edit>Track research attempts</h3><p data-edit>Count tests across runs<br>Raise the evidence hurdle</p></div>
-<div class="architecture-unit database-unit"><h3 data-edit>Retain evidence</h3><p data-edit>Find related work<br>and its original evidence</p></div>
-<span class="architecture-label reserved-label" data-edit>Reserved data + known answers → validation only</span>
-<span class="architecture-label training-label" data-edit>Training data<br>+ research brief</span>
-<span class="architecture-label claim-label" data-edit>Finding<br>+ evidence</span>
-<span class="architecture-label transcript-label" data-edit>Save the analysis record</span>
-<span class="architecture-label retrieval-label" data-edit>Store and retrieve relevant evidence</span>
-<span class="architecture-label testlog-label" data-edit>Test records</span>
-<span class="architecture-label verdict-label" data-edit>Results</span>
-<figcaption id="architecture-description" class="sr-only">Evaluation data is split into training data for investigation and reserved data with known answers for independent validation. The coding agent's proposed finding and evidence go to validation after its investigation. The analysis record is saved for inspection and search through the dataset interface. Validation results and research attempts are stored in the lasting evidence record. Research-attempt tracking currently works separately from the baseline coding agent. Each responsibility is implemented in a separate container.</figcaption>
+<div class="architecture-unit generator-unit"><h3 data-edit>Build evaluation data</h3><p data-edit>Training data + research brief<br>Reserved months + known answers</p></div>
+<div class="architecture-unit agent-unit"><h3 data-edit>Investigate signals</h3><p data-edit>A coding agent writes and runs<br>analysis on training data</p></div>
+<div class="architecture-unit scorer-unit"><h3 data-edit>Validate findings</h3><p data-edit>Check the agent’s claims<br>against reserved data and answers</p></div>
+<p class="architecture-access" data-edit>The agent sees training data. Reserved months and known answers stay outside its workspace.</p>
+<h3 class="architecture-support-heading" data-edit>Supporting the investigation</h3>
+<div class="architecture-unit architecture-support api-unit"><h3 data-edit>Work with datasets</h3><p data-edit>Upload, inspect runs<br>and search evidence</p></div>
+<div class="architecture-unit architecture-support tests-unit"><h3 data-edit>Track research attempts</h3><p data-edit>Count tests across runs<br>Raise the evidence hurdle</p></div>
+<div class="architecture-unit architecture-support database-unit"><h3 data-edit>Reuse prior research</h3><p data-edit>Find related runs and inspect<br>their tests, outputs and evidence</p></div>
+<figcaption id="architecture-description" class="sr-only">Read the top path from left to right: build evaluation data, let the agent investigate training data, then independently validate its claims using reserved data and known answers. Only these two sequential handoffs are drawn as arrows. Below are the supporting responsibilities: the dataset interface, persistent test counting and the retained research record. Their detailed storage connections are explained in the notes. Test counting and retrieval are not yet mandatory parts of the baseline investigation. Each responsibility is implemented in a separate container.</figcaption>
 </figure>
-<div class="architecture-foundations"><section><h3 data-edit>Repeat the experiment</h3><p data-edit>One command runs the benchmark using versioned data and fixed container environments.</p></section><section><h3 data-edit>Remember earlier investigations</h3><p data-edit>Retrieve related runs with their tests, outputs and versions, so prior work can be inspected and reused.</p></section></div>
+<div class="architecture-foundations"><section><h3 data-edit>Repeat the experiment</h3><p data-edit>One command runs the benchmark using versioned data and fixed container environments.</p></section></div>
 <p class="architecture-boundary" data-edit>Counting and retrieval work separately today; connecting them to every agent investigation is next.</p>
 ''',
 '''TIME: 3:30–5:30. Spend two minutes here. Connect the research record and testing hurdle to the researcher's problem, then explain the data boundaries.
@@ -94,7 +85,7 @@ source('docs/data-versions.md','Data and benchmark design')+' · '+source('docs/
 SAY — THE BENCHMARK PATH:
 “The coding agent receives training data and a research question. Reserved months and known answers go directly to validation, outside its workspace. That lets us check a finding using evidence the agent did not use to discover it.”
 
-PAUSE. Let the audience follow both data paths.
+PAUSE. Follow the top sequence once, then explain the reserved-data sentence and the supporting responsibilities below it.
 
 SAY — THE APP AND EVIDENCE:
 “The research record is useful beyond the current session. For a similar setup, we can retrieve related runs, inspect the tests and outputs, and see what succeeded or failed. The goal is to supply relevant prior evidence to a new investigation, instead of asking it to reconstruct the history. Search returns source passages and run references; automatic delivery of that context is still to be connected.”

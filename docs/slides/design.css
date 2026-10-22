@@ -75,7 +75,7 @@ table{border-collapse:collapse;text-align:left;width:100%;font-variant-numeric:t
 
 /* === 02: INVESTIGATION SEQUENCE AND KNOWN-ANSWER EVALUATION === */
 .investigation-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:46px;list-style:none;padding:0;margin:48px 0 0}
-.investigation-flow li{position:relative;border-top:2px solid #697787;margin:0;padding:22px 0 0;min-height:280px}
+.investigation-flow li{position:relative;margin:0;padding:22px 0 0;min-height:280px}
 .investigation-flow li:not(:last-child)::after{content:'→';position:absolute;right:-38px;top:106px;font-size:36px;color:var(--muted)}
 .stage-number{display:block;font-family:'Source Sans 3',sans-serif;font-size:25px;color:var(--muted);margin-bottom:15px}
 .investigation-flow h3{font-size:37px;margin-bottom:16px}
@@ -87,20 +87,17 @@ table{border-collapse:collapse;text-align:left;width:100%;font-variant-numeric:t
 
 /* === 03: CONTAINER BOUNDARIES AND ACTUAL DATA / ARTIFACT FLOW === */
 .architecture-slide .subtitle{font-size:30px}
-.research-architecture{position:relative;width:1680px;height:500px;margin:22px 0 0}
-.architecture-wires{position:absolute;inset:0;width:1680px;height:500px;color:#687585}
-.architecture-unit{position:absolute;top:80px;height:145px;border:1.5px solid #687585;padding:14px 22px;background:#fff}
+.research-architecture{position:relative;width:1680px;height:480px;margin:22px 0 0}
+.architecture-wires{position:absolute;inset:0;width:1680px;height:480px;color:#687585}
+.architecture-unit{position:absolute;top:30px;width:500px;height:150px;border:1.5px solid #687585;padding:16px 22px;background:#fff}
 .architecture-unit h3{font-size:32px;line-height:1.2;margin-bottom:8px;white-space:nowrap}
 .architecture-unit p{font-size:28px;line-height:1.2}
-.generator-unit{left:0;width:360px}.agent-unit{left:620px;width:440px}.scorer-unit{left:1320px;width:360px}
-.api-unit{top:355px;left:0;width:450px}.tests-unit{top:355px;left:620px;width:440px}.database-unit{top:355px;left:1320px;width:360px}
-.architecture-label{position:absolute;display:block;background:#fff;color:var(--muted);font-size:26px;line-height:1.22;text-align:center;padding:0 8px}
-.reserved-label{left:510px;top:14px;width:700px}
-.training-label{left:375px;top:86px;width:230px}.claim-label{left:1080px;top:86px;width:220px}
-.transcript-label{left:20px;top:254px;width:420px;text-align:left}
-.retrieval-label{left:670px;top:307px;width:530px}
-.testlog-label{left:1090px;top:390px;width:200px}.verdict-label{left:1514px;top:276px;width:150px}
-.architecture-foundations{display:grid;grid-template-columns:1fr 1fr;gap:70px;margin-top:22px}
+.generator-unit{left:0}.agent-unit{left:590px}.scorer-unit{left:1180px}
+.architecture-access{position:absolute;left:0;right:0;top:213px;font-size:29px;line-height:1.35;color:var(--muted)}
+.architecture-support-heading{position:absolute;left:0;top:285px;font-size:31px}
+.architecture-support{top:342px;height:130px;border:0;padding:0;background:none}
+.api-unit{left:0}.tests-unit{left:590px}.database-unit{left:1180px}
+.architecture-foundations{margin-top:22px}
 .architecture-foundations h3{font-size:31px;margin-bottom:9px}
 .architecture-foundations p{font-size:27px;line-height:1.35}
 .architecture-boundary{font-size:26px;line-height:1.35;color:var(--muted);margin-top:19px}
@@ -109,7 +106,7 @@ table{border-collapse:collapse;text-align:left;width:100%;font-variant-numeric:t
 /* === 05: QUESTION, CONTROLLED EXPERIMENT, RESULT, AND DESIGN IMPLICATION === */
 .guided-results .subtitle{font-size:31px}
 .evaluation-sequence{display:grid;grid-template-columns:1fr 1fr 1fr;gap:50px;list-style:none;padding:0;margin:24px 0 0}
-.evaluation-sequence li{margin:0;padding:18px 0 0;border-top:1px solid var(--rule)}
+.evaluation-sequence li{margin:0;padding:18px 0 0}
 .evaluation-sequence h3{font-size:32px;margin-bottom:11px}
 .evaluation-sequence p{font-size:29px;line-height:1.32}
 .discovery-results{table-layout:fixed;margin-top:28px;font-size:33px;line-height:1.25}

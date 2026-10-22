@@ -58,7 +58,7 @@ TIME: 3:30–5:30. Spend two minutes here. Connect the research record and testi
 SAY — THE BENCHMARK PATH:
 “The coding agent receives training data and a research question. Reserved months and known answers go directly to validation, outside its workspace. That lets us check a finding using evidence the agent did not use to discover it.”
 
-PAUSE. Let the audience follow both data paths.
+PAUSE. Follow the top sequence once, then explain the reserved-data sentence and the supporting responsibilities below it.
 
 SAY — THE APP AND EVIDENCE:
 “The research record is useful beyond the current session. For a similar setup, we can retrieve related runs, inspect the tests and outputs, and see what succeeded or failed. The goal is to supply relevant prior evidence to a new investigation, instead of asking it to reconstruct the history. Search returns source passages and run references; automatic delivery of that context is still to be connected.”
