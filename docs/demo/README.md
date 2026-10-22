@@ -11,22 +11,23 @@ recorded real-model evidence, and preparation material for every team member.
 
 ## Read in this order
 
-1. **Everyone:** [Team guide](TEAM_GUIDE.md), including the Q&A questions. Be able
-   to explain the whole project, then open the linked implementation files.
-2. **Presenter/operator:** [Runbook](RUNBOOK.md), then rehearse all three demo steps.
+1. **Everyone:** [Three-minute demo script](DEMO_SCRIPT.md): the exact actions,
+   spoken explanation and fallback for the presentation.
+2. **Presenter/operator:** [Runbook](RUNBOOK.md) for setup, then rehearse the script.
 3. **Present:** [Five-slide deck](../slides/milestone2.html). Download/open it in
    Chrome; GitHub's file view displays source. Arrow keys navigate, N shows notes,
    O opens the three optional Q&A slides.
-4. **Check the evidence:** [Verification](VERIFICATION.md) and [bundle manifest](manifest.json).
+4. **Prepare for questions:** [Team guide](TEAM_GUIDE.md), then the linked code.
+   [Verification](VERIFICATION.md) and the [bundle manifest](manifest.json)
+   document the actual checks and saved evidence.
 
 Watch the [93-second narrated walkthrough](recordings/index.html), then check
 the [rubric mapping](RUBRIC_CHECKLIST.md). The recording has spoken narration, a written
 transcript and a link to the actual model-generated code and execution log.
 
-Read the [first-principles value audit](VALUE_AUDIT.md) before making claims about
-scientific confidence or harness improvement. It includes reproducible stress
-probes, the distinction between planted-identity recovery and useful prediction,
-and the decisions needed for a defensible product.
+The [first-principles value audit](VALUE_AUDIT.md) is optional background for
+later product and evaluation work. Its proposals are not additional Milestone 2
+demo requirements.
 
 ## Commands from the repository root
 

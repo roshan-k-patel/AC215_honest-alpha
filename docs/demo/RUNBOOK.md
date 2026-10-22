@@ -1,6 +1,7 @@
 # Demo operator runbook
 
-The presentation takes 10–15 minutes. Target 3–4 minutes for the walkthrough.
+The presentation takes 10–15 minutes. Follow the [three-minute demo script](DEMO_SCRIPT.md)
+for the onstage sequence; this runbook covers setup and recovery.
 The official milestone requires an initial working pipeline, evidence, a minimal
 UI/backend skeleton, and one complete retrieval example. A fresh model completion
 within the presentation is optional. [Official requirements](https://harvard-iacs.github.io/2026-AC215/milestone2/).
@@ -92,62 +93,18 @@ to confirm access if authenticated credentials still fail.
 
 ## 3. Put these windows in order
 
-Open the deck, app home page, the new run link printed by `agent`, the benchmark run
-`/run.html?id=r-v2-neutral-c-08eeedda59`, `/log.html`, terminal, and the repo.
-Use the API port printed by `doctor`. Keep `evidence/v2/outcome.json` and
-`evidence/make-run.log` available locally.
+Use the four app tabs and prepared editor view in the [demo script](DEMO_SCRIPT.md).
+The benchmark **evaluation** page displays the holdout verdict; the individual
+run page does not show its holdout statistic. Keep the deck and spoken recording
+ready, with the repo available for questions.
 
 ## 4. Live walkthrough
 
-### A. Upload and prepare (about 45 seconds)
-
-At the home page upload:
-
-- `src/generator/examples/user_upload/panel.csv`
-- `src/generator/examples/user_upload/dictionary.csv`
-- `src/generator/examples/user_upload/hypotheses.yaml`
-
-Say: “This fully synthetic example has one row per firm and month. Preparation
-checks the columns, stores the content hash, and reserves later months.” Expect
-five candidates, 9,900 training rows and 4,350 holdout rows. A repeated identical
-upload returns the existing dataset, which is acceptable.
-
-### B. Agent code and independent verdict (about 90 seconds)
-
-Run `python scripts/demo.py agent --retrieval` during the explanation (or just
-before presenting). Open the exact new run link it prints and the generated
-scripts under `data/runs/<new-id>/workspace/`. Explain that the model is writing
-and executing Python, then show the structured claim and provenance in the app.
-For the recorded fallback, open `r-627c724dc1`, preserved under
-`docs/demo/recorded/rehearsal-2026-10-21/`: it ran four commands in 56.7 seconds,
-selected V3 (`earnings_yield`), and cost about $0.065. It is exploratory and has
-**no canonical benchmark holdout verdict**.
-
-Then open the **separate** recorded v2 null case. Canonical training t is 3.64,
-holdout t is −0.11, and the claim fails validation. Its agent-reported HAC t is
-4.11, a different method. Explain that hidden planted answers exist for benchmark
-cases, not arbitrary user uploads. The branch stages these original benchmark
-results; it does not pretend to have rerun that benchmark live.
-
-Say: “A coding agent already investigates. The fully connected controlled workflow
-is our next step.” The Run analysis button remains disabled.
-
-### C. Retrieve the source and inspect the count (about 60 seconds)
-
-At `/log.html`, use the exact rehearsal question:
-
-> which runs claimed earnings_yield V3 and what analysis did they run
-
-Show a source passage with run ID and event number. Real retrieval uses
-`text-embedding-3-small` and Postgres/pgvector. It returns recorded evidence, not
-a newly generated scientific verdict. The rehearsal report records a matching
-source event. In a populated store ranking can vary; use the actual returned hit.
-
-Show the uploaded dataset's counted-test family. The rehearsal makes calls from
-two run IDs and a reordered duplicate. A clean family gains three looks; an
-already-tested family may gain fewer. The duplicate adds zero. State clearly that
-these are **independent service calls**; the unconstrained baseline bypasses this
-interface today.
+Follow [DEMO_SCRIPT.md](DEMO_SCRIPT.md): upload → completed real agent/code/claim
+→ separate saved benchmark verdict → live retrieval → return to the deck.
+Complete the model call before presenting. Keep counted-test behavior and
+infrastructure for Q&A. This avoids waiting for a model endpoint or adding a
+second walkthrough to the talk.
 
 ## 5. Fallback and recovery
 
@@ -156,7 +113,7 @@ interface today.
 | Model endpoint slow or unavailable | Use the labelled recorded run and actual execution log. Do not wait through the presentation. |
 | Canonical DVC data unavailable | Show the stored v2 verdict/scorecard. Upload, counted tests and recorded-user retrieval still work without the suite. |
 | App down | Show committed screenshots in `evidence/`, then `python scripts/demo.py evidence`. This is recorded evidence, not a live app demonstration. |
-| Retrieval down or key missing | Show `evidence/v2/ask-the-log.json` as an explicitly saved response. Note that it uses the separate original “empty claims” question. |
+| Retrieval down or key missing | Use the labelled recording's retrieval segment (1:10 onward), which shows the same earnings-yield question and actual source result. |
 | Wrong port | `python scripts/demo.py doctor`; pass `--api-url` and `--ti-url` if overriding .env. Make's API targets also accept `API_URL=...`, TI targets accept `TI_URL=...`. |
 | Old UI or missing outcome | Rebuild images and recreate services. A browser refresh does not update container code. |
 | Count already above three | Explain existing history and use the report's delta. Do not delete/reset the database to obtain a prettier number. |
