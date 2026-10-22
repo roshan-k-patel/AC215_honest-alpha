@@ -1,0 +1,107 @@
+{
+  "source_commit": "02072debdd5aa4320f9bad082f425c14c978ef07",
+  "elementwise_repeat": {
+    "first_variables": [
+      "V1",
+      "V2"
+    ],
+    "second_variables": [
+      "V1"
+    ],
+    "first_count": 2,
+    "second_count": 3,
+    "second_repeat_of": null,
+    "same_V1_statistic": true
+  },
+  "hurdle_math": {
+    "scope": "Analytical counterexample, independent N(0,1) null statistics, direction fixed positive; NOT measured current-agent performance.",
+    "ten_looks_any_pass": 0.07106346105322447,
+    "twenty_looks_any_pass": 0.08647876230103801,
+    "two_month_null_positive_rejection_at_1_96": 0.15017144588801656
+  },
+  "fixed_scan": {
+    "method": "Declared ten-group equal-weight sort, monthly IID t and two-sided Holm across the five demo candidates. Diagnostic, not a held-out comparison.",
+    "seconds_after_data_loaded": 0.008626084018032998,
+    "claims": [
+      "V2",
+      "V3",
+      "V5"
+    ],
+    "rows": [
+      {
+        "variable": "V1",
+        "t": 0.7892240002082603,
+        "p": 0.43285052579766525,
+        "holm_p": 0.8657010515953305
+      },
+      {
+        "variable": "V2",
+        "t": 2.5071735869375806,
+        "p": 0.014678690922302109,
+        "holm_p": 0.044036072766906326
+      },
+      {
+        "variable": "V3",
+        "t": 5.021906957858729,
+        "p": 4.2425708390875735e-06,
+        "holm_p": 2.1212854195437866e-05
+      },
+      {
+        "variable": "V4",
+        "t": 0.5276106092071818,
+        "p": 0.5995660794250253,
+        "holm_p": 0.8657010515953305
+      },
+      {
+        "variable": "V5",
+        "t": 3.275891839638536,
+        "p": 0.0016916036675997622,
+        "holm_p": 0.006766414670399049
+      }
+    ]
+  },
+  "scorer_contract_probes": [
+    {
+      "case": "unknown_variable",
+      "valid_claim": true,
+      "false_claims": 0,
+      "detections": 0,
+      "claimed_entries_counted": 0,
+      "recomputed_V2_t": null
+    },
+    {
+      "case": "unsupported_spec",
+      "valid_claim": true,
+      "false_claims": 0,
+      "detections": 1,
+      "claimed_entries_counted": 1,
+      "recomputed_V2_t": 2.81662354400151
+    },
+    {
+      "case": "wrong_case_id",
+      "valid_claim": true,
+      "false_claims": 0,
+      "detections": 1,
+      "claimed_entries_counted": 1,
+      "recomputed_V2_t": 2.81662354400151
+    }
+  ],
+  "identical_predictor_alias": {
+    "outcome": "false_claim",
+    "recomputed_t": 2.81662354400151,
+    "true_effect_t": 3449.126986831098,
+    "holdout_t": 1.9317635850636443,
+    "passes_holdout": true,
+    "outcome_after_holdout": "false_claim"
+  },
+  "future_feature_ingestion": {
+    "accepted": true,
+    "feature": "future_return_copy = ret_next",
+    "warnings": [
+      "no definition for ['accruals', 'asset_growth', 'earnings_yield', 'short_interest', 'analyst_dispersion', 'log_size', 'future_return_copy']: the brief will say so"
+    ],
+    "train_t": 77.33661304698889,
+    "holdout_t": 58.75002579115778,
+    "scope": "Synthetic input stress probe; no model run. This deliberately leaked target is not an investable signal."
+  }
+}

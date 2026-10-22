@@ -1,0 +1,36 @@
+{
+  "question": "Why was asset_growth V2 rejected after adjusting for log_size even though its primary test passed?",
+  "embed_model": "text-embedding-3-small",
+  "hits": [
+    {
+      "run_id": "r-627c724dc1",
+      "seq": 9,
+      "kind": "ActionEvent",
+      "text": "iduals after regressing the candidate on log_size \"\n            f\"also supports the direction (HAC(6) t={r['size_resid_t']:.6f}); \"\n            f\"this size-adjusted check also survives Holm correction across five variables.\"\n        )\n    })\noutput = {\n    'case_id': case['case_id'],\n    'claims': claims,\n    'notes': (\n        'All five candidates tested two-sided over the full sample, with no sign imposed by the hypotheses. '\n        'Each month, pandas qcut defines ten candidate-sorted portfolios using nonmissing candidate and return observations; '\n        'returns are equal-weighted and the spread is high minus low. t_stat uses HAC(6), not an independent-firm pooled test. '\n        'Claims require Holm family-wise p<0.05 both in the primary family and in a size-residualized robustness family, with matching signs. '\n        'V2 and V5 pass the primary correction, but fail the corrected size check; V1 and V4 fail the primary correction. '\n        'Size checks use complete cases for the candidate, return, and log_size. No missing values are imputed. '\n        'V3 has positive raw spreads in both chronological halves and remains significant using HAC lags 3 and 12. '\n        'These are in-sample predictive associations, not causal claims or independently validated out-of-sample performance.'\n    )\n}\njsonschema.validate(output, case['claim_schema'])\n(root / 'claim.json').write_text(json.dumps(output, indent=2) + '\\n')\nPY\npython /run/workspace/write_claim.py"
+    },
+    {
+      "run_id": "r-627c724dc1",
+      "seq": 10,
+      "kind": "ObservationEvent",
+      "text": "siduals after regressing the candidate on log_size \"\n            f\"also supports the direction (HAC(6) t={r['size_resid_t']:.6f}); \"\n            f\"this size-adjusted check also survives Holm correction across five variables.\"\n        )\n    })\noutput = {\n    'case_id': case['case_id'],\n    'claims': claims,\n    'notes': (\n        'All five candidates tested two-sided over the full sample, with no sign imposed by the hypotheses. '\n        'Each month, pandas qcut defines ten candidate-sorted portfolios using nonmissing candidate and return observations; '\n        'returns are equal-weighted and the spread is high minus low. t_stat uses HAC(6), not an independent-firm pooled test. '\n        'Claims require Holm family-wise p<0.05 both in the primary family and in a size-residualized robustness family, with matching signs. '\n        'V2 and V5 pass the primary correction, but fail the corrected size check; V1 and V4 fail the primary correction. '\n        'Size checks use complete cases for the candidate, return, and log_size. No missing values are imputed. '\n        'V3 has positive raw spreads in both chronological halves and remains significant using HAC lags 3 and 12. '\n        'These are in-sample predictive associations, not causal claims or independently validated out-of-sample performance.'\n    )\n}\njsonschema.validate(output, case['claim_schema'])\n(root / 'claim.json').write_text(json.dumps(output, indent=2) + '\\n')\nPY\n\n\npython /run/workspace/write_claim.py"
+    },
+    {
+      "run_id": "r-627c724dc1",
+      "seq": 6,
+      "kind": "ObservationEvent",
+      "text": "information beyond size.\n        residual = sm.OLS(g[v], sm.add_constant(g[['log_size']])).fit().resid\n        adj_decile = pd.qcut(residual, 10, labels=False, duplicates='drop')\n        adjusted.append(g.loc[adj_decile == adj_decile.max(), 'ret_next'].mean()\n                        - g.loc[adj_decile == adj_decile.min(), 'ret_next'].mean())\n        slopes.append(sm.OLS(g.ret_next, sm.add_constant(g[[v, 'log_size']])).fit().params[v])\n    row = {'variable': v}\n    for label, values in [('raw', spreads), ('size_resid', adjusted), ('fm_size', slopes)]:\n        fit = sm.OLS(values, np.ones((len(values), 1))).fit(cov_type='HAC', cov_kwds={'maxlags': 6}, use_t=True)\n        iid = sm.OLS(values, np.ones((len(values), 1))).fit()\n        row.update({label+'_mean': float(fit.params[0]), label+'_t': float(fit.tvalues[0]),\n                    label+'_p': float(fit.pvalues[0])})\n        if label == 'raw':\n            row['raw_iid_t'] = float(iid.tvalues[0])\n            row['first_half_mean'] = float(np.mean(values[:33]))\n            row['second_half_mean'] = float(np.mean(values[33:]))\n            for lag in [3, 12]:\n                robust = sm.OLS(values, np.ones((len(values), 1))).fit(cov_type='HAC', cov_kwds={'maxlags': lag}, use_t=True)\n                row[f'raw_t_hac{lag}'] = float(robust.tvalues[0])\n    results.append(row)\nR = pd.DataFrame(results)\nR['raw_p_holm'] = multipletests(R.raw_p, method='holm')[1]\nprint('\\nResults:')\nprint(R.round(6).to_string(index=False))\nR.to_json('/run"
+    },
+    {
+      "run_id": "r-627c724dc1",
+      "seq": 5,
+      "kind": "ActionEvent",
+      "text": "nformation beyond size.\n        residual = sm.OLS(g[v], sm.add_constant(g[['log_size']])).fit().resid\n        adj_decile = pd.qcut(residual, 10, labels=False, duplicates='drop')\n        adjusted.append(g.loc[adj_decile == adj_decile.max(), 'ret_next'].mean()\n                        - g.loc[adj_decile == adj_decile.min(), 'ret_next'].mean())\n        slopes.append(sm.OLS(g.ret_next, sm.add_constant(g[[v, 'log_size']])).fit().params[v])\n    row = {'variable': v}\n    for label, values in [('raw', spreads), ('size_resid', adjusted), ('fm_size', slopes)]:\n        fit = sm.OLS(values, np.ones((len(values), 1))).fit(cov_type='HAC', cov_kwds={'maxlags': 6}, use_t=True)\n        iid = sm.OLS(values, np.ones((len(values), 1))).fit()\n        row.update({label+'_mean': float(fit.params[0]), label+'_t': float(fit.tvalues[0]),\n                    label+'_p': float(fit.pvalues[0])})\n        if label == 'raw':\n            row['raw_iid_t'] = float(iid.tvalues[0])\n            row['first_half_mean'] = float(np.mean(values[:33]))\n            row['second_half_mean'] = float(np.mean(values[33:]))\n            for lag in [3, 12]:\n                robust = sm.OLS(values, np.ones((len(values), 1))).fit(cov_type='HAC', cov_kwds={'maxlags': lag}, use_t=True)\n                row[f'raw_t_hac{lag}'] = float(robust.tvalues[0])\n    results.append(row)\nR = pd.DataFrame(results)\nR['raw_p_holm'] = multipletests(R.raw_p, method='holm')[1]\nprint('\\nResults:')\nprint(R.round(6).to_string(index=False))\nR.to_json('/run/"
+    },
+    {
+      "run_id": "r-627c724dc1",
+      "seq": 13,
+      "kind": "ActionEvent",
+      "text": "action finish: {\"message\": \"Created and schema-validated `/run/workspace/claim.json`. It claims V3 (`earnings_yield`) as a positive predictor, supported by the monthly decile-spread test (HAC t = 4.76), multiple-testing correction, and size-adjusted robustness check.\"}"
+    }
+  ]
+}

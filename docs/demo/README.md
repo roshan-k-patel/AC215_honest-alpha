@@ -23,6 +23,11 @@ Watch the [93-second narrated walkthrough](recordings/index.html), then check
 the [rubric mapping](RUBRIC_CHECKLIST.md). The recording has spoken narration, a written
 transcript and a link to the actual model-generated code and execution log.
 
+Read the [first-principles value audit](VALUE_AUDIT.md) before making claims about
+scientific confidence or harness improvement. It includes reproducible stress
+probes, the distinction between planted-identity recovery and useful prediction,
+and the decisions needed for a defensible product.
+
 ## Commands from the repository root
 
 ```sh

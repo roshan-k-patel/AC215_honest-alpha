@@ -117,7 +117,8 @@ split into 1,500-character windows with 200-character overlap. The query and chu
 use `text-embedding-3-small` embeddings (1,536 dimensions), stored in pgvector and
 ranked by cosine similarity. Results carry run ID and event number. The original
 v2 ingest recorded 878 events and 2,310 chunks from fifty runs. The demo branch
-stages one actual user-run transcript with eighteen events for the live query.
+preserves the older eighteen-event user run and the fourteen-event fresh rehearsal
+run; the current live-query example uses the fresh run.
 The deterministic hashing embedder is a test fallback, not evidence of a real
 OpenAI embedding demonstration.
 
@@ -149,6 +150,11 @@ A live results page can include additional demonstration runs, so its denominato
 need not equal the forty-run pilot. Read the actual source, not old screenshots.
 
 ## Questions everyone should be ready to answer
+
+Read the [October 22 value audit](VALUE_AUDIT.md) for the scorer's contract gaps,
+future-feature leakage probe, exact-identity metric limitation and statistical
+policy decisions. A working demo is evidence of implementation; the controlled
+workflow's comparative benefit remains an experiment to perform.
 
 1. **What does the researcher give us and get back?** A company-month panel and
    optional hypotheses; the proposed output is findings plus executed evidence
