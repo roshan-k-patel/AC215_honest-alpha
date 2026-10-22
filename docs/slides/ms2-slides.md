@@ -148,7 +148,7 @@ Raw to base panel to suites v1 and v2 with their build ids, and who mounts what.
 
 **Title:** What milestone 3 adds: the pipeline, a fixed order in which code applies the bar
 
-The six-step strip with the guarantee under each step; the test interface and the holdout are the two filled boxes. The number milestone 3 produces: false positive rate and power, pipeline against free agent, on the same v2 cases; the scorer already reports both verdicts.
+The six-step strip with the guarantee under each step; the test interface and the holdout are the two filled boxes and the only separate processes. The four roles are model calls in one container; the orchestrator fixes their order and builds each context from the files its rule allows, so no role sees returns, a test is frozen before its result exists, and the auditor never sees the search. The hypothesis/design and audit/robustness splits are modularity, conceded in the note. The number milestone 3 produces: false positive rate and power, pipeline against free agent, on the same v2 cases; the scorer already reports both verdicts.
 
 **Images:** `figures/pipeline-strip.png` (source `figures/pipeline-strip.body.tex`). No system diagram.
 
