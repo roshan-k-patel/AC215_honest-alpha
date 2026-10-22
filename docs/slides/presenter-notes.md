@@ -1,23 +1,23 @@
 # Honest Alpha — presenter notes
 
-Six slides, targeting 13:00 including one four-minute walkthrough and time for explanation and clicks. Every slide is part of the talk. Detailed methods and exact confidence intervals are in ../demo/TEAM_GUIDE.md.
+Six slides, targeting 13:30 including one four-minute walkthrough and time for explanation and clicks. Every slide is part of the talk. Detailed methods and exact confidence intervals are in ../demo/TEAM_GUIDE.md.
 
 ## 1. The research task, problem and proposed product
 
-TIME: 0:00–1:30. Spend about ninety seconds here. Speak the three ideas separately: task, problem, proposed product. Leave a short pause between them.
+TIME: 0:00–1:45. Spend one minute and forty-five seconds here. Make the researcher's problem concrete before describing the software.
 
 SAY — THE TASK:
-“Our user is a researcher investigating stock data. Each row describes one stock in one month, with characteristics such as earnings yield and the following month's stock return. They want to know which characteristics might predict returns. They can bring hypotheses or ask the agent to investigate.”
+“Suppose a researcher uploads stock characteristics and returns and asks whether something such as earnings yield predicts next month's return. A coding agent can write and execute many analyses quickly. The researcher then needs to decide which findings deserve further investigation.”
 
 PAUSE for five seconds. Let the audience understand the input and the question.
 
 SAY — THE PROBLEM:
-“A coding agent is a language model that writes and executes analysis code. It can try many ideas quickly. If we only see its strongest result, and lose the unsuccessful attempts, a chance pattern can look like a discovery.”
+“Trying more ideas creates more opportunities for chance patterns to look convincing. A polished final report alone does not tell us everything that was tried, how many attempts failed, or whether the result holds on new data. Starting another run also should not erase the research history.”
 
 PAUSE. Do not move straight into the architecture.
 
 SAY — THE PRODUCT:
-“We are building a workflow that keeps the research record, checks findings on reserved data, and returns findings with their evidence. The question is whether controlling the investigation can reduce false discoveries while preserving useful signals. Today we have the baseline, evaluation tools, initial interface and searchable history. The full controlled workflow is the next integration.”
+“We are building a workflow that makes that history usable: recover related prior work, count repeated tests, require stronger evidence as testing accumulates, and check findings on unseen data. A researcher should be able to inspect the evidence behind a claim without reconstructing the entire investigation. We will judge the design by whether it preserves useful discoveries, reduces false claims and makes review easier. The components exist; connecting and enforcing this process is the next stage.”
 
 BEFORE ADVANCING: The audience should know what the researcher supplies and what they expect back.
 TRANSITION: “First, here is how one investigation works and how we can evaluate it.”
@@ -28,7 +28,7 @@ REFERENCE SOURCES (for preparation):
 
 ## 2. How an investigation works
 
-TIME: 1:30–3:15. Spend one minute and forty-five seconds here. Explain the sequence before introducing software components.
+TIME: 1:45–3:30. Spend one minute and forty-five seconds here. Explain the sequence, then show how the benchmark turns design choices into measurable comparisons.
 
 SAY — TRACE ONE INVESTIGATION:
 “First we prepare a stock-month dataset. Earlier months are available for investigation; later months are reserved. That reserved portion is the holdout.”
@@ -40,9 +40,9 @@ PAUSE so the split is clear.
 PAUSE before introducing the benchmark.
 
 SAY — WHY SYNTHETIC DATA:
-“On a researcher's real dataset, we do not know every true relationship. To evaluate the system, we generate test datasets where we control the answer. Some have no planted signal; others have a predictor inserted into simulated returns. The agent sees neither the hidden answer nor the reserved months. Ordinary code scores what it found, rather than asking us to grade pages of generated prose.”
+“On a researcher's real dataset, we do not know every true relationship. We generate test datasets where we control the answer: a known relationship in simulated returns, or none. The agent sees neither the answer nor the reserved months. Code scores its findings.”
 
-“This benchmark sequence works today. The product we are building extends it into a connected workflow for uploaded data, with rules for tests, evidence and validation.”
+“These cases become our evaluation for design decisions. If we change the prompt, the context an agent receives, a tool, or the evidence passed to the next step, we rerun matched cases. We compare useful discoveries and false claims, alongside cost and review effort. That tells us which changes help the research process. We have the benchmark and initial results; this design comparison is the next use.”
 
 BEFORE ADVANCING: The audience should understand training, holdout, structured claims, and the difference between a user dataset and the benchmark.
 TRANSITION: “Here is how we have implemented those steps.”
@@ -53,17 +53,17 @@ REFERENCE SOURCES (for preparation):
 
 ## 3. Implemented architecture
 
-TIME: 3:15–5:30. Spend two minutes and fifteen seconds here. Read the meaningful connections aloud rather than reciting box names.
+TIME: 3:30–5:30. Spend two minutes here. Connect the research record and testing hurdle to the researcher's problem, then explain the data boundaries.
 
 SAY — THE BENCHMARK PATH:
-“We separate three responsibilities: build evaluation data, investigate possible signals, then independently check the findings. The coding agent receives training data and a research question. Reserved months and known answers go directly to validation, outside the agent's workspace. This lets us check a finding using evidence the agent did not use to discover it.”
+“The coding agent receives training data and a research question. Reserved months and known answers go directly to validation, outside its workspace. That lets us check a finding using evidence the agent did not use to discover it.”
 
 PAUSE. Let the audience follow both data paths.
 
 SAY — THE APP AND EVIDENCE:
-“The investigation also needs a lasting research record. We can upload and prepare a dataset, inspect the agent's work, and search the saved analysis. The search returns original passages with links to the run that produced them. Test history and validation results are retained alongside that evidence.”
+“The research record is useful beyond the current session. For a similar setup, we can retrieve related runs, inspect the tests and outputs, and see what succeeded or failed. The goal is to supply relevant prior evidence to a new investigation, instead of asking it to reconstruct the history. Search returns source passages and run references; automatic delivery of that context is still to be connected.”
 
-“We have also built test tracking: it calculates supported tests and records attempts. That works separately today. Requiring the agent to use it for every test is part of the controlled workflow we will build next.”
+“The test service also keeps a count across user runs on the same return data. More tests require stronger evidence: the current statistical hurdle rises from about one point nine six for one test to two point eight one for ten. An identical repeat of a supported request within the same prepared case reuses its saved result. Starting another run on the same return data keeps the accumulated count. The service works; requiring every agent test to use it is next.”
 
 PAUSE before the reproduction details.
 
@@ -72,7 +72,9 @@ SAY — HOW WE RUN AND TRACE IT:
 
 BEFORE ADVANCING: The audience should know which data the agent can see, what the scorer checks, where evidence is kept, and how the implemented pipeline runs.
 TRANSITION: “Now I will show the upload, a real investigation, a benchmark verdict and a search of that evidence.”
-PREPARATION DETAIL: The diagram's responsibilities map to generator (evaluation data), baseline (investigation), scorer (validation), API (dataset interface), test_interface (attempt tracking), and Postgres/pgvector (evidence persistence/search). Docker Compose coordinates five application containers plus the database. Generator, baseline and scorer are jobs; API, test interface and Postgres are persistent services. The API serves the UI from the same container. Connections show data and artifact flow, not direct network access from the baseline to API or Postgres. Transcript ingestion is a separate API call after a run. The baseline has a separate network and mounts only its case, brief and run directory; a model-only outbound allowlist is not yet enforced. The API prepares user holdout, so the future agent must not execute in that same process. Each application has Dockerfile, pyproject.toml and uv.lock under src/. DVC pins the benchmark data. make run checks/pulls the suite and starts services before baseline/scoring; generating a new suite is a separate job. A fresh canonical run on this laptop needs authenticated DVC access. evidence/make-run.log preserves a genuine fresh-clone execution using v1 case c-00c9b67fa1; it is distinct from the saved v2 example. See docs/demo/TEAM_GUIDE.md for exact version IDs, retrieval settings, statistical definitions and known limits.
+PREPARATION DETAIL: Source checked on the pulled feat/ms2-demo branch: src/test_interface/test_interface/service.py (canonical_spec, family_for, TestService.run), log.py (family transaction and stored repeats), src/generator/generator/stats.py (bonferroni_hurdle), src/api/api/retrieval.py (ingest_run and ask). User families are exact return-panel ID plus team, spanning runs/re-uploads, even when added predictor columns create a different upload. Evaluation families are run plus case. Repeat hashing includes case_id; identical requests within one prepared case are deduplicated, while a changed prepared case can add another counted attempt. The hurdle uses a two-sided 5% Bonferroni normal quantile: about 1.96 at one, 2.39 at three, 2.81 at ten tests. This is a mechanism to account for testing, not a guarantee for arbitrary adaptive research. Retrieval finds relevant source passages; it neither computes the exact count nor automatically groups approximately overlapping datasets. Automatically supplying retrieved prior work and mandatory routing of every agent test remain integration work. The forty-run results are the free baseline and do not measure a benefit from this hurdle or retrieval.
+
+The diagram's responsibilities map to generator (evaluation data), baseline (investigation), scorer (validation), API (dataset interface), test_interface (attempt tracking), and Postgres/pgvector (evidence persistence/search). Docker Compose coordinates five application containers plus the database. Generator, baseline and scorer are jobs; API, test interface and Postgres are persistent services. The API serves the UI from the same container. Connections show data and artifact flow, not direct network access from the baseline to API or Postgres. Transcript ingestion is a separate API call after a run. The baseline has a separate network and mounts only its case, brief and run directory; a model-only outbound allowlist is not yet enforced. The API prepares user holdout, so the future agent must not execute in that same process. Each application has Dockerfile, pyproject.toml and uv.lock under src/. DVC pins the benchmark data. make run checks/pulls the suite and starts services before baseline/scoring; generating a new suite is a separate job. A fresh canonical run on this laptop needs authenticated DVC access. evidence/make-run.log preserves a genuine fresh-clone execution using v1 case c-00c9b67fa1; it is distinct from the saved v2 example. See docs/demo/TEAM_GUIDE.md for exact version IDs, retrieval settings, statistical definitions and known limits.
 
 REFERENCE SOURCES (for preparation):
 [Container composition](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/compose.yaml) · [Execution commands](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/Makefile) · [Versions and mounts](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/docs/data-versions.md) · [Transcript retrieval](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/src/api/api/retrieval.py) · [Execution evidence](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/evidence/make-run.log)
@@ -88,6 +90,8 @@ PAUSE. The infrastructure was explained on the previous slide; now show the inte
 
 SAY BEFORE OPENING THE APP:
 “I will show the stock-data upload, a completed real agent investigation, a separate benchmark verdict, and a live search of the research history.”
+
+SCREENSHOT / LIVE UPLOAD NOTE: The slide uses a fresh October 22 capture of the running upload page, not a mock-up. Its prepared dataset shows three counted tests across twelve research runs, with a hurdle of 2.39. Those counted tests came from separate service calls; the free baseline's Python did not use that service. If explaining the counter, say: “The history persists across runs. These are three counted tests, not twelve new tests; exact repeated requests reused their stored result.” The model is run beforehand; the disabled analysis button remains the integration boundary.
 
 LIVE SEQUENCE:
 1. Explain the synthetic stock data and the three upload files. Submit, then read the returned result aloud: five candidates, 9,900 training rows and 4,350 holdout rows. Define holdout before moving on.
@@ -126,7 +130,7 @@ SAY — READ THE RESULTS IN PLAIN LANGUAGE:
 PAUSE for five seconds. Read both rows aloud; do not point to unexplained numbers.
 
 SAY — THE DESIGN IMPLICATION:
-“The check removed four false claims, but also rejected five true findings. Our workflow needs to reduce false discoveries while keeping useful ones. These results give us a starting point for that comparison.”
+“The check removed four false claims, but also rejected five true findings. These results are our reference. We will evaluate design changes on matched test cases, asking whether they reduce false discoveries while keeping useful ones.”
 
 BEFORE ADVANCING: The audience should know why we used controlled answers, why the agent could not see the reserved months, what each count means and why both types of error matter.
 TRANSITION: “That gives us three priorities for the next stage.”
@@ -137,25 +141,25 @@ REFERENCE SOURCES (for preparation):
 
 ## 6. Where we go next
 
-TIME: 12:15–13:00. Spend about forty-five seconds here. Close with three broad priorities, leaving a short pause between them.
+TIME: 12:15–13:30. Spend one minute and fifteen seconds here. Explain how evaluation will guide the build; the comparison is planned, not a result already achieved.
 
 SAY:
-“Next, we want to connect the components into one experience, from uploading a dataset to reviewing its findings.”
+“Next we connect the whole research workflow: upload, investigation, relevant prior work, counted tests and independent validation.”
 
 PAUSE.
 
-“We will strengthen the research process with consistent checks, protected validation and a clear record of the supporting evidence.”
+“Then the test cases become our evaluation for design choices. For example, does giving the agent relevant prior attempts reduce repeated exploration? Does a clearer evidence format improve which claims survive review? Does a different tool or prompt improve discovery?”
 
 PAUSE.
 
-“Then we will compare the system with simpler approaches, measuring useful findings, false discoveries and the work required to review the results.”
+“We rerun matched cases, holding the model, data and analysis budget fixed apart from the choice being tested. We compare true discoveries, false claims, runtime, cost and review effort. We record the versions so the comparison can be traced.”
 
 PAUSE before closing.
 
-“The next stage is to turn these working components into a reliable research workflow and measure its value.”
+“We use development cases to choose promising changes, then confirm their performance on separate cases. The benchmark lets us decide which design choices earn their place in the product.”
 
 STOP on this slide. All six slides are part of the talk. Use the repository and team guide for technical questions.
-PREPARATION DETAIL: Compare fixed statistical code, the existing free agent and the controlled workflow using the same cases and final holdout. Match the model, brief and analysis budgets across the two agent approaches. Measure false claims, useful recovery, cost, runtime, completion failures and review effort. The first integration can use one coding agent with code-enforced stages; additional model roles are design options to test. Mandatory routing and protected product validation remain to be integrated. Separate held-back evaluation seeds protect against tuning to the regression suite. Verify case/run/data identity, known unique candidates and supported executable specifications before treating the scorer as a regression gate. A lower false-claim rate alone would not establish value if useful signals were discarded.
+PREPARATION DETAIL: Compare fixed statistical code, the existing free agent and the controlled workflow using the same cases and final holdout. Match the model, brief and analysis budgets across the two agent approaches. Measure false claims, useful recovery, cost, runtime, completion failures and review effort. The first integration can use one coding agent with code-enforced stages; additional model roles are design options to test. Mandatory routing and protected product validation remain to be integrated. Separate held-back evaluation seeds protect against tuning to the regression suite. Verify case/run/data identity, known unique candidates and supported executable specifications before treating the scorer as a regression gate. A lower false-claim rate alone would not establish value if useful signals were discarded. For a retrieval/context comparison, freeze the allowed research history and exclude hidden answers, holdout outputs and future evaluation outcomes. If prior tests on the same data inform a new run, the counting scope must cover those tests; a fresh evaluation-run count cannot be combined with unrestricted prior-case memory. Record suite build, prompt/context, schema, model, brief and code versions, changing only the intended design choice. Development cases guide iteration; fresh held-back cases assess the chosen design. Review effort still needs an explicit measurement protocol.
 
 REFERENCE SOURCES (for preparation):
-[Current implementation](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/README.md) · [Planned research workflow](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/docs/project-context.md)
+[Current implementation](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/README.md) · [Planned research workflow](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/docs/project-context.md) · [Matched evaluation versions](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/schemas/comparability_key.schema.json)

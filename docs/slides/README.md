@@ -9,26 +9,26 @@ slides. Presenter notes and navigation controls are omitted. Text remains
 selectable. After editing the source, rebuild the HTML and regenerate the PDF
 through Chrome's print layout.
 
-Every slide is part of one continuous talk. Target **13 minutes**, including one
+Every slide is part of one continuous talk. Target **13 minutes 30 seconds**, including one
 four-minute walkthrough, explanation and time for clicks.
 
 ## Delivery pace
 
 | Slide | Spend | Cumulative checkpoint |
 |---|---|---|
-| 1. Research task and problem | 1:30 | 1:30 |
-| 2. How an investigation works | 1:45 | 3:15 |
-| 3. Implemented architecture | 2:15 | 5:30 |
+| 1. Research task and motivation | 1:45 | 1:45 |
+| 2. Investigation and design evaluation | 1:45 | 3:30 |
+| 3. Research history, testing controls and architecture | 2:00 | 5:30 |
 | 4. Working components and demo | 5:00 | 10:30 |
 | 5. Do the discoveries hold up? | 1:45 | 12:15 |
-| 6. Broad next priorities | 0:45 | 13:00 |
+| 6. Evaluate design choices and connect the workflow | 1:15 | 13:30 |
 
 Start the timer with **T**. The notes (**N**) separate what to say, where to
 pause, what the audience should understand, and the transition. Give one
 walkthrough: live, with the narrated video as a fallback. Trackpad scrolling does
 not advance the deck. Exact metric definitions, intervals and operational details
 are in [the team guide](../demo/TEAM_GUIDE.md). The official 10–15 minute window
-leaves about two minutes of buffer.
+leaves about ninety seconds of buffer.
 
 ## Milestone coverage
 
@@ -53,6 +53,30 @@ UI analysis button and full controlled workflow remain integration work.
 The architecture shows data and artifact flow: transcript ingestion happens
 through a separate API call after execution. It does not imply the baseline can
 call the API, database or counted-test service.
+
+## Motivation and design evaluation
+
+The opening explains the researcher's review problem: fast exploration produces
+convincing findings, but a final report alone does not expose every failed
+attempt or establish independent support. The proposed product preserves prior
+research, accounts for repeated testing and makes evidence inspectable.
+
+Slide 2 introduces the test cases as an evaluation for design decisions. Slide 3
+connects saved history to reuse of related work and explains the accumulated
+multiple-testing hurdle. Slide 5 provides the current baseline; slide 6 shows the
+planned loop: change prompts/context/tools/evidence format, rerun matched cases,
+compare false claims and true recovery alongside cost and review effort, then
+confirm promising changes on fresh cases. Record all relevant versions and hold
+unmodified conditions fixed. These design comparisons remain planned.
+
+Source review after pulling feat/ms2-demo: service.py canonical_spec/family_for/run,
+log.py family transactions/repeat lookup, generator.stats.bonferroni_hurdle,
+api.retrieval.ingest_run/ask and schemas/comparability_key.schema.json. Exact
+return-panel/team scope keeps user counts across runs/re-uploads. Retrieval can
+find related work; it does not identify approximately overlapping datasets or
+replace the exact test ledger. Mandatory agent routing and automatic use of
+retrieved history are future integration. The baseline results do not measure
+the benefit of either feature.
 
 ## Controls
 
@@ -169,8 +193,12 @@ same layout system without decorative animation, tilted figures, or oversized
 numerical graphics.
 
 The main evaluation table reads aggregate counts from the scorecard. Per-condition
-rates and exact confidence intervals are in the team preparation guide. The application figure preserves
-the full original screenshot.
+rates and exact confidence intervals are in the team preparation guide. The application
+figure is a fresh October 22 capture of the running page in Chrome Work, stored as
+assets/application-2026-10-22.png. It shows upload/preparation and the current dataset
+with three counted tests across twelve runs and a 2.39 hurdle. The original
+evidence/runs-page.png is preserved. The new image is displayed at a larger size
+so the current page is easier to inspect.
 Presenter notes hold additional method details and the live demonstration steps.
 
 - [Frontend Slides](https://github.com/zarazhangrui/frontend-slides), retrieved

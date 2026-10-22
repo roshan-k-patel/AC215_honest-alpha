@@ -86,7 +86,7 @@ JS = r'''
 class SlidePresentation {
  constructor(){
   this.slides=Array.from(document.querySelectorAll('.slide'));this.stage=document.getElementById('deckStage');this.current=0;this.editing=false;this.startTime=null;
-  this.key='honest-alpha-ms2-six-slide-20261022-v3-edits';this.texts=Array.from(document.querySelectorAll('[data-edit]'));this.restoreEdits();
+  this.key='honest-alpha-ms2-six-slide-20261022-v4-edits';this.texts=Array.from(document.querySelectorAll('[data-edit]'));this.restoreEdits();
   const saved=(location.hash.match(/^#s(\d+)$/)||[])[1];this.show(saved?Number(saved)-1:0,false);
   window.addEventListener('resize',()=>this.scale());window.addEventListener('hashchange',()=>{const v=(location.hash.match(/^#s(\d+)$/)||[])[1];if(v)this.show(Number(v)-1,false)});
   document.addEventListener('keydown',e=>this.keyboard(e));
@@ -126,10 +126,10 @@ document='''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Honest Alpha: Advanced Practical Data Science milestone 2. Reproducible research-agent baseline, evaluation and application."><title>Honest Alpha · Milestone 2</title><style>'''+font_css+base+CSS+'''</style></head><body>
 <div class="deck-viewport"><main class="deck-stage" id="deckStage" aria-label="Honest Alpha milestone presentation">'''+''.join(deck)+'''</main></div>
 <nav class="deck-controls" aria-label="Presentation controls"><button id="prev" aria-label="Previous slide">‹</button><output id="counter" aria-live="polite"></output><button id="next" aria-label="Next slide">›</button><button id="notesButton" title="Presenter notes (N)">Notes</button><button id="overviewButton" title="Slide index (O)">Index</button><button id="fullButton" title="Fullscreen (F)">Full screen</button><button id="editButton" title="Edit text (E)">Edit</button><button id="saveButton" title="Save portable HTML (Ctrl/Cmd+S)">Save HTML</button></nav>
-<aside class="notes" id="notesPanel" aria-hidden="true" aria-label="Presenter notes"><button id="closeNotes">Close notes</button><div class="note-meta">Pace: 1:30 · 1:45 · 2:15 · 5:00 demo · 1:45 · 0:45 closing. Target 13:00. T starts the timer.</div><h3 id="noteTitle"></h3><p id="noteText"></p><small id="nextTitle"></small><small>Timer <span class="timer" id="timer">00:00</span></small></aside>
+<aside class="notes" id="notesPanel" aria-hidden="true" aria-label="Presenter notes"><button id="closeNotes">Close notes</button><div class="note-meta">Pace: 1:45 · 1:45 · 2:00 · 5:00 demo · 1:45 · 1:15 closing. Target 13:30. T starts the timer.</div><h3 id="noteTitle"></h3><p id="noteText"></p><small id="nextTitle"></small><small>Timer <span class="timer" id="timer">00:00</span></small></aside>
 <div id="overview" role="dialog" aria-label="Slide index"><h2>Presentation slides</h2><p class="help">Select a slide. O or Escape closes this index.</p><div class="overview-grid" id="overviewGrid"></div></div>
 <div class="progress" id="progress"></div><div class="toast" id="toast" role="status"></div>
 <script>const NOTES='''+notes_json+''';const MAIN_COUNT='''+str(MAIN)+''';'''+JS+'''</script></body></html>'''
 (HERE/'milestone2.html').write_text(document)
-(HERE/'presenter-notes.md').write_text('# Honest Alpha — presenter notes\n\nSix slides, targeting 13:00 including one four-minute walkthrough and time for explanation and clicks. Every slide is part of the talk. Detailed methods and exact confidence intervals are in ../demo/TEAM_GUIDE.md.\n\n'+''.join('## '+str(i+1)+'. '+s['title']+'\n\n'+s['notes']+'\n\n' for i,s in enumerate(SLIDES)).rstrip()+'\n')
+(HERE/'presenter-notes.md').write_text('# Honest Alpha — presenter notes\n\nSix slides, targeting 13:30 including one four-minute walkthrough and time for explanation and clicks. Every slide is part of the talk. Detailed methods and exact confidence intervals are in ../demo/TEAM_GUIDE.md.\n\n'+''.join('## '+str(i+1)+'. '+s['title']+'\n\n'+s['notes']+'\n\n' for i,s in enumerate(SLIDES)).rstrip()+'\n')
 print('Built',len(SLIDES),'slides;',round(len(document.encode())/1024),'KiB')
