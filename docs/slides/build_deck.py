@@ -17,8 +17,8 @@ CARD = json.loads((ROOT / 'evidence/v2/scorecard.json').read_text())
 NEUTRAL = next(g for g in CARD if g['key']['brief_framing'] == 'neutral')
 TIERS = NEUTRAL['tiers']
 MAIN = 6
-# Preserve edits made to the approved presentation before its promotion.
-EDIT_KEY = 'honest-alpha-ms2-v2-20261022-v3-edits'
+# Keep earlier browser edits saved under their prior key; this narrative revision has new text positions.
+EDIT_KEY = 'honest-alpha-ms2-narrative-20261022-v4-edits'
 
 
 def asset(path):
