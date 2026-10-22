@@ -11,7 +11,7 @@
 \node[hard] (o) at (23.0,0) {\textbf{6 holdout}\\ code};
 \draw[arr] (h) -- node[above, font=\scriptsize] {ideas} (d);
 \draw[arr] (d) -- node[above, font=\scriptsize] {spec} (t);
-\draw[arr] (t) -- node[above, font=\scriptsize] {result + bar} (a);
+\draw[arr] (t) -- node[above, font=\scriptsize, align=center] {result\\and bar} (a);
 \draw[arr] (a) -- node[above, font=\scriptsize] {passed} (r);
 \draw[arr] (r) -- node[above, font=\scriptsize] {survivors} (o);
 \draw[arr] (a.south) -- (13.8,-1.3) -- node[below, font=\scriptsize] {rejected: back to the start, the failed test stays in the log} (0,-1.3) -- (h.south);
