@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Honest Alpha · Demo controls</title>
+<style>
+body{max-width:860px;margin:40px auto;padding:0 24px;color:#172b40;background:#fff;font:19px/1.5 Georgia,serif}
+h1{font-size:32px;margin-bottom:8px}h2{font-size:23px;margin-top:30px}a{color:#174b80}li{margin:14px 0}
+code,input{font:15px/1.5 ui-monospace,monospace}input{box-sizing:border-box;width:100%;padding:10px;color:#172b40}
+button{padding:9px 16px;margin:8px 0;font:16px Georgia;cursor:pointer}small{display:block;color:#405165;font-size:16px}
+.path{overflow-wrap:anywhere;background:#f4f6f8;padding:12px}nav{display:flex;flex-wrap:wrap;gap:20px}
+</style>
+<h1>Honest Alpha: your live demo</h1>
+<p>Open these links in Chrome Work before presenting. Keep this controls page for yourself.</p>
+<nav><a href="/slides/milestone2.html#s1" target="_blank" rel="noopener">Slides</a>
+<a href="/recordings/index.html" target="_blank" rel="noopener">Spoken backup video</a>
+<a href="/recordings/walkthrough.mp4" download>Save video locally</a></nav>
+<h2>Three-minute sequence</h2>
+<ol>
+<li><a href="http://127.0.0.1:18010/" target="_blank" rel="noopener">Upload and prepare</a> · 40 seconds.
+<small>Select the three sample files below before the talk; click “Upload, check and store” live. Expect five candidates, 9,900 training rows and 4,350 holdout rows. “Already stored” is fine.</small></li>
+<li><a href="http://127.0.0.1:18010/run.html?id=r-627c724dc1" target="_blank" rel="noopener">Completed real agent run</a> · 55 seconds.
+<small>Show done, 56.7 seconds, four commands and the V3 finding. Briefly show <a href="/code" target="_blank" rel="noopener">the agent’s actual Python</a>. This uploaded-data run has no holdout verdict.</small></li>
+<li><a href="http://127.0.0.1:18010/evaluation_run.html?id=e-05bdf230aea2#cases" target="_blank" rel="noopener">Saved benchmark verdict</a> · 30 seconds.
+<small>At “Test cases,” show planted none → claimed V10 → fails holdout. This is a separate saved case.</small></li>
+<li><a href="http://127.0.0.1:18010/log.html#q" target="_blank" rel="noopener">Search the run history live</a> · 45 seconds.
+<small>Scroll to “Find a moment in a past run.” Paste the question below, click Search, then point to the returned source passage and run/event reference.</small></li>
+</ol>
+<label for="question">Exact search question</label>
+<input id="question" readonly value="which runs claimed earnings_yield V3 and what analysis did they run">
+<button type="button" onclick="navigator.clipboard.writeText(document.getElementById('question').value).then(()=>this.textContent='Copied').catch(()=>document.getElementById('question').select())">Copy question</button>
+<p>Return to the deck: “The next integration is connecting the controlled workflow to the interface’s analysis button.”</p>
+<h2>Upload files</h2>
+<p><a href="/sample/panel.csv" download>panel.csv</a> · <a href="/sample/dictionary.csv" download>dictionary.csv</a> · <a href="/sample/hypotheses.yaml" download>hypotheses.yaml</a></p>
+<small>Or, in each Mac file picker, press ⌘⇧G and paste this folder path:</small>
+<p class="path"><code>__SAMPLE_DIR__</code></p>
+<h2>If something stalls</h2>
+<p>After five seconds, switch to the spoken backup video. Live retrieval needs internet. Keep Docker Desktop and the launcher window open.</p>
+<small>For a new real model call, open another terminal in this repository and run <code>./Demo.command agent</code>. It prints a new run link; output and timing can vary. The main walkthrough uses the prepared run above. The interface’s Run analysis button remains disabled.</small>
+</html>

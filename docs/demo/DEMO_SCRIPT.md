@@ -6,6 +6,10 @@ retrieval example from the [milestone rubric](https://harvard-iacs.github.io/202
 
 ## Before presenting
 
+On Saul's laptop, double-click **Demo.command** after opening Docker Desktop,
+then open **http://127.0.0.1:18767** in Chrome Work. The controls page links every
+step, the actual code and the backup. See [laptop instructions](ON_THIS_LAPTOP.md).
+
 Follow the [runbook](RUNBOOK.md) for setup. Run `python scripts/demo.py doctor`
 and `python scripts/demo.py rehearse --retrieval` against the presenting stack.
 Have these four app tabs open, using the API origin printed by `doctor`:
@@ -13,14 +17,14 @@ Have these four app tabs open, using the API origin printed by `doctor`:
 1. `/` — upload form. Select `panel.csv`, `dictionary.csv` and `hypotheses.yaml`
    from `src/generator/examples/user_upload/`; leave submission for the demo.
 2. `/run.html?id=r-627c724dc1` — completed real agent run on that sample.
-3. `/evaluation_run.html?id=e-05bdf230aea2` — separate saved benchmark result;
+3. `/evaluation_run.html?id=e-05bdf230aea2#cases` — separate saved benchmark result;
    position at **Test cases**.
-4. `/log.html` — position at **Find a moment in a past run**.
+4. `/log.html#q` — position at **Find a moment in a past run**.
 
-In the editor, open
-[the agent's Python](recorded/rehearsal-2026-10-21/analyze.py) at its candidate
-loop and keep [the execution log](recorded/rehearsal-2026-10-21/execution.log)
-available. Open the [spoken recording](recordings/index.html) as a backup.
+Open **the agent's actual Python** from the controls page; its candidate loop
+is the brief code example. The same [Python file](recorded/rehearsal-2026-10-21/analyze.py)
+and [execution log](recorded/rehearsal-2026-10-21/execution.log) are in the repo.
+Open the [spoken recording](recordings/index.html) as a backup.
 On Saul's checked laptop the app origin is `http://127.0.0.1:18010`.
 
 ## Say and do

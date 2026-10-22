@@ -89,3 +89,26 @@ The [93-second narrated browser recording](recordings/index.html) has AI-generat
 removes the caption track and retimes the actual browser footage to the speech.
 It records app inspection after the real model ran, not an uninterrupted
 recording of its wait.
+
+## Presenting-laptop startup checked October 22, 2026
+
+`Demo.command` now starts the dedicated stack and serves the controls page at
+`http://127.0.0.1:18767`. The approved existing credentials are in the standard
+private file outside Git, rather than depending on a temporary file or Codex's
+environment. No credential value is in this verification record.
+
+Stopped all three demo services, retained the database volume, then launched
+`env -u OPENAI_API_KEY -u LLM_API_KEY ./Demo.command`. All services became healthy;
+upload, cross-run count persistence, stored run visibility and real source
+retrieval passed. Opened the command through Finder as well; its independently
+written startup log confirms the same checks passed.
+
+`env -u OPENAI_API_KEY -u LLM_API_KEY ./Demo.command agent` completed new real run
+`r-fdc6e37f41`: 58.9 seconds, five executed commands, one schema-valid V3 claim,
+and successful retrieval of its new transcript. It uses the synthetic user
+upload and has no benchmark holdout verdict. Original artifacts and the receipt
+are local under `data/runs/` and `data/demo/agent.json`.
+
+Chrome Work rehearsal verified the controls links, actual-code view, three-file
+upload and returned split, saved benchmark verdict, and live query. The backup
+video and slides are served by the same launcher. See [laptop instructions](ON_THIS_LAPTOP.md).

@@ -9,6 +9,10 @@
 This branch packages the presentation, a repeatable walkthrough, sample inputs,
 recorded real-model evidence, and preparation material for every team member.
 
+**On Saul's presenting laptop:** open Docker Desktop, then double-click
+**Demo.command** in the repository. Open **http://127.0.0.1:18767** in Chrome Work.
+See the [laptop instructions](ON_THIS_LAPTOP.md) for the exact startup and recovery.
+
 ## Read in this order
 
 1. **Everyone:** [Three-minute demo script](DEMO_SCRIPT.md): the exact actions,
