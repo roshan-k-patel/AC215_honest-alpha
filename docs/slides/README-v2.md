@@ -13,7 +13,7 @@ works offline. The PDF has six landscape pages with selectable text.
 | Slide | Audience question | Spend |
 |---|---|---|
 | 1. Motivation | What decision does the researcher face, and why is it difficult? | 1:45 |
-| 2. User workflow | What happens from uploaded data to a reviewable finding? | 1:45 |
+| 2. User workflow | What work can the researcher delegate, and how does it inform their next decision? | 1:45 |
 | 3. Architecture | Why separate validation, retain prior research and count repeated tests? | 2:00 |
 | 4. Demo | What works today, and what does each output tell us? | 5:00 |
 | 5. Evaluation | How do known-answer cases help us judge design choices? | 1:45 |
@@ -24,7 +24,10 @@ handoffs. The generic dataset-management block has been removed. Prior research
 and test counting explain their benefit directly. Implementation names and
 detailed statistical definitions are in the speaking/preparation notes.
 
-Slide 2 labels the connected workflow as the intended experience. Slides 3–4
+Slide 2 labels the connected workflow as the intended experience and states the
+user payoff: less manual analysis, clearer evidence for pursuing or rejecting an
+idea, and reusable research across investigations. These are product goals, with
+their comparative benefit still to be measured. Slides 3–4
 identify the integration boundary. Slide 5 labels the saved measurements as the
 current free-agent baseline, before mandatory counting or automatic history use.
 It treats validation's rejection of both false and true findings as a design

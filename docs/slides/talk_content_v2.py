@@ -37,37 +37,39 @@ TRANSITION: “Here is the experience we are building toward.”
 PREPARATION: This is the intended product. The current milestone contains working components and a baseline evaluation, rather than a fully enforced research workflow. We have not measured a reduction in review effort yet. The product investigates the researcher's data; synthetic cases evaluate the design of that product.''',
 source('docs/project-context.md', 'Research task and product direction'), cls='v2-opening'))
 
-    deck.append(slide('From a dataset to a finding the researcher can review',
-heading('From a dataset to a reviewable finding', 'The research workflow we are building')+'''
+    deck.append(slide('From data to a research decision',
+heading('From data to a research decision', 'The research workflow we are building')+'''
 <ol class="user-journey">
 <li><span class="step-number">1</span><h3 data-edit>Supply the data</h3><p data-edit>Stock characteristics and returns, with an optional hypothesis from the researcher.</p></li>
-<li><span class="step-number">2</span><h3 data-edit>Investigate</h3><p data-edit>The agent writes and runs analysis on earlier months, retaining its attempts and outputs.</p></li>
-<li><span class="step-number">3</span><h3 data-edit>Check the claim</h3><p data-edit>Freeze the proposed finding, then test it on later months kept outside the investigation.</p></li>
-<li><span class="step-number">4</span><h3 data-edit>Review the evidence</h3><p data-edit>See what survived, how it was found and how it relates to earlier research.</p></li>
+<li><span class="step-number">2</span><h3 data-edit>Investigate</h3><p data-edit>The agent proposes ideas, writes code and runs analyses on earlier months.</p></li>
+<li><span class="step-number">3</span><h3 data-edit>Check the claim</h3><p data-edit>Account for repeated tests, then check the final claim on later months the agent has not seen.</p></li>
+<li><span class="step-number">4</span><h3 data-edit>Decide what to pursue</h3><p data-edit>Review promising signals and rejected ideas, with the evidence needed to choose what to investigate next.</p></li>
 </ol>
-<section class="worked-finding"><h3 data-edit>Example finding</h3><p class="finding-claim" data-edit>“Higher earnings yield predicts higher future returns.”</p><p data-edit>The researcher needs the analysis, the testing history and the independent check behind that claim.</p></section>
+<section class="user-value"><h3 data-edit>What the researcher gains</h3><p class="value-statement" data-edit>A research process you can delegate, inspect and build on.</p><p data-edit>Less manual analysis, clearer evidence for what to pursue or reject, and a record that makes the next investigation easier.</p></section>
 ''',
 '''TIME: 1:45–3:30. Follow one question through the workflow. This is the target experience, not a claim that the entire UI path is connected today.
 
 SAY:
-“The researcher supplies stock characteristics and returns. They can bring a hypothesis, such as earnings yield, or let the system investigate possible predictors.”
+“The researcher supplies stock characteristics and returns, with a hypothesis or an open question.”
 
-“Earlier months are available for exploration. Later months are reserved for checking the final finding. We call those reserved months the holdout.”
+“The agent explores earlier months. Later months are kept separate for validation. We call those reserved months the holdout.”
 
 PAUSE. Establish what holdout means before using the term later.
 
-“The coding agent writes and executes analysis. We retain its attempts and outputs. The intended workflow then freezes a proposed finding before independent code checks it on the reserved months.”
+“It proposes ideas, writes code and executes analyses. The workflow records attempts, accounts for repeated tests, and checks a frozen final claim on that reserved data.”
 
-“The researcher gets the finding and the evidence needed to review it: what was tested, which attempts failed, the relevant earlier research and the validation result. They can follow a claim back to the work that produced it.”
+“The researcher can then decide what to pursue, with the evidence behind both promising signals and rejected ideas.”
 
-PAUSE at the example. Read the claim aloud.
+PAUSE. Explain the payoff in three parts.
 
-“A sentence such as ‘higher earnings yield predicts higher future returns’ is the beginning of the review. Its value depends on the work and evidence behind it.”
+“There are three benefits: less routine analysis, clearer grounds for follow-up, and research that can be reused. When a similar question comes up, we can recover what has already been tried, including failures. Finding no convincing signal can also be a useful result.”
+
+“That is the product goal: an investigation the researcher can delegate, inspect and build on.”
 
 BEFORE ADVANCING: The audience should understand the input, investigation, separate check and intended output.
 TRANSITION: “Three design choices support that experience.”
 
-PREPARATION: The sample claim illustrates the intended output; this slide is not reporting a new experiment. Current uploads are validated and split but have no planted-answer key or integrated independent verdict. Free baseline runs save a structured claim and actual commands/outputs. An immutable specification, mandatory counted execution, one final look at protected product holdout and automatic use of prior history are still integration work. The final claim's variable, direction and executable test specification need a validated contract. The statistical service currently supports equal-weight decile long-short tests with no nonempty control set.''',
+PREPARATION: The user benefits are the connected product's goals, not measured improvements from the current milestone. Confidence means an inspectable process and stronger grounds for follow-up; it does not guarantee a genuine tradable signal. Review effort and avoided duplicate work still need a measurement protocol. Current uploads are validated and split but have no planted-answer key or integrated independent verdict. Free baseline runs save a structured claim and actual commands/outputs. An immutable specification, mandatory counted execution, one final look at protected product holdout and automatic use of prior history are still integration work. The final claim's variable, direction and executable test specification need a validated contract. The statistical service currently supports equal-weight decile long-short tests with no nonempty control set.''',
 source('docs/project-context.md', 'Intended workflow')+' · '+source('schemas/claim.schema.json', 'Structured claims'), cls='v2-workflow'))
 
     deck.append(slide('Three design choices behind the workflow',

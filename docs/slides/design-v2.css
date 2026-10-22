@@ -30,17 +30,17 @@ p{font-size:33px;line-height:1.4}
 .motivation dd{font-size:34px;line-height:1.4}
 .opening-goal{font-size:36px;line-height:1.4;color:var(--navy);margin-top:42px}
 
-/* === 02: THE USER'S JOURNEY, WITH ONE CONCRETE FINDING === */
+/* === 02: DELEGATED INVESTIGATION, RESEARCH DECISIONS, AND REUSE === */
 .user-journey{list-style:none;padding:0;margin-top:66px;display:grid;grid-template-columns:repeat(4,1fr);gap:50px}
 .user-journey li{position:relative;padding:0;min-height:300px}
 .step-number{display:block;font-family:'Source Sans 3',sans-serif;font-size:25px;line-height:1.4;color:var(--muted);margin-bottom:18px}
 .user-journey h3{font-size:36px;margin-bottom:18px}
 .user-journey p{font-size:32px;line-height:1.4}
 .user-journey li:not(:last-child)::after{content:'→';position:absolute;right:-41px;top:115px;font-size:34px;color:var(--muted)}
-.worked-finding{margin-top:48px;max-width:1550px}
-.worked-finding h3{font-size:31px;color:var(--muted);margin-bottom:14px}
-.worked-finding .finding-claim{font-size:40px;line-height:1.3;color:var(--navy);margin-bottom:16px}
-.worked-finding>p:last-child{font-size:31px;color:var(--muted);line-height:1.4}
+.user-value{margin-top:48px;max-width:1590px}
+.user-value h3{font-size:31px;color:var(--muted);margin-bottom:14px}
+.user-value .value-statement{font-size:40px;line-height:1.3;color:var(--navy);margin-bottom:16px}
+.user-value>p:last-child{font-size:31px;color:var(--muted);line-height:1.4}
 
 /* === 03: DATA ACCESS, RESEARCH MEMORY, AND PERSISTENT COUNTING === */
 .validation-design{margin-top:42px}

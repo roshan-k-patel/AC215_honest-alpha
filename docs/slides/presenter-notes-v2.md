@@ -25,29 +25,31 @@ PREPARATION: This is the intended product. The current milestone contains workin
 REFERENCE SOURCES (for preparation):
 [Research task and product direction](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/docs/project-context.md)
 
-## 2. From a dataset to a finding the researcher can review
+## 2. From data to a research decision
 
 TIME: 1:45–3:30. Follow one question through the workflow. This is the target experience, not a claim that the entire UI path is connected today.
 
 SAY:
-“The researcher supplies stock characteristics and returns. They can bring a hypothesis, such as earnings yield, or let the system investigate possible predictors.”
+“The researcher supplies stock characteristics and returns, with a hypothesis or an open question.”
 
-“Earlier months are available for exploration. Later months are reserved for checking the final finding. We call those reserved months the holdout.”
+“The agent explores earlier months. Later months are kept separate for validation. We call those reserved months the holdout.”
 
 PAUSE. Establish what holdout means before using the term later.
 
-“The coding agent writes and executes analysis. We retain its attempts and outputs. The intended workflow then freezes a proposed finding before independent code checks it on the reserved months.”
+“It proposes ideas, writes code and executes analyses. The workflow records attempts, accounts for repeated tests, and checks a frozen final claim on that reserved data.”
 
-“The researcher gets the finding and the evidence needed to review it: what was tested, which attempts failed, the relevant earlier research and the validation result. They can follow a claim back to the work that produced it.”
+“The researcher can then decide what to pursue, with the evidence behind both promising signals and rejected ideas.”
 
-PAUSE at the example. Read the claim aloud.
+PAUSE. Explain the payoff in three parts.
 
-“A sentence such as ‘higher earnings yield predicts higher future returns’ is the beginning of the review. Its value depends on the work and evidence behind it.”
+“There are three benefits: less routine analysis, clearer grounds for follow-up, and research that can be reused. When a similar question comes up, we can recover what has already been tried, including failures. Finding no convincing signal can also be a useful result.”
+
+“That is the product goal: an investigation the researcher can delegate, inspect and build on.”
 
 BEFORE ADVANCING: The audience should understand the input, investigation, separate check and intended output.
 TRANSITION: “Three design choices support that experience.”
 
-PREPARATION: The sample claim illustrates the intended output; this slide is not reporting a new experiment. Current uploads are validated and split but have no planted-answer key or integrated independent verdict. Free baseline runs save a structured claim and actual commands/outputs. An immutable specification, mandatory counted execution, one final look at protected product holdout and automatic use of prior history are still integration work. The final claim's variable, direction and executable test specification need a validated contract. The statistical service currently supports equal-weight decile long-short tests with no nonempty control set.
+PREPARATION: The user benefits are the connected product's goals, not measured improvements from the current milestone. Confidence means an inspectable process and stronger grounds for follow-up; it does not guarantee a genuine tradable signal. Review effort and avoided duplicate work still need a measurement protocol. Current uploads are validated and split but have no planted-answer key or integrated independent verdict. Free baseline runs save a structured claim and actual commands/outputs. An immutable specification, mandatory counted execution, one final look at protected product holdout and automatic use of prior history are still integration work. The final claim's variable, direction and executable test specification need a validated contract. The statistical service currently supports equal-weight decile long-short tests with no nonempty control set.
 
 REFERENCE SOURCES (for preparation):
 [Intended workflow](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/docs/project-context.md) · [Structured claims](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/schemas/claim.schema.json)
