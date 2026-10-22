@@ -72,32 +72,28 @@ TRANSITION: “Three design choices support that experience.”
 PREPARATION: The user benefits are the connected product's goals, not measured improvements from the current milestone. Confidence means an inspectable process and stronger grounds for follow-up; it does not guarantee a genuine tradable signal. Review effort and avoided duplicate work still need a measurement protocol. Current uploads are validated and split but have no planted-answer key or integrated independent verdict. Free baseline runs save a structured claim and actual commands/outputs. An immutable specification, mandatory counted execution, one final look at protected product holdout and automatic use of prior history are still integration work. The final claim's variable, direction and executable test specification need a validated contract. The statistical service currently supports equal-weight decile long-short tests with no nonempty control set.''',
 source('docs/project-context.md', 'Intended workflow')+' · '+source('schemas/claim.schema.json', 'Structured claims'), cls='v2-workflow'))
 
-    deck.append(slide('Three design choices behind the workflow',
-heading('Three design choices behind the workflow')+'''
-<section class="validation-design"><h3 data-edit>1. Separate discovery from validation</h3>
-<figure class="research-path" aria-describedby="v2-architecture-description">
-<svg viewBox="0 0 1680 190" aria-hidden="true"><defs><marker id="v2-arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M1 1 L8 4.5 L1 8" fill="none" stroke="currentColor" stroke-width="1.5"/></marker></defs><g fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#v2-arrow)"><path d="M500 95 H590"/><path d="M1090 95 H1180"/></g></svg>
-<div class="research-node"><h4 data-edit>Investigate</h4><p data-edit>Training data<br>Code execution</p></div>
-<div class="research-node"><h4 data-edit>Record the finding</h4><p data-edit>Claim, code, outputs<br>and transcript</p></div>
-<div class="research-node"><h4 data-edit>Validate</h4><p data-edit>Later data, outside<br>the agent’s workspace</p></div>
-<figcaption id="v2-architecture-description" class="sr-only">Investigation produces a recorded claim with supporting code and outputs. Independent validation checks that claim on later months outside the agent's workspace. The two arrows show those handoffs. The baseline and independent scorer work today; mandatory use of the test-counting service and automatic delivery of prior research are the next integration.</figcaption>
-</figure></section>
-<div class="persistent-designs">
-<section><h3 data-edit>2. Recover prior investigations</h3><p data-edit>Save tests, outputs and source links so a similar investigation can recover what was already tried and what happened.</p></section>
-<section><h3 data-edit>3. Count tests across runs</h3><p data-edit>Keep the count for research on the same return data. More attempts require stronger evidence; restarting does not reset the count.</p></section>
-</div>
-<section class="reproduction"><h3 data-edit>Make the experiment repeatable</h3><p data-edit>Separate containers, versioned data and one command from investigation to scorecard.</p></section>
-<p class="status-note" data-edit>Counting and retrieval work today. Requiring their use in every agent investigation is next.</p>
+    deck.append(slide('How the research system is organized',
+heading('How the research system is organized')+'''
+<figure class="system-architecture" aria-describedby="v2-architecture-description">
+<svg class="system-wires" viewBox="0 0 1680 700" aria-hidden="true"><defs><marker id="v2-arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M1 1 L8 4.5 L1 8" fill="none" stroke="currentColor" stroke-width="1.5"/></marker></defs><g fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#v2-arrow)"><path d="M500 170 H590"/><path d="M1090 170 H1180"/></g></svg>
+<div class="system-node evaluation-data"><h3 data-edit>Build evaluation data</h3><p data-edit>Training data + research brief<br>Reserved months + known answers</p></div>
+<div class="system-node signal-investigation"><h3 data-edit>Investigate signals</h3><p data-edit>A coding agent writes and runs<br>analysis on training data</p></div>
+<div class="system-node independent-validation"><h3 data-edit>Validate findings</h3><p data-edit>Check the agent’s claims against<br>reserved data and known answers</p></div>
+<p class="system-boundary" data-edit>Separate containers keep reserved data and known answers outside the agent’s workspace.</p>
+<div class="system-node test-history"><h3 data-edit>Track research attempts</h3><p data-edit>Count tests across runs;<br>raise the evidence hurdle.</p></div>
+<div class="system-node research-history"><h3 data-edit>Reuse prior research</h3><p data-edit>Recover related tests, outputs<br>and supporting evidence.</p></div>
+<figcaption id="v2-architecture-description" class="sr-only">The main sequence runs from evaluation data to a coding agent's investigation to independent validation. Only two handoffs are shown as arrows. The agent receives training data and a brief; separate containers keep reserved months and known answers outside its workspace. Two supporting components below track tests across runs and recover prior research. These services work separately today; mandatory test routing and automatic retrieval context are integration work. The diagram is a component and artifact-flow view, not a network map.</figcaption>
+</figure>
 ''',
 '''TIME: 3:30–5:30. Spend two minutes here. Each choice should have a purpose that a newcomer can explain.
 
 SAY — DATA ACCESS:
-“First, discovery and validation have different access. The agent investigates the training data and records a finding with its code and outputs. Independent validation uses later months that were outside the agent's workspace. The arrows follow the finding into that check.”
+“Follow the top row from left to right. We prepare evaluation data with a research brief, training data, reserved months and known answers. The agent receives the training data and brief, writes and executes its analysis, and records its claims. Independent code then checks those claims against the reserved data and answers.”
 
-PAUSE. Describe the diagram aloud from left to right, without relying on pointing.
+PAUSE. Describe the diagram aloud from left to right, without relying on pointing. The first arrow gives the agent training data and the brief, not reserved data or answers. The second carries its claims into independent validation. Separate containers enforce that data boundary in the benchmark.
 
 SAY — PRIOR RESEARCH:
-“Second, a new session should not lose the earlier research. We save the transcript, split it into searchable passages and return those passages with links to the original run. For a similar setup, the researcher can recover previous tests, failures and supporting evidence. Automatically supplying the relevant history to the agent is the next connection.”
+“The two components underneath support the investigation. Research history survives a session: related tests, failures and supporting evidence can be recovered with links to the original run. Automatically supplying that context to the next agent is the next connection.”
 
 SAY — MULTIPLE TESTING:
 “Third, repeated exploration should remain visible. The test service counts attempts across user runs on the same return data and raises the evidence hurdle as the count grows. Starting another run does not reset it. An identical repeat of a supported request within the same prepared case reuses its saved result.”

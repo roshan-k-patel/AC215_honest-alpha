@@ -14,15 +14,20 @@ works offline. The PDF has six landscape pages with selectable text.
 |---|---|---|
 | 1. Motivation | What decision does the researcher face, and why is it difficult? | 1:45 |
 | 2. User workflow | What work can the researcher delegate, and how does it inform their next decision? | 1:45 |
-| 3. Architecture | Why separate validation, retain prior research and count repeated tests? | 2:00 |
+| 3. Architecture | What are the components, what passes between them, and which data stay separate? | 2:00 |
 | 4. Demo | What works today, and what does each output tell us? | 5:00 |
 | 5. Evaluation | How do known-answer cases help us judge design choices? | 1:45 |
 | 6. Next work | What will we connect, compare and confirm? | 1:15 |
 
-Each slide answers one question. The diagram's two arrows represent meaningful
-handoffs. The generic dataset-management block has been removed. Prior research
-and test counting explain their benefit directly. Implementation names and
-detailed statistical definitions are in the speaking/preparation notes.
+Each slide answers one question. Slide 3 brings back the original component
+diagram: evaluation data → agent investigation → independent validation, with
+test counting and prior research beneath it. The larger diagram is the focus;
+the separate bottom explanation blocks are removed. Its two arrows represent
+the main handoffs, and one sentence states the container/data boundary. The
+generic dataset-management block stays removed. Reproducibility and the current
+integration boundary are explained aloud from the notes. Slides 5 and 6 are
+unchanged from the approved v2. Implementation names and detailed statistical
+definitions are in the speaking/preparation notes.
 
 Slide 2 labels the connected workflow as the intended experience and states the
 user payoff: less manual analysis, clearer evidence for pursuing or rejecting an

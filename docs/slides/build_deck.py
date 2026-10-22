@@ -24,7 +24,7 @@ parser.add_argument('--version', choices=('original', 'v2'), default='original',
                     help='Build a separate editorial version without overwriting the original deck.')
 VERSION = parser.parse_args().version
 SUFFIX = '-v2' if VERSION == 'v2' else ''
-EDIT_KEY = ('honest-alpha-ms2-v2-20261022-v2-edits' if SUFFIX else
+EDIT_KEY = ('honest-alpha-ms2-v2-20261022-v3-edits' if SUFFIX else
             'honest-alpha-ms2-six-slide-20261022-v5-edits')
 
 

@@ -54,17 +54,17 @@ PREPARATION: The user benefits are the connected product's goals, not measured i
 REFERENCE SOURCES (for preparation):
 [Intended workflow](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/docs/project-context.md) · [Structured claims](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/schemas/claim.schema.json)
 
-## 3. Three design choices behind the workflow
+## 3. How the research system is organized
 
 TIME: 3:30–5:30. Spend two minutes here. Each choice should have a purpose that a newcomer can explain.
 
 SAY — DATA ACCESS:
-“First, discovery and validation have different access. The agent investigates the training data and records a finding with its code and outputs. Independent validation uses later months that were outside the agent's workspace. The arrows follow the finding into that check.”
+“Follow the top row from left to right. We prepare evaluation data with a research brief, training data, reserved months and known answers. The agent receives the training data and brief, writes and executes its analysis, and records its claims. Independent code then checks those claims against the reserved data and answers.”
 
-PAUSE. Describe the diagram aloud from left to right, without relying on pointing.
+PAUSE. Describe the diagram aloud from left to right, without relying on pointing. The first arrow gives the agent training data and the brief, not reserved data or answers. The second carries its claims into independent validation. Separate containers enforce that data boundary in the benchmark.
 
 SAY — PRIOR RESEARCH:
-“Second, a new session should not lose the earlier research. We save the transcript, split it into searchable passages and return those passages with links to the original run. For a similar setup, the researcher can recover previous tests, failures and supporting evidence. Automatically supplying the relevant history to the agent is the next connection.”
+“The two components underneath support the investigation. Research history survives a session: related tests, failures and supporting evidence can be recovered with links to the original run. Automatically supplying that context to the next agent is the next connection.”
 
 SAY — MULTIPLE TESTING:
 “Third, repeated exploration should remain visible. The test service counts attempts across user runs on the same return data and raises the evidence hurdle as the count grows. Starting another run does not reset it. An identical repeat of a supported request within the same prepared case reuses its saved result.”
