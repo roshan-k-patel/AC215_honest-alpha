@@ -1,5 +1,10 @@
 # Milestone 2 presentation
 
+**New editorial version:** [v2 HTML](milestone2-v2.html), [v2 PDF](milestone2-v2.pdf)
+and [v2 presenter notes](presenter-notes-v2.md). See [the v2 guide](README-v2.md)
+for its six-slide story and milestone coverage. The original version below is
+preserved for comparison.
+
 Open `milestone2.html` in Chrome. It is a single offline file with embedded fonts,
 screenshots, charts, speaker notes, and navigation. No server or installation is
 required for presenting.
