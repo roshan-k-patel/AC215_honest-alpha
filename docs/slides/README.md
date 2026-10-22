@@ -11,7 +11,7 @@ After changing the HTML, regenerate the PDF through Chrome's Print / Save as PDF
 
 The main talk has **five slides**, targeting **13 minutes**, including a
 four-minute walkthrough and time for clicks. **Three optional Q&A slides** cover exact metrics,
-reproducibility and container boundaries, and the proposed product workflow. Normal
+architectural separation, and the proposed product workflow. Normal
 navigation stops at slide 5; open **Index** to select a Q&A slide.
 
 ## Delivery pace
@@ -39,8 +39,8 @@ repository files when asked for detail.
 | Requirement | Presentation or evidence |
 |---|---|
 | Explain the task, progress and choices | Slide 1 defines the product; slides 2–3 show implemented infrastructure and interactions; proposed workflow is Q&A C |
-| Containers, environments and one-command execution | Main slide 2 names all five application containers plus Postgres, distinguishes jobs/services, and shows Docker Compose, per-component Dockerfile/pyproject/uv lock and `make run`; Q&A B covers boundaries |
-| Data/version tracking | Main slide 2 shows DVC snapshots and versioned run artifacts; Q&A B and `docs/data-versions.md` hold details |
+| Containers, environments and one-command execution | Main slide 2 explains the implemented stages, supporting containers, separate environments and `make run`; component Dockerfiles/pyproject/uv locks are linked in preparation notes |
+| Data/version tracking | Main slide 2 connects each finding to data, model, code and execution evidence; DVC is identified there and `docs/data-versions.md` holds details |
 | Initial retrieval from query to context | Slide 3 live query; notes explain chunking, embeddings and pgvector; saved input/output evidence |
 | Mock-up and basic UI/backend interaction | Slide 3 live upload; `docs/wireframe.png` and working app |
 | Results and next steps | Slides 4–5; fuller methods and comparison plan in notes |

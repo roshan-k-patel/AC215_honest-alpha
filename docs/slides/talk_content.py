@@ -63,23 +63,23 @@ BEFORE ADVANCING: The audience should understand why the software controls acces
 TRANSITION: “Now I will show the pieces that actually work at this milestone.”
 Q&A ONLY: Four role prompts do not enforce isolation. The data mounts, tool access and database permissions must enforce the protocol. Counting alone does not establish validity for arbitrary adaptive research.'''
 
-    deck.append(slide('Milestone 2 infrastructure', heading('Milestone 2: infrastructure we built', 'Five application containers plus Postgres, coordinated through Docker Compose.')+'''
-<table class="infrastructure-table"><caption data-edit>Jobs run when requested; services stay available for the app and research log.</caption><thead><tr><th scope="col">Container</th><th scope="col">What it does</th></tr></thead><tbody>
-<tr><th scope="row">Generator · job</th><td data-edit>Builds benchmark data with separate training, holdout and hidden answers.</td></tr>
-<tr><th scope="row">Baseline · job</th><td data-edit>Runs the coding agent on training data; saves code, claims and transcript.</td></tr>
-<tr><th scope="row">Scorer · job</th><td data-edit>Checks claims against hidden answers and replays tests on holdout.</td></tr>
-<tr><th scope="row">API · service</th><td data-edit>Serves the UI, prepares uploads and retrieves research records.</td></tr>
-<tr><th scope="row">Test interface · service</th><td data-edit>Computes supported tests and records attempts in the research log.</td></tr>
+    deck.append(slide('Milestone 2 infrastructure', heading('How the implemented system runs', 'Docker Compose coordinates five application containers and Postgres, with a separate environment for each component.')+'''
+<table class="infrastructure-table"><caption data-edit>Data preparation → agent investigation → independent scoring, supported by the app and research log.</caption><thead><tr><th scope="col">Container</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><th scope="row">Generator</th><td data-edit>Builds benchmark data with separate training, holdout and hidden answers.</td></tr>
+<tr><th scope="row">Baseline agent</th><td data-edit>Investigates training data by writing and executing Python.</td></tr>
+<tr><th scope="row">Scorer</th><td data-edit>Checks claims against hidden answers and replays tests on holdout.</td></tr>
+<tr><th scope="row">API</th><td data-edit>Serves the UI, prepares uploads and retrieves research records.</td></tr>
+<tr><th scope="row">Test interface</th><td data-edit>Computes supported tests and records attempts in the research log.</td></tr>
 <tr><th scope="row">Postgres + pgvector</th><td data-edit>Stores structured logs and transcript embeddings for retrieval.</td></tr>
 </tbody></table>
-<div class="infrastructure-foundations"><section><h3 data-edit>Reproducible execution</h3><p data-edit>Dockerfile + <code>pyproject.toml</code> + <code>uv.lock</code> per component. <code>make run</code>: data check → services → agent → scoring.</p></section><section><h3 data-edit>Versioned data and evidence</h3><p data-edit>DVC identifies the data snapshot. Runs retain model/code versions, claims, transcripts and scoring outputs.</p></section></div>
+<div class="infrastructure-foundations"><section><h3 data-edit>From input to verdict</h3><p data-edit><code>make run</code> checks the dataset, starts services, runs the agent and scores its claims.</p></section><section><h3 data-edit>Evidence behind each finding</h3><p data-edit>Each run records its data version (DVC), model and code version, executed analysis and scoring result.</p></section></div>
 ''',
-'''TIME: 2:00–4:30. Spend about two and a half minutes here. Explain the implemented system before opening the demo. Distinguish jobs from continuously running services.
+'''TIME: 2:00–4:30. Spend about two and a half minutes here. Walk through the investigation and explain how the implemented components support it.
 
 SAY — WHAT RUNS:
-“These are the components we have built for Milestone Two. Each application component has its own Docker container. Generator, baseline and scorer are jobs: they run when requested. The API, test interface and Postgres are services that stay available.”
+“The implemented research path has three stages: prepare a dataset, let the coding agent investigate it, then check the claims independently. These stages and the supporting services run in separate Docker containers.”
 
-PAUSE so the jobs/services distinction lands.
+PAUSE so the three-stage research path lands.
 
 “The generator builds benchmark datasets with known answers. It separates earlier training months from later holdout months. The coding agent investigates the training data and saves its code, claims and transcript. The scorer runs afterward, checks the hidden answer and tests the claim on the reserved months.”
 
@@ -87,8 +87,8 @@ PAUSE before describing the application services.
 
 “The API connects the upload interface to data preparation and research history. The test interface computes supported statistics and records attempts. Postgres retains the research record; pgvector indexes transcript embeddings so we can retrieve supporting passages.”
 
-SAY — HOW WE REPRODUCE IT:
-“Each component has a Dockerfile, a Python project file and a uv dependency lock. Docker Compose coordinates the services. The make run command checks the data, starts services, executes the agent and runs scoring. DVC identifies which data snapshot is used, and the saved artifacts record the model and code versions.”
+SAY — HOW A RESULT CAN BE INSPECTED:
+“The make run command carries a benchmark case through the agent and scoring pipeline. Separate environments let us run those stages consistently. The run record connects the result to its data, model, code and executed analysis. That gives us the evidence to inspect when a finding looks convincing or fails validation.”
 
 PAUSE for five seconds.
 
@@ -97,7 +97,7 @@ SAY — CURRENT BOUNDARY:
 
 BEFORE ADVANCING: The audience should understand the containers, how they interact, how to reproduce a run and where the current integration ends.
 TRANSITION: “Now I will show the working UI, a real agent investigation and a retrieval example.”
-Q&A ONLY: Do not imply all six containers run continuously: three are application jobs, while API, test interface and Postgres are persistent services. make run checks or pulls the suite; generating a new suite is a separate job. evidence/make-run.log preserves genuine fresh-clone execution. A fresh canonical run on this laptop needs authenticated DVC access. The baseline does not call the counted-test service yet. Scorer reads holdout and hidden answers after the agent; the agent does not mount those files.''',
+Q&A ONLY: Each application component has its own Dockerfile, pyproject.toml and uv.lock under src/. Docker defines the execution environment; uv locks its Python dependencies. Do not imply all six containers run continuously: three are application jobs, while API, test interface and Postgres are persistent services. make run checks or pulls the suite; generating a new suite is a separate job. evidence/make-run.log preserves genuine fresh-clone execution. A fresh canonical run on this laptop needs authenticated DVC access. The baseline does not call the counted-test service yet. Scorer reads holdout and hidden answers after the agent; the agent does not mount those files.''',
 source('compose.yaml','Container composition')+' · '+source('Makefile','Execution commands')+' · '+source('docs/data-versions.md','Data versions')+' · '+source('evidence/make-run.log','Execution evidence'),cls='infrastructure-slide'))
 
     deck.append(slide('What works at Milestone 2', heading('Demonstrating the working components', 'UI/backend interaction, real agent execution and a complete retrieval example.')+'''
@@ -126,7 +126,7 @@ PRESENT ONE WALKTHROUGH: Use the live sequence; switch to the matching video cha
 
 BEFORE ADVANCING: The audience should understand which interactions were live, which executions were completed beforehand, and what each output tells us. The UI analysis button remains disabled.
 TRANSITION: “That showed the working components. Now we will look at the baseline across forty benchmark datasets.”
-Q&A ONLY: The local benchmark view contains one saved case, not the forty-case pilot. A fresh canonical run needs DVC access. The baseline does not yet call the counted-test interface. The baseline sees training data; the scorer reads reserved months and hidden answers after the run. Reproducibility uses five application containers and Postgres, Dockerfiles with uv locks, DVC versions and saved artifacts. The make run command launches OpenHands and invokes the scorer. Search uses transcript chunks, embeddings and pgvector; details are on the reproducibility backup slide.''',
+Q&A ONLY: The local benchmark view contains one saved case, not the forty-case pilot. A fresh canonical run needs DVC access. The baseline does not yet call the counted-test interface. The baseline sees training data; the scorer reads reserved months and hidden answers after the run. Reproducibility uses five application containers and Postgres, Dockerfiles with uv locks, DVC versions and saved artifacts. The make run command launches OpenHands and invokes the scorer. Search uses transcript chunks, embeddings and pgvector; exact retrieval settings are in the notes for Q&A B.''',
 source('Makefile','One-command baseline')+' · '+source('evidence/make-run.log','Execution evidence')+' · '+source('evidence/v2/ask-the-log.json','Retrieval example'),cls='implementation-slide'))
 
     def pct(v):
@@ -214,10 +214,15 @@ source('README.md','Current implementation')+' · '+source('docs/project-context
 '''Only if asked. On tier zero the final column is the false-positive interval; on planted tiers it is the power interval. False claims on planted tiers are extra unplanted claims. Identity scoring credits the known planted variable with the right sign; before holdout it does not require independent statistical validation. All saved pilot runs are schema-valid, a format check. Invalid runs would be excluded from rate denominators and counted separately. Correlated proxies may be called false under this exact-identity definition. The agent's own HAC method differs from the scorer's supported canonical statistic. Compare methods before interpreting any discrepancy. Repeat runs on one dataset are not independent cases; keep canonical pilot rates separate from UI demonstration reruns. The free agent already corrected within a session, and this pilot does not establish a pressure effect or intentional p-hacking.''',
 source('evidence/v2/scorecard.json', 'Exact scorecard') + ' · ' + source('src/scorer/scorer/score.py', 'Scoring definition'),appendix=True))
 
-    # Optional Q&A B: the rubric's implementation and reproducibility details.
-    deck.append(slide('Reproducibility and boundaries', heading('The run records its data, code, and model.') + '''
-<table class="data-table mounts"><thead><tr><th>Component</th><th>Reads</th><th>Boundary</th></tr></thead><tbody><tr><td>Baseline</td><td>One training case and chosen brief</td><td>Own run folder; no holdout or answer key</td></tr><tr><td>Test interface</td><td>Training cases and prepared uploads</td><td>No holdout or answer key</td></tr><tr><td>Scorer</td><td>Training, keys, holdout, run output</td><td>Trusted evaluation after the run</td></tr><tr><td>API</td><td>Uploads, prepared data, run artifacts</td><td>No benchmark-suite mount</td></tr></tbody></table>
-<div class="backup-explain"><p data-edit>DVC pins the suite. Dockerfiles and uv locks pin the environments.</p><p data-edit>make run produces the claim, transcript, outcome, and scorecard.</p><p data-edit>Transcript chunks are embedded in pgvector and returned with run/event references.</p><p data-edit>Secrets stay outside Git and enter the containers at runtime.</p></div>''',
+    # Optional Q&A B: application-motivated separation of execution, validation and evidence.
+    deck.append(slide('Why the components are separated', heading('Why separate investigation and validation?', 'The agent explores training data; independent code checks the claims and preserves the evidence.') + '''
+<table class="design-decisions-table"><thead><tr><th scope="col">Component</th><th scope="col">What it receives</th><th scope="col">Why it is separate</th></tr></thead><tbody>
+<tr><th scope="row">Coding agent</th><td>Training data and the research task</td><td>Investigates without using reserved months or hidden answers.</td></tr>
+<tr><th scope="row">Scorer</th><td>The final claim, holdout data and benchmark answers</td><td>Checks a result using evidence outside the agent’s investigation.</td></tr>
+<tr><th scope="row">Research log</th><td>Executed code, outputs, claims and run references</td><td>Retains evidence that can be inspected after the agent session ends.</td></tr>
+<tr><th scope="row">Counted-test service</th><td>Supported test requests and their results</td><td>Keeps attempts visible across runs on the same research data.</td></tr>
+</tbody></table>
+<p class="design-boundary" data-edit>The counted-test service currently works separately from the baseline. Enforcing its use is part of the planned workflow.</p>''',
 '''Only if asked. Reproduce from a declared milestone2 commit, external settings/secrets, authenticated DVC access, and built Docker images. V2 build is a6dd0b367345fa7f. The source snapshot used for the deck is 88250ff; original saved model runs record 36d0672. The fresh-clone one-command proof in evidence/make-run.log uses suite v1, case c-00c9b67fa1, and reports 82.4 seconds, six commands, and about $0.072. Do not mix that ID with the v2 worked example.
 
 Each component has Docker/uv setup and tests; log grants are verified with make db-check. The baseline's separate Docker network does not yet enforce an outbound allowlist. The API prepares user holdout, so do not run an agent in-process with that access. The scorer is trusted and runs after the agent. Full scorecards separate model, effort, harness, brief, data, prompt, schema, and code versions; the UI summary still needs the complete key.

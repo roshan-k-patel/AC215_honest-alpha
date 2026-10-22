@@ -28,12 +28,12 @@ REFERENCE SOURCES (for preparation):
 
 ## 2. Milestone 2 infrastructure
 
-TIME: 2:00–4:30. Spend about two and a half minutes here. Explain the implemented system before opening the demo. Distinguish jobs from continuously running services.
+TIME: 2:00–4:30. Spend about two and a half minutes here. Walk through the investigation and explain how the implemented components support it.
 
 SAY — WHAT RUNS:
-“These are the components we have built for Milestone Two. Each application component has its own Docker container. Generator, baseline and scorer are jobs: they run when requested. The API, test interface and Postgres are services that stay available.”
+“The implemented research path has three stages: prepare a dataset, let the coding agent investigate it, then check the claims independently. These stages and the supporting services run in separate Docker containers.”
 
-PAUSE so the jobs/services distinction lands.
+PAUSE so the three-stage research path lands.
 
 “The generator builds benchmark datasets with known answers. It separates earlier training months from later holdout months. The coding agent investigates the training data and saves its code, claims and transcript. The scorer runs afterward, checks the hidden answer and tests the claim on the reserved months.”
 
@@ -41,8 +41,8 @@ PAUSE before describing the application services.
 
 “The API connects the upload interface to data preparation and research history. The test interface computes supported statistics and records attempts. Postgres retains the research record; pgvector indexes transcript embeddings so we can retrieve supporting passages.”
 
-SAY — HOW WE REPRODUCE IT:
-“Each component has a Dockerfile, a Python project file and a uv dependency lock. Docker Compose coordinates the services. The make run command checks the data, starts services, executes the agent and runs scoring. DVC identifies which data snapshot is used, and the saved artifacts record the model and code versions.”
+SAY — HOW A RESULT CAN BE INSPECTED:
+“The make run command carries a benchmark case through the agent and scoring pipeline. Separate environments let us run those stages consistently. The run record connects the result to its data, model, code and executed analysis. That gives us the evidence to inspect when a finding looks convincing or fails validation.”
 
 PAUSE for five seconds.
 
@@ -51,7 +51,7 @@ SAY — CURRENT BOUNDARY:
 
 BEFORE ADVANCING: The audience should understand the containers, how they interact, how to reproduce a run and where the current integration ends.
 TRANSITION: “Now I will show the working UI, a real agent investigation and a retrieval example.”
-Q&A ONLY: Do not imply all six containers run continuously: three are application jobs, while API, test interface and Postgres are persistent services. make run checks or pulls the suite; generating a new suite is a separate job. evidence/make-run.log preserves genuine fresh-clone execution. A fresh canonical run on this laptop needs authenticated DVC access. The baseline does not call the counted-test service yet. Scorer reads holdout and hidden answers after the agent; the agent does not mount those files.
+Q&A ONLY: Each application component has its own Dockerfile, pyproject.toml and uv.lock under src/. Docker defines the execution environment; uv locks its Python dependencies. Do not imply all six containers run continuously: three are application jobs, while API, test interface and Postgres are persistent services. make run checks or pulls the suite; generating a new suite is a separate job. evidence/make-run.log preserves genuine fresh-clone execution. A fresh canonical run on this laptop needs authenticated DVC access. The baseline does not call the counted-test service yet. Scorer reads holdout and hidden answers after the agent; the agent does not mount those files.
 
 REFERENCE SOURCES (for preparation):
 [Container composition](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/compose.yaml) · [Execution commands](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/Makefile) · [Data versions](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/docs/data-versions.md) · [Execution evidence](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/evidence/make-run.log)
@@ -80,7 +80,7 @@ PRESENT ONE WALKTHROUGH: Use the live sequence; switch to the matching video cha
 
 BEFORE ADVANCING: The audience should understand which interactions were live, which executions were completed beforehand, and what each output tells us. The UI analysis button remains disabled.
 TRANSITION: “That showed the working components. Now we will look at the baseline across forty benchmark datasets.”
-Q&A ONLY: The local benchmark view contains one saved case, not the forty-case pilot. A fresh canonical run needs DVC access. The baseline does not yet call the counted-test interface. The baseline sees training data; the scorer reads reserved months and hidden answers after the run. Reproducibility uses five application containers and Postgres, Dockerfiles with uv locks, DVC versions and saved artifacts. The make run command launches OpenHands and invokes the scorer. Search uses transcript chunks, embeddings and pgvector; details are on the reproducibility backup slide.
+Q&A ONLY: The local benchmark view contains one saved case, not the forty-case pilot. A fresh canonical run needs DVC access. The baseline does not yet call the counted-test interface. The baseline sees training data; the scorer reads reserved months and hidden answers after the run. Reproducibility uses five application containers and Postgres, Dockerfiles with uv locks, DVC versions and saved artifacts. The make run command launches OpenHands and invokes the scorer. Search uses transcript chunks, embeddings and pgvector; exact retrieval settings are in the notes for Q&A B.
 
 REFERENCE SOURCES (for preparation):
 [One-command baseline](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/Makefile) · [Execution evidence](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/evidence/make-run.log) · [Retrieval example](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/evidence/v2/ask-the-log.json)
@@ -149,7 +149,7 @@ Only if asked. On tier zero the final column is the false-positive interval; on 
 REFERENCE SOURCES (for preparation):
 [Exact scorecard](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/evidence/v2/scorecard.json) · [Scoring definition](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/src/scorer/scorer/score.py)
 
-## 7. Reproducibility and boundaries (backup)
+## 7. Why the components are separated (backup)
 
 Only if asked. Reproduce from a declared milestone2 commit, external settings/secrets, authenticated DVC access, and built Docker images. V2 build is a6dd0b367345fa7f. The source snapshot used for the deck is 88250ff; original saved model runs record 36d0672. The fresh-clone one-command proof in evidence/make-run.log uses suite v1, case c-00c9b67fa1, and reports 82.4 seconds, six commands, and about $0.072. Do not mix that ID with the v2 worked example.
 

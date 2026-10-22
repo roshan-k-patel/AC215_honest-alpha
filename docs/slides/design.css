@@ -62,3 +62,13 @@ table{border-collapse:collapse;text-align:left;width:100%;font-variant-numeric:t
 .infrastructure-foundations{display:grid;grid-template-columns:1fr 1fr;gap:70px;margin-top:28px}
 .infrastructure-foundations h3{font-size:32px;margin-bottom:12px}
 .infrastructure-foundations p{font-size:28px;line-height:1.4}
+
+/* === ARCHITECTURAL CHOICES AND THEIR RESEARCH PURPOSE === */
+.design-decisions-table{font-size:30px;line-height:1.35;margin-top:30px;table-layout:fixed}
+.design-decisions-table th,.design-decisions-table td{padding:20px 18px;vertical-align:top}
+.design-decisions-table thead th{font-weight:500;border-top:1.5px solid #4c5259;border-bottom:1px solid #7f858b}
+.design-decisions-table th:first-child{width:23%;padding-left:0}
+.design-decisions-table th:nth-child(2){width:35%}
+.design-decisions-table tbody th{font-weight:500;color:var(--navy)}
+.design-decisions-table tbody tr:last-child>*{border-bottom:1.5px solid #4c5259}
+.design-boundary{font-size:29px;line-height:1.4;color:var(--muted);margin-top:30px}
