@@ -85,6 +85,7 @@ the agent recovered and finished with a schema-valid claim.
 5. **Retrieval ranking and model outputs can vary.** Show the actual returned
    source and run ID. Keep the labelled recording and original artifacts ready.
 
-The [91-second browser recording](recordings/index.html) has captions and a
-written walkthrough. It shortens pauses and holds final states; it records app
-inspection after the real model ran, not an uninterrupted recording of its wait.
+The [93-second narrated browser recording](recordings/index.html) has AI-generated spoken narration and a written transcript. The October 22 edit
+removes the caption track and retimes the actual browser footage to the speech.
+It records app inspection after the real model ran, not an uninterrupted
+recording of its wait.

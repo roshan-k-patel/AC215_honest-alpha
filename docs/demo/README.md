@@ -19,8 +19,8 @@ recorded real-model evidence, and preparation material for every team member.
    O opens the three optional Q&A slides.
 4. **Check the evidence:** [Verification](VERIFICATION.md) and [bundle manifest](manifest.json).
 
-Watch the [91-second recorded walkthrough](recordings/index.html), then check
-the [rubric mapping](RUBRIC_CHECKLIST.md). The recording has captions, a written
+Watch the [93-second narrated walkthrough](recordings/index.html), then check
+the [rubric mapping](RUBRIC_CHECKLIST.md). The recording has spoken narration, a written
 transcript and a link to the actual model-generated code and execution log.
 
 ## Commands from the repository root
