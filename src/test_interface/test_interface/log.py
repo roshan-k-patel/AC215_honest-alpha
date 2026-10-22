@@ -106,20 +106,26 @@ class MemoryLog:
 
 # ---------------------------------------------------------------- postgres
 class PostgresLog:
-    """psycopg 3. One connection per call (the service is low-volume); every call is one transaction."""
+    """psycopg 3. A connection per thread; explicit transactions wrap each write.
+
+    Standalone status reads must not start an implicit outer transaction: otherwise
+    later family_lock blocks become savepoints and never commit their test rows.
+    """
 
     def __init__(self, url: str) -> None:
         import psycopg  # noqa: F401  (import error surfaces at startup, by design)
 
         self.url = url
-        self._conn = None
+        self._local = threading.local()
 
     def _connect(self):
         import psycopg
 
-        if self._conn is None or self._conn.closed:
-            self._conn = psycopg.connect(self.url, autocommit=False)
-        return self._conn
+        conn = getattr(self._local, "conn", None)
+        if conn is None or conn.closed:
+            conn = psycopg.connect(self.url, autocommit=True)
+            self._local.conn = conn
+        return conn
 
     def ensure_context(self, fam: FamilyInfo, case_meta: dict, run_id: str) -> None:
         c = self._connect()
