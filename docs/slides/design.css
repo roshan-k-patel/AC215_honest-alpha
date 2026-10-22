@@ -105,3 +105,22 @@ table{border-collapse:collapse;text-align:left;width:100%;font-variant-numeric:t
 .architecture-foundations p{font-size:27px;line-height:1.35}
 .architecture-boundary{font-size:26px;line-height:1.35;color:var(--muted);margin-top:19px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* === 05: QUESTION, CONTROLLED EXPERIMENT, RESULT, AND DESIGN IMPLICATION === */
+.guided-results .subtitle{font-size:31px}
+.evaluation-sequence{display:grid;grid-template-columns:1fr 1fr 1fr;gap:50px;list-style:none;padding:0;margin:24px 0 0}
+.evaluation-sequence li{margin:0;padding:18px 0 0;border-top:1px solid var(--rule)}
+.evaluation-sequence h3{font-size:32px;margin-bottom:11px}
+.evaluation-sequence p{font-size:29px;line-height:1.32}
+.discovery-results{table-layout:fixed;margin-top:28px;font-size:33px;line-height:1.25}
+.discovery-results thead th{font-size:29px;font-weight:500;padding:12px 18px;border-top:1.5px solid #4c5259;border-bottom:1px solid #7f858b;vertical-align:middle}
+.discovery-results tbody th{font-size:31px;font-weight:400;padding:12px 18px;vertical-align:middle}
+.discovery-results td{padding:12px 18px;vertical-align:middle}
+.discovery-results th:first-child{padding-left:0}
+.discovery-results th:not(:first-child),.discovery-results td{text-align:center}
+.discovery-results tbody th span{display:block;font-size:26px;line-height:1.3;color:var(--muted);margin-top:7px}
+.discovery-results tbody tr:last-child>*{border-bottom:1.5px solid #4c5259}
+.evaluation-meaning{margin-top:22px}
+.evaluation-meaning h3{font-size:33px;margin-bottom:12px}
+.evaluation-meaning p{font-size:31px;line-height:1.35}
+.evaluation-next{font-size:28px;line-height:1.35;color:var(--navy);margin-top:14px}

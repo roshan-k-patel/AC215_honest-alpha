@@ -136,7 +136,7 @@ PAUSE at each returned result. Name what happened and what it means before chang
 PRESENT ONE WALKTHROUGH: Use the live sequence; switch to the matching video chapter if a step stalls. If playing the recording, let its narration speak, then resume the talk. Do not repeat the walkthrough afterward.
 
 BEFORE ADVANCING: The audience should understand which interactions were live, which executions were completed beforehand, and what each output tells us. The UI analysis button remains disabled.
-TRANSITION: “That showed the working components. Now we will look at the baseline across forty benchmark datasets.”
+TRANSITION: “That showed one investigation. Now let’s see whether discoveries from forty investigations held up on new data.”
 PREPARATION DETAIL: The local benchmark view contains one saved case, not the forty-case pilot. A fresh canonical run needs DVC access. The baseline does not yet call the counted-test interface. The baseline sees training data; the scorer reads reserved months and hidden answers after the run. Reproducibility uses five application containers and Postgres, Dockerfiles with uv locks, DVC versions and saved artifacts. The make run command launches OpenHands and invokes the scorer. Search uses 1,500-character transcript chunks, 200-character overlap, text-embedding-3-small and pgvector. The original v2 ingestion recorded fifty runs, 878 events and 2,310 chunks. These passages are source evidence, not statistical verdicts.''',
 source('Makefile','One-command baseline')+' · '+source('evidence/make-run.log','Execution evidence')+' · '+source('evidence/v2/ask-the-log.json','Retrieval example'),cls='implementation-slide'))
 
@@ -145,41 +145,42 @@ source('Makefile','One-command baseline')+' · '+source('evidence/make-run.log',
     retained=sum(r.get('detections_after_holdout', 0) for r in tiers.values())
     false_before=sum(round(r['mean_false_claims'] * r['n_valid']) for r in tiers.values())
     false_after=sum(round(r['mean_false_claims_after_holdout'] * r['n_valid']) for r in tiers.values())
-    result_rows=('<tr><th scope="row">Planted predictors recovered<br><span>Correct variable and sign</span></th><td>'+str(found)+' / '+str(planted)+'</td><td>'+str(retained)+' / '+str(planted)+'</td></tr>'
-                 '<tr><th scope="row">Unplanted predictors claimed<br><span>False under the benchmark definition</span></th><td>'+str(false_before)+'</td><td>'+str(false_after)+'</td></tr>')
-    deck.append(slide('Baseline pilot: independent validation', heading('Baseline pilot: independent validation', '40 real agent investigations with known answers. The agent sees training data; separate code checks its claims on reserved months.')+'''
-<table class="pilot-table"><caption data-edit>40 benchmark cases: 10 without a signal, 30 with one known predictor inserted into simulated returns.</caption><thead><tr><th scope="col">Finding across all 40 cases</th><th scope="col">Agent claims</th><th scope="col">After holdout</th></tr></thead><tbody>'''+result_rows+'''</tbody></table>
-<p class="table-note" data-edit>Unplanted-claim counts include extra claims in cases where the correct predictor was also found.</p>
-<div class="result-interpretation"><p data-edit>Validation removes '''+str(false_before-false_after)+''' false claims and '''+str(found-retained)+''' true detections. '''+str(false_after)+''' false claims remain.</p></div>
-<p class="academic-note evaluation-note" data-edit>These are baseline results. The controlled workflow’s benefit remains to be measured.</p>
+    result_rows=('<tr><th scope="row">True discoveries<br><span>The known predictor, found with the right direction</span></th><td>'+str(found)+' / '+str(planted)+'</td><td>'+str(retained)+' / '+str(planted)+'</td></tr>'
+                 '<tr><th scope="row">False claims across all 40 datasets<br><span>Claimed a relationship we did not put into the data</span></th><td>'+str(false_before)+'</td><td>'+str(false_after)+'</td></tr>')
+    deck.append(slide('Do the discoveries hold up?', heading('Do the agent’s discoveries hold up?', 'We first tested the current coding agent, before adding our proposed research controls.')+'''
+<ol class="evaluation-sequence">
+<li><h3 data-edit>1. Know the answer</h3><p data-edit>We create 40 datasets: 30 with one known predictive relationship in simulated returns, 10 with none.</p></li>
+<li><h3 data-edit>2. Let the agent investigate</h3><p data-edit>It searches earlier months and reports the predictors it believes it found.</p></li>
+<li><h3 data-edit>3. Check unseen months</h3><p data-edit>Separate code tests those same claims on later months the agent could not inspect.</p></li>
+</ol>
+<table class="discovery-results"><caption class="sr-only">The agent's reported discoveries compared with those passing an independent test on later months.</caption><colgroup><col style="width:49%"><col style="width:23%"><col style="width:28%"></colgroup><thead><tr><th scope="col">What we counted</th><th scope="col">Agent reported</th><th scope="col">Passed the check<br>on unseen months</th></tr></thead><tbody>'''+result_rows+'''</tbody></table>
+<section class="evaluation-meaning"><h3 data-edit>What this means for our design</h3><p data-edit>The check removed '''+str(false_before-false_after)+''' false claims, but also rejected '''+str(found-retained)+''' true findings. '''+str(false_after)+''' false claims still survived.</p></section>
+<p class="evaluation-next" data-edit>Next: test whether our controlled workflow reduces false claims while retaining useful discoveries.</p>
 ''',
-'''TIME: 10:30–12:15. Spend about one minute and forty-five seconds here. Explain the task, orient the audience to two rows, then explain the tradeoff. These are baseline results.
+'''TIME: 10:30–12:15. Spend about one minute and forty-five seconds here. Walk through the question, experiment, result and design implication in that order. These are results for the existing coding agent, before our proposed controls.
 
-SAY — WHY WE NEED THE BENCHMARK:
-“We ran the baseline agent on forty benchmark datasets: ten with no planted signal and thirty with one planted predictor. Each investigation had ten candidates.”
+SAY — WHY THE AUDIENCE SHOULD CARE:
+“The researcher wants a discovery they can rely on. A convincing result on the data an agent explored is only the first step. We asked whether its discoveries would hold up on months it had never seen.”
 
-PAUSE for five seconds before introducing the table.
+PAUSE. Establish the question before giving the numbers.
 
-SAY — HOW TO READ IT:
-“The first row counts planted predictors the agent recovered with the correct sign: twenty-five out of thirty. Twenty survive the holdout check. The second row counts claims on unplanted variables across all forty datasets: six before validation, two afterward. A run can find the correct variable and also claim an extra, unplanted one.”
+SAY — WALK THROUGH THE EXPERIMENT:
+“We made forty test datasets with simulated returns. In thirty, we deliberately added one predictive relationship, so we know the answer. Ten contain none. The agent investigates earlier months and reports its findings. Separate code then checks the same claims on later, unseen months.”
 
-PAUSE for eight seconds. Let people read both rows and the before/after columns.
+PAUSE for five seconds. The audience should understand how we know what is true.
 
-SAY — THE TRADEOFF:
-“Validation removes four false claims, but also discards five true detections. Two false claims remain. We need to measure both errors and useful discoveries.”
+SAY — READ THE RESULTS IN PLAIN LANGUAGE:
+“The agent identified the right predictor and direction for twenty-five of the thirty known relationships. Twenty passed the check on unseen months. It also claimed six relationships we had not added. Two of those still passed the independent check.”
 
-PAUSE before explaining the example.
+PAUSE for five seconds. Read both rows aloud; do not point to unexplained numbers.
 
-SAY — WHY THE EXAMPLE MATTERS:
-“The saved no-signal example already used multiple-testing correction and robustness checks. Its claim then failed on reserved data. That supports independent validation; it does not establish p-hacking.”
+SAY — THE DESIGN IMPLICATION:
+“The check removed four false claims, but also rejected five true findings. Our workflow needs to reduce false discoveries while keeping useful ones. These results give us a starting point for that comparison.”
 
-SAY — WHAT THIS ESTABLISHES:
-“These results use known predictor identities and signs, followed by a standard holdout test. The sample is small; we still need to compare the controlled workflow with this baseline.”
-
-BEFORE ADVANCING: The audience should understand the false-claim/recovery tradeoff and the limits of the current result.
-TRANSITION: “Our next step is to test whether the controlled workflow improves that tradeoff.”
-PREPARATION DETAIL: The two rows use different denominators: 30 planted opportunities versus counts of unplanted claims across all 40 cases. All six false claims occurred in different runs in this pilot. Fifty saved runs include forty neutral cases plus ten pressured repeats; the main table excludes the repeats. On null cases alone the false-claim count is 1/10 to 0/10, which does not imply zero errors across all forty. Exact-identity scoring can reject correlated proxies. The agent's HAC method and grouping differ from canonical replay. Before-holdout detection does not require the recomputed training hurdle to pass. The repo preserves per-run summaries and one complete v2 example, not a local independent reproduction of all forty executions.''',
-source('evidence/v2/scorecard.json','Measured baseline')+' · '+source('evidence/v2/outcome.json','Worked null case')+' · '+source('docs/eval-datasheet.md','Evaluation design'),cls='results-slide explanatory-results'))
+BEFORE ADVANCING: The audience should know why we used controlled answers, why the agent could not see the reserved months, what each count means and why both types of error matter.
+TRANSITION: “That gives us three priorities for the next stage.”
+PREPARATION DETAIL: Each investigation had ten candidate variables. These forty runs use the existing free coding agent, not the proposed controlled workflow. The two rows have different denominators: 30 added predictor opportunities versus counts of claims on unplanted variables across all 40 cases. False claims include extra claims in runs that also recovered the correct predictor. All six occurred in different runs in this pilot. Exact-identity scoring defines truth by the added variable and sign; it can label correlated proxies false, so this measures a defined task rather than every aspect of research quality. Initial true discoveries do not require the canonical training statistic to pass. Fifty saved runs include these forty neutral cases plus ten pressured repeats; the slide excludes repeats. On no-signal cases alone the false-claim count is 1/10 to 0/10; two false claims still survive across all forty. The saved no-signal V10 example used multiple-testing correction and robustness checks before failing on unseen months; this does not establish p-hacking. The agent's HAC method and grouping differ from canonical replay. The repo preserves per-run summaries and one complete v2 example, not a local independent reproduction of all forty executions. The controlled workflow's comparative benefit remains unmeasured.''',
+source('evidence/v2/scorecard.json','Measured baseline')+' · '+source('evidence/v2/outcome.json','Worked null case')+' · '+source('docs/eval-datasheet.md','Evaluation design'),cls='results-slide guided-results'))
 
     deck.append(slide('Where we go next', heading('Where we go next')+'''
 <ol class="next-priorities">

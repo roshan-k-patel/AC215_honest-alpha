@@ -86,7 +86,7 @@ JS = r'''
 class SlidePresentation {
  constructor(){
   this.slides=Array.from(document.querySelectorAll('.slide'));this.stage=document.getElementById('deckStage');this.current=0;this.editing=false;this.startTime=null;
-  this.key='honest-alpha-ms2-six-slide-20261022-v2-edits';this.texts=Array.from(document.querySelectorAll('[data-edit]'));this.restoreEdits();
+  this.key='honest-alpha-ms2-six-slide-20261022-v3-edits';this.texts=Array.from(document.querySelectorAll('[data-edit]'));this.restoreEdits();
   const saved=(location.hash.match(/^#s(\d+)$/)||[])[1];this.show(saved?Number(saved)-1:0,false);
   window.addEventListener('resize',()=>this.scale());window.addEventListener('hashchange',()=>{const v=(location.hash.match(/^#s(\d+)$/)||[])[1];if(v)this.show(Number(v)-1,false)});
   document.addEventListener('keydown',e=>this.keyboard(e));

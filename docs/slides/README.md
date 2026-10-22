@@ -20,7 +20,7 @@ four-minute walkthrough, explanation and time for clicks.
 | 2. How an investigation works | 1:45 | 3:15 |
 | 3. Implemented architecture | 2:15 | 5:30 |
 | 4. Working components and demo | 5:00 | 10:30 |
-| 5. Baseline pilot and validation | 1:45 | 12:15 |
+| 5. Do the discoveries hold up? | 1:45 | 12:15 |
 | 6. Broad next priorities | 0:45 | 13:00 |
 
 Start the timer with **T**. The notes (**N**) separate what to say, where to
@@ -110,6 +110,12 @@ benchmark, implemented architecture, working demonstration, baseline results,
 and next priorities. The architecture diagram replaces the old component table;
 there are no extra slides after the closing. The deck distinguishes working
 components from the planned controlled harness.
+Slide 5 walks through a question, a controlled experiment and its design
+implication. It first explains the known answers, the agent's access to earlier
+months and the independent check on later months, then labels the counts in
+plain language. The point is the tradeoff between rejecting false claims and
+retaining true findings. The notes explain the same sequence aloud before
+moving to the next priorities.
 It does not claim the harness has improved research yet. Across all forty neutral
 cases, the final holdout check reduces correct planted-predictor claims from 25
 to 20 and unplanted-predictor claims from 6 to 2. The latter includes extra claims
