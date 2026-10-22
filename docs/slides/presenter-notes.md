@@ -11,11 +11,13 @@ SAY:
 
 PAUSE. Define the agent as a model that writes and executes code.
 
-“The difficult part is deciding which findings deserve more research. Trying many ideas creates more opportunities for a chance pattern. The final report may look persuasive while telling us very little about the failed attempts, previous investigations or independent support.”
+“The difficult part is deciding which findings deserve more research. If an agent tests twenty predictors on the same returns, the best-looking one may be a lucky winner. A report that shows only the winner hides the search that produced it.”
 
 PAUSE before introducing the contribution.
 
-“We are building a workflow that preserves that research history, keeps track of repeated testing, and checks a finding on data the agent did not use to discover it. The aim is to recover useful signals with fewer false claims and less work reconstructing the evidence.”
+“We are building a workflow that keeps each attempt, carries the search count across runs, raises the evidence hurdle as the search grows, and checks a frozen claim on later months the agent did not use to discover it.”
+
+“For scale, the current two-sided five-percent hurdle is about 1.96 for one test and 3.02 for twenty. That makes the amount of searching visible; it is a guardrail, not a guarantee against every adaptive search strategy.”
 
 BEFORE ADVANCING: The audience should know who uses the system, what they supply, and why a final written answer alone is insufficient.
 TRANSITION: “Here is the experience we are building toward.”
@@ -36,7 +38,7 @@ SAY:
 
 PAUSE. Establish what holdout means before using the term later.
 
-“It proposes ideas, writes code and executes analyses. The workflow records attempts, accounts for repeated tests, and checks a frozen final claim on that reserved data.”
+“The agent writes and executes analyses on earlier months. Each proposed claim stays connected to the code and output that produced it. The workflow carries the test count forward, applies a higher hurdle as the search grows, and checks a frozen final claim on reserved later months.”
 
 “The researcher can then decide what to pursue, with the evidence behind both promising signals and rejected ideas.”
 
@@ -64,10 +66,12 @@ SAY — DATA ACCESS:
 PAUSE. Describe the diagram aloud from left to right, without relying on pointing. The first arrow gives the agent training data and the brief, not reserved data or answers. The second carries its claims into independent validation. Separate containers enforce that data boundary in the benchmark.
 
 SAY — PRIOR RESEARCH:
-“The two components underneath support the investigation. Research history survives a session: related tests, failures and supporting evidence can be recovered with links to the original run. Automatically supplying that context to the next agent is the next connection.”
+“The two components underneath do different jobs. Research memory turns recorded commands, outputs and messages into searchable passages. A search returns an excerpt with its original run and event, so someone can inspect what happened. This can help a later investigation avoid repeating work, though automatic delivery of that context to the agent is still a connection to build.”
 
 SAY — MULTIPLE TESTING:
-“Third, repeated exploration should remain visible. The test service counts attempts across user runs on the same return data and raises the evidence hurdle as the count grows. Starting another run does not reset it. An identical repeat of a supported request within the same prepared case reuses its saved result.”
+“The testing ledger has a different job. For the same return panel and team, it carries the number of tests across runs. One new candidate test adds one look; an exact repeat in the same case reuses the saved result and adds none. At a two-sided five-percent level, the hurdle rises from about 1.96 for one test, to 2.39 for three, to 2.81 for ten.”
+
+“That rule makes prior searching visible. It does not by itself guarantee valid inference for every adaptive strategy, so we must test the complete workflow on known-answer cases.”
 
 PAUSE before explaining execution.
 
@@ -108,7 +112,7 @@ LIVE WALKTHROUGH:
 PAUSE at each output. Name what happened and why it matters before switching screens. Use the matching narrated video chapter if a live step stalls. Let the recording's narration speak; do not add captions or repeat the entire walkthrough afterward.
 
 SAY WHEN EXPLAINING RETRIEVAL:
-“The system collects commands, outputs and messages from each run. Long events become overlapping passages, embedded in a vector database. The query retrieves related passages with a link to their original source. That lets us recover evidence from an earlier investigation even after its agent session has ended.”
+“The run record preserves commands, outputs and messages. Longer records are split into overlapping passages so a search can find a relevant part without returning an entire transcript. The result links back to its source run and event. This helps a researcher recover what happened; it does not judge whether the claim is statistically sound.”
 
 BEFORE ADVANCING: The audience should distinguish live interactions, saved actual execution, the separate benchmark result and future integration.
 TRANSITION: “One example cannot tell us whether the design is good. We need cases where we know the answer.”
