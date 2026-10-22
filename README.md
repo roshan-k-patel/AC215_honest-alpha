@@ -22,7 +22,7 @@ Design notes are in `docs/`. The state of the build is in "Status at milestone 2
 4. No secrets in the repository: no key files, no tokens in Dockerfiles (`ENV` and `ARG` persist in the image). Settings come from `.env` (git-ignored, no secrets; template in `.env.example`). Every secret lives in the `secrets/` folder one level above the repo: `../secrets/honest-alpha.env` (passwords, API keys; template in `secrets.env.example`), `../secrets/suite_seed`, and cloud key files, mounted read-only at `/secrets` where a container needs them.
 5. Data is never committed. The base panel and suite versions are tracked with DVC in a private GCS bucket (CRSP-derived returns cannot be redistributed); user uploads are stored by content hash. Each container's README states which data version it reads.
 6. Every service has a `Dockerfile`, a `pyproject.toml`, a `README.md` and `tests/`, and runs from the root `compose.yaml`. Dockerfiles copy `pyproject.toml` and `uv.lock` before the code, use a multi-stage build onto a slim image, run as a non-root user, and have a `.dockerignore`.
-7. `make check` runs the formatter, the linter, the tests with a coverage floor and the config lint; the pre-commit hook and CI run the same command. A commit that fails it does not go in.
+7. `make check` is the gate: the compose file resolves, every service's unit tests pass, and the log grants hold (proven by trying to update and delete as the application role). A commit that fails it does not go in. The formatter, the linter, a coverage floor, the config lint and the CI workflow that runs the same command arrive at milestone 4 (lecture 9).
 8. Every member can explain every component. Code that only its author understands is rewritten or documented before it is merged.
 
 ## Ownership
