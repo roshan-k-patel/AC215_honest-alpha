@@ -1,6 +1,6 @@
 # Honest Alpha — presenter notes
 
-5 main slides, targeting 13:45 including a four-minute walkthrough and time for clicks. Three optional Q&A slides.
+5 main slides, targeting 12:30 including a four-minute walkthrough and time for clicks. Three optional Q&A slides.
 
 ## 1. The research task, problem and proposed product
 
@@ -113,30 +113,30 @@ Q&A ONLY: The two rows use different denominators: 30 planted opportunities vers
 REFERENCE SOURCES (for preparation):
 [Measured baseline](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/evidence/v2/scorecard.json) · [Worked null case](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/evidence/v2/outcome.json) · [Evaluation design](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/docs/eval-datasheet.md)
 
-## 5. Integration and a fair comparison
+## 5. Where we go next
 
-TIME: 11:45–13:45. Spend about two minutes here. End with the next build and the comparison that will test it. The 15-minute limit leaves about 75 seconds of contingency.
+TIME: 11:45–12:30. Spend about forty-five seconds here. Close with three broad priorities, leaving a short pause between them.
 
-SAY — WHAT WE BUILD NEXT:
-“First we tighten the scorer: it must check the correct case, reject unsupported test settings and faithfully execute the declared analysis. Then we connect the upload interface to one controlled investigation, with enforced data access, recorded tests and protected validation. Final claims are frozen before reserved data are opened. The output is a concise finding with its executed evidence.”
+SAY:
+“Next, we want to connect the components into one experience, from uploading a dataset to reviewing its findings.”
 
-PAUSE. Let the audience separate the working components from the remaining integration.
+PAUSE.
 
-SAY — HOW WE TEST THE CONTRIBUTION:
-“We will compare three approaches. Fixed statistical code shows what predefined analysis already accomplishes. The existing free agent shows what flexible investigation adds. The controlled agent shows what our workflow adds. All receive the same cases and final holdout procedure. The two agent approaches use the same model and research brief, with comparable analysis budgets.”
+“We will strengthen the research process with consistent checks, protected validation and a clear record of the supporting evidence.”
 
-“Success means useful signal recovery alongside fewer false claims, assessed with cost, runtime and completion failures. We also want evidence that is easier to verify. We will use separate development and final evaluation cases, then remove individual controls to learn which ones help.”
+PAUSE.
 
-PAUSE for five seconds before closing.
+“Then we will compare the system with simpler approaches, measuring useful findings, false discoveries and the work required to review the results.”
 
-SAY — TEAM AND CLOSE:
-“Brandon covers data, statistics and scoring; Saul covers the agent runtime, prompts and tools; Roshan covers the platform, API, database and application. At this milestone, we have a working foundation and evaluation path. The next deliverable is the integrated workflow and evidence of whether its controls improve research.”
+PAUSE before closing.
+
+“The next stage is to turn these working components into a reliable research workflow and measure its value.”
 
 STOP on this slide. Allow questions; use Index only when a backup is relevant.
-Q&A ONLY: The first integration can use one coding agent with code-enforced stages. Additional model roles are design options to test. Mandatory routing and protected product validation remain to be integrated. Holdout validation is shared across approaches so its benefit is not attributed to the harness. Separate held-back evaluation seeds protect against tuning to the regression suite. Verify case/run/data identity, known unique candidates and supported executable specifications before treating the scorer as a regression gate. A lower false-claim rate alone would not establish value if the system discarded all useful signals.
+Q&A ONLY: Compare fixed statistical code, the existing free agent and the controlled workflow using the same cases and final holdout. Match the model, brief and analysis budgets across the two agent approaches. Measure false claims, useful recovery, cost, runtime, completion failures and review effort. The first integration can use one coding agent with code-enforced stages; additional model roles are design options to test. Mandatory routing and protected product validation remain to be integrated. Separate held-back evaluation seeds protect against tuning to the regression suite. Verify case/run/data identity, known unique candidates and supported executable specifications before treating the scorer as a regression gate. A lower false-claim rate alone would not establish value if useful signals were discarded.
 
 REFERENCE SOURCES (for preparation):
-[Implemented status and contributions](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/README.md) · [Planned research workflow](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/docs/project-context.md)
+[Current implementation](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/README.md) · [Planned research workflow](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/docs/project-context.md)
 
 ## 6. Metrics and confidence intervals (backup)
 

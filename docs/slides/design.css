@@ -37,3 +37,9 @@ table{border-collapse:collapse;text-align:left;width:100%;font-variant-numeric:t
 .explanatory-next .experiment-table td,.explanatory-next .experiment-table tbody th{padding-top:11px;padding-bottom:11px}
 .comparison-measures{margin-top:20px;font-size:29px;line-height:1.4}
 .explanatory-results .evaluation-note{position:static;margin-top:26px}
+
+/* === CLOSING: THREE BROAD PRIORITIES === */
+.next-priorities{list-style:none;padding:0;margin:62px 0 0;max-width:1500px}
+.next-priorities li{margin:0;padding:0 0 52px}
+.next-priorities h3{font-size:43px;margin-bottom:14px}
+.next-priorities p{font-size:34px;line-height:1.4;color:var(--muted)}

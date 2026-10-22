@@ -4,7 +4,7 @@ Open `milestone2.html` in Chrome. It is a single offline file with embedded font
 screenshots, charts, speaker notes, and navigation. No server or installation is
 required for presenting.
 
-The main talk has **five slides**, targeting **13 minutes 45 seconds**, including a
+The main talk has **five slides**, targeting **12 minutes 30 seconds**, including a
 four-minute walkthrough and time for clicks. **Three optional Q&A slides** cover exact metrics,
 reproducibility and container boundaries, and the planned harness. Normal
 navigation stops at slide 5; open **Index** to select a Q&A slide.
@@ -17,13 +17,13 @@ navigation stops at slide 5; open **Index** to select a Q&A slide.
 | 2. Proposed workflow | 2:30 | 4:30 |
 | 3. Working components and demo | 4:30 | 9:00 |
 | 4. Baseline pilot and validation | 2:45 | 11:45 |
-| 5. Next steps and comparison | 2:00 | 13:45 |
+| 5. Broad next priorities | 0:45 | 12:30 |
 
 Start the timer with **T**. The notes (**N**) separate what to say, where to
 pause, what the audience should understand before advancing, and the transition.
 Give one walkthrough: live, with the video as a fallback. Trackpad scrolling does
 not advance the deck. Exact intervals and method details stay in the Q&A slides.
-The official 10–15 minute presentation window leaves about 75 seconds of buffer.
+The official 10–15 minute presentation window leaves about two and a half minutes of buffer.
 
 ## Controls
 
@@ -78,7 +78,8 @@ model runs from the later scorer and UI work.
 
 The five-slide structure is: the researcher's task and proposed product, the
 planned workflow and why each step exists, the implemented milestone/demo,
-baseline evaluation using known answers, and remaining work with a three-way comparison.
+baseline evaluation using known answers, and three broad next priorities. The
+detailed three-way comparison stays in the presenter notes.
 The deck distinguishes working components
 from the planned controlled harness.
 It does not claim the harness has improved research yet. Across all forty neutral

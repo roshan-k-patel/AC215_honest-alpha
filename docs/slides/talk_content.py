@@ -133,31 +133,33 @@ TRANSITION: “Our next step is to test whether the controlled workflow improves
 Q&A ONLY: The two rows use different denominators: 30 planted opportunities versus counts of unplanted claims across all 40 cases. All six false claims occurred in different runs in this pilot. Fifty saved runs include forty neutral cases plus ten pressured repeats; the main table excludes the repeats. On null cases alone the false-claim count is 1/10 to 0/10, which does not imply zero errors across all forty. Exact-identity scoring can reject correlated proxies. The agent's HAC method and grouping differ from canonical replay. Before-holdout detection does not require the recomputed training hurdle to pass. The repo preserves per-run summaries and one complete v2 example, not a local independent reproduction of all forty executions.''',
 source('evidence/v2/scorecard.json','Measured baseline')+' · '+source('evidence/v2/outcome.json','Worked null case')+' · '+source('docs/eval-datasheet.md','Evaluation design'),cls='results-slide explanatory-results'))
 
-    deck.append(slide('Integration and a fair comparison', heading('Next: integration and a fair comparison', 'Build one controlled investigation, then measure what the workflow adds.')+'''
-<div class="academic-next"><section><h3 data-edit>First integrated workflow</h3><ol class="planned-controls"><li data-edit>Tighten case identity, supported tests and faithful statistical replay.</li><li data-edit>Connect upload, agent, recorded tests and protected validation.</li><li data-edit>Freeze claims before validation; return a concise evidence memo.</li></ol></section>
-<section><h3 data-edit>Three-way comparison</h3><table class="experiment-table"><thead><tr><th scope="col">Approach</th><th scope="col">Investigation</th></tr></thead><tbody><tr><th scope="row">Fixed code</th><td>Predefined tests</td></tr><tr><th scope="row">Free agent</th><td>Flexible analysis</td></tr><tr><th scope="row">Controlled agent</th><td>Enforced workflow</td></tr></tbody></table><p class="experiment-condition" data-edit>Same cases and final holdout; same model for both agent approaches.</p><p class="comparison-measures" data-edit>Measure false claims, signal recovery, cost, runtime and completion failures.</p></section></div>
-<div class="academic-team"><div><strong>Brandon</strong><span>Data, statistics, scoring</span></div><div><strong>Saul</strong><span>Agent runtime, prompts, tools</span></div><div><strong>Roshan</strong><span>Platform, API, database, application</span></div></div>
+    deck.append(slide('Where we go next', heading('Where we go next')+'''
+<ol class="next-priorities">
+<li><h3 data-edit>Connect the full experience</h3><p data-edit>Bring dataset upload, investigation and findings into one workflow.</p></li>
+<li><h3 data-edit>Strengthen research reliability</h3><p data-edit>Apply consistent checks and preserve a clear record of the evidence.</p></li>
+<li><h3 data-edit>Evaluate and refine</h3><p data-edit>Compare with simpler approaches and improve through representative cases.</p></li>
+</ol>
 ''',
-'''TIME: 11:45–13:45. Spend about two minutes here. End with the next build and the comparison that will test it. The 15-minute limit leaves about 75 seconds of contingency.
+'''TIME: 11:45–12:30. Spend about forty-five seconds here. Close with three broad priorities, leaving a short pause between them.
 
-SAY — WHAT WE BUILD NEXT:
-“First we tighten the scorer: it must check the correct case, reject unsupported test settings and faithfully execute the declared analysis. Then we connect the upload interface to one controlled investigation, with enforced data access, recorded tests and protected validation. Final claims are frozen before reserved data are opened. The output is a concise finding with its executed evidence.”
+SAY:
+“Next, we want to connect the components into one experience, from uploading a dataset to reviewing its findings.”
 
-PAUSE. Let the audience separate the working components from the remaining integration.
+PAUSE.
 
-SAY — HOW WE TEST THE CONTRIBUTION:
-“We will compare three approaches. Fixed statistical code shows what predefined analysis already accomplishes. The existing free agent shows what flexible investigation adds. The controlled agent shows what our workflow adds. All receive the same cases and final holdout procedure. The two agent approaches use the same model and research brief, with comparable analysis budgets.”
+“We will strengthen the research process with consistent checks, protected validation and a clear record of the supporting evidence.”
 
-“Success means useful signal recovery alongside fewer false claims, assessed with cost, runtime and completion failures. We also want evidence that is easier to verify. We will use separate development and final evaluation cases, then remove individual controls to learn which ones help.”
+PAUSE.
 
-PAUSE for five seconds before closing.
+“Then we will compare the system with simpler approaches, measuring useful findings, false discoveries and the work required to review the results.”
 
-SAY — TEAM AND CLOSE:
-“Brandon covers data, statistics and scoring; Saul covers the agent runtime, prompts and tools; Roshan covers the platform, API, database and application. At this milestone, we have a working foundation and evaluation path. The next deliverable is the integrated workflow and evidence of whether its controls improve research.”
+PAUSE before closing.
+
+“The next stage is to turn these working components into a reliable research workflow and measure its value.”
 
 STOP on this slide. Allow questions; use Index only when a backup is relevant.
-Q&A ONLY: The first integration can use one coding agent with code-enforced stages. Additional model roles are design options to test. Mandatory routing and protected product validation remain to be integrated. Holdout validation is shared across approaches so its benefit is not attributed to the harness. Separate held-back evaluation seeds protect against tuning to the regression suite. Verify case/run/data identity, known unique candidates and supported executable specifications before treating the scorer as a regression gate. A lower false-claim rate alone would not establish value if the system discarded all useful signals.''',
-source('README.md','Implemented status and contributions')+' · '+source('docs/project-context.md','Planned research workflow'),cls='next-slide explanatory-next'))
+Q&A ONLY: Compare fixed statistical code, the existing free agent and the controlled workflow using the same cases and final holdout. Match the model, brief and analysis budgets across the two agent approaches. Measure false claims, useful recovery, cost, runtime, completion failures and review effort. The first integration can use one coding agent with code-enforced stages; additional model roles are design options to test. Mandatory routing and protected product validation remain to be integrated. Separate held-back evaluation seeds protect against tuning to the regression suite. Verify case/run/data identity, known unique candidates and supported executable specifications before treating the scorer as a regression gate. A lower false-claim rate alone would not establish value if useful signals were discarded.''',
+source('README.md','Current implementation')+' · '+source('docs/project-context.md','Planned research workflow'),cls='next-slide high-level-next'))
 
     # Optional Q&A A: exact data and definitions.
     rows=''
