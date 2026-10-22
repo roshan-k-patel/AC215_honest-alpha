@@ -5,10 +5,8 @@ The output embeds its fonts, screenshots, scorecard data, CSS, and JavaScript.
 No model calls, external runtime dependencies, or remote slide assets.
 """
 from pathlib import Path
-import argparse
 import base64
 import html
-import importlib
 import json
 
 HERE = Path(__file__).resolve().parent
@@ -19,13 +17,8 @@ CARD = json.loads((ROOT / 'evidence/v2/scorecard.json').read_text())
 NEUTRAL = next(g for g in CARD if g['key']['brief_framing'] == 'neutral')
 TIERS = NEUTRAL['tiers']
 MAIN = 6
-parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--version', choices=('original', 'v2'), default='original',
-                    help='Build a separate editorial version without overwriting the original deck.')
-VERSION = parser.parse_args().version
-SUFFIX = '-v2' if VERSION == 'v2' else ''
-EDIT_KEY = ('honest-alpha-ms2-v2-20261022-v3-edits' if SUFFIX else
-            'honest-alpha-ms2-six-slide-20261022-v5-edits')
+# Preserve edits made to the approved presentation before its promotion.
+EDIT_KEY = 'honest-alpha-ms2-v2-20261022-v3-edits'
 
 
 def asset(path):
@@ -68,7 +61,7 @@ def arrows(paths, width=1712, height=590):
     return '<svg class="wires" viewBox="0 0 ' + str(width) + ' ' + str(height) + '" aria-hidden="true"><defs><marker id="arrow' + str(len(SLIDES)) + '" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="none" stroke="currentColor" stroke-width="1.5"/></marker></defs>' + ''.join('<path d="' + p + '" fill="none" stroke="currentColor" stroke-width="2.5" marker-end="url(#arrow' + str(len(SLIDES)) + ')"/>' for p in paths) + '</svg>'
 
 
-build_talk = importlib.import_module('talk_content_v2' if SUFFIX else 'talk_content').build_talk
+from talk_content import build_talk
 
 deck = build_talk(slide, heading, source, image, node, arrows, TIERS)
 
@@ -80,7 +73,7 @@ for family,name in [('Source Sans 3','source-sans-3'),('STIX Two Text','stix-two
     font_css += '@font-face{font-family:"'+family+'";font-style:normal;font-weight:200 900;font-display:swap;src:url("'+asset(str(p.relative_to(ROOT)))+'") format("'+('woff2' if p.suffix=='.woff2' else 'truetype')+'");}\n'
 base_path=HERE/'assets/viewport-base.css'
 base=base_path.read_text()
-CSS = (HERE / ('design-v2.css' if SUFFIX else 'design.css')).read_text() + r'''
+CSS = (HERE / 'design.css').read_text() + r'''
 /* === PRESENTATION CONTROLS, NOTES, EDITING, AND OVERVIEW === */
 .deck-controls{background:#132a40ee;border:1px solid #536a8077;color:#e9eff6;border-radius:8px;display:flex;align-items:center;gap:3px;padding:5px 7px;opacity:0;transition:opacity .18s;bottom:12px;font-size:13px}.deck-controls:hover,.deck-controls:focus-within,body.controls-visible .deck-controls{opacity:1}.deck-controls button{background:none;border:0;color:inherit;padding:7px 10px;cursor:pointer;border-radius:4px}.deck-controls button:hover{background:#ffffff20}.deck-controls output{min-width:62px;text-align:center;font-variant-numeric:tabular-nums}.notes{display:none;position:fixed;right:0;top:0;width:390px;height:100%;background:#f4f7fb;color:var(--ink);padding:25px 25px 80px;z-index:900;overflow:auto;border-left:1px solid #8399ac}.notes h3{font-size:24px;margin:20px 0}.notes p{font-size:19px;line-height:1.5;white-space:pre-line}.notes .note-meta{font-size:15px;color:var(--muted);margin-top:10px}.notes button{font-size:16px;padding:6px 10px;background:var(--navy);color:white;border:0;cursor:pointer}.notes small{font-size:16px;display:block;color:var(--muted);margin-top:25px}.notes-open .notes{display:block}.progress{position:fixed;bottom:0;left:0;height:3px;background:#d84b32;z-index:1100;transition:width .2s}#overview{position:fixed;inset:0;background:#273447f7;color:white;z-index:1200;padding:35px;overflow:auto;visibility:hidden;opacity:0;pointer-events:none}#overview.open{visibility:visible;opacity:1;pointer-events:auto}#overview h2{font-size:38px;color:white;margin-bottom:25px}#overview .overview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}#overview button{background:#f7f9fc;color:var(--navy);text-align:left;border:3px solid transparent;padding:20px;font-size:22px;min-height:110px;cursor:pointer}#overview button.current{border-color:#546e8d}#overview button span{display:block;font-size:14px;color:var(--muted);margin-bottom:10px}.edit-mode [data-edit]{outline:2px dashed #546e8d80;outline-offset:5px;cursor:text}.edit-mode .deck-controls{opacity:1}.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#142d46;color:white;padding:12px 22px;border-radius:5px;font-size:16px;z-index:1600;opacity:0;pointer-events:none}.toast.show{opacity:1}.blanked .deck-viewport{visibility:hidden}.blanked{background:#000}.help{font-size:14px!important;color:#d3dfec}.timer{font-variant-numeric:tabular-nums}
 @media screen and (max-width:600px){.deck-controls{width:calc(100% - 12px);justify-content:center;flex-wrap:wrap;font-size:12px;bottom:10px}.deck-controls button{padding:6px 7px}.deck-controls output{min-width:50px}.notes{width:min(390px,100%)}#overview{padding:18px}#overview .overview-grid{grid-template-columns:1fr 1fr}#overview button{padding:12px;font-size:17px}}
@@ -138,7 +131,7 @@ document='''<!doctype html>
 <aside class="notes" id="notesPanel" aria-hidden="true" aria-label="Presenter notes"><button id="closeNotes">Close notes</button><div class="note-meta">Pace: 1:45 · 1:45 · 2:00 · 5:00 demo · 1:45 · 1:15 closing. Target 13:30. T starts the timer.</div><h3 id="noteTitle"></h3><p id="noteText"></p><small id="nextTitle"></small><small>Timer <span class="timer" id="timer">00:00</span></small></aside>
 <div id="overview" role="dialog" aria-label="Slide index"><h2>Presentation slides</h2><p class="help">Select a slide. O or Escape closes this index.</p><div class="overview-grid" id="overviewGrid"></div></div>
 <div class="progress" id="progress"></div><div class="toast" id="toast" role="status"></div>
-<script>const NOTES='''+notes_json+''';const MAIN_COUNT='''+str(MAIN)+''';const EDIT_KEY='''+json.dumps(EDIT_KEY)+''';const EXPORT_NAME='''+json.dumps('honest-alpha-milestone2'+SUFFIX+'.html')+''';'''+JS+'''</script></body></html>'''
-(HERE/('milestone2'+SUFFIX+'.html')).write_text(document)
-(HERE/('presenter-notes'+SUFFIX+'.md')).write_text('# Honest Alpha — presenter notes'+(' (v2)' if SUFFIX else '')+'\n\nSix slides, targeting 13:30 including one four-minute walkthrough and time for explanation and clicks. Every slide is part of the talk. Detailed methods and exact confidence intervals are in ../demo/TEAM_GUIDE.md.\n\n'+''.join('## '+str(i+1)+'. '+s['title']+'\n\n'+s['notes']+'\n\n' for i,s in enumerate(SLIDES)).rstrip()+'\n')
-print('Built',VERSION,len(SLIDES),'slides;',round(len(document.encode())/1024),'KiB')
+<script>const NOTES='''+notes_json+''';const MAIN_COUNT='''+str(MAIN)+''';const EDIT_KEY='''+json.dumps(EDIT_KEY)+''';const EXPORT_NAME="honest-alpha-milestone2.html";'''+JS+'''</script></body></html>'''
+(HERE/'milestone2.html').write_text(document)
+(HERE/'presenter-notes.md').write_text('# Honest Alpha — presenter notes\n\nSix slides, targeting 13:30 including one four-minute walkthrough and time for explanation and clicks. Every slide is part of the talk. Detailed methods and exact confidence intervals are in ../demo/TEAM_GUIDE.md.\n\n'+''.join('## '+str(i+1)+'. '+s['title']+'\n\n'+s['notes']+'\n\n' for i,s in enumerate(SLIDES)).rstrip()+'\n')
+print('Built',len(SLIDES),'slides;',round(len(document.encode())/1024),'KiB')

@@ -18,7 +18,7 @@ See the [laptop instructions](ON_THIS_LAPTOP.md) for the exact startup and recov
 1. **Everyone:** [Four-minute demo script](DEMO_SCRIPT.md): the exact actions,
    spoken explanation and fallback for the presentation.
 2. **Presenter/operator:** [Runbook](RUNBOOK.md) for setup, then rehearse the script.
-3. **Present:** [Six-slide deck](../slides/milestone2.html). Download/open it in
+3. **Present:** [Six-slide deck](../slides/milestone2.html), [PDF](../slides/milestone2.pdf), [presenter notes](../slides/presenter-notes.md). Download/open the HTML in
    Chrome; GitHub's file view displays source. Arrow keys navigate, N shows notes,
    O opens the slide index. Every slide is part of the presentation.
 4. **Prepare for questions:** [Team guide](TEAM_GUIDE.md), then the linked code.

@@ -82,7 +82,8 @@ The milestone 1 proposal made the benchmark the product: a leaderboard of agents
 | Data versioning and which data version each container uses | `dvc.yaml`, `dvc.lock`, the private bucket, `docs/data-versions.md` (mount table) |
 | Retrieval flow (LLM teams): collection, chunking, vector store, one documented query | `src/api/api/retrieval.py`, pgvector in `db/01-schema.sql`, `docs/retrieval-flow.md`, `evidence/ask-the-log.json` |
 | Application mock-up and working skeleton | `docs/wireframe.png`; the runs page served by `src/api` (`make up`, then http://127.0.0.1:8000/) |
-| Design documents and decisions | `docs/` (PDF notes, generator spec, datasheet, proposals with the 21 Oct decisions), `docs/slides/ms2-slides.md` |
+| Milestone 2 presentation | [Deck](docs/slides/milestone2.html), [PDF](docs/slides/milestone2.pdf), [presenter notes](docs/slides/presenter-notes.md) |
+| Design documents and decisions | `docs/` (PDF notes, generator spec, datasheet, proposals with the 21 Oct decisions) |
 
 ## Design figures
 
