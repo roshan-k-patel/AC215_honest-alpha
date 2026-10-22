@@ -20,7 +20,7 @@ def build_talk(slide, heading, source, image, node, arrows, tiers):
 <p class="opening-goal" data-edit>Honest Alpha aims to turn an agent’s answer into an accountable investigation: preserve what was tried, adjust the evidence required for the search, and check the final claim on unseen data.</p>
 <p class="motivation-footnote" data-edit>For a researcher or research lead, the value is a better basis for deciding which findings to pursue, which to reject and which earlier work to reuse.</p>
 ''',
-'''TIME: 0:00–1:45. Establish the user problem before describing the software.
+'''PACE: About 60 seconds. Establish the user problem before describing the software.
 
 SAY:
 “A researcher gives an agent a dataset and asks it to find predictive relationships. The agent can write code, try many ideas and produce a persuasive answer. The difficulty is knowing what that answer represents: one planned test, or the best result after a long search?”
@@ -48,7 +48,7 @@ heading('From upload to a claim that can be checked', 'Target product · a resea
 </ol>
 <p class="workflow-value" data-edit><strong>The deliverable:</strong> a research memo linking each finding to its test, code, result, prior attempts and independent check. A reviewer can inspect the evidence, reproduce the analysis and continue the investigation without starting from a blank conversation.</p>
 ''',
-'''TIME: 1:45–3:30. Walk left to right. This is the intended end-to-end product, not a claim that every handoff is connected today.
+'''PACE: About 75 seconds. Walk left to right. This is the intended end-to-end product, not a claim that every handoff is connected today.
 
 SAY:
 “The researcher uploads a stock-month panel—stock characteristics and each stock's following-month return—with a hypothesis or an open question. In the demo fixture, 150 stocks are observed for 96 months.”
@@ -85,7 +85,7 @@ heading('What each mechanism contributes', 'Separate exploration, statistical ac
 <figcaption id="architecture-description" class="sr-only">An evaluation case gives the agent a brief and discovery months while later months and the planted answer stay sealed. The agent tests predictors and records its claim, test, code and output. Independent code replays the claim on later months; only synthetic benchmark cases have a hidden answer key for scoring the exact predictor and direction. The test ledger groups user tests by exact return panel and team, carries counts across runs and reuses exact same-case, same-spec results. The separate run memory records commands, outputs, messages and claims, splits long events into overlapping passages, and retrieves source-linked excerpts by meaning. Retrieval, counting and scoring answer different questions. They are not yet forced into one agent workflow.</figcaption>
 </figure>
 ''',
-'''TIME: 3:30–5:30. Read the top row from left to right, then explain why the two lower records must stay distinct.
+'''PACE: About 90 seconds. Read the top row from left to right, then explain why the two lower records must stay distinct.
 
 SAY — DATA FLOW:
 “The evaluation case contains a research brief, discovery data, later months and—only in synthetic benchmark cases—a planted answer. The agent receives the brief and discovery months. Its claim and the analysis behind it are recorded. After the claim is set, independent code checks later months; on synthetic cases it also compares the answer with the planted predictor and direction.”
@@ -130,6 +130,22 @@ PREPARATION — HISTORY:
 Run events are split into overlapping passages, embedded and searched by meaning; each result carries its original run ID, event number and event type. Retrieval does not determine the exact test count, deduplicate near-overlapping datasets, verify a claim, or automatically feed the next agent. If prior same-data attempts inform a new investigation, the count must include them. Evaluation must freeze allowed prior history and exclude hidden answers, holdout outputs and future outcomes. The comparative benefit of either control has not yet been measured.''',
 source('compose.yaml', 'Execution environments')+' · '+source('Makefile', 'Pipeline entry point')+' · '+source('docs/data-versions.md', 'Data and mounts')+' · '+source('src/test_interface/test_interface/service.py', 'Persistent testing rules')+' · '+source('src/api/api/retrieval.py', 'Source retrieval'), cls='architecture-slide'))
 
+    deck.append(slide('What carries forward when research continues',
+heading('What carries forward when research continues', 'The intended workflow keeps two things: useful evidence from prior work and an honest count of the search.')+'''
+<div class="scenario-rows">
+<article><h3 data-edit>A first investigation</h3><p data-edit>The agent proposes a predictor and test specification. The test service executes it, records the result and counts the attempt before returning evidence. Unsuccessful tests remain in the record; a more extensive search requires stronger evidence.</p><p class="scenario-result" data-edit><strong>What the researcher sees:</strong> the candidate finding together with the attempts that produced it—not just the strongest result.</p></article>
+<article><h3 data-edit>Another run on the same data</h3><p data-edit>The same return panel and team retain their accumulated count. An exact supported repeat within the same prepared case returns the saved result without counting again. A new supported test adds to the count; restarting the agent does not restart the evidence standard.</p><p class="scenario-result" data-edit><strong>What carries forward:</strong> previous searching, including failed attempts. The target workflow also retrieves relevant source evidence for the next investigation.</p></article>
+<article><h3 data-edit>A related question on different data</h3><p data-edit>Retrieve earlier methods, assumptions and failures with links to the original analysis. They can help the agent choose what to investigate, but the new data still need their own tests and independent check. Similarity alone does not establish the same statistical test family.</p><p class="scenario-result" data-edit><strong>What gets reused:</strong> research context and executable ideas—not an old verdict presented as new evidence.</p></article>
+</div>
+<p class="scenario-footer" data-edit>Today: persistent counting and source retrieval work separately. Next: require counted execution, select prior context automatically and recheck final claims against the accumulated count.</p>
+''',
+'''PACE: About 90 seconds. Walk through the three situations in order.
+The count and the retrieved history serve different purposes. The count accounts for how much searching occurred; source-linked history lets someone recover what was tried and why. The service records supported attempts before returning results. An exact same-case/spec repeat reuses its statistic and is judged against the current hurdle. New tests can make an earlier result insufficient; the intended final decision uses the accumulated count.
+For user data, the exact return panel and team define the family across runs. A changed prepared case can count again even for a similar specification. For benchmark evaluations, the current family is run plus case. Changed or overlapping return panels are not automatically reconciled. This implementation is not a general solution to adaptive search, optional stopping or overlapping-data accounting.
+Automatic retrieval into an agent investigation and mandatory execution through the service are future integration. Preserve that status distinction while describing the intended experience.
+TRANSITION: We can demonstrate the working pieces today; here is the evidence path.''',
+source('src/test_interface/test_interface/service.py', 'Counting and repeat handling')+' · '+source('src/api/api/retrieval.py', 'Source-linked history'), cls='scenario-slide'))
+
     deck.append(slide('What we can demonstrate today',
 heading('What we can demonstrate today', 'The demonstration follows the evidence from a prepared dataset to saved analysis and a retrievable source.')+'''
 <div class="demo-layout"><figure class="application-figure">'''+image('docs/slides/assets/application-2026-10-22.png', 'Actual application page captured October 22. It prepares a synthetic stock dataset with five candidate predictors and a chronological split. Three distinct tests across twelve run records produce a 2.39 threshold. The upload page does not yet start the agent.')+'''</figure>
@@ -141,7 +157,7 @@ heading('What we can demonstrate today', 'The demonstration follows the evidence
 <p class="retrieval-path" data-edit>Long run records are split into overlapping passages; retrieval returns relevant excerpts with their original source.</p>
 <p class="status-note" data-edit>These are working components demonstrated separately. Upload-to-agent is not yet connected; finding a source passage is not a statistical verdict.</p>
 ''',
-'''TIME: 5:30–10:30. Reserve five minutes for one four-minute walkthrough, explanation and clicks. Use docs/demo/DEMO_SCRIPT.md. The narrated fallback takes 4:08. Present one walkthrough only.
+'''PACE: About five minutes for the live demonstration. Reserve five minutes for one four-minute walkthrough, explanation and clicks. Use docs/demo/DEMO_SCRIPT.md. The narrated fallback takes 4:08. Present one walkthrough only.
 
 SAY BEFORE OPENING THE APP:
 “I will show an actual stock-data upload, a completed real agent investigation, an independent verdict on a separate benchmark case, and a live search of the evidence. These are working components; the UI's analysis button is not connected yet.”
@@ -171,40 +187,29 @@ source('evidence/make-run.log', 'Pipeline execution')+' · '+source('evidence/v2
     result_rows = (
         '<tr><th scope="row">True discoveries<span>The known predictor, with the correct direction</span></th><td>'+str(found)+' / '+str(planted)+'</td><td>'+str(retained)+' / '+str(planted)+'</td></tr>'
         '<tr><th scope="row">False claims<span>Unplanted relationships claimed across all 40 cases</span></th><td>'+str(false_before)+'</td><td>'+str(false_after)+'</td></tr>')
-    deck.append(slide('Known answers make design decisions testable',
-heading('Known answers make design decisions testable', 'First establish a baseline; then change one part of the workflow at a time.')+'''
-<p class="evaluation-setup" data-edit>40 simulated cases: 10 with no signal, plus 30 with one planted predictor at three strengths. The agent sees neither the answer nor the case type.</p>
-<table class="baseline-results"><caption data-edit>Free-agent baseline · before required test counting or retrieved history</caption><colgroup><col style="width:48%"><col style="width:23%"><col style="width:29%"></colgroup><thead><tr><th scope="col">Finding</th><th scope="col">Agent claimed</th><th scope="col">After later-month check</th></tr></thead><tbody>'''+result_rows+'''</tbody></table>
-<p class="result-meaning" data-edit>The check removed '''+str(false_before-false_after)+''' false claims and '''+str(found-retained)+''' true findings; '''+str(false_after)+''' false claims remained.</p>
-<section class="evaluation-purpose"><h3 data-edit>Use the benchmark as a regression test for the workflow</h3><p data-edit>Change one design choice—test enforcement, retrieved context, a prompt or an interface—and rerun matched cases. Code scores the planted predictor and direction, missed discoveries and extra false claims. Saved inputs, versions and outputs make differences traceable; no prose-quality judgment is needed for these metrics. Track cost and failures too, then confirm on fresh cases.</p></section>
+    deck.append(slide('Three ways an investigation can end',
+heading('Three ways an investigation can end', 'Illustrative end-to-end scenarios · intended controlled workflow, not three measured runs')+'''
+<div class="scenario-rows investigation-examples">
+<article><h3 data-edit>A useful relationship survives</h3><p data-edit>The agent explores earlier data and identifies a candidate. The workflow retains the tests, counts the search and records the chosen claim. Separate code tests that claim on unseen months, where it also meets the required evidence standard.</p><p class="scenario-result" data-edit><strong>Researcher receives:</strong> a supported candidate with the analysis and checks behind it. In a synthetic case, the hidden answer also tells us whether the right predictor and direction were recovered.</p></article>
+<article><h3 data-edit>A convincing discovery does not hold up</h3><p data-edit>The agent finds a strong-looking pattern after trying several possibilities. The accumulated testing hurdle may already rule it out. If it reaches the independent check but fails on later months, it is not reported as a validated finding.</p><p class="scenario-result" data-edit><strong>Researcher receives:</strong> the failed claim and its evidence, retained for future investigations. In a no-signal benchmark case, withholding the claim is the desired outcome.</p></article>
+<article><h3 data-edit>A real but weak relationship is missed</h3><p data-edit>A relationship exists, but the agent fails to identify it or its evidence does not clear the required checks. On a real dataset we may never know what was missed; in a planted-signal case, the hidden answer makes that loss measurable.</p><p class="scenario-result" data-edit><strong>Design lesson:</strong> rejecting more claims is not enough. A useful workflow must reduce false discoveries while retaining real ones.</p></article>
+</div>
+<p class="scenario-footer" data-edit>The benchmark also counts extra false claims alongside a correct discovery. Independent checking can make mistakes; it is evidence, not a guarantee of truth.</p>
 ''',
-'''TIME: 10:30–12:15. Explain how we know the answer before reading the counts. Then connect the result to design decisions.
+'''PACE: About 90 seconds. These are illustrative outcome paths, not three observed or guaranteed executions.
 
-SAY — WHY THESE CASES:
-“With a researcher's real dataset, we do not know every true relationship. We generate cases with simulated returns and a known answer. Thirty have one deliberately added predictor; ten have none. The agent investigates earlier months, without seeing the answer. Independent code checks the claim on later months.”
+SAY:
+“Follow the same process in three situations. First, the agent finds something useful. We retain the tests and accumulated count, record the claim, and check it independently on later data. If it meets the evidence requirements, the researcher gets a supported candidate with the evidence behind it—not a guarantee about future returns.”
 
-PAUSE for five seconds.
+“Second, the discovery looks convincing but does not hold up. It may fail the stricter hurdle after accounting for the search, or fail on later months. We keep that failed investigation so someone can inspect it and avoid treating the same idea as untouched next time.”
 
-SAY — READ THE RESULTS:
-“In the current coding-agent baseline, the agent identified the right predictor and direction in twenty-five of the thirty opportunities. Twenty passed the check on unseen months. It also made six claims about relationships we had not added; two of those passed the check.”
+“Third, something real is there, but we miss it or reject it. Real data would not tell us that. Planted-signal cases do. This is why a system that rejects everything is not successful: we need to measure false claims and useful discoveries together.”
 
-PAUSE. Read both rows aloud and state the denominators.
+PAUSE between situations. Point out that hidden truth is only available in the benchmark; later-data checking can still accept a false claim or reject a true one.
+TRANSITION: “We use these different outcomes to decide which changes to the workflow actually help.”
 
-“The check removed four false claims, and also rejected five true discoveries. Two false claims survived. That tradeoff is why we measure useful discoveries alongside false claims.”
-
-SAY — DESIGN EVALUATION:
-“The suite includes no-signal cases and three planted-signal strengths. That tests whether a stricter workflow suppresses false discoveries without discarding too many weak but real signals. Extra false claims count even when the correct predictor was found.
-
-“This is our reference. The free agent did not have to use the counted-test service or retrieved prior history. To see whether those mechanisms help, we keep the cases, model and analysis budget fixed and change one workflow choice at a time.”
-
-“The scorer checks whether the agent identified the planted predictor and direction, and counts claims about unplanted predictors. That means we do not have to judge pages of generated prose just to measure discovery and false claims. We separately record failure rate, runtime and model cost, and measure how long a researcher takes to verify the source evidence.”
-
-“The saved runs are also a labeled evaluation dataset: inputs, analysis, structured claims and scored outcomes. We can replay a prompt, context or interface change and see which cases improve or regress. Matching suite, model, budget and other versions makes that comparison interpretable. This is not a dataset of proven misconduct: a false claim does not establish intentional p-hacking.”
-
-“Then we confirm a promising design on fresh cases. The current numbers establish the baseline; they do not show that our proposed controls have improved it.”
-
-BEFORE ADVANCING: The audience should understand why synthetic cases are useful, what each count means and how the benchmark will guide design.
-TRANSITION: “The remaining work is to connect and test those mechanisms.”
+PREPARATION — PILOT COUNTS:
+The free-agent baseline recovered the planted predictor and direction in 25 of 30 signal cases; 20 survived later-data replay. It made six unplanted claims across all 40 cases; two survived. Thus the check removed four false claims and five true findings. This is not evidence of benefit from mandatory counting or retrieved history, which were not active in these runs. Keep these measured counts separate from the illustrative scenarios on the slide.
 
 PREPARATION — DEFINITIONS AND LIMITS:
 All counts come directly from evidence/v2/scorecard.json's neutral condition: forty distinct cases, ten per tier; thirty have one planted predictor, ten are null. Each investigation has ten candidates. True recovery means exact predictor identity and correct sign; the initial recovery count does not require the canonical training statistic to pass. False claims count unplanted variables, including extra claims in runs that found the correct predictor. These are claim counts across forty cases, not a six-out-of-ten null false-positive rate. All six were in different runs here. On null cases alone the counts are 1/10 before holdout and 0/10 afterward; two false claims still survive across the whole pilot. Exact-identity scoring can call a correlated proxy false. This defined task is not a complete measure of research quality.
@@ -212,7 +217,23 @@ All counts come directly from evidence/v2/scorecard.json's neutral condition: fo
 The full saved set has fifty runs: these forty neutral cases and ten pressured repeats of the null cases. Repeats are excluded here. The source has per-run summaries and one complete worked transcript; we have not independently reproduced every one of the forty executions locally. The results are from the free baseline; neither mandatory test counting nor automatic retrieval context was active. Do not attribute the change from 25 to 20 or 6 to 2 to those features.
 
 The worked V10 claim survived the agent's own multiple-testing correction and robustness checks before failing on reserved months. That does not prove p-hacking. Its HAC statistic and analysis grouping differ from canonical replay. Case/run/data identity, unique known candidates and executable supported claim specifications need validated scorer contracts before this suite becomes a regression gate. A score increase is meaningful only under a comparable protocol.''',
-source('evidence/v2/scorecard.json', 'Baseline measurements')+' · '+source('docs/eval-datasheet.md', 'Evaluation definitions')+' · '+source('evidence/v2/outcome.json', 'Worked claim'), cls='evaluation-slide'))
+source('evidence/v2/scorecard.json', 'Baseline measurements')+' · '+source('docs/eval-datasheet.md', 'Evaluation definitions')+' · '+source('evidence/v2/outcome.json', 'Worked claim'), cls='scenario-slide'))
+
+    deck.append(slide('Use those outcomes to choose the workflow',
+heading('Use those outcomes to choose the workflow', 'Known-answer cases let us evaluate the system’s decisions without reading and grading every research narrative.')+'''
+<ol class="design-eval-steps">
+<li><h3 data-edit>1 · Give both designs the same research tasks</h3><p data-edit>Our pilot contains 40 simulated cases: 10 with no signal and 30 with a planted predictor at three strengths. The agent receives discovery data and a research brief; hidden answers and later data remain outside its workspace.</p></li>
+<li><h3 data-edit>2 · Change one mechanism and observe what moves</h3><p data-edit>Require counted execution: do false claims fall without losing too many real discoveries? Add relevant run history: does the agent avoid repeated work and find useful evidence more efficiently? Change a prompt or interface: does it improve completed, valid investigations?</p></li>
+<li><h3 data-edit>3 · Compare outcomes, costs and failures</h3><p data-edit>Code checks predictor identity and direction, counts extra false claims, and records which claims survive unseen data. Keep the cases, model and budget comparable, record the versions, and inspect regressions—not just the average score.</p></li>
+</ol>
+<p class="design-eval-conclusion" data-edit><strong>Why retain every run?</strong> Inputs, tests, claims and scored outcomes become a reusable evaluation dataset. Choose designs on development cases, then confirm on fresh cases. The current pilot is a free-agent baseline; controlled-workflow improvement remains to be measured.</p>
+''',
+'''PACE: About 75 seconds. Tie the evaluation protocol to the preceding scenarios.
+First establish a reference on known-answer tasks. Then change one mechanism, not several at once. Count recovery of the exact planted predictor and sign, false claims including extras alongside a true discovery, completion failures, runtime and model cost. Reviewer time is a separate future human evaluation: it cannot be inferred from automated benchmark scores.
+Mandatory counting, selective history, prompt changes and schema changes are candidate interventions. Match all non-intervention factors, including data build, model, brief, budget, scorer and allowed history. Record prompt, context, schema and harness versions. Prevent hidden answers, holdout outputs or future outcomes from entering retrieved context. Same-data history must have coherent count accounting; the current benchmark family is run plus case, unlike user panel plus team.
+The pilot has 40 neutral cases, not 50 independent cases. Ten additional pressured runs repeat the null cases. Exact recovery is a deliberately limited metric and may classify correlated proxies as false. A small suite does not establish real-market usefulness. Retain per-case differences and confirm promising decisions on fresh cases to avoid tuning to the benchmark.
+TRANSITION: These are the concrete integration and measurement priorities.''',
+source('evidence/v2/scorecard.json', 'Baseline evidence')+' · '+source('schemas/comparability_key.schema.json', 'Run comparability'), cls='design-eval-slide'))
 
     deck.append(slide('Connect the mechanisms; measure whether they help', heading('Connect the mechanisms; measure whether they help', 'The final product should make every claim traceable to the search and evidence behind it.')+'''
 <ol class="next-priorities">
@@ -222,7 +243,7 @@ source('evidence/v2/scorecard.json', 'Baseline measurements')+' · '+source('doc
 </ol>
 <p class="confirmation-plan" data-edit>The objective is a research process that can be inspected, reproduced and continued—and evidence that its controls improve decisions, rather than simply adding more steps.</p>
 ''',
-'''TIME: 12:15–13:30. Spend one minute and fifteen seconds here. Close on a concrete build and evaluation plan. Stop on this sixth slide.
+'''PACE: About 60 seconds. Close on the integration and evaluation priorities. Stop on this eighth slide.
 
 SAY:
 “First we connect an upload to an agent that can see discovery data only. Each supported candidate test must go through the ledger. The workflow records a final claim before independent code checks later months.”

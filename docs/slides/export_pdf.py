@@ -1,4 +1,4 @@
-"""Export the six-slide narrative to PDF without a browser.
+"""Export the slide narrative to PDF without a browser.
 
 Requires reportlab. Reads the built HTML so presentation text has one source.
 """
@@ -45,8 +45,8 @@ class Parser(HTMLParser):
             if self.stack[i].tag==t: self.stack=self.stack[:i]; break
     def handle_data(self,d): self.stack[-1].children.append(d)
 p=Parser();p.feed((HERE/'milestone2.html').read_text())
-slides=[n for n in p.root.find('section') if n.attrs.get('id') in [f's{i}' for i in range(1,7)]]
-assert len(slides)==6
+slides=[n for n in p.root.find('section') if n.attrs.get('id','').startswith('s') and n.attrs.get('id','')[1:].isdigit()]
+assert len(slides)==8
 C=canvas.Canvas(str(HERE/'milestone2.pdf'),pagesize=(960,540))
 C.setTitle('Honest Alpha — Milestone 2'); C.setAuthor('Saul Richardson, Roshan Patel, Brandon Li')
 NAVY='#263c57'; MUTED='#5e6268'
@@ -65,8 +65,8 @@ def heading(s):
     h=s.find('h2')[0]; y=text(h,48,67,864,30,NAVY)
     return text(first(s,'subtitle'),48,y+10,864,15,MUTED)+18
 for i,s in enumerate(slides):
-    text('Honest Alpha',48,23,700,11,MUTED);text(f'{i+1} / 6',880,23,40,11,MUTED);rule(47)
-    if i==0:
+    text('Honest Alpha',48,23,700,11,MUTED);text(f'{i+1} / {len(slides)}',880,23,40,11,MUTED);rule(47)
+    if 'opening-slide' in s.attrs.get('class',''):
         y=text('Honest Alpha',48,65,864,40,NAVY)
         y=text(first(s,'opening-subtitle'),48,y+5,864,23,NAVY)
         y=text(first(s,'opening-meta'),48,y+7,864,11,MUTED)
@@ -77,7 +77,7 @@ for i,s in enumerate(slides):
             bottom=max(bottom,text(a.find('p')[0],x,yy+8,417,16))
         y=text(first(s,'opening-goal'),48,bottom+23,864,18,NAVY)
         text(first(s,'motivation-footnote'),48,y+14,864,14,MUTED)
-    elif i==1:
+    elif 'workflow-slide' in s.attrs.get('class',''):
         y=heading(s);rule(y)
         y=text(first(s,'data-split-ribbon').text().replace('Separation gap','  /  Separation gap  /  '),48,y+9,864,13,NAVY)+16
         bottom=y
@@ -86,7 +86,7 @@ for i,s in enumerate(slides):
             yy=text(li.find('h3')[0],x,yy+9,204,17,NAVY)
             bottom=max(bottom,text(li.find('p')[0],x,yy+10,204,16))
         rule(bottom+18);text(first(s,'workflow-value'),48,bottom+30,864,16)
-    elif i==2:
+    elif 'architecture-slide' in s.attrs.get('class',''):
         y=heading(s)
         for j,cls in enumerate(['evaluation-data','signal-investigation','independent-validation']):
             n=first(s,cls);x=48+j*300
@@ -103,7 +103,7 @@ for i,s in enumerate(slides):
             yy=text(n.find('h3')[0],x,y,420,18,NAVY)
             bottom=max(bottom,text(n.find('p')[0],x,yy+10,420,14.5))
         rule(bottom+13);text(first(s,'architecture-status'),48,bottom+23,864,12.5,MUTED)
-    elif i==3:
+    elif 'demo-slide' in s.attrs.get('class',''):
         y=heading(s);img=s.find('img')[0]; data=base64.b64decode(img.attrs['src'].split(',')[1]);im=ImageReader(BytesIO(data))
         C.drawImage(im,48,540-y-266,width=325,height=266,preserveAspectRatio=True,anchor='n',mask='auto')
         yy=y
@@ -113,7 +113,7 @@ for i,s in enumerate(slides):
         y=max(y+266,yy)
         y=text(first(s,'retrieval-path'),48,y+12,864,13,NAVY)
         text(first(s,'status-note'),48,y+9,864,12.5,MUTED)
-    elif i==4:
+    elif 'evaluation-slide' in s.attrs.get('class',''):
         y=heading(s);y=text(first(s,'evaluation-setup'),48,y,864,15)+14
         table=s.find('table')[0];y=text(table.find('caption')[0],48,y,864,13,MUTED)+10
         for row in table.find('tr'):
@@ -125,6 +125,21 @@ for i,s in enumerate(slides):
         rule(y);y=text(first(s,'result-meaning'),48,y+12,864,15)+17
         n=first(s,'evaluation-purpose');y=text(n.find('h3')[0],48,y,864,18,NAVY)
         text(n.find('p')[0],48,y+9,864,15.5)
+    elif 'scenario-slide' in s.attrs.get('class',''):
+        y=heading(s)
+        for a in first(s,'scenario-rows').find('article'):
+            rule(y)
+            title_end=text(a.find('h3')[0],48,y+9,190,16,NAVY)
+            yy=text(a.find('p')[0],255,y+9,657,14)
+            yy=text(first(a,'scenario-result'),255,yy+6,657,13,NAVY)
+            y=max(title_end,yy)+11
+        text(first(s,'scenario-footer'),48,y+3,864,12.5,MUTED)
+    elif 'design-eval-slide' in s.attrs.get('class',''):
+        y=heading(s)
+        for li in first(s,'design-eval-steps').find('li'):
+            y=text(li.find('h3')[0],48,y,864,18,NAVY)
+            y=text(li.find('p')[0],48,y+7,864,15.5)+19
+        rule(y-4);text(first(s,'design-eval-conclusion'),48,y+7,864,14)
     else:
         y=heading(s)
         for li in first(s,'next-priorities').find('li'):
@@ -133,4 +148,4 @@ for i,s in enumerate(slides):
         rule(y-5);text(first(s,'confirmation-plan'),48,y+7,864,14,MUTED)
     C.showPage()
 C.save()
-print('Exported six-page milestone2.pdf')
+print(f'Exported {len(slides)}-page milestone2.pdf')

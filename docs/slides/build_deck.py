@@ -16,9 +16,9 @@ GH = 'https://github.com/roshan-k-patel/AC215_honest-alpha/blob/' + REV + '/'
 CARD = json.loads((ROOT / 'evidence/v2/scorecard.json').read_text())
 NEUTRAL = next(g for g in CARD if g['key']['brief_framing'] == 'neutral')
 TIERS = NEUTRAL['tiers']
-MAIN = 6
+MAIN = 8
 # Keep earlier browser edits saved under their prior key; this narrative revision has new text positions.
-EDIT_KEY = 'honest-alpha-ms2-narrative-20261022-v4-edits'
+EDIT_KEY = 'honest-alpha-ms2-scenarios-20261022-v5-edits'
 
 
 def asset(path):
@@ -124,14 +124,14 @@ document='''<!doctype html>
 <!-- Honest Alpha Milestone 2. Single-file offline presentation. Built from committed evidence.
      Navigation: arrows / space. N: presenter notes. O: slide index. F: fullscreen.
      E: inline text editing. Ctrl/Cmd+S: save a portable edited copy. T: talk timer. B: blank.
-     Presentation: 6 slides. Source data revision: '''+REV+'''. -->
+     Presentation: 8 slides. Source data revision: '''+REV+'''. -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Honest Alpha: Advanced Practical Data Science milestone 2. Reproducible research-agent baseline, evaluation and application."><title>Honest Alpha · Milestone 2</title><style>'''+font_css+base+CSS+'''</style></head><body>
 <div class="deck-viewport"><main class="deck-stage" id="deckStage" aria-label="Honest Alpha milestone presentation">'''+''.join(deck)+'''</main></div>
 <nav class="deck-controls" aria-label="Presentation controls"><button id="prev" aria-label="Previous slide">‹</button><output id="counter" aria-live="polite"></output><button id="next" aria-label="Next slide">›</button><button id="notesButton" title="Presenter notes (N)">Notes</button><button id="overviewButton" title="Slide index (O)">Index</button><button id="fullButton" title="Fullscreen (F)">Full screen</button><button id="editButton" title="Edit text (E)">Edit</button><button id="saveButton" title="Save portable HTML (Ctrl/Cmd+S)">Save HTML</button></nav>
-<aside class="notes" id="notesPanel" aria-hidden="true" aria-label="Presenter notes"><button id="closeNotes">Close notes</button><div class="note-meta">Pace: 1:45 · 1:45 · 2:00 · 5:00 demo · 1:45 · 1:15 closing. Target 13:30. T starts the timer.</div><h3 id="noteTitle"></h3><p id="noteText"></p><small id="nextTitle"></small><small>Timer <span class="timer" id="timer">00:00</span></small></aside>
+<aside class="notes" id="notesPanel" aria-hidden="true" aria-label="Presenter notes"><button id="closeNotes">Close notes</button><div class="note-meta">Pace: 1:00 · 1:15 · 1:30 · 1:30 · 5:00 demo · 1:30 · 1:15 · 1:00 closing. Target 14:00. T starts the timer.</div><h3 id="noteTitle"></h3><p id="noteText"></p><small id="nextTitle"></small><small>Timer <span class="timer" id="timer">00:00</span></small></aside>
 <div id="overview" role="dialog" aria-label="Slide index"><h2>Presentation slides</h2><p class="help">Select a slide. O or Escape closes this index.</p><div class="overview-grid" id="overviewGrid"></div></div>
 <div class="progress" id="progress"></div><div class="toast" id="toast" role="status"></div>
 <script>const NOTES='''+notes_json+''';const MAIN_COUNT='''+str(MAIN)+''';const EDIT_KEY='''+json.dumps(EDIT_KEY)+''';const EXPORT_NAME="honest-alpha-milestone2.html";'''+JS+'''</script></body></html>'''
 (HERE/'milestone2.html').write_text(document)
-(HERE/'presenter-notes.md').write_text('# Honest Alpha — presenter notes\n\nSix slides, targeting 13:30 including one four-minute walkthrough and time for explanation and clicks. Every slide is part of the talk. Detailed methods and exact confidence intervals are in ../demo/TEAM_GUIDE.md.\n\n'+''.join('## '+str(i+1)+'. '+s['title']+'\n\n'+s['notes']+'\n\n' for i,s in enumerate(SLIDES)).rstrip()+'\n')
+(HERE/'presenter-notes.md').write_text('# Honest Alpha — presenter notes\n\nEight slides, targeting 14:00 including one four-minute walkthrough and time for explanation and clicks. Every slide is part of the talk. Detailed methods and exact confidence intervals are in ../demo/TEAM_GUIDE.md.\n\n'+''.join('## '+str(i+1)+'. '+s['title']+'\n\n'+s['notes']+'\n\n' for i,s in enumerate(SLIDES)).rstrip()+'\n')
 print('Built',len(SLIDES),'slides;',round(len(document.encode())/1024),'KiB')

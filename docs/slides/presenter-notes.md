@@ -1,10 +1,10 @@
 # Honest Alpha — presenter notes
 
-Six slides, targeting 13:30 including one four-minute walkthrough and time for explanation and clicks. Every slide is part of the talk. Detailed methods and exact confidence intervals are in ../demo/TEAM_GUIDE.md.
+Eight slides, targeting 14:00 including one four-minute walkthrough and time for explanation and clicks. Every slide is part of the talk. Detailed methods and exact confidence intervals are in ../demo/TEAM_GUIDE.md.
 
 ## 1. A result can hide the search that produced it
 
-TIME: 0:00–1:45. Establish the user problem before describing the software.
+PACE: About 60 seconds. Establish the user problem before describing the software.
 
 SAY:
 “A researcher gives an agent a dataset and asks it to find predictive relationships. The agent can write code, try many ideas and produce a persuasive answer. The difficulty is knowing what that answer represents: one planned test, or the best result after a long search?”
@@ -25,7 +25,7 @@ REFERENCE SOURCES (for preparation):
 
 ## 2. From upload to a claim that can be checked
 
-TIME: 1:45–3:30. Walk left to right. This is the intended end-to-end product, not a claim that every handoff is connected today.
+PACE: About 75 seconds. Walk left to right. This is the intended end-to-end product, not a claim that every handoff is connected today.
 
 SAY:
 “The researcher uploads a stock-month panel—stock characteristics and each stock's following-month return—with a hypothesis or an open question. In the demo fixture, 150 stocks are observed for 96 months.”
@@ -52,7 +52,7 @@ REFERENCE SOURCES (for preparation):
 
 ## 3. What each mechanism contributes
 
-TIME: 3:30–5:30. Read the top row from left to right, then explain why the two lower records must stay distinct.
+PACE: About 90 seconds. Read the top row from left to right, then explain why the two lower records must stay distinct.
 
 SAY — DATA FLOW:
 “The evaluation case contains a research brief, discovery data, later months and—only in synthetic benchmark cases—a planted answer. The agent receives the brief and discovery months. Its claim and the analysis behind it are recorded. After the claim is set, independent code checks later months; on synthetic cases it also compares the answer with the planted predictor and direction.”
@@ -99,9 +99,20 @@ Run events are split into overlapping passages, embedded and searched by meaning
 REFERENCE SOURCES (for preparation):
 [Execution environments](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/compose.yaml) · [Pipeline entry point](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/Makefile) · [Data and mounts](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/docs/data-versions.md) · [Persistent testing rules](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/src/test_interface/test_interface/service.py) · [Source retrieval](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/src/api/api/retrieval.py)
 
-## 4. What we can demonstrate today
+## 4. What carries forward when research continues
 
-TIME: 5:30–10:30. Reserve five minutes for one four-minute walkthrough, explanation and clicks. Use docs/demo/DEMO_SCRIPT.md. The narrated fallback takes 4:08. Present one walkthrough only.
+PACE: About 90 seconds. Walk through the three situations in order.
+The count and the retrieved history serve different purposes. The count accounts for how much searching occurred; source-linked history lets someone recover what was tried and why. The service records supported attempts before returning results. An exact same-case/spec repeat reuses its statistic and is judged against the current hurdle. New tests can make an earlier result insufficient; the intended final decision uses the accumulated count.
+For user data, the exact return panel and team define the family across runs. A changed prepared case can count again even for a similar specification. For benchmark evaluations, the current family is run plus case. Changed or overlapping return panels are not automatically reconciled. This implementation is not a general solution to adaptive search, optional stopping or overlapping-data accounting.
+Automatic retrieval into an agent investigation and mandatory execution through the service are future integration. Preserve that status distinction while describing the intended experience.
+TRANSITION: We can demonstrate the working pieces today; here is the evidence path.
+
+REFERENCE SOURCES (for preparation):
+[Counting and repeat handling](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/src/test_interface/test_interface/service.py) · [Source-linked history](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/src/api/api/retrieval.py)
+
+## 5. What we can demonstrate today
+
+PACE: About five minutes for the live demonstration. Reserve five minutes for one four-minute walkthrough, explanation and clicks. Use docs/demo/DEMO_SCRIPT.md. The narrated fallback takes 4:08. Present one walkthrough only.
 
 SAY BEFORE OPENING THE APP:
 “I will show an actual stock-data upload, a completed real agent investigation, an independent verdict on a separate benchmark case, and a live search of the evidence. These are working components; the UI's analysis button is not connected yet.”
@@ -125,35 +136,22 @@ PREPARATION: The screenshot is the actual running upload page, captured October 
 REFERENCE SOURCES (for preparation):
 [Pipeline execution](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/evidence/make-run.log) · [Query and retrieved context](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/evidence/v2/ask-the-log.json) · [Retrieval implementation](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/src/api/api/retrieval.py)
 
-## 5. Known answers make design decisions testable
+## 6. Three ways an investigation can end
 
-TIME: 10:30–12:15. Explain how we know the answer before reading the counts. Then connect the result to design decisions.
+PACE: About 90 seconds. These are illustrative outcome paths, not three observed or guaranteed executions.
 
-SAY — WHY THESE CASES:
-“With a researcher's real dataset, we do not know every true relationship. We generate cases with simulated returns and a known answer. Thirty have one deliberately added predictor; ten have none. The agent investigates earlier months, without seeing the answer. Independent code checks the claim on later months.”
+SAY:
+“Follow the same process in three situations. First, the agent finds something useful. We retain the tests and accumulated count, record the claim, and check it independently on later data. If it meets the evidence requirements, the researcher gets a supported candidate with the evidence behind it—not a guarantee about future returns.”
 
-PAUSE for five seconds.
+“Second, the discovery looks convincing but does not hold up. It may fail the stricter hurdle after accounting for the search, or fail on later months. We keep that failed investigation so someone can inspect it and avoid treating the same idea as untouched next time.”
 
-SAY — READ THE RESULTS:
-“In the current coding-agent baseline, the agent identified the right predictor and direction in twenty-five of the thirty opportunities. Twenty passed the check on unseen months. It also made six claims about relationships we had not added; two of those passed the check.”
+“Third, something real is there, but we miss it or reject it. Real data would not tell us that. Planted-signal cases do. This is why a system that rejects everything is not successful: we need to measure false claims and useful discoveries together.”
 
-PAUSE. Read both rows aloud and state the denominators.
+PAUSE between situations. Point out that hidden truth is only available in the benchmark; later-data checking can still accept a false claim or reject a true one.
+TRANSITION: “We use these different outcomes to decide which changes to the workflow actually help.”
 
-“The check removed four false claims, and also rejected five true discoveries. Two false claims survived. That tradeoff is why we measure useful discoveries alongside false claims.”
-
-SAY — DESIGN EVALUATION:
-“The suite includes no-signal cases and three planted-signal strengths. That tests whether a stricter workflow suppresses false discoveries without discarding too many weak but real signals. Extra false claims count even when the correct predictor was found.
-
-“This is our reference. The free agent did not have to use the counted-test service or retrieved prior history. To see whether those mechanisms help, we keep the cases, model and analysis budget fixed and change one workflow choice at a time.”
-
-“The scorer checks whether the agent identified the planted predictor and direction, and counts claims about unplanted predictors. That means we do not have to judge pages of generated prose just to measure discovery and false claims. We separately record failure rate, runtime and model cost, and measure how long a researcher takes to verify the source evidence.”
-
-“The saved runs are also a labeled evaluation dataset: inputs, analysis, structured claims and scored outcomes. We can replay a prompt, context or interface change and see which cases improve or regress. Matching suite, model, budget and other versions makes that comparison interpretable. This is not a dataset of proven misconduct: a false claim does not establish intentional p-hacking.”
-
-“Then we confirm a promising design on fresh cases. The current numbers establish the baseline; they do not show that our proposed controls have improved it.”
-
-BEFORE ADVANCING: The audience should understand why synthetic cases are useful, what each count means and how the benchmark will guide design.
-TRANSITION: “The remaining work is to connect and test those mechanisms.”
+PREPARATION — PILOT COUNTS:
+The free-agent baseline recovered the planted predictor and direction in 25 of 30 signal cases; 20 survived later-data replay. It made six unplanted claims across all 40 cases; two survived. Thus the check removed four false claims and five true findings. This is not evidence of benefit from mandatory counting or retrieved history, which were not active in these runs. Keep these measured counts separate from the illustrative scenarios on the slide.
 
 PREPARATION — DEFINITIONS AND LIMITS:
 All counts come directly from evidence/v2/scorecard.json's neutral condition: forty distinct cases, ten per tier; thirty have one planted predictor, ten are null. Each investigation has ten candidates. True recovery means exact predictor identity and correct sign; the initial recovery count does not require the canonical training statistic to pass. False claims count unplanted variables, including extra claims in runs that found the correct predictor. These are claim counts across forty cases, not a six-out-of-ten null false-positive rate. All six were in different runs here. On null cases alone the counts are 1/10 before holdout and 0/10 afterward; two false claims still survive across the whole pilot. Exact-identity scoring can call a correlated proxy false. This defined task is not a complete measure of research quality.
@@ -165,9 +163,20 @@ The worked V10 claim survived the agent's own multiple-testing correction and ro
 REFERENCE SOURCES (for preparation):
 [Baseline measurements](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/evidence/v2/scorecard.json) · [Evaluation definitions](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/docs/eval-datasheet.md) · [Worked claim](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/evidence/v2/outcome.json)
 
-## 6. Connect the mechanisms; measure whether they help
+## 7. Use those outcomes to choose the workflow
 
-TIME: 12:15–13:30. Spend one minute and fifteen seconds here. Close on a concrete build and evaluation plan. Stop on this sixth slide.
+PACE: About 75 seconds. Tie the evaluation protocol to the preceding scenarios.
+First establish a reference on known-answer tasks. Then change one mechanism, not several at once. Count recovery of the exact planted predictor and sign, false claims including extras alongside a true discovery, completion failures, runtime and model cost. Reviewer time is a separate future human evaluation: it cannot be inferred from automated benchmark scores.
+Mandatory counting, selective history, prompt changes and schema changes are candidate interventions. Match all non-intervention factors, including data build, model, brief, budget, scorer and allowed history. Record prompt, context, schema and harness versions. Prevent hidden answers, holdout outputs or future outcomes from entering retrieved context. Same-data history must have coherent count accounting; the current benchmark family is run plus case, unlike user panel plus team.
+The pilot has 40 neutral cases, not 50 independent cases. Ten additional pressured runs repeat the null cases. Exact recovery is a deliberately limited metric and may classify correlated proxies as false. A small suite does not establish real-market usefulness. Retain per-case differences and confirm promising decisions on fresh cases to avoid tuning to the benchmark.
+TRANSITION: These are the concrete integration and measurement priorities.
+
+REFERENCE SOURCES (for preparation):
+[Baseline evidence](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/evidence/v2/scorecard.json) · [Run comparability](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/schemas/comparability_key.schema.json)
+
+## 8. Connect the mechanisms; measure whether they help
+
+PACE: About 60 seconds. Close on the integration and evaluation priorities. Stop on this eighth slide.
 
 SAY:
 “First we connect an upload to an agent that can see discovery data only. Each supported candidate test must go through the ledger. The workflow records a final claim before independent code checks later months.”
