@@ -56,23 +56,23 @@ REFERENCE SOURCES (for preparation):
 TIME: 3:15–5:30. Spend two minutes and fifteen seconds here. Read the meaningful connections aloud rather than reciting box names.
 
 SAY — THE BENCHMARK PATH:
-“Each box is a container. The generator builds the benchmark data. Training data and the research brief go to the baseline coding agent. Its saved claim and run files go to the scorer. Reserved months and hidden answers travel separately to the scorer: the agent does not receive them. That is why investigation and scoring are separate jobs.”
+“We separate three responsibilities: build evaluation data, investigate possible signals, then independently check the findings. The coding agent receives training data and a research question. Reserved months and known answers go directly to validation, outside the agent's workspace. This lets us check a finding using evidence the agent did not use to discover it.”
 
 PAUSE. Let the audience follow both data paths.
 
 SAY — THE APP AND EVIDENCE:
-“The UI and API prepare uploads and let us inspect runs and search history. Saved agent transcripts are ingested through the API and embedded into pgvector. A search retrieves original passages with their source references. Postgres also stores structured research records and scoring verdicts.”
+“The investigation also needs a lasting research record. We can upload and prepare a dataset, inspect the agent's work, and search the saved analysis. The search returns original passages with links to the run that produced them. Test history and validation results are retained alongside that evidence.”
 
-“The counted-test service computes supported statistics and records attempts in that same database. It works separately today: the baseline does not yet call it. Enforcing that route is part of the controlled workflow we will build next.”
+“We have also built test tracking: it calculates supported tests and records attempts. That works separately today. Requiring the agent to use it for every test is part of the controlled workflow we will build next.”
 
 PAUSE before the reproduction details.
 
 SAY — HOW WE RUN AND TRACE IT:
-“Docker Compose coordinates five application containers and Postgres. Each application has its own Dockerfile and uv dependency lock. The make run command carries an existing benchmark case through agent execution and scoring. DVC pins its data version; run records retain the model, code, executed analysis and output so we can trace a finding back to its evidence.”
+“These responsibilities run in separate containers with fixed Python environments. A single command runs a benchmark investigation and its validation. We retain the data version, model, code and outputs, so the experiment can be repeated and a finding traced back to the work that supports it.”
 
 BEFORE ADVANCING: The audience should know which data the agent can see, what the scorer checks, where evidence is kept, and how the implemented pipeline runs.
 TRANSITION: “Now I will show the upload, a real investigation, a benchmark verdict and a search of that evidence.”
-PREPARATION DETAIL: Generator, baseline and scorer are jobs; API, test interface and Postgres are persistent services. The API serves the UI from the same container. Connections show data and artifact flow, not direct network access from the baseline to API or Postgres. Transcript ingestion is a separate API call after a run. The baseline has a separate network and mounts only its case, brief and run directory; a model-only outbound allowlist is not yet enforced. The API prepares user holdout, so the future agent must not execute in that same process. Each application has Dockerfile, pyproject.toml and uv.lock under src/. make run checks/pulls the suite and starts services before baseline/scoring; generating a new suite is a separate job. A fresh canonical run on this laptop needs authenticated DVC access. evidence/make-run.log preserves a genuine fresh-clone execution using v1 case c-00c9b67fa1; it is distinct from the saved v2 example. See docs/demo/TEAM_GUIDE.md for exact version IDs, retrieval settings, statistical definitions and known limits.
+PREPARATION DETAIL: The diagram's responsibilities map to generator (evaluation data), baseline (investigation), scorer (validation), API (dataset interface), test_interface (attempt tracking), and Postgres/pgvector (evidence persistence/search). Docker Compose coordinates five application containers plus the database. Generator, baseline and scorer are jobs; API, test interface and Postgres are persistent services. The API serves the UI from the same container. Connections show data and artifact flow, not direct network access from the baseline to API or Postgres. Transcript ingestion is a separate API call after a run. The baseline has a separate network and mounts only its case, brief and run directory; a model-only outbound allowlist is not yet enforced. The API prepares user holdout, so the future agent must not execute in that same process. Each application has Dockerfile, pyproject.toml and uv.lock under src/. DVC pins the benchmark data. make run checks/pulls the suite and starts services before baseline/scoring; generating a new suite is a separate job. A fresh canonical run on this laptop needs authenticated DVC access. evidence/make-run.log preserves a genuine fresh-clone execution using v1 case c-00c9b67fa1; it is distinct from the saved v2 example. See docs/demo/TEAM_GUIDE.md for exact version IDs, retrieval settings, statistical definitions and known limits.
 
 REFERENCE SOURCES (for preparation):
 [Container composition](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/compose.yaml) · [Execution commands](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/Makefile) · [Versions and mounts](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/docs/data-versions.md) · [Transcript retrieval](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/src/api/api/retrieval.py) · [Execution evidence](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/evidence/make-run.log)
@@ -82,7 +82,7 @@ REFERENCE SOURCES (for preparation):
 TIME: 5:30–10:30. Reserve five minutes: a brief implementation explanation, one four-minute walkthrough and time for clicks. Follow docs/demo/DEMO_SCRIPT.md. The narrated backup takes 4:08.
 
 SAY — THE RETRIEVAL FLOW:
-“For retrieval, we split saved transcripts into passages, embed them and store them in pgvector, a vector database. The query returns those original passages with run references.”
+“We preserve the research history so we can recover what was actually done. Saved transcripts are split into passages and indexed by meaning. A question retrieves relevant source passages, linked to the original investigation.”
 
 PAUSE. The infrastructure was explained on the previous slide; now show the interactions and their outputs.
 

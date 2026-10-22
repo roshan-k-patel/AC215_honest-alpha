@@ -39,9 +39,9 @@ choices; repository files hold the full deliverables.
 | Requirement | Presentation or evidence |
 |---|---|
 | Explain the task, progress and choices | Slides 1–2 define the product, investigation and benchmark; slide 3 explains the implemented architecture |
-| Containers and environments | Slide 3 identifies each container and its data connections, Dockerfiles and uv-locked dependencies; component pyproject.toml/uv.lock details are in the notes |
-| One-command pipeline and data versions | Slide 3 identifies make run, DVC data versions, model/code versions and execution outputs; docs/data-versions.md and evidence/make-run.log hold details |
-| Initial retrieval from query to context | Slide 4 live query; on-slide text explains chunking, embeddings, pgvector and source references |
+| Containers and environments | Slide 3 explains each responsibility and its data connections, with fixed container environments; the notes map those roles to actual components, Dockerfiles, pyproject.toml and uv.lock |
+| One-command pipeline and data versions | Slide 3 explains single-command execution, versioned data and links from findings to analysis/validation; the notes identify make run and DVC, with docs/data-versions.md and evidence/make-run.log |
+| Initial retrieval from query to context | Slide 4 live query; on-slide text explains splitting transcripts into passages, indexing by meaning and returning sources; notes identify the embedding model and vector database |
 | Mock-up and basic UI/backend interaction | Slide 4 live upload; docs/wireframe.png and the working app |
 | Results and next steps | Slides 5–6; fuller methods and comparison plan in the preparation notes |
 | Shared technical understanding | Presenter notes and docs/demo/TEAM_GUIDE.md, with links to code and evidence |
@@ -129,11 +129,14 @@ protocol. Distinguish the intended product, the unconstrained baseline and the
 known-answer evaluation suite throughout.
 
 The investigation slide establishes preparation, agent execution, recorded claims
-and independent checking. The architecture diagram then shows the generator,
-baseline, scorer, API, counted-test service and Postgres/pgvector, with labelled
-connections for training, reserved answers, saved transcripts, retrieval and logs.
-Container environments, one-command execution and data versions support that
-explanation. The demo shows UI/backend interaction and query-to-context retrieval.
+and independent checking. The architecture diagram describes responsibilities:
+build evaluation data, investigate signals, validate findings, work with datasets,
+track research attempts and retain evidence. Its labelled connections explain
+which information each responsibility receives and preserves. The notes map
+those concepts to the actual components and tools. Container environments,
+single-command execution and data versions support the explanation. The demo
+shows dataset preparation, an executed investigation, a validation result and
+recovery of the original supporting record.
 The benchmark
 checks known planted identities and signs using code. Its measurements assess
 false claims and useful signal recovery together. The proposed comparison uses

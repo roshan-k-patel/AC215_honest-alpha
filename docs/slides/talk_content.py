@@ -61,7 +61,7 @@ TRANSITION: “Here is how we have implemented those steps.”
 PREPARATION DETAIL: A user upload is validated and split but does not have a planted-answer key or an integrated holdout verdict yet. The benchmark uses simulated returns with known planted identities, signs and strengths. Our full controlled protocol will specify tests before revealing results, route them through the counted-test service, retain failed attempts, freeze final claims, then validate and report. That enforcement is still integration work. Counting alone does not establish validity under arbitrary adaptive research.''',
 source('docs/data-versions.md','Data and benchmark design')+' · '+source('docs/eval-datasheet.md','Evaluation definitions')+' · '+source('docs/project-context.md','Product workflow'),cls='investigation-slide'))
 
-    deck.append(slide('Implemented architecture', heading('What we have implemented', 'Docker Compose coordinates five application containers and Postgres. Each box is a container.')+'''
+    deck.append(slide('Implemented architecture', heading('How the research system is organized', 'Separate exploration from validation, and preserve the evidence behind each finding.')+'''
 <figure class="research-architecture" aria-describedby="architecture-description">
 <svg class="architecture-wires" viewBox="0 0 1680 500" aria-hidden="true"><defs><marker id="architecture-arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M1 1 L8 4.5 L1 8" fill="none" stroke="currentColor" stroke-width="1.5"/></marker></defs>
 <g fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#architecture-arrow)">
@@ -71,54 +71,54 @@ source('docs/data-versions.md','Data and benchmark design')+' · '+source('docs/
 <path d="M450 428 H535 V330 H1390 V355"/>
 <path d="M1060 428 H1320"/><path d="M1500 225 V355"/>
 </g></svg>
-<div class="architecture-unit generator-unit"><h3 data-edit>Generator</h3><p data-edit>Builds benchmark data<br>and known answers</p></div>
-<div class="architecture-unit agent-unit"><h3 data-edit>Baseline agent</h3><p data-edit>Writes and executes Python<br>on training data</p></div>
-<div class="architecture-unit scorer-unit"><h3 data-edit>Scorer</h3><p data-edit>Checks hidden answers<br>and replays on holdout</p></div>
-<div class="architecture-unit api-unit"><h3 data-edit>UI + API</h3><p data-edit>Upload preparation,<br>run inspection and search</p></div>
-<div class="architecture-unit tests-unit"><h3 data-edit>Counted-test service</h3><p data-edit>Computes supported tests<br>and records attempts</p></div>
-<div class="architecture-unit database-unit"><h3 data-edit>Postgres + pgvector</h3><p data-edit>Research records<br>+ transcript vectors</p></div>
-<span class="architecture-label reserved-label" data-edit>Reserved months + hidden answers → scorer only</span>
+<div class="architecture-unit generator-unit"><h3 data-edit>Build evaluation data</h3><p data-edit>Known signals +<br>reserved validation data</p></div>
+<div class="architecture-unit agent-unit"><h3 data-edit>Investigate signals</h3><p data-edit>A coding agent writes<br>and runs analysis code</p></div>
+<div class="architecture-unit scorer-unit"><h3 data-edit>Validate findings</h3><p data-edit>Check hidden answers<br>and reserved months</p></div>
+<div class="architecture-unit api-unit"><h3 data-edit>Work with datasets</h3><p data-edit>Upload, inspect runs<br>and search evidence</p></div>
+<div class="architecture-unit tests-unit"><h3 data-edit>Track research attempts</h3><p data-edit>Calculate supported tests<br>and record each attempt</p></div>
+<div class="architecture-unit database-unit"><h3 data-edit>Retain evidence</h3><p data-edit>Test history +<br>searchable analysis</p></div>
+<span class="architecture-label reserved-label" data-edit>Reserved data + known answers → validation only</span>
 <span class="architecture-label training-label" data-edit>Training data<br>+ research brief</span>
-<span class="architecture-label claim-label" data-edit>Claim<br>+ run files</span>
-<span class="architecture-label transcript-label" data-edit>Saved transcripts → ingestion</span>
-<span class="architecture-label retrieval-label" data-edit>Ingest + retrieve source passages</span>
+<span class="architecture-label claim-label" data-edit>Finding<br>+ evidence</span>
+<span class="architecture-label transcript-label" data-edit>Save the analysis record</span>
+<span class="architecture-label retrieval-label" data-edit>Store and retrieve relevant evidence</span>
 <span class="architecture-label testlog-label" data-edit>Test records</span>
-<span class="architecture-label verdict-label" data-edit>Verdicts</span>
-<figcaption id="architecture-description" class="sr-only">The generator sends training data and a brief to the baseline agent. Reserved months and hidden answers go to the scorer, outside the agent workspace. The scorer reads the agent's saved claim and run files and stores verdicts in Postgres. Saved transcripts are ingested through the API into pgvector for retrieval. The UI and API prepare uploads and retrieve past evidence. The counted-test service separately writes test records to Postgres; the baseline does not call it yet.</figcaption>
+<span class="architecture-label verdict-label" data-edit>Results</span>
+<figcaption id="architecture-description" class="sr-only">Evaluation data is split into training data for investigation and reserved data with known answers for independent validation. The coding agent's proposed finding and evidence go to validation after its investigation. The analysis record is saved for inspection and search through the dataset interface. Validation results and research attempts are stored in the lasting evidence record. Research-attempt tracking currently works separately from the baseline coding agent. Each responsibility is implemented in a separate container.</figcaption>
 </figure>
-<div class="architecture-foundations"><section><h3 data-edit>Reproducible execution</h3><p data-edit>Dockerfiles + uv-locked dependencies.<br><code>make run</code> runs the benchmark agent and scoring pipeline.</p></section><section><h3 data-edit>Traceable findings</h3><p data-edit>DVC pins benchmark data. Run records retain model and code versions, executed analysis and scoring output.</p></section></div>
-<p class="architecture-boundary" data-edit>The baseline does not yet call the counted-test service; enforcing that route is the next integration.</p>
+<div class="architecture-foundations"><section><h3 data-edit>Repeat the experiment</h3><p data-edit>One command runs the benchmark using versioned data and fixed container environments.</p></section><section><h3 data-edit>Inspect the evidence</h3><p data-edit>Each finding links to its analysis and validation, with data, model and code versions.</p></section></div>
+<p class="architecture-boundary" data-edit>Test tracking works separately today. Requiring the agent to record every test is the next integration.</p>
 ''',
 '''TIME: 3:15–5:30. Spend two minutes and fifteen seconds here. Read the meaningful connections aloud rather than reciting box names.
 
 SAY — THE BENCHMARK PATH:
-“Each box is a container. The generator builds the benchmark data. Training data and the research brief go to the baseline coding agent. Its saved claim and run files go to the scorer. Reserved months and hidden answers travel separately to the scorer: the agent does not receive them. That is why investigation and scoring are separate jobs.”
+“We separate three responsibilities: build evaluation data, investigate possible signals, then independently check the findings. The coding agent receives training data and a research question. Reserved months and known answers go directly to validation, outside the agent's workspace. This lets us check a finding using evidence the agent did not use to discover it.”
 
 PAUSE. Let the audience follow both data paths.
 
 SAY — THE APP AND EVIDENCE:
-“The UI and API prepare uploads and let us inspect runs and search history. Saved agent transcripts are ingested through the API and embedded into pgvector. A search retrieves original passages with their source references. Postgres also stores structured research records and scoring verdicts.”
+“The investigation also needs a lasting research record. We can upload and prepare a dataset, inspect the agent's work, and search the saved analysis. The search returns original passages with links to the run that produced them. Test history and validation results are retained alongside that evidence.”
 
-“The counted-test service computes supported statistics and records attempts in that same database. It works separately today: the baseline does not yet call it. Enforcing that route is part of the controlled workflow we will build next.”
+“We have also built test tracking: it calculates supported tests and records attempts. That works separately today. Requiring the agent to use it for every test is part of the controlled workflow we will build next.”
 
 PAUSE before the reproduction details.
 
 SAY — HOW WE RUN AND TRACE IT:
-“Docker Compose coordinates five application containers and Postgres. Each application has its own Dockerfile and uv dependency lock. The make run command carries an existing benchmark case through agent execution and scoring. DVC pins its data version; run records retain the model, code, executed analysis and output so we can trace a finding back to its evidence.”
+“These responsibilities run in separate containers with fixed Python environments. A single command runs a benchmark investigation and its validation. We retain the data version, model, code and outputs, so the experiment can be repeated and a finding traced back to the work that supports it.”
 
 BEFORE ADVANCING: The audience should know which data the agent can see, what the scorer checks, where evidence is kept, and how the implemented pipeline runs.
 TRANSITION: “Now I will show the upload, a real investigation, a benchmark verdict and a search of that evidence.”
-PREPARATION DETAIL: Generator, baseline and scorer are jobs; API, test interface and Postgres are persistent services. The API serves the UI from the same container. Connections show data and artifact flow, not direct network access from the baseline to API or Postgres. Transcript ingestion is a separate API call after a run. The baseline has a separate network and mounts only its case, brief and run directory; a model-only outbound allowlist is not yet enforced. The API prepares user holdout, so the future agent must not execute in that same process. Each application has Dockerfile, pyproject.toml and uv.lock under src/. make run checks/pulls the suite and starts services before baseline/scoring; generating a new suite is a separate job. A fresh canonical run on this laptop needs authenticated DVC access. evidence/make-run.log preserves a genuine fresh-clone execution using v1 case c-00c9b67fa1; it is distinct from the saved v2 example. See docs/demo/TEAM_GUIDE.md for exact version IDs, retrieval settings, statistical definitions and known limits.''',
+PREPARATION DETAIL: The diagram's responsibilities map to generator (evaluation data), baseline (investigation), scorer (validation), API (dataset interface), test_interface (attempt tracking), and Postgres/pgvector (evidence persistence/search). Docker Compose coordinates five application containers plus the database. Generator, baseline and scorer are jobs; API, test interface and Postgres are persistent services. The API serves the UI from the same container. Connections show data and artifact flow, not direct network access from the baseline to API or Postgres. Transcript ingestion is a separate API call after a run. The baseline has a separate network and mounts only its case, brief and run directory; a model-only outbound allowlist is not yet enforced. The API prepares user holdout, so the future agent must not execute in that same process. Each application has Dockerfile, pyproject.toml and uv.lock under src/. DVC pins the benchmark data. make run checks/pulls the suite and starts services before baseline/scoring; generating a new suite is a separate job. A fresh canonical run on this laptop needs authenticated DVC access. evidence/make-run.log preserves a genuine fresh-clone execution using v1 case c-00c9b67fa1; it is distinct from the saved v2 example. See docs/demo/TEAM_GUIDE.md for exact version IDs, retrieval settings, statistical definitions and known limits.''',
 source('compose.yaml','Container composition')+' · '+source('Makefile','Execution commands')+' · '+source('docs/data-versions.md','Versions and mounts')+' · '+source('src/api/api/retrieval.py','Transcript retrieval')+' · '+source('evidence/make-run.log','Execution evidence'),cls='architecture-slide'))
 
-    deck.append(slide('What works at Milestone 2', heading('Demonstrating the working components', 'UI/backend interaction, real agent execution and a complete retrieval example.')+'''
+    deck.append(slide('What works at Milestone 2', heading('Following one investigation', 'Prepare a dataset, inspect the analysis, check a benchmark claim and recover its research record.')+'''
 <div class="implementation-demo"><figure class="application-figure">'''+image('evidence/runs-page.png','Implemented page with a working dataset upload form. The sample dataset lists five candidate variables, 9900 training rows and 4350 holdout rows. The Run analysis button is disabled.')+'''</figure>
-<div class="implementation-detail"><section><h3 data-edit>1. Working UI and backend</h3><p data-edit>The app validates the file, stores it, and separates training from reserved months.</p></section><section><h3 data-edit>2. Real agent execution and scoring</h3><p data-edit>Inspect the executed Python, its structured finding and a separate benchmark verdict.</p></section><section><h3 data-edit>3. Retrieval from query to context</h3><p data-edit>Transcripts are chunked, embedded and indexed in pgvector. A query retrieves passages linked to the original run.</p></section><p class="implementation-boundary" data-edit>Upload and benchmark execution work separately; the UI’s analysis button is not connected yet.</p></div></div>
+<div class="implementation-detail"><section><h3 data-edit>1. Prepare the dataset</h3><p data-edit>The app validates the file, stores it, and separates training from reserved months.</p></section><section><h3 data-edit>2. Inspect a finding and its check</h3><p data-edit>Read the agent’s executed analysis and claim, then inspect an independent verdict on a separate benchmark case.</p></section><section><h3 data-edit>3. Recover the supporting evidence</h3><p data-edit>Saved transcripts are split into passages and indexed by meaning. A question returns relevant passages with their original run references.</p></section><p class="implementation-boundary" data-edit>Upload and benchmark execution work separately; the UI’s analysis button is not connected yet.</p></div></div>
 ''',
 '''TIME: 5:30–10:30. Reserve five minutes: a brief implementation explanation, one four-minute walkthrough and time for clicks. Follow docs/demo/DEMO_SCRIPT.md. The narrated backup takes 4:08.
 
 SAY — THE RETRIEVAL FLOW:
-“For retrieval, we split saved transcripts into passages, embed them and store them in pgvector, a vector database. The query returns those original passages with run references.”
+“We preserve the research history so we can recover what was actually done. Saved transcripts are split into passages and indexed by meaning. A question retrieves relevant source passages, linked to the original investigation.”
 
 PAUSE. The infrastructure was explained on the previous slide; now show the interactions and their outputs.
 
