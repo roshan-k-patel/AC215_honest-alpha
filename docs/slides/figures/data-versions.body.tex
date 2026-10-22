@@ -1,0 +1,20 @@
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize,
+  store/.style={draw, align=left, inner sep=5pt, fill=black!8, thick, text width=3.4cm},
+  stage/.style={draw, align=left, inner sep=5pt, fill=blue!7, thick, text width=3.0cm},
+  who/.style={draw, align=left, inner sep=5pt, fill=white, thick, text width=3.2cm},
+  arr/.style={-{Latex[length=2mm]}, thick}]
+\node[store] (raw) at (0,3) {\textbf{raw}\\ Chen--Zimmermann 2025.10\\ \texttt{data/raw/cz.dvc}};
+\node[stage] (bb) at (4.2,3) {\textbf{build\_base}\\ base panel; returns simulated until CRSP};
+\node[store] (v1) at (8.6,4.4) {\textbf{suite v1}\\ 2 tiers $\times$ 5 cases\\ build \texttt{0c148ff0aa4ba0e4}};
+\node[store] (v2) at (8.6,1.6) {\textbf{suite v2}\\ 4 tiers $\times$ 10 cases\\ build \texttt{a6dd0b367345fa7f}};
+\node[who] (ag) at (13.4,5.0) {\textbf{free agent} mounts one case and one brief};
+\node[who] (ti) at (13.4,3.0) {\textbf{test interface} mounts cases and uploads, never the holdout or keys};
+\node[who] (sc) at (13.4,1.0) {\textbf{scorer} mounts keys and holdout, after the run};
+\draw[arr] (raw) -- (bb);
+\draw[arr] (bb.east) -- (v1.west);
+\draw[arr] (bb.east) -- (v2.west);
+\draw[arr] (v2.east) -- (ag.west);
+\draw[arr] (v2.east) -- (ti.west);
+\draw[arr] (v2.east) -- (sc.west);
+\node[align=left, font=\scriptsize, text=black!75, text width=13.6cm, anchor=north west] at (0,0.0) {A build id pins the spec, the base panel, the seed hash, the generator code and the brief template; \texttt{dvc.lock} pins every file; \texttt{make verify} rebuilds one case per tier byte for byte. User uploads are stored by content hash and prepared into the same layout, with no answer key.};
+\end{tikzpicture}
