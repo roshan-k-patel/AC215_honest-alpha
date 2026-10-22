@@ -44,3 +44,34 @@ def test_postgres_log_counts_and_repeats(tmp_path):
         with conn.transaction():
             conn.execute("delete from tests where run_id = %s", (run,))
     conn.rollback()
+
+
+def test_status_read_does_not_hide_subsequent_writes(tmp_path):
+    """An API/other worker must see a test immediately after its HTTP response.
+
+    Reproduce the presentation sequence: read the family count before testing.
+    Looking only through the writer's connection masks an uncommitted outer txn.
+    """
+    import uuid
+    import psycopg
+
+    root = tmp_path / "cases"
+    cid = "c-" + uuid.uuid4().hex[:10]
+    run = "r-" + uuid.uuid4().hex[:10]
+    _case(root, cid)
+    settings = Settings(case_roots=(root,), schemas_dir=REPO / "schemas", database_url=URL, team_id="team-t")
+    log = PostgresLog(URL)
+    app = create_app(settings, log)
+    # Same service worker/connection for the status read and following writes.
+    service = app.state.service
+    family = f"{run}|{cid}"
+    assert service.family_status(family)["looks_so_far"] == 0
+    result = service.run(_spec(case=cid, run=run, variables=("V1", "V2")))
+    assert result.status_code == 200
+    with psycopg.connect(URL, autocommit=True) as observer:
+        assert observer.execute("select max(family_seq) from tests where family_id = %s", (family,)).fetchone()[0] == 2
+    assert service.family_status(family)["looks_so_far"] == 2
+    repeated = service.run(_spec(case=cid, run=run, variables=("V2", "V1")))
+    assert repeated.body["looks_this_call"] == 0
+    with psycopg.connect(URL, autocommit=True) as observer:
+        assert observer.execute("select count(*) from tests where family_id = %s", (family,)).fetchone()[0] == 2
