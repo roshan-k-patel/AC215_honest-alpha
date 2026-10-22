@@ -15,7 +15,7 @@ See the [laptop instructions](ON_THIS_LAPTOP.md) for the exact startup and recov
 
 ## Read in this order
 
-1. **Everyone:** [Three-minute demo script](DEMO_SCRIPT.md): the exact actions,
+1. **Everyone:** [Four-minute demo script](DEMO_SCRIPT.md): the exact actions,
    spoken explanation and fallback for the presentation.
 2. **Presenter/operator:** [Runbook](RUNBOOK.md) for setup, then rehearse the script.
 3. **Present:** [Five-slide deck](../slides/milestone2.html). Download/open it in
@@ -25,7 +25,7 @@ See the [laptop instructions](ON_THIS_LAPTOP.md) for the exact startup and recov
    [Verification](VERIFICATION.md) and the [bundle manifest](manifest.json)
    document the actual checks and saved evidence.
 
-Watch the [93-second narrated walkthrough](recordings/index.html), then check
+Watch the [four-minute narrated walkthrough](recordings/index.html), then check
 the [rubric mapping](RUBRIC_CHECKLIST.md). The recording has spoken narration, a written
 transcript and a link to the actual model-generated code and execution log.
 

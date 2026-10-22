@@ -69,18 +69,18 @@
     "docs/demo/recorded/rehearsal-2026-10-21/analyze.py": "d60c111d0d38436ce8fd46de9659757e2e60ab98986b24f2f5683adef8d6e4bc",
     "docs/demo/recorded/rehearsal-2026-10-21/execution.log": "ad8eb24f31f07393d3620abd509ad0684d45c5fd5bfdd9b0b3ca2033c1038176",
     "docs/demo/recordings/model-run.html": "fb4dc1645b8ffe91eaaa267ca9e5797a31e5d6149388850ccb446be3432b844b",
-    "docs/demo/recordings/index.html": "1250d50f2d7b91352bb0f8a2cbb9c51bc31fc25216e4db8a9d8286d9bb03d44a",
-    "docs/demo/recordings/capture-timing.json": "725bb621cd6ac4b81831e77338981cb3fcbc80c9f2a4e55b060689b940612139",
-    "docs/demo/recordings/generated-code.png": "4c6cccded42487006723fe98af3b369af7cd6909ced4746ab5ae2e0922a570e2",
-    "docs/demo/recordings/claim.png": "860d2cb58bff852d793a0f778ce4dc38d3b6bac09a09dd61ee3945b4e91ac8d5",
-    "docs/demo/recordings/retrieval.png": "a815a4da307ad7b5fc063fc1299face6b5f192923921953c8ac526eb3fc4da90",
-    "docs/demo/recordings/walkthrough.mp4": "de8b9951f7887f914b5ee11267aa97d02a35b66ef8114d1b869587188f7337d9",
-    "docs/demo/recordings/README.md": "a7b8fb0124827a7d58453900df8abc16ab462c18f1d74664eb6421bf8f8b4e2d",
-    "docs/demo/recordings/upload.png": "a17c20d59a7438442fc078191fbf914efa7459e42c01dce2f7b5bf2a72ff0e14",
-    "docs/demo/recordings/benchmark.png": "b7c103769db3272920071908366cf3a64de1bf7b4c42906316f8156f246ab99f",
+    "docs/demo/recordings/index.html": "2f1321938bb706147a7eaf932caf2776b4d86cb42ff1980f841e36231646317c",
+    "docs/demo/recordings/capture-timing.json": "5cfb19d6bfb829e781bc92e313f9511c56a1a39f5cc971389f3fb0773c2483b8",
+    "docs/demo/recordings/generated-code.png": "283e324c3e24852aab7b165931adb7241d86bfb79848ca3aacdc63deabe33a9a",
+    "docs/demo/recordings/claim.png": "2cbd2725cfa8dd704e4a13614a834575ca3d6cd2845f910e1c6ba148a62144a2",
+    "docs/demo/recordings/retrieval.png": "c49eb3bf8a20f55ef8a8c3e87f6a88642dbb4fc4e3b05ab4ae54e95083d2b7bf",
+    "docs/demo/recordings/walkthrough.mp4": "e2b8b695ac0ffbf025cc999d77f39a3fa1a4361c671b6405559a014b4aa7e53e",
+    "docs/demo/recordings/README.md": "e0c2759f9644e67c4897902e2c61ee2ca75eb08e051392af423567818366d48f",
+    "docs/demo/recordings/upload.png": "2204f96e5a0b51da1bf5fde77490673d5b954e05342c8e6a6aa9d334a54399fb",
+    "docs/demo/recordings/benchmark.png": "045cc00d3f422654c0ab5c4cfb34cc765b7d485808cf5dd8821c0c54f1072e9f",
     "docs/demo/recordings/agent-receipt.json": "3c0f2c52190f78b93064130155937451709ccde916b2b8286cd3fb12912eb4c7",
     "docs/demo/recordings/service-receipt.json": "59a104554f7c0ebcdcdb6eada5239fd9ae693bb36ace36d73d37668863169a5e",
-    "docs/demo/recordings/narration.json": "303625d26730146ec361e44a5ff77a3ef51e9ab8fd954d78aff64f50dee7b4fb"
+    "docs/demo/recordings/narration.json": "96e6995ff67d6f0e37efcaefa8cf4f16d4c35fffdeb2dcf6847fda78af8b80e5"
   },
   "test_interface_fix_commit": "58aa586da1120681cba2531140d22930925a0a7f"
 }

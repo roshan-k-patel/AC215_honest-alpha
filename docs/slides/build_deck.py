@@ -129,5 +129,5 @@ document='''<!doctype html>
 <div class="progress" id="progress"></div><div class="toast" id="toast" role="status"></div>
 <script>const NOTES='''+notes_json+''';const MAIN_COUNT='''+str(MAIN)+''';'''+JS+'''</script></body></html>'''
 (HERE/'milestone2.html').write_text(document)
-(HERE/'presenter-notes.md').write_text('# Honest Alpha — presenter notes\n\n5 main slides, targeting 10–12 minutes including a three-minute walkthrough. Three optional Q&A slides.\n\n'+''.join('## '+str(i+1)+'. '+s['title']+(' (backup)' if s['appendix'] else '')+'\n\n'+s['notes']+'\n\n' for i,s in enumerate(SLIDES)).rstrip()+'\n')
+(HERE/'presenter-notes.md').write_text('# Honest Alpha — presenter notes\n\n5 main slides, targeting 11–13 minutes including a four-minute walkthrough. Three optional Q&A slides.\n\n'+''.join('## '+str(i+1)+'. '+s['title']+(' (backup)' if s['appendix'] else '')+'\n\n'+s['notes']+'\n\n' for i,s in enumerate(SLIDES)).rstrip()+'\n')
 print('Built',len(SLIDES),'slides;',MAIN,'main +',len(SLIDES)-MAIN,'backups;',round(len(document.encode())/1024),'KiB')

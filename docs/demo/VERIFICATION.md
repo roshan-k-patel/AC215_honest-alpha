@@ -85,10 +85,14 @@ the agent recovered and finished with a schema-valid claim.
 5. **Retrieval ranking and model outputs can vary.** Show the actual returned
    source and run ID. Keep the labelled recording and original artifacts ready.
 
-The [93-second narrated browser recording](recordings/index.html) has AI-generated spoken narration and a written transcript. The October 22 edit
-removes the caption track and retimes the actual browser footage to the speech.
-It records app inspection after the real model ran, not an uninterrupted
-recording of its wait.
+The [current narrated browser recording](recordings/index.html) lasts **4 minutes
+8 seconds**. The October 22 revision replaces the earlier 93-second cut, uses
+new Chrome Work captures, and describes actions, results and interpretations
+aloud. It calls the upload synthetic stock data. The voice is AI-generated;
+there are no captions. The complete final audio was transcribed back to verify
+its numbers and the distinction between live interactions and saved executions.
+Video: H.264 1440 × 810; audio: AAC 48 kHz; no subtitle stream. This is an edited
+walkthrough after the real agent ran, rather than footage of the model's wait.
 
 ## Presenting-laptop startup checked October 22, 2026
 

@@ -1,14 +1,34 @@
-# Recorded rehearsal
+# Narrated demo
 
-Open `index.html` through a localhost server for the 93-second browser tour with spoken narration. `walkthrough.mp4` also opens offline with sound. The voice is AI-generated; no captions are displayed.
+Open the player from **http://127.0.0.1:18767/recordings/index.html** after starting
+`Demo.command`. The **4 minute 8 second** MP4 also plays offline with sound.
+The voice is AI-generated, and there are no captions.
 
-```sh
-python -m http.server 18766 --bind 127.0.0.1 --directory docs/demo
-# Open http://127.0.0.1:18766/recordings/ in Chrome.
-```
+The October 22 revision replaces the 93-second cut with a slower explanation,
+about 123 words per minute including pauses. The narration identifies the sample
+as **synthetic stock data** and explains every action, returned result and its
+meaning. The essential account is understandable without looking at the screen.
+The player includes a collapsible transcript and controls to jump to a section.
 
-The recording contains real page frames from authenticated Chrome Work using `Page.startScreencast`. It crops unused side margins, shortens pauses, and holds completed states. It has no generated app states. The AI-generated narration uses the built-in Cedar voice with `gpt-4o-mini-tts-2025-12-15`, at speed 1.0. It records the app inspection after the model call, not the model's elapsed waiting time. `capture-timing.json` preserves the original silent cut. `narration.json` records the spoken script, delivery instructions and final chapter timing; picture is retimed to match each spoken section. The original model stdout, transcript, code, claim and provenance are preserved under `../recorded/rehearsal-2026-10-21/`.
+The visuals are actual Chrome Work captures at 1440 × 810, recorded while
+performing the upload, page navigation and history search. Completed states are
+held and cuts follow the narration. There are no generated app states or graphic
+overlays. This is an edited walkthrough, not an uncut real-time execution.
+`capture-timing.json` records chapter timing and capture provenance;
+`narration.json` records the exact script, voice settings, timing and validation.
 
-`agent-receipt.json` records the actual fresh CLI run and successful ingestion of 14 events into 40 chunks using real embeddings. `service-receipt.json` records the repeated rehearsal after restarting the test service: count remains three and the API independently sees it. The query returned source event 14. The benchmark portion uses separate recorded v2 evidence; its one-case local display is not the canonical forty-case scorecard. The UI calls an unregistered suite build “practice”; the actual build ID is a6dd0b367345fa7f.
+The voice uses Cedar with `gpt-4o-mini-tts-2025-12-15` at API speed 0.94, followed
+by pitch-preserving tempo 0.88. Each chapter has a short pause. The final audio
+was transcribed back to check the spoken figures and the live/saved boundaries.
 
-The PNGs are direct browser captures. `model-run.html` is a readable saved-evidence page, displaying the original execution log and model-written Python. UTC dates in the run files are October 22; this was October 21 in America/New_York.
+The agent example remains original run `r-627c724dc1`: 56.7 seconds, four executed
+commands and a V3 earnings-yield claim. Its logs and code are preserved in
+`../recorded/rehearsal-2026-10-21/`. It has no uploaded-data holdout verdict. The
+benchmark is a separate saved null case in which V10 fails the holdout test.
+The query retrieves source event 14 of the uploaded-data run. The one-case local
+benchmark display is not the forty-case pilot. The existing agent and service
+receipts remain the original rehearsal receipts, rather than new model calls.
+
+The PNGs are direct browser captures. `model-run.html` displays the preserved
+execution log and Python. No API key, private returns or benchmark answer key is
+included in the video or narration.

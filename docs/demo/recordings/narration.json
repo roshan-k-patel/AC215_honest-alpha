@@ -1,95 +1,189 @@
 {
   "model": "gpt-4o-mini-tts-2025-12-15",
   "voice": "cedar",
-  "speed": 1.0,
-  "instructions": "Voice Affect: Calm and natural.\nTone: Conversational, like a clear academic presentation.\nPacing: Steady and moderately brisk, about 155 words per minute.\nPauses: Brief pauses between sentences.\nDelivery: Explain the work plainly, without an announcer voice or exaggerated enthusiasm.",
+  "speed": 0.94,
+  "instructions": "Voice Affect: Calm and clear.\nTone: Natural, explanatory, and academic.\nPacing: Unhurried teaching pace, roughly 125 to 135 words per minute.\nPronunciation: Enunciate numbers; say V three and V ten clearly.\nPauses: Brief pauses after each action, result, and change of topic.\nDelivery: Speak for someone who cannot see the screen. Do not rush, whisper, or use an announcer voice.",
   "disclosure": "AI-generated narration.",
   "segments": [
     {
       "id": 1,
-      "source_start": 0,
-      "source_end": 7.401,
-      "text": "Honest Alpha helps a researcher investigate which variables might predict returns. We start by uploading a synthetic company-month dataset.",
-      "audio_seconds": 8.45,
+      "title": "The research task",
+      "text": "Honest Alpha helps a researcher investigate stock data. The question is whether characteristics such as earnings yield can help predict the following month's stock return. We are using a synthetic sample. Each row represents one stock in one month, with its characteristics and the return we want to predict.",
+      "audio_seconds": 21.237,
       "start": 0,
-      "duration": 9.05
+      "duration": 22.487,
+      "generated_audio_seconds": 18.712,
+      "visuals": [
+        {
+          "capture": "intro.png",
+          "duration": 22.487
+        }
+      ]
     },
     {
       "id": 2,
-      "source_start": 7.401,
-      "source_end": 15.641,
-      "text": "The upload is checked and split by time. Here, we have five candidate predictors, with later months reserved for validation.",
-      "audio_seconds": 7.6,
-      "start": 9.05,
-      "duration": 8.2
+      "title": "What we upload",
+      "text": "I begin at the upload form. I select three files: the stock data, a dictionary explaining the columns, and some proposed hypotheses. The hypotheses are starting ideas for the investigation. I then click Upload, check and store.",
+      "audio_seconds": 16.533,
+      "start": 22.487,
+      "duration": 17.783,
+      "generated_audio_seconds": 14.573,
+      "visuals": [
+        {
+          "capture": "intro.png",
+          "duration": 2.667
+        },
+        {
+          "capture": "files-selected.png",
+          "duration": 12.448
+        },
+        {
+          "capture": "prepared-top.png",
+          "duration": 2.667
+        }
+      ]
     },
     {
       "id": 3,
-      "source_start": 15.641,
-      "source_end": 23.881,
-      "text": "A real coding agent writes and runs Python. This run finished in fifty-seven seconds and executed four commands.",
-      "audio_seconds": 7.1,
-      "start": 17.25,
-      "duration": 7.7
+      "title": "What preparation returns",
+      "text": "The app reports that the data is ready. It identifies five candidate predictors, including earnings yield and asset growth. It separates earlier months into nine thousand, nine hundred training rows, and reserves four thousand, three hundred and fifty rows from later months. Those reserved months are the holdout: data kept aside to check findings independently.",
+      "audio_seconds": 27.718,
+      "start": 40.27,
+      "duration": 28.968,
+      "generated_audio_seconds": 24.414,
+      "visuals": [
+        {
+          "capture": "prepared-result.png",
+          "duration": 28.968
+        }
+      ]
     },
     {
       "id": 4,
-      "source_start": 23.881,
-      "source_end": 32.121,
-      "text": "It identified earnings yield, labelled V three. This is a training-data finding; it has not been independently validated on the reserved months.",
-      "audio_seconds": 9.1,
-      "start": 24.95,
-      "duration": 9.7
+      "title": "Open the real investigation",
+      "text": "Next I open a completed agent run on this same upload. At this milestone, the agent is launched from the command line; the interface's Run analysis button is not connected yet. This real run finished in about fifty-seven seconds and executed four commands. I can inspect both its analysis code and its output.",
+      "audio_seconds": 24.319,
+      "start": 69.238,
+      "duration": 25.569,
+      "generated_audio_seconds": 21.424,
+      "visuals": [
+        {
+          "capture": "agent-summary.png",
+          "duration": 25.569
+        }
+      ]
     },
     {
       "id": 5,
-      "source_start": 32.121,
-      "source_end": 40.361,
-      "text": "The benchmark is separate: we know which signals were planted. In this saved case, no signal was planted, but the agent claims one.",
-      "audio_seconds": 7.4,
-      "start": 34.65,
-      "duration": 8.0
+      "title": "Explain the code",
+      "text": "Here is the Python the agent wrote and executed. It reads the training data and loops through the five candidate characteristics. For each one, it groups stocks each month, compares subsequent returns for the highest and lowest groups, and checks the uncertainty in that difference. It also checks whether the relationship remains after accounting for company size.",
+      "audio_seconds": 24.2,
+      "start": 94.807,
+      "duration": 25.45,
+      "generated_audio_seconds": 21.318,
+      "visuals": [
+        {
+          "capture": "code-top.png",
+          "duration": 7.635
+        },
+        {
+          "capture": "code-loop.png",
+          "duration": 17.815
+        }
+      ]
     },
     {
       "id": 6,
-      "source_start": 40.361,
-      "source_end": 60.171,
-      "text": "An independent scorer replays that claim on hidden data, where it fails. This lets us measure false discoveries and useful signal recovery without judging pages of generated commentary. These are saved benchmark results.",
-      "audio_seconds": 14.05,
-      "start": 42.65,
-      "duration": 14.65
+      "title": "Explain the finding",
+      "text": "The output is a structured finding. It names V three, which the dictionary maps to earnings yield: company earnings relative to market value. The reported direction is positive, meaning higher earnings yield is associated with higher subsequent returns in the training data. This uploaded-data finding has not yet received an independent holdout verdict.",
+      "audio_seconds": 27.535,
+      "start": 120.257,
+      "duration": 28.785,
+      "generated_audio_seconds": 24.254,
+      "visuals": [
+        {
+          "capture": "claim.png",
+          "duration": 28.785
+        }
+      ]
     },
     {
       "id": 7,
-      "source_start": 60.171,
-      "source_end": 68.411,
-      "text": "Separately, we check that the test service counts across runs. Repeats and rejections add nothing, and the count survives a restart. The free agent does not use this counter yet.",
-      "audio_seconds": 12.0,
-      "start": 57.3,
-      "duration": 12.6
+      "title": "Explain the benchmark verdict",
+      "text": "Now I switch to a separate, saved benchmark example. In these evaluation datasets, we control which relationships are planted, so we know the intended answer. In this case, no predictor was planted. The agent nevertheless claimed V ten. The results table says that claim fails the holdout test. This shows how the evaluation pipeline checks a claim against reserved data and a known answer.",
+      "audio_seconds": 28.805,
+      "start": 149.041,
+      "duration": 30.055,
+      "generated_audio_seconds": 25.37,
+      "visuals": [
+        {
+          "capture": "benchmark.png",
+          "duration": 30.055
+        }
+      ]
     },
     {
       "id": 8,
-      "source_start": 68.411,
-      "source_end": 80.643,
-      "text": "We can search the agent's earlier work. The question is embedded and matched against stored transcript passages, with a reference back to the original run.",
-      "audio_seconds": 9.1,
-      "start": 69.9,
-      "duration": 9.7
+      "title": "Ask about the research history",
+      "text": "Finally, I open the research history search. The system stores the agent's commands, outputs and messages. I ask: which runs claimed earnings yield, V three, and what analysis did they run? I enter the question and click Search.",
+      "audio_seconds": 18.397,
+      "start": 179.096,
+      "duration": 19.647,
+      "generated_audio_seconds": 16.211,
+      "visuals": [
+        {
+          "capture": "search-empty.png",
+          "duration": 4.912
+        },
+        {
+          "capture": "search-question.png",
+          "duration": 12.771
+        },
+        {
+          "capture": "search-loading.png",
+          "duration": 1.965
+        }
+      ]
     },
     {
       "id": 9,
-      "source_start": 80.643,
-      "source_end": 90.916667,
-      "text": "Here is the source event from our fresh run. This makes the evidence inspectable. Connecting the controlled research workflow and the interface's analysis button is our next integration step.",
-      "audio_seconds": 12.6,
-      "start": 79.6,
-      "duration": 13.2
+      "title": "Explain the retrieved evidence",
+      "text": "The search returns passages from the original transcripts. One result refers to the run we just inspected, at event fourteen. Its text says the agent created the earnings-yield claim and describes the tests supporting it. The reference links back to that run. Behind this search, transcripts are split into passages and indexed by meaning, so we can retrieve the actual research record.",
+      "audio_seconds": 26.81,
+      "start": 198.743,
+      "duration": 28.06,
+      "generated_audio_seconds": 23.616,
+      "visuals": [
+        {
+          "capture": "retrieval.png",
+          "duration": 28.06
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Close the walkthrough",
+      "text": "That completes the milestone walkthrough: prepare stock data, inspect an agent's executed analysis and finding, check a separate benchmark result, and retrieve the original research record. Connecting these pieces into the controlled analysis workflow is the next integration step.",
+      "audio_seconds": 19.434,
+      "start": 226.803,
+      "duration": 20.684,
+      "generated_audio_seconds": 17.126,
+      "visuals": [
+        {
+          "capture": "retrieval.png",
+          "duration": 20.684
+        }
+      ]
     }
   ],
-  "duration": 92.8,
-  "source_sha256": "5bc18f60c5fd3f1dd000aee9e801a6c082f578532afde149f80e0e2f178fc776",
-  "editing": "Actual browser recording retimed by chapter to match spoken explanation; no captions or generated app states. Narration starts 150 ms into each chapter.",
+  "duration": 247.5,
+  "audio_tempo": 0.88,
+  "capture_date": "2026-10-22",
+  "model_run_id": "r-627c724dc1",
+  "benchmark_run_id": "r-v2-neutral-c-08eeedda59",
+  "words": 507,
+  "words_per_minute_including_pauses": 123,
+  "editing": "Actual Chrome Work browser captures, held and cut to follow spoken explanations. Includes a real repeated upload and a real retrieval query. The completed agent run and separate benchmark are saved executions; their waiting time is not depicted. No captions, overlays or synthetic application states.",
   "validation": {
     "media": {
       "programs": [],
@@ -98,21 +192,25 @@
         {
           "codec_name": "h264",
           "codec_type": "video",
-          "duration": "92.875000"
+          "width": 1440,
+          "height": 810,
+          "duration": "247.500000",
+          "side_data_list": [
+            {}
+          ]
         },
         {
           "codec_name": "aac",
           "codec_type": "audio",
-          "sample_rate": "48000",
-          "duration": "92.900000"
+          "duration": "247.487000"
         }
       ],
       "format": {
-        "duration": "92.900000",
-        "size": "3823114"
+        "duration": "247.500000",
+        "size": "7322902"
       }
     },
     "caption_tracks": 0,
-    "speech_check": "The initial complete track was transcribed back to verify the main facts. Chapter 7 was then clarified to state that the free agent does not use the counter yet."
+    "speech_check": "The complete final audio was transcribed back. Stock-data description, 9900/4350 split, 57 seconds/four commands, V3 finding, separate V10 benchmark failure, event fourteen and disabled UI button were confirmed. All essential actions, results and interpretations are spoken."
   }
 }

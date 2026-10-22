@@ -1,142 +1,153 @@
 {
-  "capture": "Chrome Work Page.screencastFrame",
-  "editing": "page only; pauses shortened, completed states held; no synthetic app states; final code view is a separate screenshot",
-  "seconds": 90.8832810497284,
+  "capture": "Actual Chrome Work browser capture on October 22, 2026",
+  "viewport": {
+    "width": 1440,
+    "height": 810
+  },
+  "screencast_frames_recorded": 41,
+  "source_frames_sha256": "76fe94f661889574411e21650d3415f869b6b96c4a6fa7e1ede9b8cb547a17cf",
+  "editing": "Actual Chrome Work browser captures, held and cut to follow spoken explanations. Includes a real repeated upload and a real retrieval query. The completed agent run and separate benchmark are saved executions; their waiting time is not depicted. No captions, overlays or synthetic application states.",
+  "duration": 247.5,
   "timeline": [
     {
-      "frame": 1,
+      "chapter": 1,
+      "title": "The research task",
       "start": 0,
-      "duration": 6.407
+      "duration": 22.487,
+      "visuals": [
+        {
+          "capture": "intro.png",
+          "duration": 22.487
+        }
+      ]
     },
     {
-      "frame": 2,
-      "start": 6.407,
-      "duration": 0.12
+      "chapter": 2,
+      "title": "What we upload",
+      "start": 22.487,
+      "duration": 17.783,
+      "visuals": [
+        {
+          "capture": "intro.png",
+          "duration": 2.667
+        },
+        {
+          "capture": "files-selected.png",
+          "duration": 12.448
+        },
+        {
+          "capture": "prepared-top.png",
+          "duration": 2.667
+        }
+      ]
     },
     {
-      "frame": 3,
-      "start": 6.527,
-      "duration": 0.874
+      "chapter": 3,
+      "title": "What preparation returns",
+      "start": 40.27,
+      "duration": 28.968,
+      "visuals": [
+        {
+          "capture": "prepared-result.png",
+          "duration": 28.968
+        }
+      ]
     },
     {
-      "frame": 4,
-      "start": 7.401,
-      "duration": 0.12
+      "chapter": 4,
+      "title": "Open the real investigation",
+      "start": 69.238,
+      "duration": 25.569,
+      "visuals": [
+        {
+          "capture": "agent-summary.png",
+          "duration": 25.569
+        }
+      ]
     },
     {
-      "frame": 5,
-      "start": 7.521,
-      "duration": 0.12
+      "chapter": 5,
+      "title": "Explain the code",
+      "start": 94.807,
+      "duration": 25.45,
+      "visuals": [
+        {
+          "capture": "code-top.png",
+          "duration": 7.635
+        },
+        {
+          "capture": "code-loop.png",
+          "duration": 17.815
+        }
+      ]
     },
     {
-      "frame": 6,
-      "start": 7.641,
-      "duration": 8
+      "chapter": 6,
+      "title": "Explain the finding",
+      "start": 120.257,
+      "duration": 28.785,
+      "visuals": [
+        {
+          "capture": "claim.png",
+          "duration": 28.785
+        }
+      ]
     },
     {
-      "frame": 7,
-      "start": 15.641,
-      "duration": 0.12
+      "chapter": 7,
+      "title": "Explain the benchmark verdict",
+      "start": 149.041,
+      "duration": 30.055,
+      "visuals": [
+        {
+          "capture": "benchmark.png",
+          "duration": 30.055
+        }
+      ]
     },
     {
-      "frame": 8,
-      "start": 15.761,
-      "duration": 0.12
+      "chapter": 8,
+      "title": "Ask about the research history",
+      "start": 179.096,
+      "duration": 19.647,
+      "visuals": [
+        {
+          "capture": "search-empty.png",
+          "duration": 4.912
+        },
+        {
+          "capture": "search-question.png",
+          "duration": 12.771
+        },
+        {
+          "capture": "search-loading.png",
+          "duration": 1.965
+        }
+      ]
     },
     {
-      "frame": 9,
-      "start": 15.881,
-      "duration": 8
+      "chapter": 9,
+      "title": "Explain the retrieved evidence",
+      "start": 198.743,
+      "duration": 28.06,
+      "visuals": [
+        {
+          "capture": "retrieval.png",
+          "duration": 28.06
+        }
+      ]
     },
     {
-      "frame": 10,
-      "start": 23.881,
-      "duration": 0.12
-    },
-    {
-      "frame": 11,
-      "start": 24.001,
-      "duration": 0.12
-    },
-    {
-      "frame": 12,
-      "start": 24.121,
-      "duration": 8
-    },
-    {
-      "frame": 13,
-      "start": 32.121,
-      "duration": 0.12
-    },
-    {
-      "frame": 14,
-      "start": 32.241,
-      "duration": 0.12
-    },
-    {
-      "frame": 15,
-      "start": 32.361,
-      "duration": 8
-    },
-    {
-      "frame": 16,
-      "start": 40.361,
-      "duration": 3.809
-    },
-    {
-      "frame": 17,
-      "start": 44.171,
-      "duration": 8
-    },
-    {
-      "frame": 18,
-      "start": 52.171,
-      "duration": 8
-    },
-    {
-      "frame": 19,
-      "start": 60.171,
-      "duration": 0.12
-    },
-    {
-      "frame": 20,
-      "start": 60.291,
-      "duration": 0.12
-    },
-    {
-      "frame": 21,
-      "start": 60.411,
-      "duration": 8
-    },
-    {
-      "frame": 22,
-      "start": 68.411,
-      "duration": 3.82
-    },
-    {
-      "frame": 23,
-      "start": 72.231,
-      "duration": 8
-    },
-    {
-      "frame": 24,
-      "start": 80.231,
-      "duration": 0.412
-    },
-    {
-      "frame": 25,
-      "start": 80.643,
-      "duration": 0.12
-    },
-    {
-      "frame": 26,
-      "start": 80.763,
-      "duration": 0.12
-    },
-    {
-      "frame": 27,
-      "start": 80.883,
-      "duration": 10
+      "chapter": 10,
+      "title": "Close the walkthrough",
+      "start": 226.803,
+      "duration": 20.684,
+      "visuals": [
+        {
+          "capture": "retrieval.png",
+          "duration": 20.684
+        }
+      ]
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Demo operator runbook
 
-The presentation takes 10–15 minutes. Follow the [three-minute demo script](DEMO_SCRIPT.md)
+The presentation takes 10–15 minutes. Follow the [four-minute demo script](DEMO_SCRIPT.md)
 for the onstage sequence; this runbook covers setup and recovery.
 The official milestone requires an initial working pipeline, evidence, a minimal
 UI/backend skeleton, and one complete retrieval example. A fresh model completion
@@ -113,7 +113,7 @@ second walkthrough to the talk.
 | Model endpoint slow or unavailable | Use the labelled recorded run and actual execution log. Do not wait through the presentation. |
 | Canonical DVC data unavailable | Show the stored v2 verdict/scorecard. Upload, counted tests and recorded-user retrieval still work without the suite. |
 | App down | Show committed screenshots in `evidence/`, then `python scripts/demo.py evidence`. This is recorded evidence, not a live app demonstration. |
-| Retrieval down or key missing | Use the labelled recording's retrieval segment (1:10 onward), which shows the same earnings-yield question and actual source result. |
+| Retrieval down or key missing | Use the labelled recording's retrieval segment (2:59 onward), which shows the same earnings-yield question and actual source result. |
 | Wrong port | `python scripts/demo.py doctor`; pass `--api-url` and `--ti-url` if overriding .env. Make's API targets also accept `API_URL=...`, TI targets accept `TI_URL=...`. |
 | Old UI or missing outcome | Rebuild images and recreate services. A browser refresh does not update container code. |
 | Count already above three | Explain existing history and use the report's delta. Do not delete/reset the database to obtain a prettier number. |

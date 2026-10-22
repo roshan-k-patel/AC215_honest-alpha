@@ -14,7 +14,7 @@ the rubric. Checked against the official page on October 21, 2026.
 | Presentation and project understanding | Five slides, operating runbook, implementation/evaluation explanation and twenty Q&A prompts | Every member operates the demo and explains another member's component |
 | Group and individual questions | Trace input → preparation → agent code → claim; explain benchmark scoring, counting, retrieval and restrictions | Approximately 10 minutes group Q&A; approximately 5 minutes / 3–4 questions per individual; know the whole repository |
 
-The presentation is 10–15 minutes. Aim for a 3–4 minute walkthrough within it.
+The presentation is 10–15 minutes. Aim for a four-minute walkthrough within it.
 The milestone permits initial UI placeholders; a completed end-to-end product is
 not required. The future harness should still have a precise application-driven
 design and a credible evaluation plan. The instructor's harness guidance

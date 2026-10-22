@@ -4,8 +4,8 @@ Open `milestone2.html` in Chrome. It is a single offline file with embedded font
 screenshots, charts, speaker notes, and navigation. No server or installation is
 required for presenting.
 
-The main talk has **five slides**, targeting 10–12 minutes including a
-three-minute walkthrough. **Three optional Q&A slides** cover exact metrics,
+The main talk has **five slides**, targeting 11–13 minutes including a
+four-minute walkthrough. **Three optional Q&A slides** cover exact metrics,
 reproducibility and container boundaries, and the planned harness. Normal
 navigation stops at slide 5; open **Index** to select a Q&A slide.
 

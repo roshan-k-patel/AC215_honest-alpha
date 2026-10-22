@@ -5,7 +5,7 @@
    stack, preserves the database, and checks upload, stored runs and real retrieval.
 3. Open **http://127.0.0.1:18767** in **Chrome Work**. Open the numbered links and
    select the sample upload files before presenting. Keep the launcher window open.
-4. Follow the [three-minute script](DEMO_SCRIPT.md). The controls page has the
+4. Follow the [four-minute script](DEMO_SCRIPT.md). The controls page has the
    exact query, code, slides and spoken backup video.
 
 The same launch from Terminal, from any starting folder:
