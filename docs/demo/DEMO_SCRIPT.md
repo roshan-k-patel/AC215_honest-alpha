@@ -69,6 +69,13 @@ That completes the milestone walkthrough: prepare stock data, inspect an agent's
 
 ## Keep the demo moving
 
+When discussing the benchmark, explain that the saved V10 claim already
+survived multiple-testing correction and robustness checks. Its failure on
+reserved data illustrates independent validation; it does not establish
+p-hacking. Slide 4 then shows the full forty-case totals: correct planted claims
+25 to 20, unplanted claims 6 to 2. Keep this explanation for the slide so the
+walkthrough retains its four-minute pace.
+
 **Already stored** on repeat upload is expected. The upload and query are live;
 the completed model run and separate benchmark verdict are saved real executions.
 The UI analysis button is disabled. A query's ranking can vary: explain the

@@ -38,7 +38,7 @@ PAUSE so the training/holdout distinction lands.
 “Third, execute and count. Ordinary code computes the result and records the attempt. Failed attempts stay in the history, and tests on the same dataset share a count across runs.”
 PAUSE. Explain that the count is a record of research attempts, not a count of model messages.
 
-“Fourth, audit the result. Check whether the claim matches the specified test and the actual output. Retrieve relevant prior attempts when needed. Each role receives the evidence it needs and the data it is allowed to see.”
+“Fourth, audit and freeze the final claims. Check whether each claim matches its specified test and actual output, then fix the final claim packet before opening reserved data. Retrieve relevant prior attempts when needed. Each step receives the evidence it needs and the data it is allowed to see.”
 
 “Finally, validate and report. Check surviving claims on the reserved months and return a concise finding with the supporting tests and research record.”
 
@@ -72,48 +72,48 @@ BEFORE ADVANCING: The audience should understand which interactions were live, w
 TRANSITION: “That was one example. Next is how we evaluate performance across known-answer datasets.”
 Q&A ONLY: The local benchmark view contains one saved case, not the forty-case pilot. A fresh canonical run needs DVC access. The baseline does not yet call the counted-test interface.
 
-## 4. How we test whether the system helps
+## 4. Baseline pilot: independent validation
 
-TIME: 9:00–11:45. Spend about two minutes and forty-five seconds here. Orient the audience to the table, then explain two findings. Avoid reciting every cell.
+TIME: 9:00–11:45. Spend about two minutes and forty-five seconds here. Explain the task, orient the audience to two rows, then explain the tradeoff. These are baseline results.
 
 SAY — WHY WE NEED THE BENCHMARK:
-“With real uploaded data, we do not know every true predictor. To evaluate the system, we build test datasets with controlled answers. Some have no planted relationship; others have a planted predictor of known identity, sign and strength. Code can then score the claims against those answers.”
+“With real uploaded data, we do not know every true predictor. Here we use test datasets with controlled answers. There are forty real coding-agent runs: ten datasets with no planted signal and thirty with one planted predictor. The returns are simulated. Each agent receives ten candidates and investigates which, if any, predict returns.”
 
 PAUSE for five seconds before introducing the table.
 
 SAY — HOW TO READ IT:
-“There are forty cases, ten per condition. Each row is one condition, from no signal to different signal strengths. The middle column shows what the agent claimed. The last column shows what remains after the independent holdout check. Percentages are accompanied by counts. Detection power means the fraction of planted predictors recovered with the correct sign.”
+“The first row counts planted predictors the agent recovered with the correct sign: twenty-five out of thirty. Twenty survive the holdout check. The second row counts claims on unplanted variables across all forty datasets: six before validation, two afterward. A run can find the correct variable and also claim an extra, unplanted one.”
 
-PAUSE for eight seconds. Let people read the column headings and the first row.
+PAUSE for eight seconds. Let people read both rows and the before/after columns.
 
-SAY — FIRST FINDING:
-“In the no-signal condition, the agent made a false claim in one of ten cases. The holdout check removed it. This is a small pilot; zero remaining false claims in ten cases does not establish a zero error rate.”
+SAY — THE TRADEOFF:
+“Validation removes four false claims, but also discards five true detections. Two false claims remain. We need to measure both errors and useful discoveries.”
 
-PAUSE before the tradeoff.
+PAUSE before explaining the example.
 
-SAY — SECOND FINDING:
-“Across the cases with planted predictors, the agent found twenty-five true signals. Twenty survived the holdout check. So validation removed a false claim, but it also lost five true detections. We need to measure both errors and useful discoveries.”
+SAY — WHY THE EXAMPLE MATTERS:
+“The saved no-signal example is not simply an agent accepting the first significant result. It tested ten candidates, corrected for multiple testing and ran robustness checks. Its V ten claim survived those checks, then failed on reserved data. That supports independent validation; it does not establish p-hacking.”
 
 SAY — WHAT THIS ESTABLISHES:
-“These are baseline and holdout results. The proposed workflow still needs its own comparison. The exact uncertainty intervals and statistical details are in the backup slides.”
+“The scorer checks known variable identities and signs, then applies a standard holdout test. This measures a defined prediction task, not every aspect of research quality. The sample is small. The proposed workflow still needs its own comparison.”
 
 BEFORE ADVANCING: The audience should understand the false-claim/recovery tradeoff and the limits of the current result.
 TRANSITION: “Our next step is to test whether the controlled workflow improves that tradeoff.”
-Q&A ONLY: Fifty saved runs include forty distinct neutral cases plus ten pressured repeats. Before-holdout recovery is an identity/sign metric. Exact-identity scoring can reject correlated proxies. The agent's HAC statistic differs from canonical replay; the worked case alone does not prove deliberate p-hacking.
+Q&A ONLY: The two rows use different denominators: 30 planted opportunities versus counts of unplanted claims across all 40 cases. All six false claims occurred in different runs in this pilot. Fifty saved runs include forty neutral cases plus ten pressured repeats; the main table excludes the repeats. On null cases alone the false-claim count is 1/10 to 0/10, which does not imply zero errors across all forty. Exact-identity scoring can reject correlated proxies. The agent's HAC method and grouping differ from canonical replay. Before-holdout detection does not require the recomputed training hurdle to pass. The repo preserves per-run summaries and one complete v2 example, not a local independent reproduction of all forty executions.
 
-## 5. Next steps and the test of our contribution
+## 5. Integration and a fair comparison
 
 TIME: 11:45–13:45. Spend about two minutes here. End with the next build and the comparison that will test it. The 15-minute limit leaves about 75 seconds of contingency.
 
 SAY — WHAT WE BUILD NEXT:
-“The next build connects the coordinator, enforced access to data, the counted-test service, protected validation and the final evidence memo. That also connects the upload interface to the investigation. The intended output is a concise set of findings with an inspectable research record.”
+“First we tighten the scorer: it must check the correct case, reject unsupported test settings and faithfully execute the declared analysis. Then we connect the upload interface to one controlled investigation, with enforced data access, recorded tests and protected validation. Final claims are frozen before reserved data are opened. The output is a concise finding with its executed evidence.”
 
 PAUSE. Let the audience separate the working components from the remaining integration.
 
 SAY — HOW WE TEST THE CONTRIBUTION:
-“We will compare the same model on the same cases and the same research brief. One arm uses the free agent; the other uses the controlled workflow. Both get the same final holdout check, so holdout validation is not mistaken for a benefit of the harness itself.”
+“We will compare three approaches. Fixed statistical code shows what predefined analysis already accomplishes. The existing free agent shows what flexible investigation adds. The controlled agent shows what our workflow adds. All receive the same cases and final holdout procedure. The two agent approaches use the same model and research brief, with comparable analysis budgets.”
 
-“We will measure false claims and useful signal recovery together, along with cost, runtime and completion failures. We can remove one control at a time to learn which parts help; that is an ablation.”
+“Success means useful signal recovery alongside fewer false claims, assessed with cost, runtime and completion failures. We also want evidence that is easier to verify. We will use separate development and final evaluation cases, then remove individual controls to learn which ones help.”
 
 PAUSE for five seconds before closing.
 
@@ -121,7 +121,7 @@ SAY — TEAM AND CLOSE:
 “Brandon covers data, statistics and scoring; Saul covers the agent runtime, prompts and tools; Roshan covers the platform, API, database and application. At this milestone, we have a working foundation and evaluation path. The next deliverable is the integrated workflow and evidence of whether its controls improve research.”
 
 STOP on this slide. Allow questions; use Index only when a backup is relevant.
-Q&A ONLY: Mandatory routing and protected product validation remain to be integrated. A lower false-claim rate alone would not establish value if the system discarded all useful signals.
+Q&A ONLY: The first integration can use one coding agent with code-enforced stages. Additional model roles are design options to test. Mandatory routing and protected product validation remain to be integrated. Holdout validation is shared across approaches so its benefit is not attributed to the harness. Separate held-back evaluation seeds protect against tuning to the regression suite. Verify case/run/data identity, known unique candidates and supported executable specifications before treating the scorer as a regression gate. A lower false-claim rate alone would not establish value if the system discarded all useful signals.
 
 ## 6. Metrics and confidence intervals (backup)
 

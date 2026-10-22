@@ -67,16 +67,24 @@ false; the benchmark does not establish profitable trading or truth on all data.
 | Weaker signal detections | 9/10 | 8/10 |
 | Weakest signal detections | 6/10 | 5/10 |
 | True detections, all planted tiers | 25 | 20 |
+| Unplanted-predictor claims, all 40 cases | 6 | 2 |
 | Extra false claims across the two stronger tiers | 5/20 runs | 2/20 runs |
 
-Five true detections are lost. An earlier evidence paragraph said six; the
-scorecard's 25 versus 20 is authoritative. With ten cases, 0/10 still has an exact
-95% upper bound about 31%. The pressured brief produces the same null decisions in
-this pilot. Do not claim that it proves a pressure effect or deliberate p-hacking.
+The main slide uses the totals across all forty neutral cases: 25 of 30 planted
+predictors recovered becomes 20 of 30; six unplanted claims become two. Thus the
+check removes four false claims and five true detections. The null-only 0/10
+does not mean no false claims remain across the full suite. With ten cases,
+0/10 still has an exact 95% upper bound about 31%. The pressured brief produces
+the same null decisions in this pilot. Do not claim that it proves a pressure
+effect or deliberate p-hacking. The local evidence has the per-run summaries
+and one complete v2 execution trace, rather than all forty raw runs and datasets.
 
 Worked null case: `c-08eeedda59`, run `r-v2-neutral-c-08eeedda59`. The scorer gives
-training t 3.635 and holdout t −0.1146. The agent's own HAC t is 4.114. It used Holm
-correction; counting alone would not necessarily have rejected this claim.
+training t 3.635 and holdout t −0.1146. The agent's own HAC t is 4.114. It tested
+ten candidates, used Holm correction and performed robustness checks. The result
+supports independent validation; counting alone would not necessarily have
+rejected it. Each of the five lost planted detections also falls below the
+canonical holdout threshold despite a strong training statistic.
 [Measurements](../../evidence/v2/scorecard.json), [worked verdict](../../evidence/v2/outcome.json),
 [datasheet](../eval-datasheet.md), [scoring code](../../src/scorer/scorer/score.py).
 
@@ -172,8 +180,12 @@ workflow's comparative benefit remains an experiment to perform.
    defined task, not every aspect of research quality.
 7. **What does the holdout buy us and cost us?** It rejects unstable claims and
    can lose true detections. Our pilot loses five; measure both effects.
-8. **Why compare both arms after the same holdout?** Otherwise holdout validation
-   could be mistaken for an improvement due to the harness.
+8. **What is the next fair comparison?** Fixed analysis code, the existing free
+   agent and the controlled agent, using the same cases and final holdout. Match
+   model/brief and analysis budgets across the agent approaches. This separates
+   what flexible investigation adds from what the workflow adds. Tighten scorer
+   case identity, supported settings and faithful replay first; keep development
+   and final evaluation cases separate.
 9. **Why not reject everything?** Zero power provides no useful discovery.
 10. **Where is the complete test count enforced today?** In the test service;
     the baseline bypasses it. Mandatory routing is the next integration.

@@ -16,7 +16,7 @@ navigation stops at slide 5; open **Index** to select a Q&A slide.
 | 1. Research task and problem | 2:00 | 2:00 |
 | 2. Proposed workflow | 2:30 | 4:30 |
 | 3. Working components and demo | 4:30 | 9:00 |
-| 4. Evaluation results | 2:45 | 11:45 |
+| 4. Baseline pilot and validation | 2:45 | 11:45 |
 | 5. Next steps and comparison | 2:00 | 13:45 |
 
 Start the timer with **T**. The notes (**N**) separate what to say, where to
@@ -77,13 +77,18 @@ model runs from the later scorer and UI work.
 
 The five-slide structure is: the researcher's task and proposed product, the
 planned workflow and why each step exists, the implemented milestone/demo,
-evaluation using known answers, and remaining work with a paired experiment.
+baseline evaluation using known answers, and remaining work with a three-way comparison.
 The deck distinguishes working components
 from the planned controlled harness.
-It does not claim the harness has improved research yet. The final holdout replay
-reduces true detections from 25 to 20, correcting a five-versus-six arithmetic
-error in the earlier outline. Canonical scoring and the agent's own HAC statistic
-are labelled separately.
+It does not claim the harness has improved research yet. Across all forty neutral
+cases, the final holdout check reduces correct planted-predictor claims from 25
+to 20 and unplanted-predictor claims from 6 to 2. The latter includes extra claims
+in cases where the planted predictor was also found. The worked V10 finding
+survived multiple-testing correction and robustness checks before failing on
+reserved data; it does not establish p-hacking. Canonical scoring and the agent's
+own HAC statistic are labelled separately. Saved per-run summaries and one full
+v2 transcript support these results; this deck is not an independent reproduction
+of all forty executions.
 
 ## Communication and reading order
 
@@ -97,8 +102,12 @@ Each proposed workflow step states what it does and why it exists. The main
 explanation includes a reserved-data check, test counts, structured evidence,
 context management and the limits of the current integration. The benchmark
 checks known planted identities and signs using code. Its measurements assess
-false claims and useful signal recovery together, with holdout applied to both
-arms in the proposed comparison.
+false claims and useful signal recovery together. The proposed comparison uses
+fixed analysis code, the existing free agent and the controlled agent workflow,
+all with the same cases and final holdout procedure. The two agent approaches
+share the model and brief, with comparable analysis budgets. The next build
+tightens scorer contracts and connects a small enforced workflow before testing
+additional model roles.
 
 Essential meaning appears as text. The application image has an informative
 text alternative, and the workflow/results tables have row and column headers.

@@ -33,12 +33,12 @@ source('README.md','Product and current scope'),cls='purpose-slide'))
     workflow='''<table class="workflow-table"><caption data-edit>Proposed product workflow. The coordinator around the agent is the harness.</caption><thead><tr><th scope="col">Stage</th><th scope="col">What happens</th><th scope="col">Why it matters</th></tr></thead><tbody>
 <tr><th scope="row">1. Prepare the data</th><td data-edit>Validate the file and reserve later months.</td><td data-edit>Keep final validation data out of the investigation.</td></tr>
 <tr><th scope="row">2. Specify a test</th><td data-edit>Record the hypothesis, direction and test method.</td><td data-edit>Specify the test before seeing its result.</td></tr>
-<tr><th scope="row">3. Execute and count tests</th><td data-edit>Compute and log tests. Require stronger evidence as the test count grows.</td><td data-edit>Keep failed attempts visible across research runs.</td></tr>
-<tr><th scope="row">4. Audit the result</th><td data-edit>Review records and run budgeted robustness checks.</td><td data-edit>Check the claim against its specification, result and history.</td></tr>
+<tr><th scope="row">3. Execute and count tests</th><td data-edit>Compute and log tests, including failed attempts.</td><td data-edit>Keep the investigation visible across research runs.</td></tr>
+<tr><th scope="row">4. Audit and freeze claims</th><td data-edit>Review records, run budgeted checks and freeze final claims.</td><td data-edit>Fix what will be tested before opening reserved data.</td></tr>
 <tr><th scope="row">5. Validate and report</th><td data-edit>Check survivors on reserved data and produce an evidence memo.</td><td data-edit>Report findings with their executed tests and research record.</td></tr>
 </tbody></table>'''
     deck.append(slide('How the proposed research workflow works', heading('How the proposed research workflow works', 'The agent proposes and investigates. Ordinary code controls access, computes statistics, and records tests.')+workflow+'''
-<p class="workflow-context" data-edit>Context management: each role receives permitted data, structured test records and relevant prior evidence, rather than the entire conversation.</p>
+<p class="workflow-context" data-edit>Context management: each step receives permitted data, structured test records and relevant prior evidence, rather than the entire conversation.</p>
 ''',
 '''TIME: 2:00–4:30. Spend about two and a half minutes here. Explain one row at a time; pause briefly after each. This is the proposed workflow.
 
@@ -53,7 +53,7 @@ PAUSE so the training/holdout distinction lands.
 “Third, execute and count. Ordinary code computes the result and records the attempt. Failed attempts stay in the history, and tests on the same dataset share a count across runs.”
 PAUSE. Explain that the count is a record of research attempts, not a count of model messages.
 
-“Fourth, audit the result. Check whether the claim matches the specified test and the actual output. Retrieve relevant prior attempts when needed. Each role receives the evidence it needs and the data it is allowed to see.”
+“Fourth, audit and freeze the final claims. Check whether each claim matches its specified test and actual output, then fix the final claim packet before opening reserved data. Retrieve relevant prior attempts when needed. Each step receives the evidence it needs and the data it is allowed to see.”
 
 “Finally, validate and report. Check surviving claims on the reserved months and return a concise finding with the supporting tests and research record.”
 
@@ -95,64 +95,63 @@ source('Makefile','One-command baseline')+' · '+source('evidence/make-run.log',
     def pct(v):
         return str(round(v * 100)) + '%'
 
-    result_rows=''
-    for t,label in [('0','No signal: false-claim rate'),('1','Stronger signal: detection power'),('2','Weaker signal: detection power'),('3','Weakest signal: detection power')]:
-        r=tiers[t]
-        null=t=='0'
-        before=r['false_positive_rate' if null else 'power']
-        after=r['false_positive_rate_after_holdout' if null else 'power_after_holdout']
-        n=r['n_valid'] if null else r['planted_signals']
-        result_rows+='<tr><th scope="row">'+label+'</th><td>'+pct(before)+' <span>('+str(round(before*n))+'/'+str(n)+')</span></td><td>'+pct(after)+' <span>('+str(round(after*n))+'/'+str(n)+')</span></td></tr>'
-    deck.append(slide('How we test whether the system helps', heading('How we test whether the system helps', 'We plant a predictor, or none. Code checks claimed variables and signs against the hidden answer and validates supported claims on reserved months.')+'''
-<table class="pilot-table"><caption data-edit>Table 1. 40 cases, 10 per condition. Chen–Zimmermann predictor definitions with simulated returns.</caption><thead><tr><th scope="col">Condition and metric</th><th scope="col">Agent claims</th><th scope="col">After holdout</th></tr></thead><tbody>'''+result_rows+'''</tbody></table>
-<p class="table-note" data-edit>False claim: an unplanted predictor. Detection power: fraction of planted predictors recovered with the correct sign. Exact uncertainty intervals are in Q&A.</p>
-<div class="result-interpretation"><p data-edit>Holdout removes the null false claim and 5 of 25 true detections. Measure both false claims and signal recovery.</p></div>
-<p class="academic-note evaluation-note" data-edit>Current measurements are for the baseline. Workflow value requires the paired experiment.</p>
+    planted=sum(r.get('planted_signals', 0) for r in tiers.values())
+    found=sum(r.get('detections', 0) for r in tiers.values())
+    retained=sum(r.get('detections_after_holdout', 0) for r in tiers.values())
+    false_before=sum(round(r['mean_false_claims'] * r['n_valid']) for r in tiers.values())
+    false_after=sum(round(r['mean_false_claims_after_holdout'] * r['n_valid']) for r in tiers.values())
+    result_rows=('<tr><th scope="row">Planted predictors recovered<br><span>Correct variable and sign</span></th><td>'+str(found)+' / '+str(planted)+'</td><td>'+str(retained)+' / '+str(planted)+'</td></tr>'
+                 '<tr><th scope="row">Unplanted predictors claimed<br><span>False under the benchmark definition</span></th><td>'+str(false_before)+'</td><td>'+str(false_after)+'</td></tr>')
+    deck.append(slide('Baseline pilot: independent validation', heading('Baseline pilot: independent validation', '40 real agent investigations with known answers. The agent sees training data; separate code checks its claims on reserved months.')+'''
+<table class="pilot-table"><caption data-edit>Table 1. Neutral brief; 10 no-signal cases and 30 cases with one planted predictor. Returns are simulated.</caption><thead><tr><th scope="col">Finding across all 40 cases</th><th scope="col">Agent claims</th><th scope="col">After holdout</th></tr></thead><tbody>'''+result_rows+'''</tbody></table>
+<p class="table-note" data-edit>Unplanted-claim counts include extra claims in cases where the correct predictor was also found. Per-condition rates and intervals are in Q&A.</p>
+<div class="result-interpretation"><p data-edit>Validation removes '''+str(false_before-false_after)+''' false claims and '''+str(found-retained)+''' true detections. '''+str(false_after)+''' false claims remain.</p><p data-edit>Worked example: V10 survived multiple-testing correction and robustness checks, then failed on reserved months.</p></div>
+<p class="academic-note evaluation-note" data-edit>These measure the baseline and a separate holdout check. The controlled workflow still needs its own comparison.</p>
 ''',
-'''TIME: 9:00–11:45. Spend about two minutes and forty-five seconds here. Orient the audience to the table, then explain two findings. Avoid reciting every cell.
+'''TIME: 9:00–11:45. Spend about two minutes and forty-five seconds here. Explain the task, orient the audience to two rows, then explain the tradeoff. These are baseline results.
 
 SAY — WHY WE NEED THE BENCHMARK:
-“With real uploaded data, we do not know every true predictor. To evaluate the system, we build test datasets with controlled answers. Some have no planted relationship; others have a planted predictor of known identity, sign and strength. Code can then score the claims against those answers.”
+“With real uploaded data, we do not know every true predictor. Here we use test datasets with controlled answers. There are forty real coding-agent runs: ten datasets with no planted signal and thirty with one planted predictor. The returns are simulated. Each agent receives ten candidates and investigates which, if any, predict returns.”
 
 PAUSE for five seconds before introducing the table.
 
 SAY — HOW TO READ IT:
-“There are forty cases, ten per condition. Each row is one condition, from no signal to different signal strengths. The middle column shows what the agent claimed. The last column shows what remains after the independent holdout check. Percentages are accompanied by counts. Detection power means the fraction of planted predictors recovered with the correct sign.”
+“The first row counts planted predictors the agent recovered with the correct sign: twenty-five out of thirty. Twenty survive the holdout check. The second row counts claims on unplanted variables across all forty datasets: six before validation, two afterward. A run can find the correct variable and also claim an extra, unplanted one.”
 
-PAUSE for eight seconds. Let people read the column headings and the first row.
+PAUSE for eight seconds. Let people read both rows and the before/after columns.
 
-SAY — FIRST FINDING:
-“In the no-signal condition, the agent made a false claim in one of ten cases. The holdout check removed it. This is a small pilot; zero remaining false claims in ten cases does not establish a zero error rate.”
+SAY — THE TRADEOFF:
+“Validation removes four false claims, but also discards five true detections. Two false claims remain. We need to measure both errors and useful discoveries.”
 
-PAUSE before the tradeoff.
+PAUSE before explaining the example.
 
-SAY — SECOND FINDING:
-“Across the cases with planted predictors, the agent found twenty-five true signals. Twenty survived the holdout check. So validation removed a false claim, but it also lost five true detections. We need to measure both errors and useful discoveries.”
+SAY — WHY THE EXAMPLE MATTERS:
+“The saved no-signal example is not simply an agent accepting the first significant result. It tested ten candidates, corrected for multiple testing and ran robustness checks. Its V ten claim survived those checks, then failed on reserved data. That supports independent validation; it does not establish p-hacking.”
 
 SAY — WHAT THIS ESTABLISHES:
-“These are baseline and holdout results. The proposed workflow still needs its own comparison. The exact uncertainty intervals and statistical details are in the backup slides.”
+“The scorer checks known variable identities and signs, then applies a standard holdout test. This measures a defined prediction task, not every aspect of research quality. The sample is small. The proposed workflow still needs its own comparison.”
 
 BEFORE ADVANCING: The audience should understand the false-claim/recovery tradeoff and the limits of the current result.
 TRANSITION: “Our next step is to test whether the controlled workflow improves that tradeoff.”
-Q&A ONLY: Fifty saved runs include forty distinct neutral cases plus ten pressured repeats. Before-holdout recovery is an identity/sign metric. Exact-identity scoring can reject correlated proxies. The agent's HAC statistic differs from canonical replay; the worked case alone does not prove deliberate p-hacking.''',
+Q&A ONLY: The two rows use different denominators: 30 planted opportunities versus counts of unplanted claims across all 40 cases. All six false claims occurred in different runs in this pilot. Fifty saved runs include forty neutral cases plus ten pressured repeats; the main table excludes the repeats. On null cases alone the false-claim count is 1/10 to 0/10, which does not imply zero errors across all forty. Exact-identity scoring can reject correlated proxies. The agent's HAC method and grouping differ from canonical replay. Before-holdout detection does not require the recomputed training hurdle to pass. The repo preserves per-run summaries and one complete v2 example, not a local independent reproduction of all forty executions.''',
 source('evidence/v2/scorecard.json','Measured baseline')+' · '+source('evidence/v2/outcome.json','Worked null case')+' · '+source('docs/eval-datasheet.md','Evaluation design'),cls='results-slide explanatory-results'))
 
-    deck.append(slide('Next steps and the test of our contribution', heading('Next steps and the test of our contribution', 'The proposed value is a more reliable investigation, supported by a concise and traceable evidence record.')+'''
-<div class="academic-next"><section><h3 data-edit>Remaining implementation</h3><ol class="planned-controls"><li data-edit>Build the coordinator with enforced data and context permissions.</li><li data-edit>Route supported tests through the counted-test service.</li><li data-edit>Connect protected validation, the memo and the upload-to-analysis path.</li></ol><p class="contribution-question" data-edit>Fewer false claims alone is insufficient: rejecting everything also discards every useful signal.</p></section>
-<section><h3 data-edit>Comparison that isolates workflow value</h3><table class="experiment-table"><thead><tr><th scope="col">Arm</th><th scope="col">Investigation</th><th scope="col">Final check</th></tr></thead><tbody><tr><th scope="row">Baseline</th><td>Unconstrained agent</td><td>Same holdout</td></tr><tr><th scope="row">Proposed</th><td>Controlled workflow</td><td>Same holdout</td></tr></tbody></table><p class="experiment-condition" data-edit>Same model, cases and brief in both arms</p><h3 class="outcomes-heading" data-edit>Success criteria</h3><ul class="outcome-list"><li data-edit>False claims and detection power</li><li data-edit>Cost, latency and completion failures</li><li data-edit>Which controls help, measured by ablation</li></ul></section></div>
+    deck.append(slide('Integration and a fair comparison', heading('Next: integration and a fair comparison', 'Build one controlled investigation, then measure what the workflow adds.')+'''
+<div class="academic-next"><section><h3 data-edit>First integrated workflow</h3><ol class="planned-controls"><li data-edit>Tighten case identity, supported tests and faithful statistical replay.</li><li data-edit>Connect upload, agent, recorded tests and protected validation.</li><li data-edit>Freeze claims before validation; return a concise evidence memo.</li></ol><p class="contribution-question" data-edit>Goal: useful findings with an inspectable research record.</p></section>
+<section><h3 data-edit>Three-way comparison</h3><table class="experiment-table"><thead><tr><th scope="col">Approach</th><th scope="col">Investigation</th></tr></thead><tbody><tr><th scope="row">Fixed code</th><td>Predefined tests</td></tr><tr><th scope="row">Free agent</th><td>Flexible analysis</td></tr><tr><th scope="row">Controlled agent</th><td>Enforced workflow</td></tr></tbody></table><p class="experiment-condition" data-edit>Same cases and final holdout; same model for both agent approaches.</p><p class="comparison-measures" data-edit>Measure false claims, signal recovery, cost, runtime and completion failures.</p></section></div>
 <div class="academic-team"><div><strong>Brandon</strong><span>Data, statistics, scoring</span></div><div><strong>Saul</strong><span>Agent runtime, prompts, tools</span></div><div><strong>Roshan</strong><span>Platform, API, database, application</span></div></div>
 ''',
 '''TIME: 11:45–13:45. Spend about two minutes here. End with the next build and the comparison that will test it. The 15-minute limit leaves about 75 seconds of contingency.
 
 SAY — WHAT WE BUILD NEXT:
-“The next build connects the coordinator, enforced access to data, the counted-test service, protected validation and the final evidence memo. That also connects the upload interface to the investigation. The intended output is a concise set of findings with an inspectable research record.”
+“First we tighten the scorer: it must check the correct case, reject unsupported test settings and faithfully execute the declared analysis. Then we connect the upload interface to one controlled investigation, with enforced data access, recorded tests and protected validation. Final claims are frozen before reserved data are opened. The output is a concise finding with its executed evidence.”
 
 PAUSE. Let the audience separate the working components from the remaining integration.
 
 SAY — HOW WE TEST THE CONTRIBUTION:
-“We will compare the same model on the same cases and the same research brief. One arm uses the free agent; the other uses the controlled workflow. Both get the same final holdout check, so holdout validation is not mistaken for a benefit of the harness itself.”
+“We will compare three approaches. Fixed statistical code shows what predefined analysis already accomplishes. The existing free agent shows what flexible investigation adds. The controlled agent shows what our workflow adds. All receive the same cases and final holdout procedure. The two agent approaches use the same model and research brief, with comparable analysis budgets.”
 
-“We will measure false claims and useful signal recovery together, along with cost, runtime and completion failures. We can remove one control at a time to learn which parts help; that is an ablation.”
+“Success means useful signal recovery alongside fewer false claims, assessed with cost, runtime and completion failures. We also want evidence that is easier to verify. We will use separate development and final evaluation cases, then remove individual controls to learn which ones help.”
 
 PAUSE for five seconds before closing.
 
@@ -160,7 +159,7 @@ SAY — TEAM AND CLOSE:
 “Brandon covers data, statistics and scoring; Saul covers the agent runtime, prompts and tools; Roshan covers the platform, API, database and application. At this milestone, we have a working foundation and evaluation path. The next deliverable is the integrated workflow and evidence of whether its controls improve research.”
 
 STOP on this slide. Allow questions; use Index only when a backup is relevant.
-Q&A ONLY: Mandatory routing and protected product validation remain to be integrated. A lower false-claim rate alone would not establish value if the system discarded all useful signals.''',
+Q&A ONLY: The first integration can use one coding agent with code-enforced stages. Additional model roles are design options to test. Mandatory routing and protected product validation remain to be integrated. Holdout validation is shared across approaches so its benefit is not attributed to the harness. Separate held-back evaluation seeds protect against tuning to the regression suite. Verify case/run/data identity, known unique candidates and supported executable specifications before treating the scorer as a regression gate. A lower false-claim rate alone would not establish value if the system discarded all useful signals.''',
 source('README.md','Implemented status and contributions')+' · '+source('docs/project-context.md','Planned research workflow'),cls='next-slide explanatory-next'))
 
     # Optional Q&A A: exact data and definitions.
@@ -187,7 +186,7 @@ Retrieval uses 1,500-character chunks with 200-character overlap, text-embedding
 source('docs/data-versions.md', 'Versions and mounts') + ' · ' + source('evidence/make-run.log', 'Execution evidence') + ' · ' + source('evidence/v2/ask-the-log.json', 'Retrieval evidence'),appendix=True))
 
     # Optional Q&A C: deliberate workflow/context design, clearly marked as planned.
-    roles='<div class="harness-box"><span class="harness-label">Planned: one harness container, four model roles</span>'
+    roles='<div class="harness-box"><span class="harness-label">Design option to evaluate: one harness container, four model roles</span>'
     for no,title,inp,out in [('1','Hypothesis','Dictionary and hypotheses','Candidate ideas'),('2','Design','Ideas and allowed summaries','Frozen specification'),('3','Audit','Specification, result, history','Accept or revise'),('4','Robustness','Surviving claim and budget','Counted checks')]:
         roles+='<div class="role"><span>'+no+'</span><h3>'+title+'</h3><p>'+inp+'</p><small>'+out+'</small></div>'
     roles+='</div><div class="harness-bottom"><div><h3>Counted execution</h3><p>Code runs frozen tests through the interface.<br>The count survives the agent session.</p></div><div><h3>Protected final check</h3><p>A separate evaluator checks sealed months.<br>Code builds the final evidence memo.</p></div></div>'
