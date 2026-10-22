@@ -20,51 +20,50 @@ SAY — THE PRODUCT:
 “We are building a workflow that keeps the research record, checks findings on reserved data, and returns findings with their evidence. The question is whether controlling the investigation can reduce false discoveries while preserving useful signals. Today we have the baseline, evaluation tools, initial interface and searchable history. The full controlled workflow is the next integration.”
 
 BEFORE ADVANCING: The audience should know what the researcher supplies and what they expect back.
-TRANSITION: “Let me walk through one investigation, in order.”
+TRANSITION: “Here is the infrastructure we have implemented for this milestone.”
 Q&A ONLY: The benchmark evaluates the product; it is not the researcher-facing product itself. Do not claim the harness has already improved results.
 
 REFERENCE SOURCES (for preparation):
 [Product and current scope](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/README.md)
 
-## 2. Proposed research workflow
+## 2. Milestone 2 infrastructure
 
-TIME: 2:00–4:30. Spend about two and a half minutes here. Explain one row at a time; pause briefly after each. This is the proposed workflow.
+TIME: 2:00–4:30. Spend about two and a half minutes here. Explain the implemented system before opening the demo. Distinguish jobs from continuously running services.
 
-SAY — ORIENT THE AUDIENCE:
-“The harness is the coordinator around the model. It decides what the agent can access, which steps happen next, and what must be recorded. Here is how one investigation would work.”
+SAY — WHAT RUNS:
+“These are the components we have built for Milestone Two. Each application component has its own Docker container. Generator, baseline and scorer are jobs: they run when requested. The API, test interface and Postgres are services that stay available.”
 
-“First, prepare the data. The agent investigates earlier months. Later months are held aside for an independent check; that reserved portion is the holdout.”
-PAUSE so the training/holdout distinction lands.
+PAUSE so the jobs/services distinction lands.
 
-“Second, specify a test. For example: test whether higher earnings yield predicts higher returns, using a declared comparison. Record that specification before revealing the result.”
+“The generator builds benchmark datasets with known answers. It separates earlier training months from later holdout months. The coding agent investigates the training data and saves its code, claims and transcript. The scorer runs afterward, checks the hidden answer and tests the claim on the reserved months.”
 
-“Third, execute and count. Ordinary code computes the result and records the attempt. Failed attempts stay in the history, and tests on the same dataset share a count across runs.”
-PAUSE. Explain that the count is a record of research attempts, not a count of model messages.
+PAUSE before describing the application services.
 
-“Fourth, audit and freeze the final claims. Check whether each claim matches its specified test and actual output, then fix the final claim packet before opening reserved data. Retrieve relevant prior attempts when needed. Each step receives the evidence it needs and the data it is allowed to see.”
+“The API connects the upload interface to data preparation and research history. The test interface computes supported statistics and records attempts. Postgres retains the research record; pgvector indexes transcript embeddings so we can retrieve supporting passages.”
 
-“Finally, validate and report. Check surviving claims on the reserved months and return a concise finding with the supporting tests and research record.”
+SAY — HOW WE REPRODUCE IT:
+“Each component has a Dockerfile, a Python project file and a uv dependency lock. Docker Compose coordinates the services. The make run command checks the data, starts services, executes the agent and runs scoring. DVC identifies which data snapshot is used, and the saved artifacts record the model and code versions.”
 
-PAUSE for five seconds. Let the audience finish reading the workflow.
+PAUSE for five seconds.
 
-SAY — CURRENT STATUS:
-“Several components work today, but the coordinator that enforces this whole process is still being integrated. The baseline agent currently runs freely; the counted-test service works separately.”
+SAY — CURRENT BOUNDARY:
+“The baseline and scorer work as a pipeline. The counted-test service is separate, and connecting the upload button to the full controlled workflow remains the next integration.”
 
-BEFORE ADVANCING: The audience should understand why the software controls access, order and history.
-TRANSITION: “Now I will show the pieces that actually work at this milestone.”
-Q&A ONLY: Four role prompts do not enforce isolation. The data mounts, tool access and database permissions must enforce the protocol. Counting alone does not establish validity for arbitrary adaptive research.
+BEFORE ADVANCING: The audience should understand the containers, how they interact, how to reproduce a run and where the current integration ends.
+TRANSITION: “Now I will show the working UI, a real agent investigation and a retrieval example.”
+Q&A ONLY: Do not imply all six containers run continuously: three are application jobs, while API, test interface and Postgres are persistent services. make run checks or pulls the suite; generating a new suite is a separate job. evidence/make-run.log preserves genuine fresh-clone execution. A fresh canonical run on this laptop needs authenticated DVC access. The baseline does not call the counted-test service yet. Scorer reads holdout and hidden answers after the agent; the agent does not mount those files.
 
 REFERENCE SOURCES (for preparation):
-[Workflow design](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/docs/project-context.md) · [Implemented test service](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/src/test_interface/README.md)
+[Container composition](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/compose.yaml) · [Execution commands](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/Makefile) · [Data versions](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/docs/data-versions.md) · [Execution evidence](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/evidence/make-run.log)
 
 ## 3. What works at Milestone 2
 
 TIME: 4:30–9:30. Reserve five minutes: a brief implementation explanation, one four-minute walkthrough and time for clicks. Follow docs/demo/DEMO_SCRIPT.md. The narrated backup takes 4:08.
 
-SAY — HOW THIS MEETS THE MILESTONE:
-“The baseline runs with one command in Docker. Each component has a locked Python environment, and DVC records the data version. For retrieval, we split saved transcripts into passages, embed them and store them in pgvector, a vector database. The query returns those original passages with run references.”
+SAY — THE RETRIEVAL FLOW:
+“For retrieval, we split saved transcripts into passages, embed them and store them in pgvector, a vector database. The query returns those original passages with run references.”
 
-PAUSE. The reproducibility and retrieval choices are explained; detailed files and configurations stay in Q&A.
+PAUSE. The infrastructure was explained on the previous slide; now show the interactions and their outputs.
 
 SAY BEFORE OPENING THE APP:
 “I will show the stock-data upload, a completed real agent investigation, a separate benchmark verdict, and a live search of the research history.”
@@ -161,13 +160,33 @@ Retrieval uses 1,500-character chunks with 200-character overlap, text-embedding
 REFERENCE SOURCES (for preparation):
 [Versions and mounts](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/docs/data-versions.md) · [Execution evidence](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/evidence/make-run.log) · [Retrieval evidence](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/evidence/v2/ask-the-log.json)
 
-## 8. Planned harness and context (backup)
+## 8. Proposed research workflow (backup)
 
-Only if asked. Hypothesis receives definitions and user ideas without returns. Design emits the frozen specification. Code executes it through the counted interface. Audit sees specification, result, and relevant history, then applies thresholds it cannot set. Robustness gets surviving claims and an explicit budget. Failed attempts remain in the log, and revision can loop within a declared cap. The final product evaluator checks holdout under an enforced access policy. The scorer's offline replay already exists; that is distinct from the product evaluator.
+Q&A ONLY: This is the proposed product workflow, beyond the current milestone implementation. Explain the relevant stage when asked.
 
-Exact return-panel fingerprints and team identity share one count across runs; identical specs can reuse a saved result. The demo has two runs adding tests V1/V2 and V3, total three looks with a hurdle about 2.394. The free baseline bypasses that service. Mandatory routing, access isolation, approximate overlap handling, and repeated-holdout protection remain work. Role labels and prompts alone do not enforce access. A final count and Bonferroni threshold do not alone guarantee validity under arbitrary adaptive search. Evaluate the full protocol on null cases and compare both arms with the same holdout.
+SAY — ORIENT THE AUDIENCE:
+“The harness is the coordinator around the model. It decides what the agent can access, which steps happen next, and what must be recorded. Here is how one investigation would work.”
 
-For context engineering, keep structured decisions, test specs, and results. Retrieve relevant prior attempts when needed; do not pass every event to every role. The repeat detector's semantic threshold is unimplemented and needs seeded evaluation. The ablation study should remove controls one at a time and measure false claims, power, cost, latency, and completion.
+“First, prepare the data. The agent investigates earlier months. Later months are held aside for an independent check; that reserved portion is the holdout.”
+PAUSE so the training/holdout distinction lands.
+
+“Second, specify a test. For example: test whether higher earnings yield predicts higher returns, using a declared comparison. Record that specification before revealing the result.”
+
+“Third, execute and count. Ordinary code computes the result and records the attempt. Failed attempts stay in the history, and tests on the same dataset share a count across runs.”
+PAUSE. Explain that the count is a record of research attempts, not a count of model messages.
+
+“Fourth, audit and freeze the final claims. Check whether each claim matches its specified test and actual output, then fix the final claim packet before opening reserved data. Retrieve relevant prior attempts when needed. Each step receives the evidence it needs and the data it is allowed to see.”
+
+“Finally, validate and report. Check surviving claims on the reserved months and return a concise finding with the supporting tests and research record.”
+
+PAUSE for five seconds. Let the audience finish reading the workflow.
+
+SAY — CURRENT STATUS:
+“Several components work today, but the coordinator that enforces this whole process is still being integrated. The baseline agent currently runs freely; the counted-test service works separately.”
+
+BEFORE ADVANCING: The audience should understand why the software controls access, order and history.
+TRANSITION: “Now I will show the pieces that actually work at this milestone.”
+Q&A ONLY: Four role prompts do not enforce isolation. The data mounts, tool access and database permissions must enforce the protocol. Counting alone does not establish validity for arbitrary adaptive research.
 
 REFERENCE SOURCES (for preparation):
-[Current design outline](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/docs/slides/ms2-slides.md) · [Implemented count service](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/src/test_interface/README.md)
+[Workflow design](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/docs/project-context.md) · [Implemented count service](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/88250ffc22e76c8b80b80e4282e37f3d890927a8/src/test_interface/README.md)

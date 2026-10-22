@@ -26,7 +26,7 @@ SAY — THE PRODUCT:
 “We are building a workflow that keeps the research record, checks findings on reserved data, and returns findings with their evidence. The question is whether controlling the investigation can reduce false discoveries while preserving useful signals. Today we have the baseline, evaluation tools, initial interface and searchable history. The full controlled workflow is the next integration.”
 
 BEFORE ADVANCING: The audience should know what the researcher supplies and what they expect back.
-TRANSITION: “Let me walk through one investigation, in order.”
+TRANSITION: “Here is the infrastructure we have implemented for this milestone.”
 Q&A ONLY: The benchmark evaluates the product; it is not the researcher-facing product itself. Do not claim the harness has already improved results.''',
 source('README.md','Product and current scope'),cls='purpose-slide'))
 
@@ -37,8 +37,7 @@ source('README.md','Product and current scope'),cls='purpose-slide'))
 <tr><th scope="row">4. Audit and freeze claims</th><td data-edit>Review records, run budgeted checks and freeze final claims.</td><td data-edit>Fix what will be tested before opening reserved data.</td></tr>
 <tr><th scope="row">5. Validate and report</th><td data-edit>Check frozen claims on reserved data and produce an evidence memo.</td><td data-edit>Report findings with their executed tests and research record.</td></tr>
 </tbody></table>'''
-    deck.append(slide('Proposed research workflow', heading('Proposed research workflow', 'The agent investigates. Code controls data access, execution and the research record.')+workflow,
-'''TIME: 2:00–4:30. Spend about two and a half minutes here. Explain one row at a time; pause briefly after each. This is the proposed workflow.
+    workflow_notes='''Q&A ONLY: This is the proposed product workflow, beyond the current milestone implementation. Explain the relevant stage when asked.
 
 SAY — ORIENT THE AUDIENCE:
 “The harness is the coordinator around the model. It decides what the agent can access, which steps happen next, and what must be recorded. Here is how one investigation would work.”
@@ -62,19 +61,55 @@ SAY — CURRENT STATUS:
 
 BEFORE ADVANCING: The audience should understand why the software controls access, order and history.
 TRANSITION: “Now I will show the pieces that actually work at this milestone.”
-Q&A ONLY: Four role prompts do not enforce isolation. The data mounts, tool access and database permissions must enforce the protocol. Counting alone does not establish validity for arbitrary adaptive research.''',
-source('docs/project-context.md','Workflow design')+' · '+source('src/test_interface/README.md','Implemented test service'),cls='workflow-slide'))
+Q&A ONLY: Four role prompts do not enforce isolation. The data mounts, tool access and database permissions must enforce the protocol. Counting alone does not establish validity for arbitrary adaptive research.'''
 
-    deck.append(slide('What works at Milestone 2', heading('What works at Milestone 2', 'A working upload interface, reproducible analysis pipeline and searchable research history.')+'''
+    deck.append(slide('Milestone 2 infrastructure', heading('Milestone 2: infrastructure we built', 'Five application containers plus Postgres, coordinated through Docker Compose.')+'''
+<table class="infrastructure-table"><caption data-edit>Jobs run when requested; services stay available for the app and research log.</caption><thead><tr><th scope="col">Container</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><th scope="row">Generator · job</th><td data-edit>Builds benchmark data with separate training, holdout and hidden answers.</td></tr>
+<tr><th scope="row">Baseline · job</th><td data-edit>Runs the coding agent on training data; saves code, claims and transcript.</td></tr>
+<tr><th scope="row">Scorer · job</th><td data-edit>Checks claims against hidden answers and replays tests on holdout.</td></tr>
+<tr><th scope="row">API · service</th><td data-edit>Serves the UI, prepares uploads and retrieves research records.</td></tr>
+<tr><th scope="row">Test interface · service</th><td data-edit>Computes supported tests and records attempts in the research log.</td></tr>
+<tr><th scope="row">Postgres + pgvector</th><td data-edit>Stores structured logs and transcript embeddings for retrieval.</td></tr>
+</tbody></table>
+<div class="infrastructure-foundations"><section><h3 data-edit>Reproducible execution</h3><p data-edit>Dockerfile + <code>pyproject.toml</code> + <code>uv.lock</code> per component. <code>make run</code>: data check → services → agent → scoring.</p></section><section><h3 data-edit>Versioned data and evidence</h3><p data-edit>DVC identifies the data snapshot. Runs retain model/code versions, claims, transcripts and scoring outputs.</p></section></div>
+''',
+'''TIME: 2:00–4:30. Spend about two and a half minutes here. Explain the implemented system before opening the demo. Distinguish jobs from continuously running services.
+
+SAY — WHAT RUNS:
+“These are the components we have built for Milestone Two. Each application component has its own Docker container. Generator, baseline and scorer are jobs: they run when requested. The API, test interface and Postgres are services that stay available.”
+
+PAUSE so the jobs/services distinction lands.
+
+“The generator builds benchmark datasets with known answers. It separates earlier training months from later holdout months. The coding agent investigates the training data and saves its code, claims and transcript. The scorer runs afterward, checks the hidden answer and tests the claim on the reserved months.”
+
+PAUSE before describing the application services.
+
+“The API connects the upload interface to data preparation and research history. The test interface computes supported statistics and records attempts. Postgres retains the research record; pgvector indexes transcript embeddings so we can retrieve supporting passages.”
+
+SAY — HOW WE REPRODUCE IT:
+“Each component has a Dockerfile, a Python project file and a uv dependency lock. Docker Compose coordinates the services. The make run command checks the data, starts services, executes the agent and runs scoring. DVC identifies which data snapshot is used, and the saved artifacts record the model and code versions.”
+
+PAUSE for five seconds.
+
+SAY — CURRENT BOUNDARY:
+“The baseline and scorer work as a pipeline. The counted-test service is separate, and connecting the upload button to the full controlled workflow remains the next integration.”
+
+BEFORE ADVANCING: The audience should understand the containers, how they interact, how to reproduce a run and where the current integration ends.
+TRANSITION: “Now I will show the working UI, a real agent investigation and a retrieval example.”
+Q&A ONLY: Do not imply all six containers run continuously: three are application jobs, while API, test interface and Postgres are persistent services. make run checks or pulls the suite; generating a new suite is a separate job. evidence/make-run.log preserves genuine fresh-clone execution. A fresh canonical run on this laptop needs authenticated DVC access. The baseline does not call the counted-test service yet. Scorer reads holdout and hidden answers after the agent; the agent does not mount those files.''',
+source('compose.yaml','Container composition')+' · '+source('Makefile','Execution commands')+' · '+source('docs/data-versions.md','Data versions')+' · '+source('evidence/make-run.log','Execution evidence'),cls='infrastructure-slide'))
+
+    deck.append(slide('What works at Milestone 2', heading('Demonstrating the working components', 'UI/backend interaction, real agent execution and a complete retrieval example.')+'''
 <div class="implementation-demo"><figure class="application-figure">'''+image('evidence/runs-page.png','Implemented page with a working dataset upload form. The sample dataset lists five candidate variables, 9900 training rows and 4350 holdout rows. The Run analysis button is disabled.')+'''</figure>
-<div class="implementation-detail"><section><h3 data-edit>1. Upload and prepare a dataset</h3><p data-edit>The app validates the file, stores it, and separates training from reserved months.</p></section><section><h3 data-edit>2. Run a reproducible baseline</h3><p data-edit><code>make run</code> executes agent-written Python and independent scoring in Docker, with versioned data and saved outputs.</p></section><section><h3 data-edit>3. Retrieve research evidence</h3><p data-edit>Saved transcripts are indexed in a vector database. Search returns passages linked to the original run.</p></section><p class="implementation-boundary" data-edit>Upload and benchmark execution work separately; the UI’s analysis button is not connected yet.</p></div></div>
+<div class="implementation-detail"><section><h3 data-edit>1. Working UI and backend</h3><p data-edit>The app validates the file, stores it, and separates training from reserved months.</p></section><section><h3 data-edit>2. Real agent execution and scoring</h3><p data-edit>Inspect the executed Python, its structured finding and a separate benchmark verdict.</p></section><section><h3 data-edit>3. Retrieval from query to context</h3><p data-edit>Transcripts are chunked, embedded and indexed in pgvector. A query retrieves passages linked to the original run.</p></section><p class="implementation-boundary" data-edit>Upload and benchmark execution work separately; the UI’s analysis button is not connected yet.</p></div></div>
 ''',
 '''TIME: 4:30–9:30. Reserve five minutes: a brief implementation explanation, one four-minute walkthrough and time for clicks. Follow docs/demo/DEMO_SCRIPT.md. The narrated backup takes 4:08.
 
-SAY — HOW THIS MEETS THE MILESTONE:
-“The baseline runs with one command in Docker. Each component has a locked Python environment, and DVC records the data version. For retrieval, we split saved transcripts into passages, embed them and store them in pgvector, a vector database. The query returns those original passages with run references.”
+SAY — THE RETRIEVAL FLOW:
+“For retrieval, we split saved transcripts into passages, embed them and store them in pgvector, a vector database. The query returns those original passages with run references.”
 
-PAUSE. The reproducibility and retrieval choices are explained; detailed files and configurations stay in Q&A.
+PAUSE. The infrastructure was explained on the previous slide; now show the interactions and their outputs.
 
 SAY BEFORE OPENING THE APP:
 “I will show the stock-data upload, a completed real agent investigation, a separate benchmark verdict, and a live search of the research history.”
@@ -190,16 +225,8 @@ Each component has Docker/uv setup and tests; log grants are verified with make 
 Retrieval uses 1,500-character chunks with 200-character overlap, text-embedding-3-small, and pgvector. The v2 ingestion records fifty runs, 878 events, and 2,310 chunks. It returns source chunks, not generated evidence of statistical truth. The repo contains running-instance screenshots, wireframe, data versioning, sample inputs/outputs, real execution logs, and a retrieval example.''',
 source('docs/data-versions.md', 'Versions and mounts') + ' · ' + source('evidence/make-run.log', 'Execution evidence') + ' · ' + source('evidence/v2/ask-the-log.json', 'Retrieval evidence'),appendix=True))
 
-    # Optional Q&A C: deliberate workflow/context design, clearly marked as planned.
-    roles='<div class="harness-box"><span class="harness-label">Design option: four model roles</span>'
-    for no,title,inp,out in [('1','Hypothesis','Dictionary and hypotheses','Candidate ideas'),('2','Design','Ideas and allowed summaries','Frozen specification'),('3','Audit','Specification, result, history','Accept or revise'),('4','Robustness','Surviving claim and budget','Counted checks')]:
-        roles+='<div class="role"><span>'+no+'</span><h3>'+title+'</h3><p>'+inp+'</p><small>'+out+'</small></div>'
-    roles+='</div><div class="harness-bottom"><div><h3>Counted execution</h3><p>Code runs frozen tests through the interface.<br>The count survives the agent session.</p></div><div><h3>Protected final check</h3><p>A separate evaluator checks sealed months.<br>Code builds the final evidence memo.</p></div></div>'
-    deck.append(slide('Planned harness and context', heading('Each role receives the context its task needs.', 'The orchestrator controls the sequence, access rules, and decision points.')+roles,
-'''Only if asked. Hypothesis receives definitions and user ideas without returns. Design emits the frozen specification. Code executes it through the counted interface. Audit sees specification, result, and relevant history, then applies thresholds it cannot set. Robustness gets surviving claims and an explicit budget. Failed attempts remain in the log, and revision can loop within a declared cap. The final product evaluator checks holdout under an enforced access policy. The scorer's offline replay already exists; that is distinct from the product evaluator.
-
-Exact return-panel fingerprints and team identity share one count across runs; identical specs can reuse a saved result. The demo has two runs adding tests V1/V2 and V3, total three looks with a hurdle about 2.394. The free baseline bypasses that service. Mandatory routing, access isolation, approximate overlap handling, and repeated-holdout protection remain work. Role labels and prompts alone do not enforce access. A final count and Bonferroni threshold do not alone guarantee validity under arbitrary adaptive search. Evaluate the full protocol on null cases and compare both arms with the same holdout.
-
-For context engineering, keep structured decisions, test specs, and results. Retrieve relevant prior attempts when needed; do not pass every event to every role. The repeat detector's semantic threshold is unimplemented and needs seeded evaluation. The ablation study should remove controls one at a time and measure false claims, power, cost, latency, and completion.''',
-source('docs/slides/ms2-slides.md', 'Current design outline') + ' · ' + source('src/test_interface/README.md', 'Implemented count service'),appendix=True))
+    # Optional Q&A C: product workflow, distinguished from current infrastructure.
+    deck.append(slide('Proposed research workflow', heading('Proposed research workflow', 'The harness coordinates investigation, evidence and protected validation.')+workflow,
+workflow_notes,
+source('docs/project-context.md','Workflow design')+' · '+source('src/test_interface/README.md','Implemented count service'),cls='workflow-slide',appendix=True))
     return deck

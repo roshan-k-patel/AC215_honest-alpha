@@ -11,7 +11,7 @@ After changing the HTML, regenerate the PDF through Chrome's Print / Save as PDF
 
 The main talk has **five slides**, targeting **13 minutes**, including a
 four-minute walkthrough and time for clicks. **Three optional Q&A slides** cover exact metrics,
-reproducibility and container boundaries, and the planned harness. Normal
+reproducibility and container boundaries, and the proposed product workflow. Normal
 navigation stops at slide 5; open **Index** to select a Q&A slide.
 
 ## Delivery pace
@@ -19,7 +19,7 @@ navigation stops at slide 5; open **Index** to select a Q&A slide.
 | Slide | Spend | Cumulative checkpoint |
 |---|---|---|
 | 1. Research task and problem | 2:00 | 2:00 |
-| 2. Proposed workflow | 2:30 | 4:30 |
+| 2. Implemented infrastructure | 2:30 | 4:30 |
 | 3. Working components and demo | 5:00 | 9:30 |
 | 4. Baseline pilot and validation | 2:45 | 12:15 |
 | 5. Broad next priorities | 0:45 | 13:00 |
@@ -38,9 +38,9 @@ repository files when asked for detail.
 
 | Requirement | Presentation or evidence |
 |---|---|
-| Explain the task, progress and choices | Slides 1–3; proposed workflow clearly separated from current components |
-| Containers, environments and one-command execution | Slide 3; Q&A B; `Makefile`, component Dockerfiles/uv locks and `evidence/make-run.log` |
-| Data/version tracking | Slide 3; Q&A B; DVC files and `docs/data-versions.md` |
+| Explain the task, progress and choices | Slide 1 defines the product; slides 2–3 show implemented infrastructure and interactions; proposed workflow is Q&A C |
+| Containers, environments and one-command execution | Main slide 2 names all five application containers plus Postgres, distinguishes jobs/services, and shows Docker Compose, per-component Dockerfile/pyproject/uv lock and `make run`; Q&A B covers boundaries |
+| Data/version tracking | Main slide 2 shows DVC snapshots and versioned run artifacts; Q&A B and `docs/data-versions.md` hold details |
 | Initial retrieval from query to context | Slide 3 live query; notes explain chunking, embeddings and pgvector; saved input/output evidence |
 | Mock-up and basic UI/backend interaction | Slide 3 live upload; `docs/wireframe.png` and working app |
 | Results and next steps | Slides 4–5; fuller methods and comparison plan in notes |
@@ -104,9 +104,11 @@ model runs from the later scorer and UI work.
 - Required deliverables: <https://harvard-iacs.github.io/2026-AC215/milestone2/>.
 
 The five-slide structure is: the researcher's task and proposed product, the
-planned workflow and why each step exists, the implemented milestone/demo,
+implemented Milestone 2 infrastructure, a demonstration of the working components,
 baseline evaluation using known answers, and three broad next priorities. The
-detailed three-way comparison stays in the presenter notes.
+proposed product workflow is Q&A C; the detailed three-way comparison stays in
+the presenter notes. The main infrastructure slide carries the required technical
+coverage directly, rather than depending on spoken notes or backup slides.
 The deck distinguishes working components
 from the planned controlled harness.
 It does not claim the harness has improved research yet. Across all forty neutral
@@ -127,9 +129,10 @@ the harness as the coordinator that enforces data access and the investigation
 protocol. Distinguish the intended product, the unconstrained baseline and the
 known-answer evaluation suite throughout.
 
-Each proposed workflow step states what it does and why it exists. The main
-explanation includes a reserved-data check, test counts, structured evidence,
-context management and the limits of the current integration. The benchmark
+The infrastructure slide explains the jobs, persistent services, execution command,
+locked environments, data versions and saved evidence. The demo shows UI/backend
+interaction and the chunking/embedding/vector-search flow. The proposed-workflow
+backup explains each step's purpose, permissions and context management. The benchmark
 checks known planted identities and signs using code. Its measurements assess
 false claims and useful signal recovery together. The proposed comparison uses
 fixed analysis code, the existing free agent and the controlled agent workflow,

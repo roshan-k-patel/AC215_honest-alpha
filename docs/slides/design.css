@@ -49,3 +49,16 @@ table{border-collapse:collapse;text-align:left;width:100%;font-variant-numeric:t
 .metrics-table tbody th{font-size:31px;font-weight:400;text-align:left;padding:21px 18px;border:0;color:var(--ink)}
 .metrics-table tbody tr:last-child th{border-bottom:1px solid #7b8188}
 .metrics-table th:not(:first-child),.metrics-table td:not(:first-child){text-align:center}
+
+/* === MILESTONE INFRASTRUCTURE: IMPLEMENTED CONTAINERS AND REPRODUCIBILITY === */
+.infrastructure-slide .subtitle{font-size:31px}
+.infrastructure-table{font-size:29px;line-height:1.3;margin-top:26px}
+.infrastructure-table caption{text-align:left;color:var(--muted);font-size:27px;margin-bottom:14px}
+.infrastructure-table th,.infrastructure-table td{padding:11px 16px;vertical-align:top}
+.infrastructure-table thead th{font-weight:500;border-top:1.5px solid #4c5259;border-bottom:1px solid #7f858b}
+.infrastructure-table tbody th{width:27%;font-weight:500;color:var(--navy)}
+.infrastructure-table th:first-child{padding-left:0}
+.infrastructure-table tbody tr:last-child>*{border-bottom:1.5px solid #4c5259}
+.infrastructure-foundations{display:grid;grid-template-columns:1fr 1fr;gap:70px;margin-top:28px}
+.infrastructure-foundations h3{font-size:32px;margin-bottom:12px}
+.infrastructure-foundations p{font-size:28px;line-height:1.4}
