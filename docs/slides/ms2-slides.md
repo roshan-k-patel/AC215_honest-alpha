@@ -90,7 +90,7 @@ Four cards, each one real v2 run: nothing planted and a claim made (V10 at t 4.1
 
 **Title:** What crosses each boundary: a file with a schema, validated on both sides
 
-Seven schemas today: case, upload manifest, spec, result, claim, outcome, comparability key. The harness's own files get their schemas at milestone 3. Dashed arrows are the calls the harness will make through the same files.
+Defined now: seven schemas, case, upload manifest, spec, result, claim, outcome, comparability key; the harness's own files get their schemas at milestone 3; dashed arrows are the calls the harness will make through the same files. Tuned by the suite: the file formats stay fixed; what the roles write into them, the prompts and the fields they fill, is what gets tuned, and every change to a prompt or a schema is a new comparability key that the suite scores against the previous one before it is kept.
 
 **Images:** `figures/interfaces.png` (source `figures/interfaces.body.tex`).
 
@@ -100,9 +100,9 @@ Seven schemas today: case, upload manifest, spec, result, claim, outcome, compar
 
 ## 9. Why three containers are separate
 
-**Title:** Three containers are separate to control who sees what; mounts, networks and grants do the enforcing
+**Title:** Containers are not the orchestration. They buy two things the statistics depend on: who can see what, and what cannot be changed
 
-Table: free agent (runs code the model wrote; one case read-only, own network, never the holdout or keys); scorer (holds the answer keys; the only container that mounts them, after the run); test interface (counts the tests; the only route to a return statistic, a role that cannot update or delete log rows); generator, api, postgres (ordinary application parts). Containers on their own enforce nothing.
+Two blocks answer the TF's objection from the last check-in: what a container boundary gives (a different view of the files per process, a different network per process, a pinned environment; how the sealed months and the keys stay unreachable and model-written code cannot touch the log) and what it does not give (the order, the counting, the bar, which are ordinary code and would be the same in one process, so the four model roles share one container, the sandbox he suggested). Table: free agent (runs code the model wrote; one case read-only, own network, never the holdout or keys); scorer (holds the answer keys; the only container that mounts them, after the run); test interface (counts the tests; the only route to a return statistic, a role that cannot update or delete log rows); generator, api, postgres (ordinary application parts). Containers on their own enforce nothing.
 
 **Images:** the table and `figures/card-make-check.png`.
 
