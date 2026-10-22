@@ -143,6 +143,8 @@ class PresenterHandler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def allowed_file(self, path):
+        if path in {'/RUNBOOK.md', '/TEAM_GUIDE.md'}:
+            return ROOT / 'docs/demo' / path.lstrip('/')
         for prefix, folder in [('/slides/', ROOT / 'docs/slides'),
                                ('/recordings/', ROOT / 'docs/demo/recordings'),
                                ('/sample/', ROOT / demo.SAMPLE)]:
