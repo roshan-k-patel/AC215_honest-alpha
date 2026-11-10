@@ -221,6 +221,7 @@ def score_run(inp: RunInputs, claim_schema: dict, hurdle_applied: float | None =
     out["_reference_p_some_above"] = (key.get("reshuffle_sims") or {}).get("p_some_abs_train_t_above_hurdle")
     out["_reference_after_holdout"] = reference_after_holdout(key)
     out["_n_wrong_sign"] = sum(e["wrong_sign"] for e in per)
+    out["_relatives"] = [r["variable"] for r in key.get("relatives") or []]  # padding tier (suite v3)
     return out
 
 

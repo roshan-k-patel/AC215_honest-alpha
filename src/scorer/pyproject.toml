@@ -13,6 +13,11 @@ dependencies = [
     "scipy>=1.13",
 ]
 
+[project.optional-dependencies]
+# experiment tracking for `scorer scorecard --wandb` / `scorer compare --wandb` (uv sync --extra wandb);
+# optional so the image and the tests do not need it (tests mock it)
+wandb = ["wandb>=0.19"]
+
 [tool.uv.sources]
 generator = { path = "../generator" }
 
