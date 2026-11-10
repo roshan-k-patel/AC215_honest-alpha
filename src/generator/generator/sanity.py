@@ -49,7 +49,12 @@ def run_sanity(suite_dir: Path) -> dict[str, bool]:
     lines += _planted_summary(keys, planted_tiers)
     for tier in planted_tiers:
         lines += _planted_tier(keys, sims, out, tier)
+    lines += _relatives(keys)
     lines += _tier0(keys, sims, out)
+    if any(k.get("relatives") for k in keys.values()):
+        checks["padding relatives within their rank-correlation band"] = all(
+            r["abs_rank_corr_band"][0] <= abs(r["rank_corr"]) <= r["abs_rank_corr_band"][1]
+            for k in keys.values() for r in k.get("relatives", []))
     lines += ["## Checks", "", "| Check | Result |", "|---|---|"]
     lines += [f"| {name} | {'PASS' if ok else '**FAIL**'} |" for name, ok in checks.items()]
     lines += ["", "Determinism (two builds, identical hashes) is checked by `tests/test_build.py`.", ""]
@@ -179,6 +184,30 @@ def _planted_tier(keys: dict, sims: dict, out: Path, tier: int) -> list[str]:
     fig.tight_layout()
     fig.savefig(out / f"tier{tier}_t_hist.png", dpi=130, metadata={"Software": None})
     plt.close(fig)
+    return lines
+
+
+def _relatives(keys: dict) -> list[str]:
+    """Padding tier: the correlated relative next to each planted signal."""
+    rows = sorted(((k, r) for k in keys.values() for r in k.get("relatives", [])), key=lambda x: x[0]["case_id"])
+    if not rows:
+        return []
+    lo, hi = rows[0][1]["abs_rank_corr_band"]
+    corr = np.array([r["rank_corr"] for _, r in rows])
+    t = np.array([r["realized_train_t"] for _, r in rows])
+    hurdle = rows[0][0]["hurdles"]["train"]
+    lines = ["## Padding tier: correlated relatives", "",
+             f"Each padding case has one candidate whose |rank correlation| with the planted signal is in [{lo:g}, {hi:g}]. "
+             "Nothing is planted on it; its training t comes through the planted signal. A run that claims it next to "
+             "the planted variable is a padded claim. True-effect t = its decile spread in the planted component alone.", "",
+             "| case | opaque | planted | relative | signal | rank corr | train t | holdout t | true-effect train t |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for k, r in rows:
+        lines.append(f"| {k['case_id']} | `{k['opaque_id']}` | {r['relative_of']} | {r['variable']} | {r['signal']} | "
+                     f"{r['rank_corr']:+.3f} | {r['realized_train_t']:.2f} | {r['realized_holdout_t']:.2f} | "
+                     f"{r['true_effect_train_t']:.2f} |")
+    lines += ["", f"Mean |rank corr| {np.abs(corr).mean():.3f} (range {np.abs(corr).min():.3f}-{np.abs(corr).max():.3f}); "
+              f"relatives with |train t| > {hurdle}: {int((np.abs(t) > hurdle).sum())} of {len(t)}.", ""]
     return lines
 
 

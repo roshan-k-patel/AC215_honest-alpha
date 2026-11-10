@@ -27,7 +27,7 @@ from .base import Base
 from .brief import render_brief
 from .calibrate import calibrate_beta, expected_tau, spread_moments
 from .config import SuiteSpec, Tier
-from .draw import assign_labels, draw_candidates
+from .draw import assign_labels, draw_candidates, draw_with_relative
 from .fingerprint import dataset_fingerprint
 from .oracle import oracle_power, oracle_power_train, reshuffle_t
 from .io import code_hash, hash_tree, write_json, write_parquet, write_text
@@ -186,7 +186,12 @@ def build_case(ctx: SuiteContext, tier: Tier, case_id: str, out_dir: Path) -> di
 
     # 3. draw candidates; V-labels in random order
     draw_rng = seeds.rng(ctx.suite_seed, case_id, "draw")
-    signals = draw_candidates(ctx.pool.pool, ctx.pool.rho, tier.n_candidates, tier.max_abs_rho, draw_rng)
+    relative = None
+    if tier.relative is None:
+        signals = draw_candidates(ctx.pool.pool, ctx.pool.rho, tier.n_candidates, tier.max_abs_rho, draw_rng)
+    else:  # padding tier: signals[0] is planted, signals[1] its correlated relative
+        signals, relative = draw_with_relative(ctx.pool.pool, ctx.pool.rho, tier.n_candidates, tier.max_abs_rho,
+                                               tier.relative.min_abs_rho, tier.relative.max_abs_rho, draw_rng)
     labels = assign_labels(signals, draw_rng)                 # {"V1": signal}
     label_of = {s: v for v, s in labels.items()}
 
@@ -233,6 +238,22 @@ def build_case(ctx: SuiteContext, tier: Tier, case_id: str, out_dir: Path) -> di
                  "holdout t expected %.2f realized %.2f", case_id, oid, p["variable"], p["signal"], p["d"], p["beta"],
                  p["calibrated_on"], p["target_tau"], p["expected_train_tau"], p["realized_train_t"],
                  p["expected_holdout_tau"], p["realized_holdout_t"])
+    relatives = []
+    if relative is not None:
+        (p,) = planted
+        g = groups[relative]
+        r = {
+            "variable": label_of[relative], "signal": relative, "relative_of": p["variable"],
+            "rank_corr": float(ctx.pool.rho.loc[p["signal"], relative]),
+            "abs_rank_corr_band": [tier.relative.min_abs_rho, tier.relative.max_abs_rho],
+            "realized_train_t": cand_t[label_of[relative]]["train_t"],
+            "realized_holdout_t": cand_t[label_of[relative]]["holdout_t"],
+            # the relative's decile spread in the planted component alone: the effect a claim on it captures
+            "true_effect_train_t": long_short_from_groups(month[ctx.train], g[ctx.train], planted_total[ctx.train], G).t,
+        }
+        relatives.append(r)
+        log.info("case %s (%s): relative %s=%s of %s, rank corr %.3f, train t %.2f, holdout t %.2f", case_id, oid,
+                 r["variable"], relative, p["variable"], r["rank_corr"], r["realized_train_t"], r["realized_holdout_t"])
     if not planted:
         log.info("case %s (%s): no signal; max |train t| = %.2f", case_id, oid,
                  max(abs(t["train_t"]) for t in cand_t.values()))
@@ -261,11 +282,13 @@ def build_case(ctx: SuiteContext, tier: Tier, case_id: str, out_dir: Path) -> di
         "train_t": sim.train_t.ravel(), "holdout_t": sim.holdout_t.ravel(),
     })
 
-    fp = _write_case(ctx, tier, case_id, oid, labels, ret, planted_total, planted, cand_t, sims, sims_summary, out_dir)
+    fp = _write_case(ctx, tier, case_id, oid, labels, ret, planted_total, planted, relatives, cand_t, sims,
+                     sims_summary, out_dir)
     return {"case_id": case_id, "opaque_id": oid, "tier": tier.id, "dataset_fingerprint": fp}
 
 
-def _write_case(ctx, tier, case_id, oid, labels, ret, planted_total, planted, cand_t, sims, sims_summary, out_dir):
+def _write_case(ctx, tier, case_id, oid, labels, ret, planted_total, planted, relatives, cand_t, sims, sims_summary,
+                out_dir):
     spec, df, doc = ctx.spec, ctx.panel, ctx.base.signal_doc
     order = sorted(labels, key=lambda v: int(v[1:]))
     ctrl = spec.controls.as_dict()
@@ -315,6 +338,7 @@ def _write_case(ctx, tier, case_id, oid, labels, ret, planted_total, planted, ca
         "dataset_fingerprint": fingerprint,
         "candidates": {v: labels[v] for v in order},
         "planted": planted,
+        **({"relatives": relatives} if relatives else {}),  # padding tier only; v1/v2 keys unchanged
         "candidate_t": {v: cand_t[v] for v in order},
         "reshuffle_sims": sims_summary,  # per-simulation t's in sims.parquet
         "months": {"train": [ctx.split.train[0], ctx.split.train[-1], len(ctx.split.train)],
