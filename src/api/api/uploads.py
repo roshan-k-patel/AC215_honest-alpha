@@ -46,6 +46,14 @@ class UploadError(Exception):
         self.problems = problems
 
 
+class UploadConflict(UploadError):
+    """The CSV already has a preparation with different research inputs."""
+    def __init__(self, digest: str, changed: list[str]):
+        super().__init__(["This CSV is already prepared with different " + ", ".join(changed) +
+                          ". The saved preparation has not been changed. Open the existing dataset to review its inputs."])
+        self.dataset_hash = digest
+
+
 @dataclass
 class Upload:
     data: bytes
@@ -82,6 +90,24 @@ class UploadService:
         if (upload_dir / MANIFEST_FILE).exists() and (prepared_dir / "prepare_manifest.json").exists():
             manifest = json.loads((upload_dir / MANIFEST_FILE).read_text())
             prepared = json.loads((prepared_dir / "prepare_manifest.json").read_text())
+            # CSV identity alone does not establish that its research inputs match.
+            # Preserve the original preparation instead of silently ignoring new inputs.
+            _, cols = self._check_csv(up.data, up)
+            submitted_cols = {"return" if role == "ret_next" else role: name for role, name in cols.items()}
+            original_cols = {c["type"]: c["name"] for c in manifest["columns"]
+                             if c["type"] in {"firm_id", "month", "return"}}
+            dictionary = upload_dir / DICTIONARY_FILE
+            hypotheses = upload_dir / HYPOTHESES_FILE
+            changed = []
+            if (up.dictionary or b"") != (dictionary.read_bytes() if dictionary.exists() else b""):
+                changed.append("dictionary files")
+            if (self._check_hypotheses(up.hypotheses) or []) != (
+                    self._check_hypotheses(hypotheses.read_bytes()) if hypotheses.exists() else []):
+                changed.append("hypotheses")
+            if submitted_cols != original_cols:
+                changed.append("column mappings")
+            if changed:
+                raise UploadConflict(digest, changed)
             self._register(digest, manifest, prepared)
             return self._response(digest, manifest, prepared, existing=True)
 

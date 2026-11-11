@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Honest Alpha · Research workspace</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23244e91'/%3E%3Ctext x='7' y='24' fill='white' font-size='26'%3Eα%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/workspace.css">
+  <script type="module" src="/static/workspace.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <aside class="sidebar" aria-label="Workspace navigation">
+    <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">α</span><span>Honest Alpha<small>Research workspace</small></span></a>
+    <nav>
+      <a href="#overview" data-nav="overview"><span aria-hidden="true">▦</span>Investigations</a>
+      <a href="#datasets" data-nav="datasets"><span aria-hidden="true">▤</span>Datasets</a>
+      <a href="#evidence" data-nav="evidence"><span aria-hidden="true">⌕</span>Research records</a>
+      <a href="#ledger" data-nav="ledger"><span aria-hidden="true">≡</span>Test ledger</a>
+      <a href="#evaluation" data-nav="evaluation"><span aria-hidden="true">▥</span>Evaluation</a>
+    </nav>
+    <div class="sidebar-note"><span class="small-dot"></span>Evidence before conviction<p>Follow each finding back to the work that produced it.</p></div>
+    <div class="connection" id="connection"><span class="small-dot"></span>Connecting to workspace</div>
+  </aside>
+  <div class="main-shell">
+    <header class="topbar"><span id="breadcrumb">Workspace / Investigations</span><a class="button primary compact" href="#new">＋ New investigation</a></header>
+    <main id="content" tabindex="-1"><div class="loading">Loading your workspace…</div></main>
+    <footer>Honest Alpha <span>Every finding has a research history.</span></footer>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <noscript>This workspace needs JavaScript to upload datasets and display investigation results.</noscript>
+</body>
+</html>

@@ -6,6 +6,10 @@ A quant uploads a dataset (firm, month, predictors, next-month return) and gets 
 
 Design notes are in `docs/`. The state of the build is in "Status at milestone 2" below.
 
+**Front end:** [the research workspace guide](docs/frontend/README.md) covers the upload, preparation, investigation and findings flow, the local preview, and backend integration. The workspace is served at `/`. Its optional local adapter runs the existing exploratory baseline. The controlled pipeline and its holdout evaluation are separate backend work.
+
+**Milestone 3 review (10 November):** [course requirements and readiness gaps](docs/frontend/MILESTONE_REVIEW.md), with links to Canvas, the TF's feedback and course guidance.
+
 ## Branches
 
 | Branch | Purpose | How changes arrive |
@@ -29,9 +33,9 @@ Design notes are in `docs/`. The state of the build is in "Status at milestone 2
 
 | Who | Owns |
 |---|---|
-| Roshan | Platform: repository, compose and Makefile, environment files, Postgres schema and grants, orchestrator and queue, API (uploads, runs, memos, scorecards, ask-the-log), front end, CI/CD, deployment, retrieval index. |
+| Roshan | Platform: repository, compose and Makefile, environment files, Postgres schema and grants, orchestrator and queue, API (uploads, runs, memos, scorecards, ask-the-log), CI/CD, deployment, retrieval index. |
 | Brandon | Research core: suite specification and generator, test-interface statistics and the correction, holdout check, scorer and oracle power, auditor training data and the adapter. |
-| Saul | Harness: role prompts and tool schemas, model client, the free agent's sandbox (OpenHands), model endpoint configuration and serving. |
+| Saul | Front end (current assignment), plus harness: role prompts and tool schemas, model client, the free agent's sandbox (OpenHands), model endpoint configuration and serving. |
 
 ## Generator (evaluation suite and `prepare`)
 
