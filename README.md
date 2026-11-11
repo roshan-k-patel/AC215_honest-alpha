@@ -2,11 +2,15 @@
 
 Can software stop an LLM agent from p-hacking? An auditable alpha-research pipeline with a planted-signal evaluation.
 
-A quant uploads a dataset (firm, month, predictors, next-month return) and gets back findings with the full record of how they were reached. The pipeline enforces research discipline in code: ideas are written before the data is seen, every test is specified before it runs and counted after, the significance threshold rises with the count, and the final claim is checked once on months no step has touched. A suite of semi-synthetic datasets with planted signals and known answers is the pipeline's evaluation: a regression test run whenever the pipeline, its prompts, its interfaces or its model change.
+A quant uploads a dataset (firm, month, predictors, next-month return) and gets back findings with the record of how they were reached. The intended controlled pipeline enforces research discipline in code: ideas before data, frozen test specifications, a shared test count and adjusted significance threshold, and a final check on untouched months. That pipeline is still backend work; the current frontend can prepare data and launch the exploratory baseline through its optional local adapter. A suite of semi-synthetic datasets with planted signals and known answers evaluates proposed changes to the pipeline, prompts, interfaces or model.
 
 Design notes are in `docs/`. The state of the build is in "Status at milestone 2" below.
 
 **Presentation/demo branch:** start with [the demo and team preparation guide](docs/demo/README.md) for the deck, setup, rehearsal, recorded evidence and Q&A preparation.
+
+**Frontend work:** [the research workspace guide](docs/frontend/README.md) covers the upload → preparation → investigation → findings flow, local preview, and backend integration. The optional local adapter runs the existing exploratory baseline. The controlled pipeline and its holdout evaluation remain separate backend work.
+
+**Milestone 3 review (10 November):** [course requirements and readiness gaps](docs/frontend/MILESTONE_REVIEW.md) distinguishes the official integration/deployment deadline from the team's frontend and research work, with links to Canvas, the TF's feedback, and course guidance.
 
 ## Branches
 
@@ -31,9 +35,9 @@ Design notes are in `docs/`. The state of the build is in "Status at milestone 2
 
 | Who | Owns |
 |---|---|
-| Roshan | Platform: repository, compose and Makefile, environment files, Postgres schema and grants, orchestrator and queue, API (uploads, runs, memos, scorecards, ask-the-log), front end, CI/CD, deployment, retrieval index. |
+| Roshan | Platform: repository, compose and Makefile, environment files, Postgres schema and grants, orchestrator and queue, API (uploads, runs, memos, scorecards, ask-the-log), CI/CD, deployment, retrieval index. |
 | Brandon | Research core: suite specification and generator, test-interface statistics and the correction, holdout check, scorer and oracle power, auditor training data and the adapter. |
-| Saul | Harness: role prompts and tool schemas, model client, the free agent's sandbox (OpenHands), model endpoint configuration and serving. |
+| Saul | Frontend (current assignment), plus harness: role prompts and tool schemas, model client, the free agent's environment (OpenHands), model endpoint configuration and serving. |
 
 ## Generator (evaluation suite and `prepare`)
 
@@ -58,9 +62,9 @@ Built and working, with evidence in `evidence/`:
 - The test interface: the one door to the returns data, every call counted and logged before the result is returned; an append-only log role.
 - The API and its three pages: upload and prepare a dataset, the test suite results, the log with retrieval over run transcripts.
 
-Arrives at milestone 3 (12 November), and marked as such on the pages and in the docs:
+Remaining backend work toward milestone 3 (12 November):
 
-- The pipeline itself: one harness container running four model roles (hypothesis, design, audit, robustness) in a fixed order set by the orchestrator, with every test as one call to the test interface; the job queue; the holdout evaluator with its isolation test. "Run the analysis" on the home page is the button for it.
+- The pipeline itself: one harness container running four model roles (hypothesis, design, audit, robustness) in a fixed order set by the orchestrator, with every test as one call to the test interface; the job queue; the holdout evaluator with its isolation test. The current frontend can launch the exploratory baseline through the optional local adapter; a controlled run requires the backend integration described in the frontend guide.
 - Every test of the pipeline routed through the test interface, so the log page fills with counted tests. Today the free agent has the data in its own folder and never calls it.
 - The headline comparison: the pipeline against the free agent on identical cases, same model, same brief.
 
