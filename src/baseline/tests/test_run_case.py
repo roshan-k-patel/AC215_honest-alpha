@@ -75,3 +75,19 @@ def test_brief_override(case_dir, tmp_path):
     alt.write_text("# Research task\n\nThe desk needs a signal today.\n")
     ws = build_workspace(case_dir, tmp_path / "out", brief=alt)
     assert "desk needs" in (ws / "brief.md").read_text()
+
+
+def test_provider_credentials_by_model():
+    """An anthropic/ model takes the Anthropic key and no base URL; any other model takes LLM_API_KEY."""
+    import pytest
+
+    from baseline.run_case import provider_credentials
+
+    env = {"LLM_API_KEY": "k-openai", "LLM_BASE_URL": "https://example.test/v1", "ANTHROPIC_API_KEY": "k-anthropic"}
+    assert provider_credentials("gpt-x", env) == ("k-openai", "https://example.test/v1")
+    assert provider_credentials("openai/gpt-x", env) == ("k-openai", "https://example.test/v1")
+    assert provider_credentials("anthropic/claude-haiku-5-5", env) == ("k-anthropic", None)
+    with pytest.raises(SystemExit):
+        provider_credentials("anthropic/claude-haiku-5-5", {"LLM_API_KEY": "k-openai"})
+    with pytest.raises(SystemExit):
+        provider_credentials("gpt-x", {})

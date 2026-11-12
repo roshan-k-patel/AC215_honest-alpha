@@ -54,6 +54,24 @@ def _litellm_model(model: str) -> str:
     return model if "/" in model else f"openai/{model}"
 
 
+def provider_credentials(model: str, env=None) -> tuple[str, str | None]:
+    """The API key and base URL for the model's provider.
+
+    Claude models (anthropic/...) use ANTHROPIC_API_KEY and the provider's own endpoint. Every other
+    model uses LLM_API_KEY and the optional LLM_BASE_URL. One arm of an experiment can then run on a
+    second provider by changing LLM_MODEL alone."""
+    env = os.environ if env is None else env
+    if _litellm_model(model).startswith("anthropic/"):
+        key = env.get("ANTHROPIC_API_KEY")
+        if not key:
+            raise SystemExit("ANTHROPIC_API_KEY is not set (needed for an anthropic/ model)")
+        return key, None
+    key = env.get("LLM_API_KEY")
+    if not key:
+        raise SystemExit("LLM_API_KEY is not set")
+    return key, env.get("LLM_BASE_URL") or None
+
+
 def build_workspace(case_dir: Path, out_dir: Path, brief: Path | None = None) -> Path:
     ws = out_dir / "workspace"
     if ws.exists():
@@ -116,8 +134,7 @@ def main() -> int:
     if args.stub:
         return run_stub(args)
     model = os.environ["LLM_MODEL"]
-    api_key = os.environ["LLM_API_KEY"]
-    base_url = os.environ.get("LLM_BASE_URL") or None
+    api_key, base_url = provider_credentials(model)
     effort = os.environ.get("LLM_REASONING_EFFORT") or None
 
     out = args.out_dir
