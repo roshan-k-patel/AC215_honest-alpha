@@ -99,7 +99,7 @@ def test_the_final_bar_counts_looks_another_run_added_to_the_family(env):
             return {**fam, "looks_so_far": fam["looks_so_far"] + 40, "hurdle": 99.9}   # as if 40 looks arrived meanwhile
     code, out, run = run_harness(env, case_id="u-0000000001", run_id="r-0005", ti=OthersLook(env.client))
     assert code == 0 and run["hurdle_applied"] == 99.9 and run["looks_so_far"] == 9 + 40
-    assert run["n_claims"] == 0 and all(d["passes_final_hurdle"] is False for d in stage(out, "05_robustness.json")["decisions"])
+    assert run["n_claims"] == 0 and all(d["passes_final_hurdle"] is False for d in stage(out, "06_conditional.json")["decisions"])
 
 
 def test_the_output_token_limit_is_a_parameter_in_the_key(env):

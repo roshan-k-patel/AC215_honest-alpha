@@ -3,6 +3,8 @@
 
 Counting (docs/test-interface-proposal.md, decisions of 21 Oct):
   * one look per candidate variable in the request; controls count nothing;
+  * `net_of` names one or two other candidates of the case; the tested variable is then sorted
+    net of them (conditional.py). It is a different test: its own spec_hash, its own look;
   * an identical spec_hash in the same family is served from the stored result and counts zero;
   * a rejected request is logged and counts zero: among others, any non-empty control set
     (controls are not applied at MS2, so a control set would be the same test counted again)
@@ -25,6 +27,7 @@ from generator.stats import bonferroni_hurdle, long_short
 
 from . import INTERFACE_VERSION
 from .cases import Case, CaseStore
+from .conditional import net_of_score
 from .config import Settings
 from .log import FamilyInfo, TestLog, TestRow
 
@@ -50,6 +53,11 @@ def canonical_spec(spec: dict, case: Case) -> dict:
     t["start"] = int(t.get("start") or start)
     t["end"] = int(t.get("end") or end)
     t["controls"] = sorted(t.get("controls") or [])
+    # net_of is part of the hash only when it names something, so every request made before the
+    # field existed keeps its spec_hash and is still recognised as a repeat
+    net = sorted(set(t.pop("net_of", None) or []))
+    if net:
+        t["net_of"] = net
     return {"case_id": spec["case_id"], "variables": sorted(spec["variables"]), "direction": spec["direction"], "test": t}
 
 
@@ -101,6 +109,14 @@ class TestService:
             # would return the uncontrolled t under a new spec_hash: the same test counted again.
             errors.append("controls must be empty at MS2: they are not applied to the decile sort, so a control "
                           "set would repeat the uncontrolled test under a new count (controlled tests arrive at MS3)")
+        net = list(t.get("net_of") or [])
+        if net:
+            outside = [v for v in net if v not in case.candidates]
+            if outside:
+                errors.append(f"net_of: not in the case's candidate list: {outside}")
+            own = [v for v in net if v in spec["variables"]]
+            if own:
+                errors.append(f"net_of: a variable cannot be tested net of itself: {own}")
         if errors:
             raise Rejected(errors)
         return case
@@ -157,6 +173,8 @@ class TestService:
             body = {"test_index": test_index, "spec_hash": h, "family_id": fam.family_id,
                     "dataset_fingerprint": case.meta["dataset_fingerprint"], "results": results,
                     "looks_this_call": looks, "looks_so_far": seq, "hurdle": hurdle, "repeat_of": None}
+            if canon["test"].get("net_of"):
+                body["net_of"] = canon["test"]["net_of"]     # what the statistics are net of, for a reader of the log
             jsonschema.validate(body, self.result_schema)
             self._insert(fam, case, run_id, test_index, seq, h, canon, body, "ok", looks, None)
             return Outcome(200, body)
@@ -166,7 +184,10 @@ class TestService:
         df = case.frame()
         m = df["month"].to_numpy()
         mask = (m >= t["start"]) & (m <= t["end"])
-        ls = long_short(m[mask], df[variable].to_numpy()[mask], df["ret_next"].to_numpy()[mask], int(t["n_groups"]))
+        v = df[variable].to_numpy()[mask]
+        if t.get("net_of"):
+            v = net_of_score(m[mask], v, [df[c].to_numpy()[mask] for c in t["net_of"]])
+        ls = long_short(m[mask], v, df["ret_next"].to_numpy()[mask], int(t["n_groups"]))
         # t_stat None = undefined (too few months or a constant spread); run() rejects the request
         tstat = float(ls.t) if ls.n_months >= 2 and np.isfinite(ls.t) else None
         signed = None if tstat is None else (tstat if canon["direction"] == "positive" else -tstat)

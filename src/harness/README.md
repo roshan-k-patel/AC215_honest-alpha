@@ -1,6 +1,6 @@
 # Harness (the controlled pipeline, level d)
 
-The harness is the pipeline arm of the comparison. It runs four model roles in a fixed order and reaches the data only through the test interface. The free agent (`src/baseline`, level a) is the reference arm. Both arms read the same case, call the same model and write the same `claim.json` and `run.json`, so the scorer and `scorer compare` treat them alike.
+The harness is the pipeline arm of the comparison. It runs four model roles and three code steps in a fixed order and reaches the data only through the test interface. The free agent (`src/baseline`, level a) is the reference arm. Both arms read the same case, call the same model and write the same `claim.json` and `run.json`, so the scorer and `scorer compare` treat them alike.
 
 What the models decide: which ideas to test, which sort to use, which results to drop, which further checks to buy. What code decides: the order of the steps, the caps, which variables clear the bar, and the claim.
 
@@ -12,8 +12,9 @@ What the models decide: which ideas to test, which sort to use, which results to
 | 2 | Design | model | the hypotheses | `stages/02_design.json`: one test request per hypothesis, hashed and frozen | the `test` object of `schemas/spec.schema.json` |
 | 3 | Execution | code | the frozen plan | `stages/03_results.json`: the test interface's response to each request | `schemas/result.schema.json` |
 | 4 | Audit | model | tests, results, the count of looks, the bar | `stages/04_audit.json`: keep or reject for each variable above the bar | `schemas/audit.schema.json` |
-| 5 | Robustness | model | the surviving claims; a fixed menu of checks | `stages/05_robustness.json`: the checks, their results, the decision per claim | `schemas/robustness.schema.json` |
-| 6 | Claim | code | the survivors and their logged statistics | `claim.json` | `schemas/claim.schema.json` |
+| 5 | Robustness | model | the surviving claims; a fixed menu of checks | `stages/05_robustness.json`: the checks, their results, which claims keep their sign | `schemas/robustness.schema.json` |
+| 6 | Conditional | code | the claims that survived robustness | `stages/06_conditional.json`: each claim net of another, the decision per claim, the final bar | the `test` object of `schemas/spec.schema.json`, with `net_of` |
+| 7 | Claim | code | the survivors and their logged statistics | `claim.json` | `schemas/claim.schema.json` |
 
 Rules that code enforces at each layer:
 
@@ -21,14 +22,15 @@ Rules that code enforces at each layer:
 2. **Design.** Each test must be on a hypothesised variable with the hypothesised direction, one test per variable, capped by `max_tests`. Each request is hashed and the plan is frozen before any test runs. A plan that changes after the freeze stops the run.
 3. **Execution.** Each request is one `POST /tests`. The response carries the statistic, the family's count of looks and the bar at that count. This is the only source of a statistic.
 4. **Audit.** Code lists the variables whose logged statistic is above the bar. The role gives each one a verdict. It can reject. It cannot promote: a verdict on a variable below the bar is recorded and ignored.
-5. **Robustness.** The role picks checks from a menu: the same sort with 5 groups, the first half of the training months, the second half. Code builds each request and sends it through the test interface, so each check is a counted look. A claim survives if every check keeps the claimed sign. Each survivor's original statistic is then compared with the final bar, the one after every look of the run.
-6. **Claim.** Code writes the claim from the survivors. Each `t_stat` is copied from the stored test interface response.
+5. **Robustness.** The role picks checks from a menu: the same sort with 5 groups, the first half of the training months, the second half. Code builds each request and sends it through the test interface, so each check is a counted look. A claim survives if every check keeps the claimed sign.
+6. **Conditional.** No model is asked. When `net_of_claims` is on and at least two claims survive, code runs each claim's own test again net of another surviving claim (`net_of` in the test request, see `src/test_interface/README.md`). Each is a counted look. A claim is kept only if every one of these results is above 1.96 in the claimed direction. With three survivors or fewer every ordered pair is tested. With more, each claim is tested net of the strongest other claim, for the six strongest claims, and a claim that is left unchecked is dropped. A refused test stops the run closed. When the parameter is off, or fewer than two claims survive, the stage runs no test and records why. In every case the stage then applies the final bar: it reads the family's count again and compares each remaining claim's original statistic with the bar after every look of the run. This is the only place the final bar is applied.
+7. **Claim.** Code writes the claim from the survivors. Each `t_stat` is copied from the stored response to the planned test. A net-of statistic is never written to the claim.
 
 A role's answer is checked against its schema and against the rules above. An invalid answer gets one repair retry that quotes the reason. A second invalid answer stops the run closed: `status` is `failed`, no `claim.json` is written, and the scorer counts the run as "no valid claim". The same holds for a test interface failure, for the time cap, and for a case the test interface does not serve.
 
 ## The baseline parameters
 
-These are the starting point that every variant is compared with. Each one is a CLI flag and an environment variable, and all four are recorded in `run.json` under `harness_params`.
+These are the starting point that every variant is compared with. Each one is a CLI flag and an environment variable, and all of them are recorded in `run.json` under `harness_params`.
 
 **`max_hypotheses` = 10** (`--max-hypotheses`, `HARNESS_MAX_HYPOTHESES`). A suite case has 10 candidates, and the baseline lets the role state a direction and a reason for each of them before any data is seen. Every candidate then gets one test that was fixed in advance, and the count does the work: ten looks put the bar at about 2.81. A lower value forces the role to rank its ideas first, which keeps the bar lower (about 2.58 at five looks) at the cost of coverage: a planted variable that is left off the list cannot be found. In the suite the returns are shuffled and the signal is planted on a candidate chosen at random, so the definitions give no basis for ranking and a short list would cap detection near its share of the candidates. `max_hypotheses` = 5 is therefore the first variant to run against this baseline.
 
@@ -37,6 +39,12 @@ These are the starting point that every variant is compared with. Each one is a 
 **`max_robustness` = 4** (`--max-robustness`, `HARNESS_MAX_ROBUSTNESS`). Four checks cover one claim with every check on the menu, or two claims with two checks each. Each check raises the bar for all claims, so the role has a reason to choose few. A value of 0 switches the stage's model call off and measures what the checks add.
 
 **`audit_view` = full** (`--audit-view`, `HARNESS_AUDIT_VIEW`). With `full` the audit sees every test of the run, including the ones that failed, so it can weigh a result against how many ideas were tried. With `count` it sees only the results above the bar and the number of looks. The comparison between the two measures whether the audit uses the history or only the count.
+
+**`net_of_claims` = off** (`--net-of-claims`, `HARNESS_NET_OF_CLAIMS=1`). The first real run of the harness, on a padding case, claimed a variable that only copies the planted one: its statistic was 4.01 against a bar of 2.77, and both half-sample checks kept the sign. Counting looks cannot remove such a variable, because its effect is real and borrowed. With this parameter on, the conditional stage tests each surviving claim net of the others. A copy falls to about zero once the variable it copies is controlled for, and the real predictor keeps most of its strength. The baseline has it off so that the comparison between off and on measures what the stage does to false claims on the padding tier and to power on the other tiers. The stage costs looks (2 for two survivors, 6 for three or more), and those looks raise the final bar for every claim.
+
+The stage's own bar is 1.96, the bar of a single test, and it is a constant in the code (`NET_OF_BAR`). A claim reaches the stage only after its plain statistic has cleared the family bar, and that same statistic must still clear the final bar afterwards. The net-of result answers a narrower question: is anything left of this claim once the other one is held fixed? The robustness checks answer their question with a sign rule for the same reason. Holding the net-of result to the family bar would drop real predictors that share part of their information with another claim.
+
+The switch is left out of the parameter hash while it is off, so a baseline run has the same `prompt_version` it had before the switch existed.
 
 ## The comparability key
 
@@ -61,12 +69,13 @@ data/runs/<run_id>/
   stages/02_design.json      {input, output, specs: [{index, spec, spec_hash}], frozen_sha}
   stages/03_results.json     {results: [{index, spec_hash, status, result}], looks_so_far, hurdle}
   stages/04_audit.json       {input, output, candidates, kept, rejected, ignored_verdicts}
-  stages/05_robustness.json  {input, output, specs, results, decisions, final_hurdle}
+  stages/05_robustness.json  {input, output, specs, results, decisions, survivors}
+  stages/06_conditional.json {input, specs, results, decisions, claimed, final_hurdle, skipped_reason}
 ```
 
 Each model stage file holds the exact input the role was given and the answer that was accepted. Transcript kinds are `HarnessRoleEvent`, `HarnessTestEvent` and `HarnessDecisionEvent`.
 
-The test interface accepts run ids of the form `r-<hex>`. A run id of another form, such as the suite runner's `r-v3dev-harness-<tag>-<case>`, is sent as a stable hex id derived from it. `run.json` records both as `run_id` and `test_interface_run_id`.
+The test interface accepts run ids of the form `r-<hex>`. Every launch sends its own hex id, derived from the run id and a value unique to the launch, so a run folder that is launched again starts a new evaluation family. `run.json` records both as `run_id` and `test_interface_run_id`. `--interface-run-id` continues an existing family on purpose.
 
 ## Running it
 

@@ -108,6 +108,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--max-tests", type=int, default=None)
     ap.add_argument("--max-robustness", type=int, default=None)
     ap.add_argument("--audit-view", choices=("full", "count"), default=None)
+    ap.add_argument("--net-of-claims", action="store_true", default=None,
+                    help="run the conditional stage: test each surviving claim net of the other surviving claims")
     ap.add_argument("--prompts-dir", type=Path, default=None, help="role prompts to use in place of the built-in ones (a prompt variant)")
     ap.add_argument("--interface-run-id", default=None,
                     help="continue an existing evaluation family on purpose: the run id to send to the test interface "
@@ -124,7 +126,8 @@ def run(args, model: ModelClient | None = None, ti: TestInterfaceClient | None =
     case = json.loads((args.case_dir / "case.json").read_text())
     brief = (args.brief or args.case_dir / "brief.md").read_text()
     params = HarnessParams.from_env(max_hypotheses=args.max_hypotheses, max_tests=args.max_tests,
-                                    max_robustness=args.max_robustness, audit_view=args.audit_view)
+                                    max_robustness=args.max_robustness, audit_view=args.audit_view,
+                                    net_of_claims=args.net_of_claims)
     prompts = load_prompts(args.prompts_dir)
     schemas = load_schemas()
     if args.interface_run_id and not RUN_ID.match(args.interface_run_id):
@@ -186,7 +189,7 @@ def run(args, model: ModelClient | None = None, ti: TestInterfaceClient | None =
         "model_id": model.model_id, "reasoning_effort": effort, "base_url": base_url,
         "status": status, "error": error, "wall_seconds": round(elapsed, 1),
         "caps": {"time_cap_min": args.time_cap_min},
-        "counts": {"events": recorder.n, "model_calls": pipe.model_calls, "tests": len(pipe.tests) + len(pipe.checks),
+        "counts": {"events": recorder.n, "model_calls": pipe.model_calls, "tests": len(pipe.tests) + len(pipe.checks) + len(pipe.net_checks),
                    "commands": 0, "file_edits": 0},
         "usage": {"cost_usd": pipe.cost_usd, "tokens": pipe.usage},
         "claim_valid": claim_valid, "claim_error": claim_error,

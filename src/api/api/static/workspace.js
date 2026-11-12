@@ -277,6 +277,7 @@ const STAGE_INFO = {
   '03_results.json': {title: 'Results', about: 'What the counted test interface returned for each specification. No model writes this file.'},
   '04_audit.json': {title: 'Audit', about: 'The verdict on each result, given the count and the hurdle.', roles: ['audit']},
   '05_robustness.json': {title: 'Robustness', about: 'Further checks on the claims that passed the audit.', roles: ['robustness']},
+  '06_conditional.json': {title: 'Conditional', about: 'Each surviving claim is tested again net of the other surviving claims. A claim that disappears once another is controlled for is dropped. No model writes this file.'},
 };
 function stagePrompt(prompts, roles) {
   if (!prompts || typeof prompts !== 'object' || !roles) return undefined;

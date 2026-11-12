@@ -156,16 +156,16 @@ def test_stages_returns_every_json_file_in_name_order(env, tmp_path):
     target.mkdir()
     names = sorted(p.name for p in STAGE_FIXTURE.glob("*.json"))
     assert names == ["00_params.json", "00_prompts.json", "01_hypotheses.json", "02_design.json", "03_results.json",
-                     "04_audit.json", "05_robustness.json"]
+                     "04_audit.json", "05_robustness.json", "06_conditional.json"]
     for name in reversed(names):                                                   # written out of order on purpose
         (target / name).write_bytes((STAGE_FIXTURE / name).read_bytes())
     (target / "notes.txt").write_text("not a stage file")
-    (target / "06_broken.json").write_text("{not json")
+    (target / "07_broken.json").write_text("{not json")
     out = client.get("/runs/r-pipe/stages").json()
-    assert list(out) == names + ["06_broken.json"]
+    assert list(out) == names + ["07_broken.json"]
     assert out["01_hypotheses.json"] == json.loads((STAGE_FIXTURE / "01_hypotheses.json").read_text())
     assert out["00_prompts.json"]["hypothesis"].startswith("You propose")
-    assert set(out["06_broken.json"]) == {"_error"}
+    assert set(out["07_broken.json"]) == {"_error"}
 
 
 def test_stages_is_empty_for_a_run_without_them_and_404_for_an_unknown_run(env):

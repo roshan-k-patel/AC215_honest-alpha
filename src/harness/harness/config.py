@@ -35,6 +35,7 @@ class HarnessParams:
     max_robustness: int = 4
     audit_view: str = "full"          # full: the audit sees every test of the run; count: only the survivors and the count
     max_output_tokens: int | None = None   # per model call; None leaves the client's default for the provider
+    net_of_claims: bool = False       # the conditional stage: each surviving claim is tested net of the others
 
     def __post_init__(self) -> None:
         for name in ("max_hypotheses", "max_tests", "max_robustness"):
@@ -45,6 +46,8 @@ class HarnessParams:
             raise ValueError("max_hypotheses and max_tests must be at least 1")
         if self.audit_view not in AUDIT_VIEWS:
             raise ValueError(f"audit_view must be one of {AUDIT_VIEWS}")
+        if not isinstance(self.net_of_claims, bool):
+            raise ValueError("net_of_claims must be true or false")
         m = self.max_output_tokens
         if m is not None and (not isinstance(m, int) or isinstance(m, bool) or m < 1):
             raise ValueError("max_output_tokens must be a positive integer or unset")
@@ -53,7 +56,12 @@ class HarnessParams:
         return asdict(self)
 
     def sha(self) -> str:
-        return _sha(canonical(self.as_dict()))
+        """Hash of the parameters. A switch that was added later is left out while it is off, so a
+        baseline run has the same prompt_version before and after the switch existed."""
+        body = self.as_dict()
+        if not body["net_of_claims"]:
+            del body["net_of_claims"]
+        return _sha(canonical(body))
 
     @classmethod
     def from_env(cls, env: dict | None = None, **overrides) -> "HarnessParams":
@@ -67,6 +75,10 @@ class HarnessParams:
         vals["audit_view"] = env.get("HARNESS_AUDIT_VIEW") or base.audit_view
         raw = env.get("HARNESS_MAX_OUTPUT_TOKENS")
         vals["max_output_tokens"] = int(raw) if raw not in (None, "") else base.max_output_tokens
+        raw = (env.get("HARNESS_NET_OF_CLAIMS") or "").strip().lower()
+        if raw not in ("", "0", "1", "true", "false", "yes", "no", "on", "off"):
+            raise ValueError("HARNESS_NET_OF_CLAIMS must be 1 or 0")
+        vals["net_of_claims"] = raw in ("1", "true", "yes", "on") if raw else base.net_of_claims
         vals.update({k: v for k, v in overrides.items() if v is not None})
         return cls(**vals)
 
