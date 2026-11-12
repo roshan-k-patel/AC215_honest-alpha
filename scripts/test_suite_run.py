@@ -102,3 +102,20 @@ def test_limit_case_filter_and_tag_rules(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         suite_run.main(["--suite", str(suite), "--arm", "baseline", "--tag", "bad-tag"])
     assert suite_run.run_id_for(Path("data/suite/v3_dev"), "harness", "opus55", "c-abc") == "r-v3dev-harness-opus55-c-abc"
+
+
+def test_every_case_of_an_arm_gets_the_same_commit(tmp_path, monkeypatch):
+    """The commit is read once per arm and handed to every case, so a commit made while the arm runs
+    cannot split it into two comparability keys."""
+    suite, runs = _suite(tmp_path), tmp_path / "runs"
+    script = tmp_path / "echo_commit.py"
+    script.write_text("import json, pathlib, sys\ncase, run, runs, commit = sys.argv[1:5]\n"
+                      "d = pathlib.Path(runs) / run\nd.mkdir(parents=True, exist_ok=True)\n"
+                      "(d / 'run.json').write_text(json.dumps(dict(status='done', code_commit=commit)))\n")
+    calls = iter(["aaa111", "bbb222", "ccc333"])
+    monkeypatch.setattr(suite_run, "head_commit", lambda: next(calls))
+    code = suite_run.main(["--suite", str(suite), "--arm", "baseline", "--tag", "t1", "--runs-dir", str(runs),
+                           "--launcher", f"{sys.executable} {script} {{case}} {{run_id}} {runs} {{commit}}"])
+    assert code == 0
+    assert {json.loads((p / "run.json").read_text())["code_commit"] for p in runs.iterdir()} == {"aaa111"}
+    assert "GIT_COMMIT={commit}" in suite_run.DEFAULT_LAUNCHER

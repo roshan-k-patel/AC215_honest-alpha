@@ -30,7 +30,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FINISHED = ("done",)  # run.json statuses that count as a finished run
-DEFAULT_LAUNCHER = "make --no-print-directory {arm} CASE={case} RUN_ID={run_id} FRAMING={framing}{smoke}"
+# GIT_COMMIT is fixed once per arm: the code commit is part of the comparability key, so an arm whose
+# cases were launched before and after a commit would otherwise split into two keys.
+DEFAULT_LAUNCHER = "make --no-print-directory {arm} CASE={case} RUN_ID={run_id} FRAMING={framing} GIT_COMMIT={commit}{smoke}"
+
+
+def head_commit() -> str:
+    out = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True)
+    return out.stdout.strip() if out.returncode == 0 else ""
 
 
 def suite_label(suite: Path) -> str:
@@ -60,7 +67,7 @@ def finished(run_dir: Path) -> bool:
 
 
 def run_one(case: Path, run_id: str, runs_dir: Path, launcher: str, arm: str, framing: str, smoke: bool,
-            retry_failed: bool) -> dict:
+            retry_failed: bool, commit: str = "") -> dict:
     run_dir = runs_dir / run_id
     if finished(run_dir):
         return {"run_id": run_id, "case_id": case.name, "result": "skipped", "status": "done", "seconds": 0.0}
@@ -68,7 +75,7 @@ def run_one(case: Path, run_id: str, runs_dir: Path, launcher: str, arm: str, fr
         return {"run_id": run_id, "case_id": case.name, "result": "failed", "seconds": 0.0,
                 "status": "earlier attempt did not finish (use --retry-failed)"}
     cmd = launcher.format(arm=arm, case=shlex.quote(str(case)), run_id=shlex.quote(run_id), framing=shlex.quote(framing),
-                          smoke=" SMOKE=1" if smoke else "")
+                          commit=shlex.quote(commit), smoke=" SMOKE=1" if smoke else "")
     run_dir.mkdir(parents=True, exist_ok=True)
     started = time.time()
     with (run_dir / "launch.log").open("w") as log:
@@ -91,6 +98,8 @@ def main(argv=None) -> int:
     ap.add_argument("--smoke", action="store_true", help="stub model, no key")
     ap.add_argument("--retry-failed", action="store_true", help="run again the cases whose earlier attempt did not finish")
     ap.add_argument("--runs-dir", type=Path, default=ROOT / "data" / "runs")
+    ap.add_argument("--commit", default=None, help="code commit recorded for every run of this arm (default: HEAD now); "
+                                                   "pass the arm's original commit when resuming after later commits")
     ap.add_argument("--launcher", default=os.environ.get("SUITE_RUN_LAUNCHER", DEFAULT_LAUNCHER),
                     help="command template for one case; fields {arm} {case} {run_id} {framing} {smoke}")
     a = ap.parse_args(argv)
@@ -103,11 +112,13 @@ def main(argv=None) -> int:
     if not cases:
         raise SystemExit(f"no cases under {suite}/cases")
     prefix = run_id_for(suite, a.arm, a.tag, "")
-    print(f"{len(cases)} cases, arm {a.arm}, tag {a.tag}, framing {a.framing}, {a.jobs} at a time; run ids {prefix}<case>", flush=True)
+    commit = a.commit or head_commit()
+    print(f"{len(cases)} cases, arm {a.arm}, tag {a.tag}, framing {a.framing}, {a.jobs} at a time, "
+          f"code commit {commit[:12] or 'unknown'}; run ids {prefix}<case>", flush=True)
 
     def work(case: Path) -> dict:
         r = run_one(case, run_id_for(suite, a.arm, a.tag, case.name), a.runs_dir, a.launcher, a.arm, a.framing, a.smoke,
-                    a.retry_failed)
+                    a.retry_failed, commit)
         print(f"  {r['result']:7s} {r['run_id']}  {r['status']}  {r['seconds']}s", flush=True)
         return r
 
