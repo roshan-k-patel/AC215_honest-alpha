@@ -151,6 +151,8 @@ Three more planted signals found and no false claim added. The expectation of a 
 - **The generator image on the build machine was three weeks old (12:20 ET).** It predated the padding tier, rejected the held-out specification, and had started building the no-signal suite. Both builds were stopped, the partial output set aside, and the image rebuilt. Before use the rebuilt image was shown to reproduce suite v3_dev: stored hashes, build id, and one case per tier byte for byte (7 of 7 checks).
 - **The plan for the confirmation was changed by an independent review before anything was frozen (12:50 ET).** The changes are listed in the plan's last section. The largest: the 32-arm screen no longer chooses the design. It runs after the freeze as exploration.
 
+- **One held-out case's answer was seen by the coordinator before the freeze (12:51 ET).** While checking the progress of the held-out build, the last line of the generator's build log was printed. That line names the planted variable of one tier 3 case. The plan says no person or agent reads case-level information from the fresh suites before the tag. No setting, prompt, schema or line of code was changed after it; the design to be frozen had been fixed in the plan at 12:50, and the model never sees build logs. From then on builds were checked by counts only.
+
 ## What these runs cannot show
 
 - **Differences smaller than about half a tier.** Tiers have 10 or 20 cases. Six cases changing one way are needed for p below 0.05; one case per tier is noise.
