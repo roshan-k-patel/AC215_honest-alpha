@@ -86,3 +86,11 @@ details.panel[open] > summary { margin-bottom: 8px; }
 .foot { color: var(--muted); font-size: 12px; margin-top: 22px; }
 .tip { position: fixed; z-index: 10; pointer-events: none; background: var(--ink); color: var(--bg); padding: 8px 10px; border-radius: 8px; font-size: 12px; line-height: 1.45; max-width: 280px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18); }
 .tip b { display: block; font-size: 13px; }
+
+.info { border: 0; background: transparent; color: var(--accent); font: inherit; font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0 0 0 6px; }
+dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); padding: 20px 22px; width: min(1040px, calc(100vw - 32px)); max-height: calc(100vh - 48px); }
+dialog::backdrop { background: rgba(10, 16, 26, 0.5); }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 6px; }
+#tiers-table td { white-space: normal; vertical-align: top; }
+#tiers-table td.nowrap { white-space: nowrap; }
+.tierno { font-weight: 700; }

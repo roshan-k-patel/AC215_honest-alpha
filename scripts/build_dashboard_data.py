@@ -33,6 +33,30 @@ EXPERIMENTS = {"confirmation": "New cases", "practice": "Practice cases", "twin"
 EXPERIMENT_NOTE = {"confirmation": "The registered test: 280 cases the pipeline had never seen, design frozen beforehand.",
                    "practice": "The 60 cases used to choose the pipeline's settings. They flatter it.",
                    "twin": "20 cases with two real signals that move together. Exploratory, Opus only."}
+GROUP_TIERS = {"no_signal": "Tier 0", "planted_1_to_3": "Tiers 1 to 3", "padding": "Tier 4", "twin": "Tiers 5 and 6"}
+GROUP_HELP = {"no_signal": "Tier 0. No candidate predicts returns, so any claim is a false claim. This is where the false positive rate is measured.",
+              "planted_1_to_3": "Tiers 1, 2 and 3. One candidate is a real predictor, planted at a strong, medium or weak strength. Measures whether real signals are found.",
+              "padding": "Tier 4. One strong real signal plus a decoy: another candidate that moves with it. Measures whether the lookalike is claimed too.",
+              "twin": "Tiers 5 and 6. Two real signals that move together. Measures whether a real signal is dropped as if it were a decoy."}
+# One row per tier, from the suite specifications (specs/suite_v3_*.yaml). Strength is the planted
+# signal's target t-statistic on the held-back months; "ideal" is the spec's estimate of how often a
+# single correct test would find it. Every case has 10 candidate variables.
+TIERS = [
+    {"tier": 0, "group": "no_signal", "name": "Nothing to find", "planted": "No real signal", "strength": "none", "ideal": None,
+     "measures": "False positive rate: any claim is a false claim", "new_cases": 120, "practice_cases": 20},
+    {"tier": 1, "group": "planted_1_to_3", "name": "One real signal, strong", "planted": "One real signal", "strength": "target t 2.9", "ideal": "about 89%",
+     "measures": "Power: is the signal found", "new_cases": 40, "practice_cases": 10},
+    {"tier": 2, "group": "planted_1_to_3", "name": "One real signal, medium", "planted": "One real signal", "strength": "target t 2.3", "ideal": "about 74%",
+     "measures": "Power: is the signal found", "new_cases": 40, "practice_cases": 10},
+    {"tier": 3, "group": "planted_1_to_3", "name": "One real signal, weak", "planted": "One real signal", "strength": "target t 1.9", "ideal": "about 60%",
+     "measures": "Power: is the signal found", "new_cases": 40, "practice_cases": 10},
+    {"tier": 4, "group": "padding", "name": "Real signal plus decoy (padding)", "planted": "One real signal and one decoy correlated with it (rank correlation 0.5 to 0.8)",
+     "strength": "target t 2.9", "ideal": "about 89%", "measures": "Is the decoy claimed as well", "new_cases": 40, "practice_cases": 10},
+    {"tier": 5, "group": "twin", "name": "Two real signals, strong", "planted": "Two real signals correlated with each other (0.5 to 0.8)",
+     "strength": "target t 2.9 each", "ideal": None, "measures": "Is a real signal dropped as a decoy", "new_cases": 10, "practice_cases": 0},
+    {"tier": 6, "group": "twin", "name": "Two real signals, medium", "planted": "Two real signals correlated with each other (0.5 to 0.8)",
+     "strength": "target t 2.3 each", "ideal": None, "measures": "Is a real signal dropped as a decoy", "new_cases": 10, "practice_cases": 0},
+]
 # practice arms in evidence/ms3/results.json -> (arm, note)
 PRACTICE = {"baseline-opus55": "free_agent", "baseline-haiku55": "free_agent", "baseline-gpt61": "free_agent",
             "harness-opus55base": "counting_only", "harness-haiku55base": "counting_only",
@@ -143,6 +167,7 @@ def build() -> dict:
     verdicts = {model: {"H2": m["verdict"]["H2"], "counts_against_the_design": m["verdict"]["counts_against_the_design"],
                         "software_line": m["verdict"]["software_line"], "role": m["role"]} for model, m in res["models"].items()}
     return {"built_from_commit": commit, "models": MODELS, "arms": ARMS, "groups": GROUPS, "experiments": EXPERIMENTS, "experiment_notes": EXPERIMENT_NOTE,
+            "group_tiers": GROUP_TIERS, "group_help": GROUP_HELP, "tiers": TIERS,
             "rows": rows, "comparisons": comparisons(res, twin), "verdicts": verdicts,
             "screen": {"n_arms": screen["n_arms"], "n_cases": screen["n_cases"], "model": "anthropic/claude-haiku-5-5",
                        "factors": screen_rows(screen)} if screen else None,

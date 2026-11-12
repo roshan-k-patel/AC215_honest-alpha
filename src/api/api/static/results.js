@@ -66,7 +66,7 @@ const falseK = (c) => (S.metric === 'false_after' ? (c.afterKnown ? c.after_k : 
 
 // ---------- controls
 function buttons(el, items, isOn, onClick, opts = {}) {
-  el.innerHTML = items.map(([value, label, disabled]) => `<button type="button" data-v="${esc(value)}" aria-pressed="${isOn(value)}"${disabled ? ' disabled' : ''}>${opts.swatch ? `<span class="swatch" style="background:${armColor(value)}"></span>` : ''}${esc(label)}</button>`).join('');
+  el.innerHTML = items.map(([value, label, disabled]) => `<button type="button" data-v="${esc(value)}" aria-pressed="${isOn(value)}"${disabled ? ' disabled' : ''}${opts.tip && opts.tip(value) ? ` data-tip="${esc(opts.tip(value))}" aria-description="${esc(opts.plain(value))}"` : ''}>${opts.swatch ? `<span class="swatch" style="background:${armColor(value)}"></span>` : ''}${esc(label)}</button>`).join('');
   el.onclick = (e) => { const b = e.target.closest('button'); if (b && !b.disabled) { onClick(b.dataset.v); render(); } };
 }
 function toggle(set, v) { if (set.has(v)) { if (set.size > 1) set.delete(v); } else set.add(v); }
@@ -84,7 +84,8 @@ function renderControls() {
   buttons($('#ctl-exp'), Object.entries(D.experiments), (v) => v === S.exp, (v) => setExperiment(v));
   buttons($('#ctl-models'), a.models.map((m) => [m, D.models[m]]), (v) => S.models.has(v), (v) => toggle(S.models, v));
   const groups = (a.groups.length > 1 ? [['all', 'All cases']] : []).concat(a.groups.map((g) => [g, D.groups[g]]));
-  buttons($('#ctl-group'), groups, (v) => v === S.group, (v) => { S.group = v; });
+  const groupTip = (g) => (D.group_help?.[g] ? `<b>${esc(D.groups[g])}</b>${esc(D.group_help[g])}` : g === 'all' ? '<b>All cases</b>Every tier of this experiment added together.' : '');
+  buttons($('#ctl-group'), groups, (v) => v === S.group, (v) => { S.group = v; }, { tip: groupTip, plain: (g) => D.group_help?.[g] || 'Every tier of this experiment added together.' });
   buttons($('#ctl-arms'), a.arms.map((x) => [x, D.arms[x]]), (v) => S.arms.has(v), (v) => toggle(S.arms, v), { swatch: true });
   buttons($('#ctl-metric'), Object.entries(METRICS).map(([k, v]) => [k, v, k === 'false_after' && S.exp === 'twin']), (v) => v === S.metric, (v) => { S.metric = v; });
   buttons($('#ctl-screen'), Object.entries(SCREEN), (v) => v === S.screen, (v) => { S.screen = v; });
@@ -215,10 +216,10 @@ const cell = (t, s) => ({ t: String(t), s: s === undefined ? String(t) : s });
 
 function mainTable() {
   const rows = cells(true);
-  const head = [{ t: 'Model' }, { t: 'Approach' }, { t: 'Kind of case' }, { t: 'Cases', num: 1 }, { t: 'False claims', num: 1 }, { t: 'Rate', num: 1 }, { t: '95% interval', num: 1 }, { t: 'After re-test', num: 1 }, { t: 'Signals found', num: 1 }, { t: 'Rate', num: 1 }, { t: 'Cost per case', num: 1 }, { t: 'Seconds per case', num: 1 }];
+  const head = [{ t: 'Model' }, { t: 'Approach' }, { t: 'Tier and kind of case' }, { t: 'Cases', num: 1 }, { t: 'False claims', num: 1 }, { t: 'Rate', num: 1 }, { t: '95% interval', num: 1 }, { t: 'After re-test', num: 1 }, { t: 'Signals found', num: 1 }, { t: 'Rate', num: 1 }, { t: 'Cost per case', num: 1 }, { t: 'Seconds per case', num: 1 }];
   const body = rows.map((c) => {
     const [lo, hi] = wilson(c.false_k, c.n);
-    return [cell(modelName(c.model)), cell(D.arms[c.arm]), cell(D.groups[c.group]), cell(c.n, c.n), cell(c.false_k, c.false_k), cell(pct(c.false_k / c.n), c.false_k / c.n), cell(`${pct(lo)} to ${pct(hi)}`, lo),
+    return [cell(modelName(c.model)), cell(D.arms[c.arm]), { t: `${D.group_tiers?.[c.group] || ''}: ${D.groups[c.group]}`, s: GROUP_ORDER.indexOf(c.group), h: `<span data-tip="${esc(`<b>${esc(D.groups[c.group])}</b>${esc(D.group_help?.[c.group] || '')}`)}"><span class="tierno">${esc(D.group_tiers?.[c.group] || '')}</span> · ${esc(D.groups[c.group])}</span>` }, cell(c.n, c.n), cell(c.false_k, c.false_k), cell(pct(c.false_k / c.n), c.false_k / c.n), cell(`${pct(lo)} to ${pct(hi)}`, lo),
       cell(c.afterKnown ? c.after_k : 'n/a', c.afterKnown ? c.after_k : -1), cell(c.found_n ? `${c.found_k} of ${c.found_n}` : 'n/a', c.found_n ? c.found_k : -1), cell(c.found_n ? pct(c.found_k / c.found_n) : 'n/a', c.found_n ? c.found_k / c.found_n : -1),
       cell(c.costN ? usd(c.cost / c.costN) : 'n/a', c.costN ? c.cost / c.costN : -1), cell(c.secN ? (c.sec / c.secN).toFixed(1) : 'n/a', c.secN ? c.sec / c.secN : -1)];
   });
@@ -301,6 +302,16 @@ document.addEventListener('mousemove', (e) => {
   tipEl.style.top = `${Math.min(e.clientY + pad, window.innerHeight - r.height - 8)}px`;
 });
 
+function tiersDialog() {
+  const dlg = $('#tiers-dialog');
+  const head = ['Tier', 'Kind of case', 'What is planted', 'Signal strength', 'An ideal single test finds it', 'What it measures', 'New cases', 'Practice cases'];
+  $('#tiers-table').innerHTML = `<thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${(D.tiers || []).map((t) => `<tr><td class="nowrap tierno">Tier ${t.tier}</td><td>${esc(t.name)}</td><td>${esc(t.planted)}</td><td class="nowrap">${esc(t.strength)}</td><td class="nowrap">${esc(t.ideal || 'n/a')}</td><td>${esc(t.measures)}</td><td class="num">${t.new_cases}</td><td class="num">${t.practice_cases}</td></tr>`).join('')}</tbody>`;
+  $('#tiers-foot').textContent = 'The dashboard groups tiers 1, 2 and 3 as “One real signal” because the registered analysis reports them together. “Target t” is the planted signal’s intended t-statistic on the held-back months. Tiers 5 and 6 are exploratory and ran on Opus only.';
+  $('#tiers-open').onclick = () => dlg.showModal();
+  $('#tiers-close').onclick = () => dlg.close();
+  dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); };
+}
+
 async function main() {
   try {
     const res = await fetch('/static/data/ms3_results.json');
@@ -311,6 +322,7 @@ async function main() {
     return;
   }
   setExperiment('confirmation');
+  tiersDialog();
   render();
 }
 main();

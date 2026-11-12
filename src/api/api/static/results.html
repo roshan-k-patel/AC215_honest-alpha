@@ -22,12 +22,11 @@
     <div class="control"><span class="control-label">Experiment</span><div class="seg" id="ctl-exp" role="group" aria-label="Experiment"></div></div>
     <div class="control"><span class="control-label">Models</span><div class="chips" id="ctl-models" role="group" aria-label="Models"></div>
       <label class="check"><input type="checkbox" id="ctl-combine"> Combine the selected models</label></div>
-    <div class="control"><span class="control-label">Kind of case</span><div class="seg" id="ctl-group" role="group" aria-label="Kind of case"></div></div>
+    <div class="control"><span class="control-label">Kind of case (tier) <button class="info" id="tiers-open" type="button" aria-haspopup="dialog">What are the tiers?</button></span><div class="seg" id="ctl-group" role="group" aria-label="Kind of case"></div></div>
     <div class="control"><span class="control-label">Approaches</span><div class="chips" id="ctl-arms" role="group" aria-label="Approaches"></div></div>
     <div class="control"><span class="control-label">False claims counted</span><div class="seg" id="ctl-metric" role="group" aria-label="When false claims are counted"></div></div>
   </section>
 
-  <p class="note">Kinds of case are the suite’s tiers, grouped: nothing to find is tier 0; one real signal is tiers 1, 2 and 3 together (three strengths); real signal plus decoy is tier 4 (the padding tier); two real signals is tiers 5 and 6.</p>
   <p class="note" id="scope-note"></p>
 
   <p class="note strong" id="tiles-caption"></p>
@@ -70,6 +69,12 @@
   </details>
 
   <footer class="foot" id="foot"></footer>
+  <dialog id="tiers-dialog" aria-labelledby="tiers-title">
+    <div class="dialog-head"><h2 id="tiers-title">The tiers: what each kind of case tests</h2><button class="btn" id="tiers-close" type="button">Close</button></div>
+    <p class="sub">Every case is a dataset of 10 candidate variables and real stock returns in which we control the answer. A tier says what was planted. Hover over a kind of case in the filters for a one-line reminder.</p>
+    <div class="table-wrap"><table id="tiers-table"></table></div>
+    <p class="sub" id="tiers-foot"></p>
+  </dialog>
   <div id="tip" class="tip" role="status" hidden></div>
   <noscript>This dashboard needs JavaScript.</noscript>
 </body>
