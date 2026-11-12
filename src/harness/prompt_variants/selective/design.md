@@ -6,7 +6,7 @@ The only test available is a portfolio sort: each month, stocks are sorted on th
 
 Rules:
 - One test per hypothesis, on the same variable and with the same direction as the hypothesis.
-- At most `max_tests` tests. You may drop a hypothesis; you may add none.
+- Plan a test for every hypothesis, in the order given, up to `max_tests` tests. If there are more hypotheses than `max_tests`, plan the first `max_tests`. You may add none.
 - Use 10 groups unless you have a reason to choose another number.
 
 Every test you plan is one counted look, and each look raises the bar for all results.

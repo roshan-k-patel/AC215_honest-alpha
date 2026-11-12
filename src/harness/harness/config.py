@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROLES = ("hypothesis", "design", "audit", "robustness")
 AUDIT_VIEWS = ("full", "count")
+DIRECTION_RULES = ("pre_registered", "two_sided")
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 # prompts/ sits next to the package in the repo; the image copies it to /app/prompts
@@ -36,6 +37,9 @@ class HarnessParams:
     audit_view: str = "full"          # full: the audit sees every test of the run; count: only the survivors and the count
     max_output_tokens: int | None = None   # per model call; None leaves the client's default for the provider
     net_of_claims: bool = False       # the conditional stage: each surviving claim is tested net of the others
+    # pre_registered: a result counts only in the direction the hypothesis stated.
+    # two_sided: a result counts in either direction, and the claim takes the sign the data shows.
+    direction_rule: str = "pre_registered"
 
     def __post_init__(self) -> None:
         for name in ("max_hypotheses", "max_tests", "max_robustness"):
@@ -48,6 +52,8 @@ class HarnessParams:
             raise ValueError(f"audit_view must be one of {AUDIT_VIEWS}")
         if not isinstance(self.net_of_claims, bool):
             raise ValueError("net_of_claims must be true or false")
+        if self.direction_rule not in DIRECTION_RULES:
+            raise ValueError(f"direction_rule must be one of {DIRECTION_RULES}")
         m = self.max_output_tokens
         if m is not None and (not isinstance(m, int) or isinstance(m, bool) or m < 1):
             raise ValueError("max_output_tokens must be a positive integer or unset")
@@ -61,6 +67,8 @@ class HarnessParams:
         body = self.as_dict()
         if not body["net_of_claims"]:
             del body["net_of_claims"]
+        if body["direction_rule"] == "pre_registered":
+            del body["direction_rule"]
         return _sha(canonical(body))
 
     @classmethod
@@ -79,6 +87,7 @@ class HarnessParams:
         if raw not in ("", "0", "1", "true", "false", "yes", "no", "on", "off"):
             raise ValueError("HARNESS_NET_OF_CLAIMS must be 1 or 0")
         vals["net_of_claims"] = raw in ("1", "true", "yes", "on") if raw else base.net_of_claims
+        vals["direction_rule"] = env.get("HARNESS_DIRECTION_RULE") or base.direction_rule
         vals.update({k: v for k, v in overrides.items() if v is not None})
         return cls(**vals)
 

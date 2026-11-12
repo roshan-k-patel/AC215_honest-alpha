@@ -196,7 +196,7 @@ def test_the_parameter_is_in_the_key_and_off_keeps_the_earlier_key(env):
     off, on = HarnessParams(), HarnessParams(net_of_claims=True)
     assert prompt_version(prompts, off) != prompt_version(prompts, on)
     # off hashes as the parameters did before the switch existed, so earlier baseline runs keep their key
-    earlier = {k: v for k, v in off.as_dict().items() if k != "net_of_claims"}
+    earlier = {k: v for k, v in off.as_dict().items() if k not in ("net_of_claims", "direction_rule")}
     assert off.sha() == _sha(canonical(earlier)) and "net_of_claims" in off.as_dict()
     assert HarnessParams.from_env({"HARNESS_NET_OF_CLAIMS": "1"}).net_of_claims is True
     assert HarnessParams.from_env({"HARNESS_NET_OF_CLAIMS": "0"}).net_of_claims is False

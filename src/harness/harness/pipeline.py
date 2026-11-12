@@ -105,7 +105,8 @@ def design_input(hypotheses: list[dict], case: dict, params: HarnessParams) -> d
 
 def _row(t: dict) -> dict:
     r = t.get("row") or {}
-    return {"variable": t["variable"], "direction": t["direction"], "test": t["test"], "status": t["status"],
+    return {"variable": t["variable"], "direction": t["direction"],
+            "stated_direction": t.get("stated_direction", t["direction"]), "test": t["test"], "status": t["status"],
             "t_stat": r.get("t_stat"), "signed_t": r.get("signed_t"), "n_months": r.get("n_months"),
             "mean_ls_return": r.get("mean_ls_return"), "errors": t.get("errors")}
 
@@ -393,11 +394,31 @@ class Pipeline:
             if spec_sha(p["spec"]) != p["spec_hash"]:
                 raise StageOrderError(f"planned test {p['index']} changed after the plan was frozen")
             self.tests.append(self._post("execution", dict(p)))
+        for t in self.tests:
+            self._settle_direction(t)
         self._leave("execution", {"stage": "execution", "model_called": False, "family_id": self.family_id,
                                   "looks_so_far": self.looks_so_far, "hurdle": self.hurdle,
+                                  "direction_rule": self.params.direction_rule,
+                                  "directions": [{"variable": t["variable"], "stated": t["stated_direction"],
+                                                  "used": t["direction"]} for t in self.tests],
                                   "results": [{"index": t["index"], "spec_hash": t["spec_hash"], "status_code": t["status_code"],
                                                "status": t["status"], "result": t["result"]} for t in self.tests]})
         return self.tests
+
+    def _settle_direction(self, t: dict) -> None:
+        """Fix the direction every later step uses for this test.
+
+        pre_registered: the direction the hypothesis stated; a result with the other sign cannot pass.
+        two_sided: the sign the data shows. The bar is two-sided already, so a result counts in either
+        direction for the same single look, and the claim reports the sign that was found.
+
+        The stored test interface response is left as it was received. Only the pipeline's own view of
+        the row is re-signed, and the statistic written to a claim is the response's `t_stat`."""
+        t["stated_direction"] = t["direction"]
+        row = t.get("row")
+        if self.params.direction_rule == "two_sided" and row and row["signed_t"] < 0:
+            t["direction"] = "negative" if t["direction"] == "positive" else "positive"
+            t["row"] = {**row, "signed_t": -row["signed_t"]}
 
     def _passes(self, t: dict) -> bool:
         """The bar, applied by code to a stored test interface row."""
@@ -559,8 +580,10 @@ class Pipeline:
         for v in self.claimed:
             t = by_var[v]
             # the statistic is the stored test interface row; nothing else can supply it
+            opposite = t.get("stated_direction", t["direction"]) != t["direction"]
             claims.append({"variable": v, "direction": t["direction"], "test": t["test"], "t_stat": t["row"]["t_stat"],
-                           "rationale": "Reason given before any test was run: " + reasons.get(v, "")})
+                           "rationale": ("The data showed the opposite sign to the one predicted. " if opposite else "")
+                                        + "Reason given before any test was run: " + reasons.get(v, "")})
         claim = {"case_id": self.case["case_id"], "claims": claims,
                  "notes": f"harness level d; {self.looks_so_far} counted looks in the family; final hurdle {self.hurdle}"}
         jsonschema.validate(claim, self.case.get("claim_schema") or self.schemas["claim"])
