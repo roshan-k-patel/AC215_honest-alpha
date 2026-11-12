@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "audit.schema.json",
+  "title": "Audit verdicts (harness stage 4)",
+  "description": "v1 (12 Nov): output of the audit role. One verdict per variable whose test cleared the family's current hurdle. The role can reject a variable; it cannot promote one. The harness keeps a variable only when the test interface result passes the hurdle and the verdict is keep.",
+  "type": "object",
+  "required": ["verdicts"],
+  "additionalProperties": false,
+  "properties": {
+    "verdicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["variable", "verdict", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "variable": {"type": "string", "pattern": "^V[0-9]+$"},
+          "verdict": {"enum": ["keep", "reject"]},
+          "reason": {"type": "string", "minLength": 1, "maxLength": 800}
+        }
+      }
+    }
+  }
+}

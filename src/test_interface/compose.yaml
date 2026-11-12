@@ -21,6 +21,7 @@ services:
       - "127.0.0.1:${TI_PORT:-8001}:8001"
     networks:
       - backend
+      - testnet                        # the harness reaches the interface here and nothing else
     depends_on:
       postgres:
         condition: service_healthy

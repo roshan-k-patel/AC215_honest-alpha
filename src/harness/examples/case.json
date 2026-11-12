@@ -1,0 +1,11 @@
+{
+ "case_id": "c-0000000000",
+ "dataset_fingerprint": "fp1:0000000000000000000000000000000000000000000000000000000000000000",
+ "train_months": {"start": 200001, "end": 200312, "n": 48},
+ "columns": ["permno", "month", "V1", "V2", "ret_next"],
+ "candidates": [
+  {"variable": "V1", "definition": "Example candidate one."},
+  {"variable": "V2", "definition": "Example candidate two."}
+ ],
+ "controls": []
+}

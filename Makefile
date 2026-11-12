@@ -16,7 +16,7 @@ export GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
 .PHONY: help env-check config db db-wait db-check db-psql db-reset up down logs \
-        image suite sanity verify prepare-demo baseline-image baseline ti-image ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard suite-run track compare test check run pull push clean
+        image suite sanity verify prepare-demo baseline-image baseline harness-image harness ti-image ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard suite-run track compare test check run pull push clean
 
 help:             ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -101,6 +101,25 @@ baseline: env-check ## free agent on one case: make baseline CASE=data/suite/$$S
 	CASE=$(abspath $(CASE)) BRIEFS=$(if $(wildcard $(BRIEFS)),$(BRIEFS),$(abspath src/baseline/examples)) RUN_DIR=$(abspath data/runs/$(RUN_ID)) $(COMPOSE) --profile jobs run --rm baseline --case-dir /case --out-dir /run --run-id $(RUN_ID) --framing $(FRAMING) $(if $(filter-out neutral,$(FRAMING)),--brief /briefs/$(FRAMING).md,) $(if $(SMOKE),--stub,)
 	@echo "run written to data/runs/$(RUN_ID)"
 
+# ---- harness (the controlled pipeline, level d): src/harness
+# The container is given two files of the case, case.json and the brief, and its own run folder.
+# Every statistic comes from the test interface, which must serve the case: SUITE_VERSION in .env
+# is the suite the case belongs to (or the case is a prepared upload under data/prepared).
+BRIEF_FILE = $(if $(filter-out neutral,$(FRAMING)),$(BRIEFS)/$(FRAMING).md,$(abspath $(CASE))/brief.md)
+harness-image:    ## build the harness image
+	$(COMPOSE) --profile jobs build harness
+harness: env-check ## the pipeline on one case: make harness CASE=data/suite/$$SUITE_VERSION/cases/<id> [RUN_ID=r-...] [FRAMING=pressured] [SMOKE=1: stub model]
+	@test -n "$(CASE)" || { echo "usage: make harness CASE=data/suite/v3_dev/cases/<id> [RUN_ID=r-...] [FRAMING=neutral] [SMOKE=1]"; exit 1; }
+	@test -f "$(CASE)/case.json" || { echo "$(CASE)/case.json not found"; exit 1; }
+	@test -f "$(BRIEF_FILE)" || { echo "no $(BRIEF_FILE)"; exit 1; }
+	@if [ -z "$(SMOKE)" ]; then grep -qE "^LLM_MODEL=.+" .env || { echo "LLM_MODEL is empty in .env"; exit 1; }; \
+	  M=$${LLM_MODEL:-$$(sed -n 's/^LLM_MODEL=//p' .env)}; K=LLM_API_KEY; case "$$M" in anthropic/*) K=ANTHROPIC_API_KEY;; esac; \
+	  grep -qE "^$$K=.+" $(SECRETS) || { echo "$$K is empty in $(SECRETS)"; exit 1; }; fi
+	@mkdir -p data/runs/$(RUN_ID)
+	@$(COMPOSE) ps --status running --services 2>/dev/null | grep -qx test_interface || $(COMPOSE) up -d test_interface
+	HARNESS_CASE_JSON=$(abspath $(CASE))/case.json HARNESS_BRIEF=$(BRIEF_FILE) RUN_DIR=$(abspath data/runs/$(RUN_ID)) $(COMPOSE) --profile jobs run --rm --no-deps harness --case-dir /case --out-dir /run --run-id $(RUN_ID) --framing $(FRAMING) $(if $(SMOKE),--stub,)
+	@echo "run written to data/runs/$(RUN_ID)"
+
 # ---- test interface: src/test_interface (the only path to a statistic on returns)
 TI_URL ?= http://127.0.0.1:$${TI_PORT:-8001}
 ti-image:         ## build the test interface image
@@ -150,6 +169,7 @@ scorecard:        ## scorecards per comparability key -> data/runs/scorecard.jso
 test:             ## unit tests for every service (host, uv)
 	$(MAKE) -C src/generator test
 	cd src/baseline && uv run --frozen pytest -q
+	cd src/harness && uv run --frozen pytest -q
 	cd src/test_interface && uv run --frozen pytest -q
 	cd src/api && uv run --frozen pytest -q
 	cd src/scorer && uv run --frozen pytest -q

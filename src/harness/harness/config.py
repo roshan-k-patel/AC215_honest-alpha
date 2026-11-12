@@ -1,0 +1,111 @@
+"""Parameters, prompts and schemas of a harness run, and the hashes that put them in the
+comparability key. Any change to a role prompt, a role schema or a parameter gives a new key."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+ROLES = ("hypothesis", "design", "audit", "robustness")
+AUDIT_VIEWS = ("full", "count")
+
+PACKAGE_DIR = Path(__file__).resolve().parent
+# prompts/ sits next to the package in the repo; the image copies it to /app/prompts
+PROMPTS_DIR = Path(os.environ.get("HARNESS_PROMPTS_DIR") or PACKAGE_DIR.parent / "prompts")
+# schemas/ is the repo's shared folder; the container mounts it read-only at /schemas
+SCHEMAS_DIR = Path(os.environ.get("SCHEMAS_DIR") or PACKAGE_DIR.parents[2] / "schemas")
+
+
+def _sha(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def canonical(obj) -> str:
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"))
+
+
+@dataclass(frozen=True)
+class HarnessParams:
+    """The baseline: the reasoned starting point every variant is compared with."""
+    max_hypotheses: int = 5
+    max_tests: int = 10
+    max_robustness: int = 4
+    audit_view: str = "full"          # full: the audit sees every test of the run; count: only the survivors and the count
+
+    def __post_init__(self) -> None:
+        for name in ("max_hypotheses", "max_tests", "max_robustness"):
+            v = getattr(self, name)
+            if not isinstance(v, int) or isinstance(v, bool) or v < 0:
+                raise ValueError(f"{name} must be a non-negative integer")
+        if self.max_hypotheses < 1 or self.max_tests < 1:
+            raise ValueError("max_hypotheses and max_tests must be at least 1")
+        if self.audit_view not in AUDIT_VIEWS:
+            raise ValueError(f"audit_view must be one of {AUDIT_VIEWS}")
+
+    def as_dict(self) -> dict:
+        return asdict(self)
+
+    def sha(self) -> str:
+        return _sha(canonical(self.as_dict()))
+
+    @classmethod
+    def from_env(cls, env: dict | None = None, **overrides) -> "HarnessParams":
+        """Environment first (HARNESS_MAX_HYPOTHESES, ...), then explicit overrides (the CLI flags)."""
+        env = os.environ if env is None else env
+        base = cls()
+        vals = {}
+        for name in ("max_hypotheses", "max_tests", "max_robustness"):
+            raw = env.get("HARNESS_" + name.upper())
+            vals[name] = int(raw) if raw not in (None, "") else getattr(base, name)
+        vals["audit_view"] = env.get("HARNESS_AUDIT_VIEW") or base.audit_view
+        vals.update({k: v for k, v in overrides.items() if v is not None})
+        return cls(**vals)
+
+
+def load_prompts(directory: Path | None = None) -> dict[str, str]:
+    d = Path(directory) if directory else PROMPTS_DIR
+    return {role: (d / f"{role}.md").read_text() for role in ROLES}
+
+
+def prompts_sha(prompts: dict[str, str]) -> str:
+    return _sha(canonical({role: prompts[role] for role in ROLES}))
+
+
+def prompt_version(prompts: dict[str, str], params: HarnessParams) -> str:
+    """'harness:<12 hex over the role prompts>:<12 hex over the parameters>'."""
+    return f"harness:{prompts_sha(prompts)[:12]}:{params.sha()[:12]}"
+
+
+def load_schemas(directory: Path | None = None) -> dict[str, dict]:
+    """The role schemas, the test request schema and the claim schema from the shared folder.
+    The design schema is derived from spec.schema.json so a designed test is a test request."""
+    d = Path(directory) if directory else SCHEMAS_DIR
+    out = {name: json.loads((d / f"{name}.schema.json").read_text())
+           for name in ("hypotheses", "audit", "robustness", "spec", "claim")}
+    spec_test = out["spec"]["properties"]["test"]
+    out["design"] = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "Test plan (design role output)",
+        "description": "One test per hypothesis. `test` takes the fields of the test request in spec.schema.json "
+                       "that the design role may set; the harness adds run_id and case_id.",
+        "type": "object", "required": ["tests"], "additionalProperties": False,
+        "properties": {"tests": {"type": "array", "items": {
+            "type": "object", "required": ["variable", "direction", "test"], "additionalProperties": False,
+            "properties": {
+                "variable": {"type": "string", "pattern": "^V[0-9]+$"},
+                "direction": {"enum": ["positive", "negative"]},
+                "test": {"type": "object", "required": ["kind"], "additionalProperties": False,
+                         "properties": {k: spec_test["properties"][k] for k in ("kind", "n_groups", "weighting")}},
+            }}}},
+    }
+    return out
+
+
+def schema_version(schemas: dict[str, dict], claim_schema: dict | None = None) -> str:
+    """'harness:<12 hex>' over the role schemas, the test request schema and the claim schema."""
+    body = {name: schemas[name] for name in ("hypotheses", "design", "audit", "robustness", "spec")}
+    body["claim"] = claim_schema if claim_schema is not None else schemas["claim"]
+    return "harness:" + _sha(canonical(body))[:12]

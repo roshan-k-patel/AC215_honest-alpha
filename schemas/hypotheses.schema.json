@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hypotheses.schema.json",
+  "title": "Hypotheses (harness stage 1)",
+  "description": "v1 (12 Nov): output of the hypothesis role. Written before any test runs, from the brief and the candidate definitions only. The harness also checks that every variable is a candidate of the case, that no variable appears twice and that the list is no longer than max_hypotheses.",
+  "type": "object",
+  "required": ["hypotheses"],
+  "additionalProperties": false,
+  "properties": {
+    "hypotheses": {
+      "type": "array",
+      "description": "One entry per idea. Empty means the role proposes nothing to test.",
+      "items": {
+        "type": "object",
+        "required": ["variable", "direction", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "variable": {"type": "string", "pattern": "^V[0-9]+$"},
+          "direction": {
+            "enum": ["positive", "negative"],
+            "description": "Expected sign of the effect on ret_next, fixed before the data is seen."
+          },
+          "reason": {"type": "string", "minLength": 1, "maxLength": 800, "description": "The economic reason, in a sentence or two."}
+        }
+      }
+    }
+  }
+}

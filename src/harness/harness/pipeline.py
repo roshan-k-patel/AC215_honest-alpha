@@ -1,0 +1,466 @@
+"""The fixed-order loop. Six stages, always in this order:
+
+    1 hypothesis   model   brief + candidate definitions            -> stages/01_hypotheses.json
+    2 design       model   the hypotheses                           -> stages/02_design.json (frozen plan)
+    3 execution    code    each planned test, POST /tests           -> stages/03_results.json
+    4 audit        model   tests, results, the count and the bar    -> stages/04_audit.json
+    5 robustness   model   surviving claims, a fixed menu           -> stages/05_robustness.json
+    6 claim        code    survivors, with their logged statistics  -> claim.json
+
+What the models decide: which ideas to test, with which sort, which results to drop, which
+further checks to buy. What code decides: the order, the caps, which variables pass the bar,
+and the claim. A role's answer is checked against its schema and the stage's rules; one repair
+retry, then the run stops closed with no claim.
+
+Every statistic in the claim is read from a stored test interface response. The harness holds
+no data, so a claim without a logged test cannot be built.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import json
+import time
+from pathlib import Path
+
+import jsonschema
+
+from .config import HarnessParams, canonical
+from .model import ModelClient, extract_json
+from .ti import TestInterfaceClient
+
+STAGES = ("hypothesis", "design", "execution", "audit", "robustness", "claim")
+# The robustness menu. value_weighted is in the schema and waits for the test interface to
+# accept value weights (it needs a size column, which arrives with CRSP).
+CHECKS = {
+    "five_groups": "The same sort with 5 groups in place of 10 (10 if the test used 5).",
+    "first_half": "The same test on the first half of the training months.",
+    "second_half": "The same test on the second half of the training months.",
+}
+
+
+class StageOrderError(RuntimeError):
+    """A stage was called out of order or twice."""
+
+
+class RoleOutputError(RuntimeError):
+    """A role's answer was invalid after the one repair retry. The run stops closed."""
+
+
+class TimeUp(RuntimeError):
+    """The wall-clock cap was reached."""
+
+
+# ---- pure helpers: what each role is shown ------------------------------------------------
+
+def spec_sha(spec: dict) -> str:
+    """Hash of a planned test request, without run_id. Computed when the plan is frozen."""
+    body = {k: v for k, v in spec.items() if k != "run_id"}
+    return "sha256:" + hashlib.sha256(canonical(body).encode()).hexdigest()
+
+
+def month_list(start: int, end: int) -> list[int]:
+    out, y, m = [], start // 100, start % 100
+    while y * 100 + m <= end:
+        out.append(y * 100 + m)
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+def split_halves(start: int, end: int) -> tuple[tuple[int, int], tuple[int, int]]:
+    months = month_list(start, end)
+    mid = len(months) // 2
+    return (months[0], months[mid - 1]), (months[mid], months[-1])
+
+
+def hypothesis_input(case: dict, brief: str, params: HarnessParams) -> dict:
+    """All the hypothesis role sees: the brief, the candidate names and definitions, the cap.
+    No returns, no statistics, no data rows: none exist in this process when it is built."""
+    return {"brief": brief,
+            "candidates": [{"variable": c["variable"], "definition": c.get("definition", "")} for c in case["candidates"]],
+            "max_hypotheses": params.max_hypotheses}
+
+
+def design_input(hypotheses: list[dict], case: dict, params: HarnessParams) -> dict:
+    return {"hypotheses": hypotheses, "max_tests": params.max_tests,
+            "available": {"kind": ["decile_long_short"], "n_groups": {"minimum": 2, "maximum": 20, "default": 10},
+                          "weighting": ["equal"]},
+            "train_months": case.get("train_months")}
+
+
+def _row(t: dict) -> dict:
+    r = t.get("row") or {}
+    return {"variable": t["variable"], "direction": t["direction"], "test": t["test"], "status": t["status"],
+            "t_stat": r.get("t_stat"), "signed_t": r.get("signed_t"), "n_months": r.get("n_months"),
+            "mean_ls_return": r.get("mean_ls_return"), "errors": t.get("errors")}
+
+
+def audit_input(tests: list[dict], candidates: list[str], hypotheses: list[dict], looks_so_far: int, hurdle: float,
+                params: HarnessParams) -> dict:
+    """full: every test of the run. count: only the tests that cleared the bar, with the count."""
+    reasons = {h["variable"]: h["reason"] for h in hypotheses}
+    shown = tests if params.audit_view == "full" else [t for t in tests if t["variable"] in candidates]
+    return {"audit_view": params.audit_view, "candidates": candidates,
+            "tests": [dict(_row(t), reason=reasons.get(t["variable"])) for t in shown],
+            "looks_so_far": looks_so_far, "hurdle": hurdle}
+
+
+def robustness_menu() -> list[dict]:
+    return [{"check": k, "description": v} for k, v in CHECKS.items()]
+
+
+def robustness_input(claims: list[dict], looks_so_far: int, hurdle: float, params: HarnessParams) -> dict:
+    return {"claims": claims, "menu": robustness_menu(), "max_robustness": params.max_robustness,
+            "looks_so_far": looks_so_far, "hurdle": hurdle,
+            "cost": "Each check is one counted look and raises the hurdle every claim must clear at the end."}
+
+
+def check_test(base: dict, check: str, case: dict) -> dict:
+    """The test request for one robustness check, derived from the claim's own test."""
+    t = {k: v for k, v in base.items() if k in ("kind", "n_groups", "weighting")}
+    tm = case["train_months"]
+    first, second = split_halves(int(tm["start"]), int(tm["end"]))
+    if check == "five_groups":
+        t["n_groups"] = 10 if int(t.get("n_groups", 10)) == 5 else 5
+    elif check == "first_half":
+        t["start"], t["end"] = first
+    elif check == "second_half":
+        t["start"], t["end"] = second
+    else:
+        raise ValueError(f"check {check} is not available")
+    return t
+
+
+# ---- the transcript -------------------------------------------------------------------------
+
+class Recorder:
+    """transcript.jsonl: one line per role call, per test and per code decision, in the free agent's
+    line shape {"t", "kind", "event"} so the API renders both arms the same way."""
+
+    def __init__(self, path: Path | None):
+        self.path, self.n = path, 0
+        self.kinds: dict[str, int] = {}
+        if path is not None:
+            path.write_text("")
+
+    def event(self, kind: str, event: dict) -> None:
+        self.n += 1
+        self.kinds[kind] = self.kinds.get(kind, 0) + 1
+        if self.path is not None:
+            with self.path.open("a") as f:
+                f.write(json.dumps({"t": dt.datetime.now(dt.timezone.utc).isoformat(), "kind": kind, "event": event}, default=str) + "\n")
+
+
+# ---- the pipeline -------------------------------------------------------------------------
+
+class Pipeline:
+    def __init__(self, case: dict, brief: str, params: HarnessParams, model: ModelClient, ti: TestInterfaceClient,
+                 prompts: dict[str, str], schemas: dict[str, dict], out_dir: Path, ti_run_id: str,
+                 recorder: Recorder | None = None, deadline: float | None = None):
+        self.case, self.brief, self.params, self.model, self.ti = case, brief, params, model, ti
+        self.prompts, self.schemas, self.out, self.ti_run_id = prompts, schemas, Path(out_dir), ti_run_id
+        self.rec = recorder or Recorder(None)
+        self.deadline = deadline
+        self.stages_dir = self.out / "stages"
+        self.stages_dir.mkdir(parents=True, exist_ok=True)
+        self.done: list[str] = []
+        self.role_calls: list[str] = []          # the order in which roles were asked
+        self.model_calls = 0
+        self.usage = {"prompt_tokens": 0, "completion_tokens": 0}
+        self.cost_usd: float | None = None
+        # state passed from stage to stage
+        self.hypotheses: list[dict] = []
+        self.plan: list[dict] = []               # {index, variable, direction, test, spec, spec_hash}
+        self.tests: list[dict] = []              # plan entries with status, result and the variable's row
+        self.candidates: list[str] = []          # cleared the bar after execution (code)
+        self.kept: list[str] = []                # candidates the audit did not reject
+        self.checks: list[dict] = []             # robustness tests with their results
+        self.decisions: list[dict] = []
+        self.claimed: list[str] = []
+        self.claim: dict | None = None
+        # what the test interface reported
+        self.family_id: str | None = None
+        self.looks_counted = 0                   # looks this run added to the family
+        self.looks_so_far = 0                    # the family's count after the last response
+        self.hurdle: float | None = None         # the bar in the last response
+
+    # -- plumbing ---------------------------------------------------------------------------
+    def _enter(self, stage: str) -> None:
+        expected = STAGES[len(self.done)] if len(self.done) < len(STAGES) else None
+        if stage != expected:
+            raise StageOrderError(f"stage {stage} called when {expected or 'nothing'} is next (done: {self.done})")
+        if self.deadline is not None and time.time() > self.deadline:
+            raise TimeUp(f"time cap reached before stage {stage}")
+
+    def _leave(self, stage: str, record: dict) -> None:
+        n = STAGES.index(stage) + 1
+        if stage != "claim":
+            name = {"hypothesis": "hypotheses", "execution": "results"}.get(stage, stage)
+            (self.stages_dir / f"{n:02d}_{name}.json").write_text(json.dumps(record, indent=1, default=str))
+        self.done.append(stage)
+
+    def _ask(self, role: str, payload: dict, check) -> tuple[dict, int]:
+        """One role call: schema, then the stage's own rules; one repair retry; then fail closed."""
+        schema = self.schemas["hypotheses" if role == "hypothesis" else role]
+        repair, error = None, None
+        for attempt in (1, 2):
+            if self.deadline is not None and time.time() > self.deadline:
+                raise TimeUp(f"time cap reached before the {role} call")
+            self.role_calls.append(role)
+            self.model_calls += 1
+            reply = self.model.complete(role, self.prompts[role], payload, schema, repair)
+            for k in self.usage:
+                self.usage[k] += int((reply.usage or {}).get(k) or 0)
+            if reply.cost_usd is not None:
+                self.cost_usd = (self.cost_usd or 0.0) + float(reply.cost_usd)
+            try:
+                out = extract_json(reply.text)
+                jsonschema.validate(out, schema)
+                problems = check(out)
+                if problems:
+                    raise ValueError("; ".join(problems))
+            except jsonschema.ValidationError as e:
+                where = "/".join(str(x) for x in e.absolute_path) or "answer"
+                error = f"schema: {where}: {e.message}"
+            except ValueError as e:
+                error = str(e)
+            else:
+                self.rec.event("HarnessRoleEvent", {"role": role, "attempt": attempt, "valid": True, "output": out,
+                                                    "input": payload, "usage": reply.usage, "cost_usd": reply.cost_usd})
+                return out, attempt
+            self.rec.event("HarnessRoleEvent", {"role": role, "attempt": attempt, "valid": False, "error": error,
+                                                "output_text": reply.text[:4000], "input": payload, "usage": reply.usage})
+            repair = {"previous_output": reply.text[:4000], "error": error}
+        raise RoleOutputError(f"{role}: invalid answer after one repair retry: {error}")
+
+    def _post(self, stage: str, entry: dict) -> dict:
+        """Send one planned test. Fills status, result and the variable's row; updates the count and the bar."""
+        if self.deadline is not None and time.time() > self.deadline:
+            raise TimeUp(f"time cap reached during {stage}")
+        code, body = self.ti.post_test({**entry["spec"], "run_id": self.ti_run_id})
+        entry.update(status_code=code, result=body, row=None, errors=None)
+        if code == 200:
+            entry["status"] = "ok"
+            entry["row"] = next((r for r in body["results"] if r["variable"] == entry["variable"]), None)
+            self.family_id = body["family_id"]
+            self.looks_counted += int(body["looks_this_call"])
+            self.looks_so_far = int(body["looks_so_far"])
+            self.hurdle = float(body["hurdle"])
+        else:
+            entry["status"] = "rejected"
+            entry["errors"] = body.get("errors")
+        row = entry["row"] or {}
+        self.rec.event("HarnessTestEvent", {"stage": stage, "variable": entry["variable"], "direction": entry["direction"],
+                                            "test": entry["test"], "status": entry["status"], "t_stat": row.get("t_stat"),
+                                            "signed_t": row.get("signed_t"), "looks_this_call": body.get("looks_this_call", 0),
+                                            "looks_so_far": self.looks_so_far, "hurdle": self.hurdle,
+                                            "spec_hash": body.get("spec_hash"), "errors": entry["errors"]})
+        return entry
+
+    def _spec(self, variable: str, direction: str, test: dict) -> dict:
+        spec = {"case_id": self.case["case_id"], "variables": [variable], "direction": direction, "test": test}
+        jsonschema.validate({**spec, "run_id": self.ti_run_id}, self.schemas["spec"])
+        return spec
+
+    # -- stage 1 ----------------------------------------------------------------------------
+    def hypothesis(self) -> list[dict]:
+        self._enter("hypothesis")
+        payload = hypothesis_input(self.case, self.brief, self.params)
+        names = [c["variable"] for c in self.case["candidates"]]
+
+        def check(out: dict) -> list[str]:
+            vs = [h["variable"] for h in out["hypotheses"]]
+            p = [f"{v} is not a candidate of this case" for v in vs if v not in names]
+            if len(set(vs)) != len(vs):
+                p.append("a variable appears more than once")
+            if len(vs) > self.params.max_hypotheses:
+                p.append(f"more than max_hypotheses = {self.params.max_hypotheses} hypotheses")
+            return p
+
+        out, attempts = self._ask("hypothesis", payload, check)
+        self.hypotheses = out["hypotheses"]
+        self._leave("hypothesis", {"stage": "hypothesis", "role": "hypothesis", "model_called": True, "attempts": attempts,
+                                   "input": payload, "output": out})
+        return self.hypotheses
+
+    # -- stage 2 ----------------------------------------------------------------------------
+    def design(self) -> list[dict]:
+        self._enter("design")
+        payload = design_input(self.hypotheses, self.case, self.params)
+        wanted = {h["variable"]: h["direction"] for h in self.hypotheses}
+        out, attempts, called = {"tests": []}, 0, False
+
+        def check(o: dict) -> list[str]:
+            p, seen = [], set()
+            for t in o["tests"]:
+                v = t["variable"]
+                if v not in wanted:
+                    p.append(f"{v} has no hypothesis")
+                elif t["direction"] != wanted[v]:
+                    p.append(f"{v}: direction differs from the hypothesis")
+                if v in seen:
+                    p.append(f"{v} is planned more than once")
+                seen.add(v)
+                if t["test"].get("weighting", "equal") != "equal":
+                    p.append(f"{v}: only equal weighting is available")
+            if len(o["tests"]) > self.params.max_tests:
+                p.append(f"more than max_tests = {self.params.max_tests} tests")
+            return p
+
+        if self.hypotheses:
+            out, attempts = self._ask("design", payload, check)
+            called = True
+        self.plan = []
+        for i, t in enumerate(out["tests"]):
+            spec = self._spec(t["variable"], t["direction"], t["test"])
+            self.plan.append({"index": i, "variable": t["variable"], "direction": t["direction"], "test": t["test"],
+                              "spec": spec, "spec_hash": spec_sha(spec)})
+        frozen = "sha256:" + hashlib.sha256(canonical([p["spec_hash"] for p in self.plan]).encode()).hexdigest()
+        self.frozen_sha = frozen
+        self.rec.event("HarnessDecisionEvent", {"stage": "design", "decision": "plan frozen before any test runs",
+                                                "frozen_sha": frozen, "n_tests": len(self.plan)})
+        self._leave("design", {"stage": "design", "role": "design", "model_called": called, "attempts": attempts,
+                               "skipped_reason": None if called else "no hypotheses", "input": payload, "output": out,
+                               "specs": [{k: p[k] for k in ("index", "spec", "spec_hash")} for p in self.plan],
+                               "frozen_sha": frozen})
+        return self.plan
+
+    # -- stage 3 ----------------------------------------------------------------------------
+    def execution(self) -> list[dict]:
+        self._enter("execution")
+        self.tests = []
+        for p in self.plan:
+            if spec_sha(p["spec"]) != p["spec_hash"]:
+                raise StageOrderError(f"planned test {p['index']} changed after the plan was frozen")
+            self.tests.append(self._post("execution", dict(p)))
+        self._leave("execution", {"stage": "execution", "model_called": False, "family_id": self.family_id,
+                                  "looks_so_far": self.looks_so_far, "hurdle": self.hurdle,
+                                  "results": [{"index": t["index"], "spec_hash": t["spec_hash"], "status_code": t["status_code"],
+                                               "status": t["status"], "result": t["result"]} for t in self.tests]})
+        return self.tests
+
+    def _passes(self, t: dict) -> bool:
+        """The bar, applied by code to a stored test interface row."""
+        row = t.get("row")
+        return bool(t["status"] == "ok" and row and self.hurdle is not None and row["signed_t"] > self.hurdle)
+
+    # -- stage 4 ----------------------------------------------------------------------------
+    def audit(self) -> list[str]:
+        self._enter("audit")
+        self.candidates = [t["variable"] for t in self.tests if self._passes(t)]
+        payload = audit_input(self.tests, self.candidates, self.hypotheses, self.looks_so_far, self.hurdle, self.params)
+        out, attempts, called = {"verdicts": []}, 0, False
+
+        def check(o: dict) -> list[str]:
+            vs = [x["variable"] for x in o["verdicts"]]
+            p = [f"no verdict for {v}" for v in self.candidates if v not in vs]
+            if len(set(vs)) != len(vs):
+                p.append("a variable has more than one verdict")
+            return p
+
+        if self.candidates:
+            out, attempts = self._ask("audit", payload, check)
+            called = True
+        verdict = {x["variable"]: x for x in out["verdicts"]}
+        self.kept = [v for v in self.candidates if verdict[v]["verdict"] == "keep"]
+        rejected = [v for v in self.candidates if v not in self.kept]
+        # a verdict on a variable that did not clear the bar changes nothing: the role cannot promote
+        ignored = [v for v in verdict if v not in self.candidates]
+        self.rec.event("HarnessDecisionEvent", {"stage": "audit", "candidates": self.candidates, "kept": self.kept,
+                                                "rejected": rejected, "ignored_verdicts": ignored, "hurdle": self.hurdle,
+                                                "looks_so_far": self.looks_so_far})
+        self._leave("audit", {"stage": "audit", "role": "audit", "model_called": called, "attempts": attempts,
+                              "skipped_reason": None if called else "no test cleared the bar", "input": payload, "output": out,
+                              "candidates": self.candidates, "kept": self.kept, "rejected": rejected,
+                              "ignored_verdicts": ignored, "hurdle": self.hurdle, "looks_so_far": self.looks_so_far})
+        return self.kept
+
+    # -- stage 5 ----------------------------------------------------------------------------
+    def robustness(self) -> list[dict]:
+        self._enter("robustness")
+        by_var = {t["variable"]: t for t in self.tests}
+        claims = [{"variable": v, "direction": by_var[v]["direction"], "test": by_var[v]["test"],
+                   "signed_t": by_var[v]["row"]["signed_t"], "n_months": by_var[v]["row"]["n_months"]} for v in self.kept]
+        payload = robustness_input(claims, self.looks_so_far, self.hurdle, self.params)
+        out, attempts, called, skipped = {"checks": []}, 0, False, None
+
+        def check(o: dict) -> list[str]:
+            p, seen = [], set()
+            for c in o["checks"]:
+                if c["variable"] not in self.kept:
+                    p.append(f"{c['variable']} is not a surviving claim")
+                if c["check"] not in CHECKS:
+                    p.append(f"{c['check']} is not on the menu")
+                if (c["variable"], c["check"]) in seen:
+                    p.append(f"{c['variable']} {c['check']} is requested twice")
+                seen.add((c["variable"], c["check"]))
+            if len(o["checks"]) > self.params.max_robustness:
+                p.append(f"more than max_robustness = {self.params.max_robustness} checks")
+            return p
+
+        if not self.kept:
+            skipped = "no claim survived the audit"
+        elif self.params.max_robustness == 0:
+            skipped = "max_robustness is 0"
+        else:
+            out, attempts = self._ask("robustness", payload, check)
+            called = True
+        self.checks = []
+        for i, c in enumerate(out["checks"]):
+            base = by_var[c["variable"]]
+            test = check_test(base["test"], c["check"], self.case)
+            spec = self._spec(c["variable"], base["direction"], test)
+            entry = {"index": i, "variable": c["variable"], "direction": base["direction"], "check": c["check"], "test": test,
+                     "spec": spec, "spec_hash": spec_sha(spec)}
+            self.checks.append(self._post("robustness", entry))
+        # the decision, by code: every check that returned a statistic keeps the claimed sign, and the
+        # claim's own statistic clears the FINAL bar, the one after every look of this run
+        self.decisions = []
+        for v in self.kept:
+            rows = [c["row"] for c in self.checks if c["variable"] == v and c["status"] == "ok" and c["row"]]
+            signed = by_var[v]["row"]["signed_t"]
+            survives = all(r["signed_t"] > 0 for r in rows)
+            passes_final = bool(self.hurdle is not None and signed > self.hurdle)
+            self.decisions.append({"variable": v, "signed_t": signed, "checks_run": len(rows),
+                                   "check_signed_t": [r["signed_t"] for r in rows], "survives_robustness": survives,
+                                   "final_hurdle": self.hurdle, "passes_final_hurdle": passes_final,
+                                   "claimed": survives and passes_final})
+        self.claimed = [d["variable"] for d in self.decisions if d["claimed"]]
+        self.rec.event("HarnessDecisionEvent", {"stage": "robustness", "decisions": self.decisions, "claimed": self.claimed,
+                                                "final_hurdle": self.hurdle, "looks_so_far": self.looks_so_far})
+        self._leave("robustness", {"stage": "robustness", "role": "robustness", "model_called": called, "attempts": attempts,
+                                   "skipped_reason": skipped, "input": payload, "output": out,
+                                   "specs": [{k: c[k] for k in ("index", "variable", "check", "spec", "spec_hash")} for c in self.checks],
+                                   "results": [{"index": c["index"], "spec_hash": c["spec_hash"], "status_code": c["status_code"],
+                                                "status": c["status"], "result": c["result"]} for c in self.checks],
+                                   "decisions": self.decisions, "final_hurdle": self.hurdle, "looks_so_far": self.looks_so_far})
+        return self.decisions
+
+    # -- stage 6 ----------------------------------------------------------------------------
+    def write_claim(self) -> dict:
+        self._enter("claim")
+        by_var = {t["variable"]: t for t in self.tests}
+        reasons = {h["variable"]: h["reason"] for h in self.hypotheses}
+        claims = []
+        for v in self.claimed:
+            t = by_var[v]
+            # the statistic is the stored test interface row; nothing else can supply it
+            claims.append({"variable": v, "direction": t["direction"], "test": t["test"], "t_stat": t["row"]["t_stat"],
+                           "rationale": reasons.get(v, "")})
+        claim = {"case_id": self.case["case_id"], "claims": claims,
+                 "notes": f"harness level d; {self.looks_so_far} counted looks in the family; final hurdle {self.hurdle}"}
+        jsonschema.validate(claim, self.case.get("claim_schema") or self.schemas["claim"])
+        (self.out / "claim.json").write_text(json.dumps(claim, indent=1))
+        self.claim = claim
+        self.rec.event("HarnessDecisionEvent", {"stage": "claim", "claimed": self.claimed, "n_claims": len(claims)})
+        self._leave("claim", {})
+        return claim
+
+    def run(self) -> dict:
+        self.hypothesis()
+        self.design()
+        self.execution()
+        self.audit()
+        self.robustness()
+        return self.write_claim()
