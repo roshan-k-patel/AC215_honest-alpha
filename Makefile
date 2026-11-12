@@ -117,7 +117,8 @@ harness: env-check ## the pipeline on one case: make harness CASE=data/suite/$$S
 	  M=$${LLM_MODEL:-$$(sed -n 's/^LLM_MODEL=//p' .env)}; K=LLM_API_KEY; case "$$M" in anthropic/*) K=ANTHROPIC_API_KEY;; esac; \
 	  grep -qE "^$$K=.+" $(SECRETS) || { echo "$$K is empty in $(SECRETS)"; exit 1; }; fi
 	@mkdir -p data/runs/$(RUN_ID)
-	@$(COMPOSE) ps --status running --services 2>/dev/null | grep -qx test_interface || $(COMPOSE) up -d test_interface
+	@# An arm never starts or restarts the test interface: a restart in mid-arm cuts the runs in flight.
+	@curl -sf -m 10 $(TI_URL)/health >/dev/null || { echo "the test interface is not answering at $(TI_URL): run make up before an arm"; exit 1; }
 	@if [ -n "$(PROMPTS)" ]; then test -f "$(PROMPTS)/audit.md" || { echo "no role prompts in $(PROMPTS)"; exit 1; }; fi
 	CASE=$(abspath $(CASE)) HARNESS_CASE_JSON=$(abspath $(CASE))/case.json HARNESS_BRIEF=$(BRIEF_FILE) RUN_DIR=$(abspath data/runs/$(RUN_ID)) $(if $(PROMPTS),HARNESS_PROMPTS_DIR=$(abspath $(PROMPTS)),) $(COMPOSE) --profile jobs run --rm --no-deps harness --case-dir /case --out-dir /run --run-id $(RUN_ID) --framing $(FRAMING) $(if $(PROMPTS),--prompts-dir /prompts,) $(if $(SMOKE),--stub,)
 	@echo "run written to data/runs/$(RUN_ID)"

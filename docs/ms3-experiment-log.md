@@ -145,7 +145,34 @@ Recorded at 11:40 ET on 12 November, before the arm below was started.
 
 Three more planted signals found and no false claim added. The expectation of a false claim let back in did not happen. Against the free agent on the same cases the design now loses 2 of 39 planted signals and removes 12 of 13 false claims. W&B: [scorecard](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/gu25lhlp), [against the earlier kept design](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/mm6raiyh), [against the free agent](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/hbvgneod). Three cases changing is at the edge of the one-case noise measured above, so this is a decision made by a rule fixed in advance; the suite cannot prove the gain.
 
+## The freeze
+
+**Development check of the design to be frozen (13:52 to 14:02 ET, Opus 5.5, the 60 cases of v3_dev, commit `1269f52`).** Pass rule fixed in the plan beforehand: no false claim on the no-signal tier, at most one on the padding tier, at least 35 of 40 planted signals found.
+
+| | Result | Rule |
+|---|---|---|
+| No-signal cases with a false claim | 0 of 20 | 0 |
+| Padding cases with a false claim | 1 of 10 | at most 1 |
+| Planted signals found (tiers 1 / 2 / 3 / padding) | 37 of 40 (10 / 8 / 9 / 10) | at least 35 |
+| Invalid runs | 0 of 60 | |
+
+**Passed.** One case was relaunched once: its run lost its connection when the test interface container was recreated in mid-arm (see Deviations), stopped closed, and completed on relaunch under a new evaluation family.
+
+**What is frozen.** Tag `ms3-design-frozen`. Settings: `specs/harness_frozen.env` (two-sided direction rule, conditional check on, 10 hypotheses, 10 tests, 4 robustness checks, the audit sees every test, hypotheses carry a reason, reasoning effort medium). Prompts: `src/harness/prompts/`, `prompt_version` `harness:39087574b504:74c6157d5b4c`. Schemas: `schema_version` `harness:f88301fbf769`. Test interface: version 0.2.1, significance level 0.05, two-sided, at most 20 looks per run. Free agent: `src/baseline/task_template.txt`, prompt version `task-template:91027b2bd100`; disciplined brief `specs/brief_disciplined.md`. Analysis: `scripts/confirm_analysis.py`. Images (local ids): api `0f86b94a3af1`, api-cloudrun `6158692cfe47`, baseline `ad7512c79933`, generator `c32eabfeeae8`, harness `316e2c7081cb`, scorer `ed24d517ec25`, test-interface `e7ec9148df99`.
+
+**Fresh suites, built before the tag and not yet run or read.** All pass the generator's sanity report and verify.
+
+| Suite | Build id | Cases | Sanity | Verify |
+|---|---|---|---|---|
+| v3_holdout | `bdf89831c1b3b3a5` | 120 | 6 of 6 | 7 of 7 |
+| v3_null | `21c67e7030cbe002` | 80 | 5 of 5 | 3 of 3 |
+| v3_signal | `4a6beffb9208d63c` | 80 | 6 of 6 | 6 of 6 |
+
+**Reviews before the freeze.** The plan (changes in its last section). The analysis and validity scripts: nine defects in the analysis script and three in the validity check, each fixed with a test; the reviewer recomputed the development-suite numbers from the raw outcome files and they matched.
+
 ## Deviations and corrections
+
+- **The test interface container was recreated during the development check (13:55 ET).** `make harness` started the interface when it did not see it running. With six cases launching at once that check misfired once, and because a commit had been made since the stack was started, Compose rebuilt the container. One run stopped closed. The target no longer starts the interface: it stops with a message if the interface is not answering. From the tag on, the stack is started once and no `make up` is run while an arm is running.
 
 - **The audit wording changed once more after a rule said it would not (12:00 ET).** The rule recorded at 11:40 ended "whichever is kept ... is not changed afterwards". After the neutral wording was kept, the audit prompt's criteria were reworded: the line telling it to doubt a result "only just above the bar after many looks" was removed, because the bar already rises with the count, and a line was added saying a false claim and a missed predictor are both errors. This is a change to the kept wording that no arm had tested. It is the reason the plan has a development check of the design to be frozen, with a pass rule fixed in advance, before any fresh case is used (plan, stage 3).
 - **The generator image on the build machine was three weeks old (12:20 ET).** It predated the padding tier, rejected the held-out specification, and had started building the no-signal suite. Both builds were stopped, the partial output set aside, and the image rebuilt. Before use the rebuilt image was shown to reproduce suite v3_dev: stored hashes, build id, and one case per tier byte for byte (7 of 7 checks).

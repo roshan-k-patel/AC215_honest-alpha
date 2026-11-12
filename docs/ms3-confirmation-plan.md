@@ -1,6 +1,6 @@
 # Milestone 3 experiment plan: freeze, confirm, then explore
 
-Status: **version 3, draft, 12 November 2026, 12:50 ET.** Version 2 was reviewed by an agent that did not write it; section 11 lists what the review changed. This file becomes the registered plan when the design is frozen and the commit is tagged `ms3-design-frozen`. Sections 4 to 8 cannot change after that tag. Every departure from them after the tag is written in the experiment log under "Deviations" when it happens.
+Status: **registered.** Version 3, frozen on 12 November 2026 at 14:05 ET by the tag `ms3-design-frozen`. Version 2 was reviewed by an agent that did not write it; section 11 lists what the review changed. Sections 4 to 8 do not change after the tag. Every departure from them is written in the experiment log under "Deviations" when it happens.
 
 ## 1. The question and the claims
 
