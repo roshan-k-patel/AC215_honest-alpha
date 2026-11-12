@@ -205,3 +205,104 @@ def log_comparison(result: dict, forbidden: list[str], settings: Settings, api_k
     rid = run.id
     run.finish()
     return rid
+
+
+def log_factorial(result: dict, forbidden: list[str], settings: Settings, api_key: str | None = None) -> str:
+    """One W&B run for a combination experiment (scripts/factorial_analysis.py, its public result):
+    per factor and outcome the main effect with its interval and p-values, and the level chosen by
+    the rule that was fixed in advance. Summary keys are factor/<letter>/<outcome>/<field>."""
+    wb = _wandb()
+    config = {"status": result.get("status"), "experiment": result["experiment"], "design_type": result["design_type"], "n_arms": result["n_arms"],
+              "n_cases": result["n_cases"], "decision_rule": result["decision_rule"], "scorer_version": SCORER_VERSION,
+              **{f"baseline.{f}": x["baseline_level"] for f, x in result["factors"].items()},
+              **{f"chosen.{f}": x["decision"]["chosen"] for f, x in result["factors"].items()}}
+    summary, rows = {}, []
+    cols = ["factor", "name", "minus", "plus", "outcome", "effect", "ci95_lo", "ci95_hi", "boot_ci95_lo", "boot_ci95_hi", "p",
+            "p_holm", "n_cases", "n_cases_dropped", "invalid_runs_left_out", "chosen", "rule_branch"]
+    for f, x in result["factors"].items():
+        summary[f"factor/{f}/chosen"] = x["decision"]["chosen"]
+        summary[f"factor/{f}/rule_branch"] = x["decision"]["branch"]
+        for outcome, r in x["outcomes"].items():
+            ci, cb = r["ci95_t"] or [None, None], r["ci95_bootstrap"] or [None, None]
+            rows.append([f, x["name"], str(x["minus"]), str(x["plus"]), outcome, r["effect"], ci[0], ci[1], cb[0], cb[1], r["p"],
+                         r.get("p_holm"), r["n_cases"], r["n_cases_dropped"], r["invalid_runs_left_out"], x["decision"]["chosen"],
+                         x["decision"]["branch"]])
+            for name in ("effect", "p", "p_holm", "n_cases"):
+                summary[f"factor/{f}/{outcome}/{name}"] = r.get(name)
+            summary[f"factor/{f}/{outcome}/ci95_lo"], summary[f"factor/{f}/{outcome}/ci95_hi"] = ci
+    arm_cols = ["arm", "levels", "tier", "cases", "valid", "false_claim_runs", "planted", "detections"]
+    arm_rows = [[a["tag"], json.dumps(a["levels"], sort_keys=True), tier, t["cases"], t["valid"], t["false_claim_runs"], t["planted"],
+                 t["detections"]] for a in result["arms"] for tier, t in a["tiers"].items()]
+    assert_safe({"config": config, "summary": summary, "rows": rows, "arms": arm_rows}, forbidden)
+    run = _init(wb, settings, api_key, job_type="factorial", name=f"factorial-{result['experiment']}", group="factorial",
+                config=config)
+    run.summary.update(summary)
+    run.log({"main_effects": wb.Table(columns=cols, data=rows), "arms": wb.Table(columns=arm_cols, data=arm_rows)})
+    rid = run.id
+    run.finish()
+    return rid
+
+
+def log_confirmation(result: dict, forbidden: list[str], settings: Settings, api_key: str | None = None) -> str:
+    """One W&B run for the confirmation analysis (scripts/confirm_analysis.py): the primary test
+    H2 with its verdict, the no-signal estimates, every secondary comparison, and each arm by tier
+    group. Summary keys are primary/H2/<field>, no_signal/<field> and verdict/<field> for the primary
+    model; every comparison of every model is a table row."""
+    wb = _wandb()
+    pm = result["primary_model"]
+    p = result["models"][pm]
+    config = {"plan": result["plan"], "primary_model": pm, "alpha": result["alpha"], "models": sorted(result["models"]),
+              **{f"cases.{g}": n for g, n in result["cases"].items()}, **{f"rule.{k}": v for k, v in (result.get("rules") or {}).items()},
+              "scorer_version": SCORER_VERSION}
+    summary = {}
+    for h, c in (p.get("primary") or {}).items():
+        for name in ("n_pairs", "baseline_rate", "variant_rate", "difference", "variant_only", "baseline_only", "mcnemar_p",
+                     "pairs_dropped_invalid", "verdict"):
+            summary[f"primary/{h}/{name}"] = c.get(name)
+        ci = c.get("difference_ci95") or [None, None]
+        summary[f"primary/{h}/difference_ci95_lo"], summary[f"primary/{h}/difference_ci95_hi"] = ci
+    null = p.get("no_signal") or {}
+    for name, value in (null.get("frozen_against_5_percent") or {}).items():
+        if not isinstance(value, (list, dict)):
+            summary[f"no_signal/frozen/{name}"] = value
+    est = null.get("estimate_frozen_minus_free_agent") or {}
+    for name in ("n_pairs", "baseline_rate", "variant_rate", "difference", "mcnemar_p"):
+        summary[f"no_signal/frozen_minus_free_agent/{name}"] = est.get(name)
+    v = p.get("verdict") or {}
+    for name in ("H2", "counts_against_the_design", "counts_against_the_need_for_software"):
+        summary[f"verdict/{name}"] = v.get(name)
+    for name, hit in (v.get("checks") or {}).items():
+        summary[f"verdict/check/{name}"] = hit
+    cols = ["variant_model", "baseline_model", "role", "comparison", "outcome", "group", "variant_arm", "baseline_arm", "n_pairs",
+            "variant_rate", "baseline_rate", "difference", "diff_ci95_lo", "diff_ci95_hi", "variant_only", "baseline_only",
+            "mcnemar_p", "pairs_dropped_invalid"]
+
+    def row(vm, bm, role, c):
+        ci = c.get("difference_ci95") or [None, None]
+        return [vm, bm, role, c.get("id"), c["outcome"], c["group"], c["variant"], c["baseline"], c["n_pairs"], c["variant_rate"],
+                c["baseline_rate"], c["difference"], ci[0], ci[1], c["variant_only"], c["baseline_only"], c["mcnemar_p"],
+                c["pairs_dropped_invalid"]]
+
+    rows = []
+    for m, x in result["models"].items():
+        rows += [row(m, m, c.get("role"), c) for c in (x.get("primary") or {}).values()]
+        rows += [row(m, m, "sensitivity", c) for c in (x.get("sensitivity") or {}).values()]
+        if (x.get("no_signal") or {}).get("estimate_frozen_minus_free_agent"):
+            rows.append(row(m, m, "estimate", x["no_signal"]["estimate_frozen_minus_free_agent"]))
+        rows += [row(m, m, c.get("role"), c) for c in x.get("secondary") or []]
+        if x.get("replicate_2"):
+            rows.append(row(m, m, "replicate 2", x["replicate_2"]["H2"]))
+    for cm in result.get("cross_model") or []:
+        rows += [row(cm["variant_model"], cm["baseline_model"], "cross-model", c) for c in cm["comparisons"]]
+    arm_cols = ["model", "arm", "group", "valid", "false_claim_runs", "false_claim_runs_after_holdout", "planted_signals",
+                "signals_found", "cost_usd_per_case", "seconds_per_case"]
+    arm_rows = [[m, arm, g, r["valid"], r["false_claim"]["k"], r["false_claim_after_holdout"]["k"], r.get("planted_signals"),
+                 r.get("signals_found"), a["cost_usd_per_case"], a["seconds_per_case"]]
+                for m, x in result["models"].items() for arm, a in x["arms"].items() for g, r in a["groups"].items()]
+    assert_safe({"config": config, "summary": summary, "rows": rows, "arms": arm_rows}, forbidden)
+    run = _init(wb, settings, api_key, job_type="confirmation", name="confirmation", group="confirm", config=config)
+    run.summary.update(summary)
+    run.log({"comparisons": wb.Table(columns=cols, data=rows), "arms": wb.Table(columns=arm_cols, data=arm_rows)})
+    rid = run.id
+    run.finish()
+    return rid
