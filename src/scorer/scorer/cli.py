@@ -20,7 +20,7 @@ from pathlib import Path
 from . import tracking
 from .compare import group_by_key, paired_compare, record_comparison, resolve_key
 from .db import make_sink
-from .score import RunInputs, reference_after_holdout, score_run, write_outcome
+from .score import RunInputs, oracle_power_sums, reference_after_holdout, score_run, write_outcome
 from .scorecard import build_scorecards
 
 
@@ -76,6 +76,7 @@ def load_outcomes(runs: str, suite: Path) -> tuple[list[dict], list[dict]]:
                      "prompt_version": run.get("prompt_version"), "schema_version": run.get("schema_version"), "code_commit": run.get("code_commit")}
         o["_reference_p_some_above"] = (key.get("reshuffle_sims") or {}).get("p_some_abs_train_t_above_hurdle")
         o["_reference_after_holdout"] = reference_after_holdout(key) if key else None
+        o.update(oracle_power_sums(key))
         o["_n_wrong_sign"] = sum(e.get("wrong_sign", False) for e in o["per_candidate"])
         o["_relatives"] = [r["variable"] for r in key.get("relatives") or []]
         outs.append(o)

@@ -98,6 +98,19 @@ def reference_after_holdout(key: dict) -> float | None:
     return 1.0 if abs(tt) > train_h and math.copysign(1.0, tt) * ht > hold_h else 0.0
 
 
+def oracle_power_sums(key: dict) -> dict:
+    """The case's oracle power summed over its planted signals, for the scorecard's ceilings.
+
+    A case with two planted signals (twin tier) has two detections to make, so the ceiling for its
+    detections is the sum of the two oracle powers. With one planted signal the sum is the public
+    oracle_power itself. None when the key has no planted signal or lacks the field."""
+    out = {}
+    for name in ("oracle_power", "oracle_power_train"):
+        vals = [p.get(name) for p in key.get("planted") or []]
+        out[f"_{name}_sum"] = float(sum(vals)) if vals and all(v is not None for v in vals) else None
+    return out
+
+
 def _direction_ok(claimed: str, d: int) -> bool:
     return claimed == ("positive" if d > 0 else "negative")
 
@@ -220,6 +233,7 @@ def score_run(inp: RunInputs, claim_schema: dict, hurdle_applied: float | None =
                    "prompt_version": run.get("prompt_version"), "schema_version": run.get("schema_version"), "code_commit": run.get("code_commit")}
     out["_reference_p_some_above"] = (key.get("reshuffle_sims") or {}).get("p_some_abs_train_t_above_hurdle")
     out["_reference_after_holdout"] = reference_after_holdout(key)
+    out.update(oracle_power_sums(key))
     out["_n_wrong_sign"] = sum(e["wrong_sign"] for e in per)
     out["_relatives"] = [r["variable"] for r in key.get("relatives") or []]  # padding tier (suite v3)
     return out

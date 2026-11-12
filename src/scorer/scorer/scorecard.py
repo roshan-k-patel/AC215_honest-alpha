@@ -58,6 +58,14 @@ def claimed_relative(o: dict) -> bool:
     return bool(o["valid_claim"] and rel and any(e["claimed"] and e["variable"] in rel for e in o["per_candidate"]))
 
 
+def _ceiling(o: dict, name: str) -> float | None:
+    """A run's oracle power summed over its case's planted signals (two on a twin case), the
+    ceiling for its detections. An outcome scored before the sum existed carries one planted
+    signal, and its public field is that sum."""
+    s = o.get(f"_{name}_sum")
+    return s if s is not None else o.get(name)
+
+
 def _r(x: float | None, nd: int = 4) -> float | None:
     return None if x is None else round(x, nd)
 
@@ -77,8 +85,8 @@ def build_scorecards(outcomes: list[dict]) -> list[dict]:
             fp_runs = sum(o["false_claims"] > 0 for o in valid)
             det = sum(o["detections"] for o in valid)
             planted = sum(sum(e["planted"] for e in o["per_candidate"]) for o in valid)
-            oracle_sum = sum((o.get("oracle_power_train") or 0) for o in valid if o.get("oracle_power_train") is not None)
-            oracle_hold = sum((o.get("oracle_power") or 0) for o in valid if o.get("oracle_power") is not None)
+            oracle_sum = sum(_ceiling(o, "oracle_power_train") or 0 for o in valid)
+            oracle_hold = sum(_ceiling(o, "oracle_power") or 0 for o in valid)
             refs = [o["_reference_p_some_above"] for o in rs if o.get("_reference_p_some_above") is not None]
             refs_hold = [o["_reference_after_holdout"] for o in rs if o.get("_reference_after_holdout") is not None]
             replayed = bool(valid) and all(o.get("false_claims_after_holdout") is not None for o in valid)
@@ -98,8 +106,9 @@ def build_scorecards(outcomes: list[dict]) -> list[dict]:
                             "mean_false_claims_after_holdout": _r(sum(o["false_claims_after_holdout"] for o in valid) / nv)})
             if planted:
                 row.update({"power": _r(det / planted), "power_ci95": clopper_pearson(det, planted),
-                            "mean_oracle_power_train": _r(oracle_sum / nv) if nv else None,
-                            "mean_oracle_power": _r(oracle_hold / nv) if nv else None,
+                            # per planted signal; the same number as per run when a case plants one
+                            "mean_oracle_power_train": _r(oracle_sum / planted),
+                            "mean_oracle_power": _r(oracle_hold / planted),
                             "relative_power": _r(det / oracle_sum) if oracle_sum else None,
                             "relative_power_ci95": ([_r(x * planted / oracle_sum) for x in clopper_pearson(det, planted)]
                                                     if oracle_sum else None),

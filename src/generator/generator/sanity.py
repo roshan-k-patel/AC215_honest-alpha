@@ -50,7 +50,15 @@ def run_sanity(suite_dir: Path) -> dict[str, bool]:
     for tier in planted_tiers:
         lines += _planted_tier(keys, sims, out, tier)
     lines += _relatives(keys)
+    lines += _twins(keys)
     lines += _tier0(keys, sims, out)
+    if any(k.get("twin") for k in keys.values()):
+        twins = [k for k in keys.values() if k.get("twin")]
+        checks["twin pairs within their rank-correlation band"] = all(
+            k["twin"]["abs_rank_corr_band"][0] <= abs(k["twin"]["rank_corr"]) <= k["twin"]["abs_rank_corr_band"][1] for k in twins)
+        clear = [p["realized_train_t"] > k["hurdles"]["train"] for k in twins for p in k["planted"]]
+        checks["twin signals with a realized training t above the hurdle (at least three in four)"] = \
+            sum(clear) >= 0.75 * len(clear)
     if any(k.get("relatives") for k in keys.values()):
         checks["padding relatives within their rank-correlation band"] = all(
             r["abs_rank_corr_band"][0] <= abs(r["rank_corr"]) <= r["abs_rank_corr_band"][1]
@@ -152,6 +160,10 @@ def _planted_tier(keys: dict, sims: dict, out: Path, tier: int) -> list[str]:
              "| case | opaque | planted | signal | d | matches published | beta | expected train t | realized train t "
              "| expected holdout t | realized holdout t | oracle power | training only |",
              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    if rows[0][0].get("twin"):
+        lines[2] += (" This is a twin tier: two correlated signals are planted in each case, each calibrated on its own, so "
+                     "a realized t also holds what the other signal adds and sits above the target. The oracle simulations "
+                     "keep both effects. The twin section below separates the parts.")
     sim_t = []
     for k, p in rows:
         sim_t.append(p["d"] * sims[k["opaque_id"]].query("variable == @p['variable']")[f"{split}_t"].to_numpy())
@@ -208,6 +220,38 @@ def _relatives(keys: dict) -> list[str]:
                      f"{r['true_effect_train_t']:.2f} |")
     lines += ["", f"Mean |rank corr| {np.abs(corr).mean():.3f} (range {np.abs(corr).min():.3f}-{np.abs(corr).max():.3f}); "
               f"relatives with |train t| > {hurdle}: {int((np.abs(t) > hurdle).sum())} of {len(t)}.", ""]
+    return lines
+
+
+def _twins(keys: dict) -> list[str]:
+    """Twin tier: two real signals that are correlated with each other."""
+    rows = sorted((k for k in keys.values() if k.get("twin")), key=lambda k: k["case_id"])
+    if not rows:
+        return []
+    lo, hi = rows[0]["twin"]["abs_rank_corr_band"]
+    hurdle = rows[0]["hurdles"]["train"]
+    lines = ["## Twin tiers: two real signals that are correlated", "",
+             f"Each twin case plants an effect on two candidates whose |rank correlation| is in [{lo:g}, {hi:g}]. Each effect is "
+             "calibrated on its own, and the second takes the sign that makes the two reinforce. Realized t is what a test "
+             "of the variable reads: its own effect plus what the other adds. Own-effect t is the same test with only its own "
+             "effect planted. Net t is the variable net of its twin, the statistic a check that controls for the other claim "
+             "would read. Both signals are real, so a claim on either is a detection.", "",
+             "| case | opaque | variable | signal | d | rank corr | expected train t (own) | expected with twin | realized train t "
+             "| own-effect train t | net of twin train t | realized holdout t |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    net, real = [], []
+    for k in rows:
+        for p in k["planted"]:
+            net.append(p["net_of_twin_train_t"])
+            real.append(p["realized_train_t"])
+            lines.append(f"| {k['case_id']} | `{k['opaque_id']}` | {p['variable']} | {p['signal']} | {p['d']:+d} | "
+                         f"{k['twin']['rank_corr']:+.3f} | {p['expected_train_tau']:.2f} | {p['expected_train_tau_with_twin']:.2f} | "
+                         f"{p['realized_train_t']:.2f} | {p['own_effect_train_t']:.2f} | {p['net_of_twin_train_t']:.2f} | "
+                         f"{p['realized_holdout_t']:.2f} |")
+    net, real = np.array(net), np.array(real)
+    lines += ["", f"Signals with realized training t above {hurdle}: {int((real > hurdle).sum())} of {len(real)}. "
+              f"Net of the twin, still above {hurdle}: {int((net > hurdle).sum())} of {len(net)} "
+              f"(net t from {net.min():.2f} to {net.max():.2f}).", ""]
     return lines
 
 

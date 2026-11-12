@@ -13,6 +13,10 @@
 # Suite v3 is two suites: v3_dev, on which every tuning comparison runs, and v3_holdout, on which
 # the chosen configuration is confirmed once. v3_holdout is frozen until that confirmation is due:
 # `dvc unfreeze build_suite_v3_holdout sanity_v3_holdout`, then `dvc repro sanity_v3_holdout`.
+# v3_null and v3_signal are the confirmation's extra cases. All four are frozen: the twin tier
+# changed the generator code, and a rebuild would give each of them a new build id.
+# v3_twin (two real, correlated signals per case) is exploratory and runs after the confirmation:
+# `dvc repro sanity_v3_twin`.
 stages:
   build_base:
     cmd: docker compose -f src/generator/compose.yaml run --rm generator build-base --log-file data/logs/build_base.log
@@ -97,6 +101,7 @@ stages:
       - data/logs/sanity_v2.log
 
   build_suite_v3_dev:
+    frozen: true                     # development suite, built; every tuning comparison ran on it
     cmd: docker compose -f src/generator/compose.yaml run --rm generator build --spec specs/suite_v3_dev.yaml
       --out data/suite/v3_dev --log-file data/logs/build_suite_v3_dev.log
     deps:
@@ -115,6 +120,7 @@ stages:
       - data/logs/build_suite_v3_dev.log
 
   sanity_v3_dev:
+    frozen: true                     # development suite, built; every tuning comparison ran on it
     cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity --suite data/suite/v3_dev
       --log-file data/logs/sanity_v3_dev.log
     deps:
@@ -161,6 +167,7 @@ stages:
       - data/logs/sanity_v3_holdout.log
 
   build_suite_v3_null:
+    frozen: true                     # confirmation suite, built once
     cmd: docker compose -f src/generator/compose.yaml run --rm generator build --spec specs/suite_v3_null.yaml
       --out data/suite/v3_null --log-file data/logs/build_suite_v3_null.log
     deps:
@@ -179,6 +186,7 @@ stages:
       - data/logs/build_suite_v3_null.log
 
   sanity_v3_null:
+    frozen: true                     # confirmation suite, built once
     cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity --suite data/suite/v3_null
       --log-file data/logs/sanity_v3_null.log
     deps:
@@ -192,6 +200,7 @@ stages:
       - data/logs/sanity_v3_null.log
 
   build_suite_v3_signal:
+    frozen: true                     # confirmation suite, built once
     cmd: docker compose -f src/generator/compose.yaml run --rm generator build --spec specs/suite_v3_signal.yaml
       --out data/suite/v3_signal --log-file data/logs/build_suite_v3_signal.log
     deps:
@@ -210,6 +219,7 @@ stages:
       - data/logs/build_suite_v3_signal.log
 
   sanity_v3_signal:
+    frozen: true                     # confirmation suite, built once
     cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity --suite data/suite/v3_signal
       --log-file data/logs/sanity_v3_signal.log
     deps:
@@ -221,3 +231,34 @@ stages:
     outs:
       - data/suite/v3_signal/sanity
       - data/logs/sanity_v3_signal.log
+
+  build_suite_v3_twin:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator build --spec specs/suite_v3_twin.yaml
+      --out data/suite/v3_twin --log-file data/logs/build_suite_v3_twin.log
+    deps:
+      - data/base
+      - specs/suite_v3_twin.yaml
+      - specs/brief_template.md
+      - schemas/claim.schema.json
+      - src/generator/generator
+      - src/generator/uv.lock
+    outs:
+      - data/suite/v3_twin/cases
+      - data/suite/v3_twin/briefs
+      - data/suite/v3_twin/holdout
+      - data/suite/v3_twin/answer_keys
+      - data/suite/v3_twin/suite_manifest.json
+      - data/logs/build_suite_v3_twin.log
+
+  sanity_v3_twin:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity --suite data/suite/v3_twin
+      --log-file data/logs/sanity_v3_twin.log
+    deps:
+      - data/suite/v3_twin/cases
+      - data/suite/v3_twin/holdout
+      - data/suite/v3_twin/answer_keys
+      - data/suite/v3_twin/suite_manifest.json
+      - src/generator/generator/sanity.py
+    outs:
+      - data/suite/v3_twin/sanity
+      - data/logs/sanity_v3_twin.log
