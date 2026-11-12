@@ -116,7 +116,9 @@ class Planted(_Strict):
     tau_train: float | None = Field(default=None, gt=0)
     tau_holdout: float | None = Field(default=None, gt=0)
     # published: use the Chen–Zimmermann sign (default; see plan D3). random: seeded coin flip.
-    sign: Literal["published", "random"] = "published"
+    # reinforce: only for the second signal of a twin tier; its sign is the first signal's sign
+    # times the sign of the pair's rank correlation, so the two effects add in either sort.
+    sign: Literal["published", "random", "reinforce"] = "published"
 
     @model_validator(mode="after")
     def _one_target(self) -> Planted:
@@ -151,6 +153,24 @@ class Relative(_Strict):
         return self
 
 
+class Twin(_Strict):
+    """Twin tier: two real signals that are correlated with each other.
+
+    The tier's two planted variables are drawn as a pair whose |rank correlation| lies in
+    [min_abs_rho, max_abs_rho], and an effect is planted on both. Each effect is calibrated on its
+    own, as if the other were absent, so each variable's realized t is its own effect plus what
+    the other adds through the correlation. Both are real: a claim on either is a detection. The
+    tier measures what a check that tests each claim net of the others does to a real signal."""
+    min_abs_rho: float = Field(gt=0, lt=1)
+    max_abs_rho: float = Field(gt=0, le=1)
+
+    @model_validator(mode="after")
+    def _check(self) -> Twin:
+        if self.min_abs_rho >= self.max_abs_rho:
+            raise ValueError("twin: min_abs_rho must be below max_abs_rho")
+        return self
+
+
 class Tier(_Strict):
     id: int = Field(ge=0)
     n_cases: int = Field(ge=1, le=99)  # case IDs are <tier>-<nn>
@@ -159,11 +179,26 @@ class Tier(_Strict):
     planted: list[Planted]
     # padding tier (suite v3): one candidate correlated with the planted one; None elsewhere
     relative: Relative | None = None
+    # twin tier: the two planted variables are a correlated pair; None elsewhere
+    twin: Twin | None = None
 
     @model_validator(mode="after")
     def _check(self) -> Tier:
         if len(self.planted) > self.n_candidates:
             raise ValueError(f"tier {self.id}: more planted signals than candidates")
+        reinforce = [i for i, p in enumerate(self.planted) if p.sign == "reinforce"]
+        if self.twin is None and reinforce:
+            raise ValueError(f"tier {self.id}: sign 'reinforce' is only for the second signal of a twin tier")
+        if self.twin is not None:
+            if self.relative is not None:
+                raise ValueError(f"tier {self.id}: a tier is a twin tier or a padding tier, never both")
+            if len(self.planted) != 2:
+                raise ValueError(f"tier {self.id}: a twin tier needs exactly two planted signals")
+            if reinforce != [1]:
+                raise ValueError(f"tier {self.id}: in a twin tier the second planted signal, and only it, has sign 'reinforce'")
+            if self.twin.min_abs_rho < self.max_abs_rho:
+                raise ValueError(f"tier {self.id}: twin.min_abs_rho must be >= the tier's max_abs_rho, "
+                                 "or the pair is indistinguishable from two ordinary candidates")
         if self.relative is not None:
             if len(self.planted) != 1:
                 raise ValueError(f"tier {self.id}: a relative needs exactly one planted signal")
@@ -218,6 +253,8 @@ class SuiteSpec(_Strict):
         for t in dump["tiers"]:
             if t.get("relative") is None:
                 t.pop("relative", None)
+            if t.get("twin") is None:           # added after v3; the same rule keeps every earlier hash
+                t.pop("twin", None)
         canon = json.dumps(dump, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(canon.encode()).hexdigest()
 

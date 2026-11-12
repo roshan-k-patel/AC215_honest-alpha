@@ -235,3 +235,35 @@ stages:
     - data/logs/sanity_v3_signal.log
     - data/suite/v3_signal/sanity
     frozen: true
+
+  build_suite_v3_twin:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator build 
+      --spec specs/suite_v3_twin.yaml --out data/suite/v3_twin --log-file 
+      data/logs/build_suite_v3_twin.log
+    deps:
+    - data/base
+    - schemas/claim.schema.json
+    - specs/brief_template.md
+    - specs/suite_v3_twin.yaml
+    - src/generator/generator
+    - src/generator/uv.lock
+    outs:
+    - data/logs/build_suite_v3_twin.log
+    - data/suite/v3_twin/answer_keys
+    - data/suite/v3_twin/briefs
+    - data/suite/v3_twin/cases
+    - data/suite/v3_twin/holdout
+    - data/suite/v3_twin/suite_manifest.json
+
+  sanity_v3_twin:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity 
+      --suite data/suite/v3_twin --log-file data/logs/sanity_v3_twin.log
+    deps:
+    - data/suite/v3_twin/answer_keys
+    - data/suite/v3_twin/cases
+    - data/suite/v3_twin/holdout
+    - data/suite/v3_twin/suite_manifest.json
+    - src/generator/generator/sanity.py
+    outs:
+    - data/logs/sanity_v3_twin.log
+    - data/suite/v3_twin/sanity

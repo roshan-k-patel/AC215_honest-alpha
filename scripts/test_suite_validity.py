@@ -426,3 +426,42 @@ def test_claims_are_scored_as_the_scorer_scores_them():
     s = sv.score_claims(key, {"V2": "negative", "V5": "negative", "V7": "positive"})
     assert s["false_claims"] == 2 and s["detections"] == 1 and s["relative_claimed"] is True
     assert sv.score_claims({"planted": []}, {}) == {"false_claims": 0, "detections": 0, "planted": 0, "relative_claimed": False}
+    # two real signals in one case: each claimed one is a detection of its own
+    twin = {"planted": [{"variable": "V2", "d": -1}, {"variable": "V6", "d": -1}]}
+    assert sv.score_claims(twin, {"V2": "negative", "V6": "negative"})["detections"] == 2
+    assert sv.score_claims(twin, {"V6": "negative"}) == {"false_claims": 0, "detections": 1, "planted": 2, "relative_claimed": False}
+
+
+# ---- a suite with two real, correlated signals per case ---------------------------------------
+
+TWIN = {"id": 5, "n_cases": 6, "n_candidates": 8, "max_abs_rho": 0.5, "twin": {"min_abs_rho": 0.5, "max_abs_rho": 0.8},
+        "planted": [{"tau_holdout": 2.9, "sign": "published"}, {"tau_holdout": 2.9, "sign": "reinforce"}]}
+
+
+def test_a_twin_suite_passes_and_reports_what_the_net_of_check_costs(tmp_path):
+    (tmp_path / "base").mkdir()
+    suite = _build(_base(tmp_path / "base"), tmp_path / "pairs", "pairs", [NULL, TWIN])
+    public, private, ok = sv.validate([suite], recompute_per_tier=None)      # every per-suite rule, twin structure included
+    assert ok, _failed(public)
+    checks = {c["name"]: c for c in public["pairs"]["checks"] if c["tier"] == "5"}
+    assert checks["twin: the pair's rank correlation inside its band"]["pass"] is True
+    alone = checks["twin: each real signal alone, share with signed t above 1.96"]
+    net = checks["twin: each real signal net of the other, share still above 1.96"]
+    assert alone["n"] == net["n"] == 12 and alone["k"] >= net["k"] and alone["pass"] is None and net["pass"] is None
+    # two real signals per case: twelve to find, and the net-of procedure cannot find more than the plain one
+    proc = public["pairs"]["reference_procedures"]["5"]
+    assert proc["bonferroni"]["planted_found"]["n"] == 12
+    assert proc["bonferroni_net_of"]["planted_found"]["k"] <= proc["bonferroni"]["planted_found"]["k"]
+    # the calibration check reads the target that includes what the other signal adds
+    keys = sv.load_suite(suite)["keys"]
+    oid, key = next((o, k) for o, k in keys.items() if k.get("twin"))
+    assert all(p["expected_holdout_tau_with_twin"] > p["expected_holdout_tau"] for p in key["planted"])
+
+    # a pair outside its band fails the structure rule
+    broken = _copy(suite, tmp_path, "pairs_out_of_band")
+    p = broken / "answer_keys" / oid / "answer_key.json"
+    k = json.loads(p.read_text())
+    k["twin"]["rank_corr"] = 0.2
+    p.write_text(json.dumps(k))
+    public, _, ok = sv.validate([broken], recompute_per_tier=0)
+    assert not ok and _failed(public) == ["twin: the pair's rank correlation inside its band"]
