@@ -289,7 +289,8 @@ def log_confirmation(result: dict, forbidden: list[str], settings: Settings, api
         rows += [row(m, m, "sensitivity", c) for c in (x.get("sensitivity") or {}).values()]
         if (x.get("no_signal") or {}).get("estimate_frozen_minus_free_agent"):
             rows.append(row(m, m, "estimate", x["no_signal"]["estimate_frozen_minus_free_agent"]))
-        rows += [row(m, m, c.get("role"), c) for c in x.get("secondary") or []]
+        # a comparison that was not computed (a holdout replay is missing) has no row
+        rows += [row(m, m, c.get("role"), c) for c in x.get("secondary") or [] if not c.get("not_computed")]
         if x.get("replicate_2"):
             rows.append(row(m, m, "replicate 2", x["replicate_2"]["H2"]))
     for cm in result.get("cross_model") or []:

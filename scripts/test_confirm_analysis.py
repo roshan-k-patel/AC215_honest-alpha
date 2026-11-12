@@ -19,12 +19,19 @@ BIG, SMALL = "provider/big-model", "provider/small-model"
 BUILDS = {"s1": "aaaaaaaaaaaaaaaa", "s2": "bbbbbbbbbbbbbbbb", "tw": "cccccccccccccccc"}
 
 
+COMMIT = "1111111aaaaaaa"
+
+
 def write_run(runs: Path, prefix: str, case: str, tier: int, *, valid: bool = True, false_claim: bool = False,
               after: bool | None = None, planted: int = 0, found: int = 0, cost: float = 0.07, seconds: float = 25.0,
-              scored: bool = True) -> None:
+              scored: bool = True, model: str | None = None, commit: str = COMMIT, replayed: bool = True) -> None:
+    """One run folder. The suite build comes from the suite named in the prefix (r-<suite>-...).
+    replayed=False leaves the holdout replay out, as the scorer does when the holdout is not mounted."""
     d = runs / f"{prefix}{case}"
     d.mkdir(parents=True)
-    (d / "run.json").write_text(json.dumps({"run_id": d.name, "case_id": case, "usage": {"cost_usd": cost}, "wall_seconds": seconds}))
+    build = BUILDS[prefix.split("-")[1]]
+    (d / "run.json").write_text(json.dumps({"run_id": d.name, "case_id": case, "usage": {"cost_usd": cost}, "wall_seconds": seconds,
+                                            "model_id": model or BIG, "code_commit": commit, "suite_build_id": build}))
     if not scored:
         return
     per = [{"variable": f"V{i + 1}", "planted": True, "claimed": i < found, "outcome": "detection" if i < found else "miss"}
@@ -32,9 +39,9 @@ def write_run(runs: Path, prefix: str, case: str, tier: int, *, valid: bool = Tr
     per.append({"variable": "V9", "planted": False, "claimed": false_claim, "outcome": "false_claim" if false_claim else "correct_silence"})
     after = false_claim if after is None else after
     (d / "outcome.json").write_text(json.dumps({
-        "case_id": case, "run_id": d.name, "tier": tier, "valid_claim": valid, "suite_build_id": BUILDS[prefix.split("-")[1]],
+        "case_id": case, "run_id": d.name, "tier": tier, "valid_claim": valid, "suite_build_id": build,
         "false_claims": int(false_claim) if valid else 0, "detections": found if valid else 0,
-        "false_claims_after_holdout": int(after) if valid else 0, "per_candidate": per if valid else []}))
+        "false_claims_after_holdout": (int(after) if valid else 0) if replayed else None, "per_candidate": per if valid else []}))
 
 
 # The cases of two suites: s1 has every tier group, s2 adds no-signal and padding cases.
@@ -45,7 +52,8 @@ NO_SIGNAL = [c for c, t, _ in S1 + S2 if t == 0]          # 20 cases
 PLANTED = [c for c, t, _ in S1 if t in (1, 2, 3)]         # 10 cases
 
 
-def write_arm(runs: Path, tag: str, *, false_on=(), invalid=(), missed=(), after_on=(), only_tiers=None, cost=0.07, suites=("s1", "s2")):
+def write_arm(runs: Path, tag: str, *, false_on=(), invalid=(), missed=(), after_on=(), only_tiers=None, cost=0.07, suites=("s1", "s2"),
+              model: str | None = None, commit: str = COMMIT, replayed: bool = True):
     """One arm over both suites. Returns its prefixes."""
     prefixes = []
     for suite, cases in (("s1", S1), ("s2", S2)):
@@ -57,7 +65,8 @@ def write_arm(runs: Path, tag: str, *, false_on=(), invalid=(), missed=(), after
             if only_tiers and tier not in only_tiers:
                 continue
             write_run(runs, prefix, case, tier, valid=case not in invalid, false_claim=case in false_on,
-                      after=(case in after_on) if after_on else None, planted=planted, found=0 if case in missed else planted, cost=cost)
+                      after=(case in after_on) if after_on else None, planted=planted, found=0 if case in missed else planted, cost=cost,
+                      model=model, commit=commit, replayed=replayed)
     return prefixes
 
 
@@ -174,7 +183,8 @@ def test_the_software_line_takes_each_value_and_always_shows_its_numbers(tmp_pat
     res, md = run_analysis(tmp_path / "a", base_scenario(tmp_path / "a"))
     v = res["models"][BIG]["verdict"]
     assert v["counts_against_the_need_for_software"] is False
-    assert v["software_numbers"] == {"disciplined_free_agent_rate": 0.6, "frozen_rate": 0.0, "gap": 0.6, "mcnemar_p": 0.03125, "n_pairs": 10}
+    assert v["software_numbers"] == {"disciplined_free_agent_events": 6, "frozen_events": 0, "disciplined_free_agent_rate": 0.6,
+                                     "frozen_rate": 0.0, "gap": 0.6, "mcnemar_p": 0.03125, "n_pairs": 10}
     assert "Counts against the need for software: no. On 10 padding cases" in md and "60.0%" in v["software_line"]
     # the disciplined free agent makes none either: within 5 points and p = 1 -> yes
     res, md = run_analysis(tmp_path / "b", base_scenario(tmp_path / "b", disciplined_false=()))
@@ -280,8 +290,8 @@ def test_a_second_replicate_gives_agreement_a_robustness_check_and_the_either_ru
 
 def test_another_model_is_a_replication_and_is_never_pooled(tmp_path):
     spec = base_scenario(tmp_path)
-    spec["models"][SMALL] = {"free_agent": write_arm(tmp_path, "sfree", false_on=NO_SIGNAL[:2] + PADDING[:6], cost=0.004),
-                             "frozen": write_arm(tmp_path, "sfrozen", false_on=PADDING[:1], cost=0.002)}
+    spec["models"][SMALL] = {"free_agent": write_arm(tmp_path, "sfree", false_on=NO_SIGNAL[:2] + PADDING[:6], cost=0.004, model=SMALL),
+                             "frozen": write_arm(tmp_path, "sfrozen", false_on=PADDING[:1], cost=0.002, model=SMALL)}
     res, md = run_analysis(tmp_path, spec)
     small = res["models"][SMALL]
     assert small["role"] == "replication" and small["primary"]["H2"]["role"] == "replication" and res["models"][BIG]["role"] == "primary"
@@ -372,17 +382,211 @@ def test_both_shapes_of_the_arms_file_are_read(tmp_path):
 
 
 def test_the_reference_count_of_the_mechanical_rule_is_printed_when_given(tmp_path, capsys):
+    # the shape scripts/suite_validity.py writes: per suite, tier "0", each procedure with its count of cases.
+    # "bonferroni_net_of" is another procedure and is never added in.
+    def suite(k, n):
+        cell = lambda k, n: {"cases_with_a_false_claim": {"k": k, "n": n, "rate": k / n, "ci95": [0.0, 0.3]}}      # noqa: E731
+        return {"reference_procedures": {"0": {"bonferroni": cell(k, n), "bonferroni_net_of": cell(5, n)}, "4": {"bonferroni": cell(3, 6)}}}
+
     ref = tmp_path / "validity.json"
-    ref.write_text(json.dumps({"suites": {"s1": {"tier0": {"bonferroni_rule": {"false_claim_cases": 1, "cases": 12}, "report_best": {"false_claim_cases": 5, "cases": 12}}},
-                                          "s2": {"tier0": {"bonferroni_rule": {"false_claim_cases": 0, "cases": 8}}}}}))
+    ref.write_text(json.dumps({"s1": suite(1, 12), "s2": suite(0, 8)}))
     res, md = run_analysis(tmp_path, base_scenario(tmp_path), "--reference", str(ref))
-    assert res["reference_bonferroni_rule_no_signal"] == {"false_claim_cases": 1, "cases": 20, "rate": 0.05, "source": "validity.json"}
+    assert res["reference_bonferroni_rule_no_signal"] == {"false_claim_cases": 1, "cases": 20, "rate": 0.05, "source": "validity.json",
+                                                          "scope": "summed over the suites of the report"}
     assert "the mechanical Bonferroni rule gives a false claim on 1 of 20 no-signal cases" in md
     assert "reference, mechanical Bonferroni rule on no-signal cases: 1 of 20" in capsys.readouterr().out
+    # the pooled figure is used when the report has one, and it is never added to the suites; the sealed form is unwrapped
+    ref.write_text(json.dumps({"report": {"s1": suite(1, 12), "s2": suite(0, 8), "_pooled": suite(2, 20)}, "per_case": {}}))
+    assert ca.read_reference(ref) == {"false_claim_cases": 2, "cases": 20, "rate": 0.1, "source": "validity.json",
+                                      "scope": "pooled over the suites of the report"}
+    # the file of one suite
+    ref.write_text(json.dumps(suite(1, 12)))
+    assert (ca.read_reference(ref)["false_claim_cases"], ca.read_reference(ref)["cases"]) == (1, 12)
     # a file in another shape is skipped with a message, and the analysis still runs
     ref.write_text(json.dumps({"something": "else"}))
     res, _ = run_analysis(tmp_path / "again", base_scenario(tmp_path / "again"), "--reference", str(ref))
     assert "reference_bonferroni_rule_no_signal" not in res and "it is skipped" in capsys.readouterr().out
+
+
+# ---- defects found in review: one test each -----------------------------------------------------------
+
+PAD40 = [f"c-d{i:02d}" for i in range(40)]
+
+
+def padding_arm(runs: Path, tag: str, false_on=(), cases=PAD40, **kw) -> list[str]:
+    prefix = f"r-s1-arm-{tag}-"
+    for c in cases:
+        write_run(runs, prefix, c, 4, false_claim=c in false_on, planted=1, found=1, **kw)
+    return [prefix]
+
+
+def test_the_five_point_margin_is_decided_on_whole_counts(tmp_path):
+    # 40 padding cases: 2 more false claims is exactly 5 points, which is within the margin at every
+    # level of the frozen design (in floating point, 7/40 - 5/40 is above 0.05). 3 more is outside.
+    for kf in (0, 1, 5, 7, 10):
+        for extra, expected in ((2, True), (3, False)):
+            d = tmp_path / f"k{kf}e{extra}"
+            d.mkdir()
+            spec = {"primary_model": BIG, "models": {BIG: {
+                "free_agent": padding_arm(d, "free", PAD40[:30]), "frozen": padding_arm(d, "frozen", PAD40[:kf]),
+                "free_agent_disciplined": padding_arm(d, "disc", PAD40[:kf + extra])}}}
+            res, _ = run_analysis(d, spec)
+            v = res["models"][BIG]["verdict"]
+            assert v["software_numbers"]["mcnemar_p"] >= 0.05                       # 2 or 3 cases changed one way
+            assert v["counts_against_the_need_for_software"] is expected, (kf, extra)
+    assert all(ca.within_margin(k + 2, k, 40) and not ca.within_margin(k + 3, k, 40) for k in range(38))
+    assert ca.within_margin(0, 9, 40) and ca.within_margin(1, 0, 20) and not ca.within_margin(2, 0, 39)
+
+
+def test_the_fifteen_point_bound_is_decided_on_whole_counts_and_is_strict(tmp_path):
+    # 20 planted cases in tiers 1 to 3. The frozen design misses 3: a loss of exactly 15 points, which
+    # does not count. It misses 4: 20 points, which counts.
+    planted = [(f"c-p{i:02d}", 1 + i % 3) for i in range(20)]
+    for missed, expected in ((3, False), (4, True)):
+        d = tmp_path / f"m{missed}"
+        d.mkdir()
+        for tag, miss in (("free", ()), ("frozen", [c for c, _ in planted[:missed]])):
+            for c, tier in planted:
+                write_run(d, f"r-s1-arm-{tag}-", c, tier, planted=1, found=0 if c in miss else 1)
+            for c in PAD40[:10]:
+                write_run(d, f"r-s1-arm-{tag}-", c, 4, false_claim=tag == "free", planted=1, found=1)
+        res, _ = run_analysis(d, {"primary_model": BIG, "models": {BIG: {"free_agent": ["r-s1-arm-free-"], "frozen": ["r-s1-arm-frozen-"]}}})
+        v = res["models"][BIG]["verdict"]
+        assert v["numbers"]["signals_found_tiers_1_to_3"] == {"frozen": 20 - missed, "free_agent": 20, "pairs": 20}
+        assert v["checks"]["loss_in_signals_found_worse_than_15_points"] is expected and v["counts_against_the_design"] is expected
+    # 34 of 40 against 40 of 40 is exactly 15 points; in floating point 0.85 - 1.0 is below -0.15
+    assert 34 / 40 - 40 / 40 < -0.15 and not ca.loss_beyond_bound(40, 34, 40) and ca.loss_beyond_bound(40, 33, 40)
+
+
+def test_a_test_is_decided_on_the_exact_p_and_never_on_the_rounded_one():
+    from analysis_common import exact_p
+    c = {"variant_only": 0, "baseline_only": 6, "mcnemar_p": 0.05}          # a display value that was rounded up to the line
+    assert exact_p(c) == pytest.approx(2 * 0.5 ** 6) and exact_p(c) < ca.ALPHA
+
+
+def test_two_run_folders_for_one_case_in_a_replicate_stop_the_analysis(tmp_path):
+    # five frozen runs stopped and were launched again under a second prefix, listed in the same replicate
+    free = padding_arm(tmp_path, "free", PAD40[:30])
+    frozen = padding_arm(tmp_path, "frozen")
+    for c in PAD40[:5]:
+        write_run(tmp_path, "r-s1-arm-frozenr-", c, 4, false_claim=True, planted=1, found=1)
+    spec = {"primary_model": BIG, "models": {BIG: {"free_agent": free, "frozen": frozen + ["r-s1-arm-frozenr-"]}}}
+    with pytest.raises(SystemExit) as e:
+        run_analysis(tmp_path, spec)
+    msg = str(e.value)
+    assert "5 case(s) have more than one run folder" in msg and "r-s1-arm-frozen-" in msg and "r-s1-arm-frozenr-" in msg
+    assert f"{BIG}, frozen, replicate 1" in msg and not re.search(r"c-d\d\d", msg)
+    assert not (tmp_path / "out" / "results.json").exists()
+
+
+def test_prefixes_must_end_with_a_dash_and_must_not_overlap_or_repeat(tmp_path):
+    free = padding_arm(tmp_path, "free", PAD40[:30])
+    padding_arm(tmp_path, "frozen", cases=PAD40[1:])
+    padding_arm(tmp_path, "frozen2", PAD40[:1])
+
+    def refused(arms: dict, pattern: str) -> str:
+        with pytest.raises(SystemExit, match=pattern) as e:
+            run_analysis(tmp_path, {"primary_model": BIG, "models": {BIG: arms}})
+        assert not re.search(r"c-d\d\d", str(e.value))
+        return str(e.value)
+
+    # without its dash, the prefix of replicate 1 also matches the run folders of replicate 2
+    refused({"free_agent": free, "frozen": {"replicates": [["r-s1-arm-frozen"], ["r-s1-arm-frozen2-"]]}}, "must end with '-'")
+    # the same prefix as two replicates of one arm, and as a second arm
+    refused({"free_agent": {"replicates": [free, free]}, "frozen": ["r-s1-arm-frozen-"]}, "listed more than once")
+    refused({"free_agent": free, "frozen": free}, "listed more than once")
+    # two prefixes, each with its dash, that match the same run folders
+    msg = refused({"free_agent": free, "frozen": ["r-s1-arm-frozen-"], "counting_only": ["r-s1-arm-"]}, "matched by more than one prefix")
+    assert "r-s1-arm-frozen-" in msg and "counting_only" in msg
+    # a twin prefix that repeats a registered one is refused as well
+    with pytest.raises(SystemExit, match="listed more than once"):
+        run_analysis(tmp_path, {"primary_model": BIG, "models": {BIG: {"free_agent": free, "frozen": ["r-s1-arm-frozen-"]}},
+                                "exploratory_twin": {BIG: {"frozen": ["r-s1-arm-frozen-"]}}})
+
+
+def test_the_same_case_id_in_two_suites_is_two_cases(tmp_path):
+    ten = PAD40[:10]
+    arms = {}
+    for arm, tag, false_claim in (("free_agent", "free", True), ("frozen", "frozen", False)):
+        for suite in ("s1", "s2"):
+            for c in ten:
+                write_run(tmp_path, f"r-{suite}-arm-{tag}-", c, 4, false_claim=false_claim, planted=1, found=1)
+        arms[arm] = [f"r-s1-arm-{tag}-", f"r-s2-arm-{tag}-"]
+    res, _ = run_analysis(tmp_path, {"primary_model": BIG, "models": {BIG: arms}})
+    m = res["models"][BIG]
+    assert res["cases"]["padding"] == 20 and m["primary"]["H2"]["n_pairs"] == 20 and m["primary"]["H2"]["baseline_only"] == 20
+    assert m["arms"]["frozen"]["valid"] == 20 and len(m["arms"]["frozen"]["suite_build_ids"]) == 2
+    assert {s: x["frozen"]["padding"]["valid"] for s, x in m["by_suite"].items()} == {"s1": 10, "s2": 10}
+    # the suite build is read from run.json when outcome.json does not carry it
+    o = tmp_path / "r-s2-arm-frozen-c-d00" / "outcome.json"
+    o.write_text(json.dumps({k: v for k, v in json.loads(o.read_text()).items() if k != "suite_build_id"}))
+    res2, _ = run_analysis(tmp_path, {"primary_model": BIG, "models": {BIG: arms}})
+    assert res2["models"][BIG]["primary"]["H2"]["n_pairs"] == 20
+
+
+def test_a_missing_holdout_replay_is_never_read_as_no_false_claim_left(tmp_path, capsys):
+    from analysis_common import load_run
+
+    spec = base_scenario(tmp_path)
+    spec["models"][BIG]["frozen"] = write_arm(tmp_path, "frozennr", missed=("c-p00", "c-p01"), replayed=False)
+    assert load_run(tmp_path / "r-s1-arm-frozennr-c-n00").false_claim_after_holdout is None
+    res, md = run_analysis(tmp_path, spec)
+    m = res["models"][BIG]
+    after = [c for c in m["secondary"] if c["outcome"] == "false_claim_after_holdout"]
+    assert len(after) == 3 and all(c["not_computed"] and c["n_pairs"] == 0 and c["mcnemar_p"] is None and c["difference"] is None for c in after)
+    assert "have no holdout replay" in after[0]["not_computed"]
+    frozen_rate = m["arms"]["frozen"]["groups"]["padding"]["false_claim_after_holdout"]
+    assert frozen_rate["k"] is None and frozen_rate["rate"] is None and "no holdout replay" in frozen_rate["not_computed"]
+    assert m["arms"]["free_agent"]["groups"]["padding"]["false_claim_after_holdout"]["k"] == 3        # an arm with its replays is unchanged
+    # the output says so, and every other comparison still runs
+    assert md.count("| not computed: ") >= 3 and "not computed: after_holdout_padding" in capsys.readouterr().out
+    assert m["primary"]["H2"]["verdict"] == "confirmed" and m["primary"]["H2"]["n_pairs"] == 10
+    assert next(c for c in m["secondary"] if c["id"] == "conditional_check_padding")["n_pairs"] == 10
+
+
+def test_a_run_made_with_another_model_stops_the_analysis(tmp_path):
+    free = padding_arm(tmp_path, "free", PAD40[:30])
+    spec = {"primary_model": BIG, "models": {BIG: {"free_agent": free, "frozen": padding_arm(tmp_path, "frozen", model=SMALL)}}}
+    with pytest.raises(SystemExit) as e:
+        run_analysis(tmp_path, spec)
+    msg = str(e.value)
+    assert f"{BIG}, frozen, replicate 1" in msg and SMALL in msg and f"names {BIG}" in msg and not re.search(r"c-d\d\d", msg)
+    # one run of another model among the others is enough, scored or unscored
+    spec["models"][BIG]["frozen"] = padding_arm(tmp_path, "frozenb")
+    write_run(tmp_path, "r-s1-arm-frozenb-", "c-late", 4, model=SMALL, scored=False)
+    with pytest.raises(SystemExit, match=SMALL):
+        run_analysis(tmp_path, spec)
+    # a provider name in front of the model id is the same model, on either side
+    d = tmp_path / "p"
+    d.mkdir()
+    named = {"primary_model": "anthropic/claude-x", "models": {"anthropic/claude-x": {
+        "free_agent": padding_arm(d, "free", PAD40[:30], model="claude-x"), "frozen": padding_arm(d, "frozen", model="anthropic/claude-x")}}}
+    res, _ = run_analysis(d, named)
+    assert res["models"]["anthropic/claude-x"]["primary"]["H2"]["verdict"] == "confirmed"
+    bare = {"primary_model": "claude-x", "models": {"claude-x": named["models"]["anthropic/claude-x"]}}
+    assert run_analysis(d, bare)[0]["models"]["claude-x"]["primary"]["H2"]["n_pairs"] == 40
+    # the provider is all that may differ
+    bare = {"primary_model": "openai/claude-x-mini", "models": {"openai/claude-x-mini": named["models"]["anthropic/claude-x"]}}
+    with pytest.raises(SystemExit, match="claude-x-mini"):
+        run_analysis(d, bare)
+
+
+def test_the_runs_found_table_counts_suite_builds_and_code_commits_and_warns_on_two_commits(tmp_path, capsys):
+    spec = base_scenario(tmp_path)
+    res, md = run_analysis(tmp_path / "a", spec, "--runs-dir", str(tmp_path))
+    a = res["models"][BIG]["arms"]["frozen"]
+    assert len(a["suite_build_ids"]) == 2 and a["code_commits"] == [COMMIT] and res["warnings"] == []
+    assert "| Suite builds | Code commits |" in md and re.search(r"\| Frozen design \| 1 \| 40 \| 40 \| 40 \| 0 \| 0 \| 2 \| 1 \|", md)
+    out = capsys.readouterr().out
+    assert re.search(r"frozen\s+found\s+40.*suite builds 2\s+code commits 1", out) and "WARNING" not in out and "Warning" not in md
+    # one frozen run was made at another commit
+    p = tmp_path / "r-s1-arm-frozen-c-n00" / "run.json"
+    p.write_text(json.dumps({**json.loads(p.read_text()), "code_commit": "2222222bbbbbbb"}))
+    res, md = run_analysis(tmp_path / "b", spec, "--runs-dir", str(tmp_path))
+    assert len(res["models"][BIG]["arms"]["frozen"]["code_commits"]) == 2 and len(res["warnings"]) == 1
+    assert "Warning: " in md and "its runs carry 2 code commits (1111111, 2222222)" in md
+    assert "WARNING: " in capsys.readouterr().out
+    assert res["models"][BIG]["primary"]["H2"]["verdict"] == "confirmed"                 # a warning, and the analysis still runs
 
 
 class _Table:
@@ -425,7 +629,8 @@ def test_the_confirmation_is_logged_as_one_wandb_run_with_nothing_from_a_case(tm
     monkeypatch.setenv("WANDB_PROJECT", "honest-alpha-test")
     monkeypatch.setenv("WANDB_DIR", str(tmp_path / "wandb"))
     spec = base_scenario(tmp_path)
-    spec["models"][SMALL] = {"free_agent": write_arm(tmp_path, "sfree", false_on=PADDING[:6]), "frozen": write_arm(tmp_path, "sfrozen")}
+    spec["models"][SMALL] = {"free_agent": write_arm(tmp_path, "sfree", false_on=PADDING[:6], model=SMALL),
+                             "frozen": write_arm(tmp_path, "sfrozen", model=SMALL)}
     res, _ = run_analysis(tmp_path, spec, "--wandb-offline")
     (run,) = fake.runs
     assert run.kw["mode"] == "offline" and run.kw["job_type"] == "confirmation" and run.kw["group"] == "confirm" and run.finished

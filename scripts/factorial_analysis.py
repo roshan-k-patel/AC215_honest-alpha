@@ -61,8 +61,8 @@ import numpy as np
 from scipy.stats import t as student_t
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from analysis_common import (ROOT, NO_SIGNAL, PADDING, Run, first_per_case, forbidden_from_suites, holm, interval,  # noqa: E402
-                             load_prefix, pct, pval, rnd)
+from analysis_common import (ROOT, NO_SIGNAL, PADDING, Run, bare_model, check_prefixes, forbidden_from_suites, holm, interval,  # noqa: E402
+                             load_prefix, one_per_case, pct, pval, rnd)
 
 # The screen is run after the design is frozen. Its choices describe what the rule would pick; they
 # are not applied to the design that the confirmation tests.
@@ -94,31 +94,42 @@ def _level(v) -> int:
 def read_design(path: Path) -> dict:
     """The one place that knows the field names of design.json."""
     d = json.loads(Path(path).read_text())
-    arms = [{"tag": str(a.get("tag") or a.get("name")), "prefix": str(a["prefix"]),
+    arms = [{"tag": str(a.get("tag") or a.get("name")), "prefix": str(a.get("prefix") or a["run_id_prefix"]),
              "levels": {str(k): _level(v) for k, v in (a.get("levels") or {}).items()}}
             for a in (d.get("arms") or d.get("runs") or [])]
     if not arms:
         raise SystemExit(f"{path}: no arms")
-    letters = sorted(arms[0]["levels"])
+    every = sorted(arms[0]["levels"])
     for a in arms:
-        if sorted(a["levels"]) != letters:
-            raise SystemExit(f"{path}: arm {a['tag']} has factors {sorted(a['levels'])}, expected {letters}")
-    for f in letters:
-        if len({a["levels"][f] for a in arms}) < 2:
-            raise SystemExit(f"{path}: factor {f} is at one level in every arm")
+        if sorted(a["levels"]) != every:
+            raise SystemExit(f"{path}: arm {a['tag']} has factors {sorted(a['levels'])}, expected {every}")
+    # a factor held at one level in every arm is a fixed setting of the experiment: it has no effect to estimate
+    fixed = {f: arms[0]["levels"][f] for f in every if len({a["levels"][f] for a in arms}) < 2}
+    letters = [f for f in every if f not in fixed]
+    if not letters:
+        raise SystemExit(f"{path}: every factor is at one level in every arm")
+    for a in arms:
+        a["levels"] = {f: a["levels"][f] for f in letters}
     raw = d.get("factors") or {}
     if isinstance(raw, list):
         raw = {str(x.get("letter") or x.get("id")): x for x in raw}
-    factors = {}
-    for f in letters:
+
+    def described(f: str) -> dict:
         x = raw.get(f) or {}
         if isinstance(x, str):
             x = {"name": x}
-        factors[f] = {"name": x.get("name") or f, "minus": x.get("minus") if x.get("minus") is not None else x.get("low"),
-                      "plus": x.get("plus") if x.get("plus") is not None else x.get("high")}
-    aliases = {"".join(ch for ch in str(k) if ch.isalpha()): v for k, v in (d.get("aliases") or {}).items()}
+        labels = x.get("levels") if isinstance(x.get("levels"), dict) else {}
+        pick = lambda *names: next((v for v in names if v is not None), None)      # noqa: E731
+        return {"name": x.get("name") or f, "minus": pick(x.get("minus"), x.get("low"), labels.get("-")),
+                "plus": pick(x.get("plus"), x.get("high"), labels.get("+"))}
+
+    report = d.get("aliases") or {}
+    if isinstance(report.get("two_factor_interactions"), dict):          # the shape scripts/factorial.py writes
+        report = {k: " = ".join(v) if isinstance(v, list) else v for k, v in report["two_factor_interactions"].items()}
+    aliases = {"".join(ch for ch in str(k) if ch.isalpha()): v for k, v in report.items() if isinstance(v, str)}
     return {"name": str(d.get("name") or Path(path).parent.name), "design_type": str(d.get("design_type") or d.get("design") or "unknown"),
-            "factors": factors, "aliases": aliases, "arms": arms}
+            "factors": {f: described(f) for f in letters}, "aliases": aliases, "arms": arms, "model": d.get("model"),
+            "fixed": {f: {**described(f), "level": lv} for f, lv in fixed.items()}}
 
 
 def parse_baseline(text: str, letters: list[str]) -> dict[str, int]:
@@ -133,11 +144,18 @@ def parse_baseline(text: str, letters: list[str]) -> dict[str, int]:
 
 
 def load_arms(design: dict, runs_dir: Path) -> list[dict]:
+    check_prefixes([(f"arm {a['tag']}", a["prefix"]) for a in design["arms"]], runs_dir)
     arms = []
     for a in design["arms"]:
         runs, found = load_prefix(runs_dir, a["prefix"])
-        by_case, extra = first_per_case(runs)
-        arms.append({**a, "by_case": by_case, "folders": found, "scored": len(runs), "extra_runs": extra})
+        by_case = one_per_case(runs, {r.run_id: a["prefix"] for r in runs}, f"arm {a['tag']}")
+        arms.append({**a, "by_case": by_case, "folders": found, "scored": len(runs)})
+    # one experiment is one model: a second model among the arms would be read as an effect of a setting
+    models = sorted({str(bare_model(r.model_id)) for a in arms for r in a["by_case"].values() if r.model_id is not None})
+    wanted = bare_model(design.get("model"))
+    if len(models) > 1 or (wanted and models and models != [wanted]):
+        raise SystemExit(f"the arms were run with model(s) {', '.join(models)}" + (f"; the design names {wanted}" if wanted else "")
+                         + ". A combination experiment uses one model.")
     return arms
 
 
@@ -225,7 +243,8 @@ def estimate(arms: list[dict], sign_of, facts: dict[str, dict], n_boot: int, see
     for outcome in OUTCOMES:
         cases = outcome_cases(outcome, facts)
         diffs, dropped, invalid, missing = case_differences(arms, sign_of, outcome, cases)
-        out[outcome] = {**summarise(diffs, n_boot, seed), "n_cases_dropped": len(dropped), "dropped_case_ids": dropped,
+        out[outcome] = {**summarise(diffs, n_boot, seed), "n_cases_dropped": len(dropped),
+                        "dropped_case_ids": [k[1] if isinstance(k, tuple) else k for k in dropped],
                         "invalid_runs_left_out": invalid, "runs_missing": missing}
     return out
 
@@ -301,8 +320,9 @@ def analyse(design: dict, runs_dir: Path, baseline: dict[str, int], n_boot: int 
         "outcomes": OUTCOMES, "decision_rule": RULE_TEXT, "bootstrap": {"resamples": n_boot, "seed": seed},
         "factors": factors, "interactions": interactions,
         "chosen": {f: factors[f]["decision"]["chosen"] for f in letters},
+        "fixed_settings": design.get("fixed") or {},
         "arms": [{"tag": a["tag"], "levels": a["levels"], "run_folders": a["folders"], "scored": a["scored"],
-                  "extra_runs_ignored": a["extra_runs"], "tiers": arm_counts(a)} for a in arms],
+                  "tiers": arm_counts(a)} for a in arms],
     }
 
 
@@ -327,6 +347,9 @@ def markdown(result: dict) -> str:
     lines = [STATUS, "", f"# Combination experiment `{result['experiment']}`", "",
              f"{result['n_arms']} arms ({result['design_type']}), {result['n_cases']} cases each. "
              "An effect is the + level minus the - level, averaged over cases; intervals are 95%.", "",
+             *(["Held at one level in every arm: " + "; ".join(
+                 f"{f} ({x['name']}) at {x['plus'] if x['level'] > 0 else x['minus']}" for f, x in result["fixed_settings"].items()) + ".", ""]
+               if result.get("fixed_settings") else []),
              "| Factor | - | + | False claims, all cases | Holm p | Planted signals found | Holm p | Chosen | Why |",
              "|---|---|---|---|---|---|---|---|---|"]
     for f, x in result["factors"].items():
