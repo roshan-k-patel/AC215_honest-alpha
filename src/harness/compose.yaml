@@ -31,6 +31,7 @@ services:
       HARNESS_AUDIT_VIEW: ${HARNESS_AUDIT_VIEW:-}
       HARNESS_DIRECTION_RULE: ${HARNESS_DIRECTION_RULE:-}   # two_sided: a result counts in either direction
       HARNESS_NET_OF_CLAIMS: ${HARNESS_NET_OF_CLAIMS:-}     # 1: test each surviving claim net of the others
+      HARNESS_HYPOTHESIS_REASON: ${HARNESS_HYPOTHESIS_REASON:-}   # 0: hypotheses carry no reason field
       HARNESS_MAX_OUTPUT_TOKENS: ${HARNESS_MAX_OUTPUT_TOKENS:-}
       HARNESS_DROP_REASONING_EFFORT: ${HARNESS_DROP_REASONING_EFFORT:-}
       HOME: /tmp

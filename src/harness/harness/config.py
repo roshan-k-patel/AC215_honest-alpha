@@ -46,6 +46,9 @@ class HarnessParams:
     # pre_registered: a result counts only in the direction the hypothesis stated.
     # two_sided: a result counts in either direction, and the claim takes the sign the data shows.
     direction_rule: str = "pre_registered"
+    # True: a hypothesis carries a `reason`. False: the hypothesis JSON has no `reason` field at all,
+    # so no later step sees one. This changes the structure of what is passed between the steps.
+    hypothesis_reason: bool = True
 
     def __post_init__(self) -> None:
         for name in ("max_hypotheses", "max_tests", "max_robustness"):
@@ -60,6 +63,8 @@ class HarnessParams:
             raise ValueError("net_of_claims must be true or false")
         if self.direction_rule not in DIRECTION_RULES:
             raise ValueError(f"direction_rule must be one of {DIRECTION_RULES}")
+        if not isinstance(self.hypothesis_reason, bool):
+            raise ValueError("hypothesis_reason must be true or false")
         budget = self.max_tests + self.max_robustness + (MAX_CONDITIONAL_LOOKS if self.net_of_claims is True else 0)
         if budget > INTERFACE_LOOK_CAP:
             raise ValueError(
@@ -86,6 +91,8 @@ class HarnessParams:
             del body["net_of_claims"]
         if body["direction_rule"] == "pre_registered":
             del body["direction_rule"]
+        if body["hypothesis_reason"]:
+            del body["hypothesis_reason"]
         return _sha(canonical(body))
 
     @classmethod
@@ -105,13 +112,29 @@ class HarnessParams:
             raise ValueError("HARNESS_NET_OF_CLAIMS must be 1 or 0")
         vals["net_of_claims"] = raw in ("1", "true", "yes", "on") if raw else base.net_of_claims
         vals["direction_rule"] = env.get("HARNESS_DIRECTION_RULE") or base.direction_rule
+        raw = (env.get("HARNESS_HYPOTHESIS_REASON") or "").strip().lower()
+        if raw not in ("", "0", "1", "true", "false", "yes", "no", "on", "off"):
+            raise ValueError("HARNESS_HYPOTHESIS_REASON must be 1 or 0")
+        vals["hypothesis_reason"] = raw in ("1", "true", "yes", "on") if raw else base.hypothesis_reason
         vals.update({k: v for k, v in overrides.items() if v is not None})
         return cls(**vals)
 
 
-def load_prompts(directory: Path | None = None) -> dict[str, str]:
+NO_REASON_PROMPT = "hypothesis_no_reason.md"
+
+
+def load_prompts(directory: Path | None = None, params: HarnessParams | None = None) -> dict[str, str]:
+    """The four role prompts a run uses, one per role.
+
+    With `hypothesis_reason` off, the hypothesis role's prompt is read from hypothesis_no_reason.md in
+    the same folder. The result still has one text per role, so `prompts_sha` covers the prompts the
+    run sent and nothing else. That file therefore enters the hash only for a run that uses it, and a
+    baseline run keeps the prompt hash it had before the file existed."""
     d = Path(directory) if directory else PROMPTS_DIR
-    return {role: (d / f"{role}.md").read_text() for role in ROLES}
+    prompts = {role: (d / f"{role}.md").read_text() for role in ROLES}
+    if params is not None and not params.hypothesis_reason:
+        prompts["hypothesis"] = (d / NO_REASON_PROMPT).read_text()
+    return prompts
 
 
 def prompts_sha(prompts: dict[str, str]) -> str:
@@ -123,12 +146,28 @@ def prompt_version(prompts: dict[str, str], params: HarnessParams) -> str:
     return f"harness:{prompts_sha(prompts)[:12]}:{params.sha()[:12]}"
 
 
-def load_schemas(directory: Path | None = None) -> dict[str, dict]:
+def hypotheses_schema_without_reason(schema: dict) -> dict:
+    """The hypotheses schema with the `reason` field removed. Extra fields are refused, so under this
+    schema a hypothesis that carries a reason is invalid."""
+    out = json.loads(json.dumps(schema))
+    item = out["properties"]["hypotheses"]["items"]
+    item["required"] = [f for f in item["required"] if f != "reason"]
+    item["properties"].pop("reason")
+    out["title"] = out.get("title", "Hypotheses") + ", without a reason"
+    out["description"] = "The hypotheses schema with no `reason` field (harness parameter hypothesis_reason off)."
+    return out
+
+
+def load_schemas(directory: Path | None = None, hypothesis_reason: bool = True) -> dict[str, dict]:
     """The role schemas, the test request schema and the claim schema from the shared folder.
-    The design schema is derived from spec.schema.json so a designed test is a test request."""
+    The design schema is derived from spec.schema.json so a designed test is a test request.
+    With `hypothesis_reason` off, `hypotheses` is the schema without the `reason` field, and
+    `schema_version` over the result differs from the baseline's."""
     d = Path(directory) if directory else SCHEMAS_DIR
     out = {name: json.loads((d / f"{name}.schema.json").read_text())
            for name in ("hypotheses", "audit", "robustness", "spec", "claim")}
+    if not hypothesis_reason:
+        out["hypotheses"] = hypotheses_schema_without_reason(out["hypotheses"])
     spec_test = out["spec"]["properties"]["test"]
     out["design"] = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",

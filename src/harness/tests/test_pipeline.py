@@ -45,7 +45,7 @@ def test_end_to_end_on_the_stub_model(env):
     assert run["prompt_version"].startswith("harness:") and run["schema_version"].startswith("harness:")
     assert run["harness_params"] == {"max_hypotheses": 10, "max_tests": 10, "max_robustness": 4, "audit_view": "full",
                                      "max_output_tokens": None, "net_of_claims": False,
-                                     "direction_rule": "pre_registered"}
+                                     "direction_rule": "pre_registered", "hypothesis_reason": True}
     assert "code_commit" in run and run["suite_build_id"] == "0123456789abcdef" and run["case_id"] == "c-0000000001"
 
     # the folder the other services read

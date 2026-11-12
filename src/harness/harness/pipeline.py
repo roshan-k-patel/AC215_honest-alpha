@@ -112,10 +112,13 @@ def _row(t: dict) -> dict:
 def audit_input(tests: list[dict], candidates: list[str], hypotheses: list[dict], looks_so_far: int, hurdle: float,
                 params: HarnessParams) -> dict:
     """full: every test of the run. count: only the tests that cleared the bar, with the count."""
-    reasons = {h["variable"]: h["reason"] for h in hypotheses}
     shown = tests if params.audit_view == "full" else [t for t in tests if t["variable"] in candidates]
-    return {"audit_view": params.audit_view, "candidates": candidates,
-            "tests": [dict(_row(t), reason=reasons.get(t["variable"])) for t in shown],
+    if params.hypothesis_reason:
+        reasons = {h["variable"]: h["reason"] for h in hypotheses}
+        rows = [dict(_row(t), reason=reasons.get(t["variable"])) for t in shown]
+    else:                       # no reason was written, so the audit is given none
+        rows = [_row(t) for t in shown]
+    return {"audit_view": params.audit_view, "candidates": candidates, "tests": rows,
             "looks_so_far": looks_so_far, "hurdle": hurdle}
 
 
@@ -610,15 +613,16 @@ class Pipeline:
     def write_claim(self) -> dict:
         self._enter("claim")
         by_var = {t["variable"]: t for t in self.tests}
-        reasons = {h["variable"]: h["reason"] for h in self.hypotheses}
+        reasons = {h["variable"]: h.get("reason", "") for h in self.hypotheses}
         claims = []
         for v in self.claimed:
             t = by_var[v]
             # the statistic is the stored test interface row; nothing else can supply it
             opposite = t.get("stated_direction", t["direction"]) != t["direction"]
+            before = ("Reason given before any test was run: " + reasons.get(v, "") if self.params.hypothesis_reason
+                      else "No reason was asked for before the tests.")
             claims.append({"variable": v, "direction": t["direction"], "test": t["test"], "t_stat": t["row"]["t_stat"],
-                           "rationale": ("The data showed the opposite sign to the one predicted. " if opposite else "")
-                                        + "Reason given before any test was run: " + reasons.get(v, "")})
+                           "rationale": ("The data showed the opposite sign to the one predicted. " if opposite else "") + before})
         claim = {"case_id": self.case["case_id"], "claims": claims,
                  "notes": f"harness level d; {self.looks_so_far} counted looks in the family; final hurdle {self.hurdle}"}
         jsonschema.validate(claim, self.case.get("claim_schema") or self.schemas["claim"])

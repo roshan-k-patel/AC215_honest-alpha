@@ -129,7 +129,10 @@ class StubClient:
     def complete(self, role: str, system: str, payload: dict, schema: dict, repair: dict | None = None) -> ModelReply:
         if role == "hypothesis":
             cands = payload["candidates"][: payload["max_hypotheses"]]
-            out = {"hypotheses": [{"variable": c["variable"], "direction": "positive", "reason": "stub model"} for c in cands]}
+            # the schema decides whether a hypothesis has a reason (harness parameter hypothesis_reason)
+            wants_reason = "reason" in schema["properties"]["hypotheses"]["items"]["properties"]
+            out = {"hypotheses": [{"variable": c["variable"], "direction": "positive", **({"reason": "stub model"} if wants_reason else {})}
+                                  for c in cands]}
         elif role == "design":
             hyps = payload["hypotheses"][: payload["max_tests"]]
             out = {"tests": [{"variable": h["variable"], "direction": h["direction"],

@@ -1,6 +1,6 @@
 # Prompt variants
 
-Each folder holds a full set of role prompts (`hypothesis.md`, `design.md`, `audit.md`, `robustness.md`) that differs from the baseline in `../prompts/` in one way. A run with `--prompts-dir` pointing at a folder gets its own `prompt_version`, so it is a separate comparability key.
+Each folder holds a full set of role prompts (`hypothesis.md`, `design.md`, `audit.md`, `robustness.md`, and `hypothesis_no_reason.md`, which the hypothesis role is sent when the parameter `hypothesis_reason` is off) that differs from the baseline in `../prompts/` in one way. A run with `--prompts-dir` pointing at a folder gets its own `prompt_version`, so it is a separate comparability key.
 
 | Folder | What changes | Why it is worth running |
 |---|---|---|
