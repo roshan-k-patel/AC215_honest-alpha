@@ -1,0 +1,40 @@
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize,
+  built/.style={draw, align=left, inner sep=5pt, fill=blue!7, thick},
+  store/.style={draw, align=left, inner sep=5pt, fill=black!8, thick},
+  later/.style={draw, align=left, inner sep=5pt, fill=white, dashed, text=black!60},
+  arr/.style={-{Latex[length=2mm]}, thick},
+  larr/.style={-{Latex[length=2mm]}, thick, dashed, black!55},
+  darr/.style={{Latex[length=2mm]}-{Latex[length=2mm]}, thick}]
+\node[later, text width=2.9cm] (fe) at (1.6,10.6) {\textbf{front end}\\ memo; evaluation; run viewer};
+\node[built, text width=3.0cm] (api) at (6.0,10.6) {\textbf{api} (service)\\ upload; test suite, run and log pages; ask the log};
+\node[store, text width=3.0cm] (pg) at (10.4,10.6) {\textbf{postgres}\\ runs, tests, events, outcomes; vector index of transcripts};
+\node[store, text width=2.9cm] (raw) at (1.6,8.0) {\textbf{data/raw} (DVC)\\ base panel};
+\node[built, text width=3.0cm] (gen) at (6.0,8.0) {\textbf{generator} (job)\\ suites v1 and v2; prepare for uploads};
+\node[later, text width=3.4cm] (orch) at (10.4,8.0) {\textbf{orchestrator}\\ runs the roles in order; builds each role's input; sets the bar; writes the memo};
+\node[built, text width=3.0cm] (llm) at (14.6,8.0) {\textbf{model endpoint}\\ vendor API today; self-hosted open-weight at MS3};
+\node[store, text width=2.9cm] (suite) at (1.6,4.8) {\textbf{suites v1, v2} (DVC) and \textbf{user datasets} (by hash)};
+\node[built, text width=3.0cm] (base) at (6.0,4.8) {\textbf{free agent} (job)\\ OpenHands; mounts a case; writes a claim};
+\node[later, text width=3.0cm] (har) at (10.4,4.8) {\textbf{harness}\\ four roles as four model calls; mounts nothing};
+\node[built, text width=3.0cm] (ti) at (14.6,4.8) {\textbf{test interface}\\ the only door to the returns; counts and logs every call};
+\node[built, text width=3.0cm] (sc) at (10.4,2.0) {\textbf{scorer} (job)\\ claim vs answer key; replay on the holdout};
+\node[later, text width=3.0cm] (ho) at (14.6,2.0) {\textbf{holdout evaluator}\\ one look at the sealed months, at the end};
+\draw[larr] (fe) -- (api);
+\draw[arr] (api) -- node[above, font=\scriptsize] {datasets} (pg);
+\draw[larr] (pg) -- node[right, font=\scriptsize] {queue, log} (orch);
+\draw[arr] (raw) -- (gen);
+\draw[arr] (gen.south west) -- (suite.north east);
+\draw[arr] (suite) -- node[above, font=\scriptsize] {mount} (base);
+\draw[larr] (orch) -- node[left, font=\scriptsize] {pipeline} (har);
+\draw[larr] (orch.south west) -- node[above left, font=\scriptsize, pos=0.45] {reference} (base.north east);
+\draw[arr] (base.north east) -- node[above, font=\scriptsize, pos=0.55] {model calls} (llm.south west);
+\draw[larr] (har.north east) -- (llm.south west);
+\draw[larr] (har) -- node[above, font=\scriptsize] {spec} node[below, font=\scriptsize] {result} (ti);
+\draw[arr] (base.south east) -- node[below left, font=\scriptsize, pos=0.4] {claim} (sc.north west);
+\draw[larr] (har) -- node[right, font=\scriptsize] {claim} (sc);
+\draw[larr] (har.south east) -- (ho.north west);
+\draw[arr] (suite.west) -- (-0.1,4.8) -- (-0.1,0.5) -- node[pos=0.55, above, font=\scriptsize] {answer key, holdout} (10.4,0.5) -- (sc.south);
+\draw[thick] (ti.north) -- (14.6,6.3) -- node[above, font=\scriptsize, pos=0.5] {log} (12.6,6.3);
+\draw[arr] (sc.north east) -- (12.6,3.6) -- node[right, font=\scriptsize, pos=0.9] {outcomes} (12.6,10.6) -- (pg.east);
+\node[built, text width=2.3cm, anchor=west] at (0.1,2.4) {\textbf{filled}: built, runs today};
+\node[later, text width=3.4cm, anchor=west] at (3.0,2.4) {\textbf{dashed}: arrives at milestone 3};
+\end{tikzpicture}

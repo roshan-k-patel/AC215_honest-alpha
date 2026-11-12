@@ -15,7 +15,7 @@ The product's retrieval feature is "ask the log": a researcher asks a question a
 
 ## The worked example
 
-Store: the fifteen pilot runs of the free agent on suite v1 (build `0c148ff0aa4ba0e4`): 232 events, 664 chunks, ingested in one call. The 50 v2 runs were added on 21 Oct (`evidence/v2/ingest.log`: 878 events, 2310 chunks), so the store now holds 65 runs and 1110 transcript steps.
+Store: the fifteen pilot runs of the free agent on suite v1 (build `0c148ff0aa4ba0e4`): 232 events, 664 chunks, ingested in one call. The 50 v2 runs were added on 21 Oct (`evidence/v2/ingest.log`: 878 events, 2310 chunks), so the store now holds 65 embedded transcripts and 1110 transcript steps. The log page counts 69 runs: the other four are test-interface smoke and demo runs, which have rows in the log and no transcript to embed.
 
 Question: **which runs claimed V10 and what did they run**
 
