@@ -40,7 +40,7 @@ arm() {  # arm <model> <make target> <tag> <suite> <cases file or -> <framing> <
   echo "=== $tag $suite $(TZ=America/New_York date +%H:%M)"
   env $extra LLM_MODEL="$model" LLM_BASE_URL= BRIEFS_ROOT=data/briefs_extra/disciplined \
     caffeinate -is python3 scripts/suite_run.py --suite "data/suite/$suite" --arm "$target" --tag "$tag" \
-      --framing "$framing" --jobs "$JOBS" --commit "$COMMIT" "${sel[@]}" 2>&1 | grep -E "failed|finished"
+      --framing "$framing" --jobs "$JOBS" --commit "$COMMIT" ${sel[@]+"${sel[@]}"} 2>&1 | grep -E "failed|finished"
 }
 
 OPUS=anthropic/claude-opus-5-5
