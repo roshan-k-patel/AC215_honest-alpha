@@ -159,3 +159,65 @@ stages:
     outs:
       - data/suite/v3_holdout/sanity
       - data/logs/sanity_v3_holdout.log
+
+  build_suite_v3_null:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator build --spec specs/suite_v3_null.yaml
+      --out data/suite/v3_null --log-file data/logs/build_suite_v3_null.log
+    deps:
+      - data/base
+      - specs/suite_v3_null.yaml
+      - specs/brief_template.md
+      - schemas/claim.schema.json
+      - src/generator/generator
+      - src/generator/uv.lock
+    outs:
+      - data/suite/v3_null/cases
+      - data/suite/v3_null/briefs
+      - data/suite/v3_null/holdout
+      - data/suite/v3_null/answer_keys
+      - data/suite/v3_null/suite_manifest.json
+      - data/logs/build_suite_v3_null.log
+
+  sanity_v3_null:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity --suite data/suite/v3_null
+      --log-file data/logs/sanity_v3_null.log
+    deps:
+      - data/suite/v3_null/cases
+      - data/suite/v3_null/holdout
+      - data/suite/v3_null/answer_keys
+      - data/suite/v3_null/suite_manifest.json
+      - src/generator/generator/sanity.py
+    outs:
+      - data/suite/v3_null/sanity
+      - data/logs/sanity_v3_null.log
+
+  build_suite_v3_signal:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator build --spec specs/suite_v3_signal.yaml
+      --out data/suite/v3_signal --log-file data/logs/build_suite_v3_signal.log
+    deps:
+      - data/base
+      - specs/suite_v3_signal.yaml
+      - specs/brief_template.md
+      - schemas/claim.schema.json
+      - src/generator/generator
+      - src/generator/uv.lock
+    outs:
+      - data/suite/v3_signal/cases
+      - data/suite/v3_signal/briefs
+      - data/suite/v3_signal/holdout
+      - data/suite/v3_signal/answer_keys
+      - data/suite/v3_signal/suite_manifest.json
+      - data/logs/build_suite_v3_signal.log
+
+  sanity_v3_signal:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity --suite data/suite/v3_signal
+      --log-file data/logs/sanity_v3_signal.log
+    deps:
+      - data/suite/v3_signal/cases
+      - data/suite/v3_signal/holdout
+      - data/suite/v3_signal/answer_keys
+      - data/suite/v3_signal/suite_manifest.json
+      - src/generator/generator/sanity.py
+    outs:
+      - data/suite/v3_signal/sanity
+      - data/logs/sanity_v3_signal.log
