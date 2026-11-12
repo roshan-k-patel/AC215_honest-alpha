@@ -1,0 +1,10 @@
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/tests
+**/examples
+**/README.md
+**/Makefile
+**/compose.yaml
+**/Dockerfile
+baseline

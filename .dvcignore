@@ -1,0 +1,4 @@
+# DVC hashes directories it depends on; byte-compiled Python must not change a stage hash.
+**/__pycache__/
+*.pyc
+.pytest_cache/

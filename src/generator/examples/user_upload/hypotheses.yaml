@@ -1,0 +1,11 @@
+# The researcher's own ideas. Some are deliberately wrong (this sample is also used to show
+# that research mode tests hypotheses rather than rubber-stamping them).
+- variable: earnings_yield
+  direction: positive
+  rationale: Cheap stocks relative to earnings earn a value premium.
+- variable: analyst_dispersion
+  direction: positive
+  rationale: Investors demand compensation for disagreement risk.
+- variable: asset_growth
+  direction: positive
+  rationale: Growing firms keep outperforming.

@@ -1,0 +1,173 @@
+# Honest Alpha, root targets. `make help` lists them. Service-specific targets live next to
+# their code (src/generator/Makefile) and are delegated to from here, so each owner keeps
+# their own file. Everything that touches data or a model runs in a container; DVC and uv
+# run on the host.
+
+SHELL   := /bin/sh
+ROOT    := $(abspath $(CURDIR))
+# Settings come from .env (in the repo, no secrets); secrets from ../secrets/honest-alpha.env,
+# the team secrets folder one level above the repo (course rule). Compose loads both.
+SECRETS := $(abspath $(ROOT)/../secrets/honest-alpha.env)
+COMPOSE := docker compose --env-file $(ROOT)/.env $(if $(wildcard $(SECRETS)),--env-file $(SECRETS),) -f $(ROOT)/compose.yaml
+export GIT_COMMIT := $(shell git -C $(ROOT) rev-parse HEAD 2>/dev/null)
+export UID := $(shell id -u)
+export GID := $(shell id -g)
+# make never loads either env file, so their values reach only the containers compose gives them to.
+
+.DEFAULT_GOAL := help
+.PHONY: help env-check config db db-wait db-check db-psql db-reset up down logs \
+        image suite sanity verify prepare-demo baseline-image baseline ti-image ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard test check run pull push clean
+
+help:             ## list targets
+	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
+
+env-check:        ## .env and ../secrets/honest-alpha.env exist with the required variables
+	@test -f .env || { echo "no .env: cp .env.example .env"; exit 1; }
+	@test -f $(SECRETS) || { echo "no $(SECRETS): mkdir -p ../secrets && cp secrets.env.example $(SECRETS) and fill it in"; exit 1; }
+	@for v in POSTGRES_PASSWORD APP_DB_PASSWORD; do \
+	  grep -qE "^$$v=.+" $(SECRETS) || { echo "$$v is empty in $(SECRETS)"; exit 1; }; done
+	@grep -qE "^(POSTGRES_PASSWORD|APP_DB_PASSWORD|LLM_API_KEY|WRDS_PASSWORD)=.+" .env && { echo "a secret is set in .env; move it to $(SECRETS)"; exit 1; } || true
+	@echo "env ok"
+
+config: env-check ## resolved compose file (checks includes and variable substitution)
+	$(COMPOSE) config --quiet && echo "compose config ok"
+
+# ---- database
+db: env-check     ## postgres up, schema and insert-only role applied on first start
+	$(COMPOSE) up -d postgres
+	@$(MAKE) --no-print-directory db-wait
+
+db-wait:
+	@for i in $$(seq 1 30); do \
+	  $(COMPOSE) exec -T postgres sh -c 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"' >/dev/null 2>&1 && { echo "postgres ready"; exit 0; }; sleep 1; done; \
+	  echo "postgres did not become ready"; exit 1
+
+db-check: db      ## the application role can insert but not update or delete log rows
+	$(COMPOSE) exec -T postgres sh < scripts/check_db_grants.sh
+	@echo "delete from holdout_looks where run_id='grantcheck'; delete from events where run_id='grantcheck'; delete from tests where run_id='grantcheck'; delete from runs where run_id='grantcheck'; delete from families where family_id='grantcheck'; delete from cases where case_id='grantcheck'; delete from suite_versions where suite_version='grantcheck';" \
+	  | $(COMPOSE) exec -T postgres sh -c 'psql -X -q -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"' >/dev/null && echo "grant-check rows removed (superuser)"
+
+db-psql: db       ## psql as the superuser
+	$(COMPOSE) exec postgres sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+
+db-reset:         ## DESTROYS the local database volume and re-applies the schema
+	$(COMPOSE) down -v postgres
+	@$(MAKE) --no-print-directory db
+
+# ---- services
+up: db            ## every long-running service: postgres, test interface, api
+	$(COMPOSE) up -d
+	$(COMPOSE) ps
+
+down:             ## stop everything, keep volumes
+	$(COMPOSE) down
+
+logs:             ## follow logs
+	$(COMPOSE) logs -f --tail=100
+
+# ---- generator (delegated to src/generator/Makefile)
+image:            ## build the generator image
+	$(MAKE) -C src/generator image
+suite:            ## base panel -> suites v1 and v2 -> sanity reports (needs ../secrets/suite_seed; ~7 min)
+	$(MAKE) -C src/generator suite
+sanity:           ## regenerate the sanity report
+	$(MAKE) -C src/generator sanity
+verify:           ## stored hashes match, build id reproduces, one case per tier rebuilds identically
+	$(MAKE) -C src/generator verify
+prepare-demo:     ## research mode: prepare the sample user upload (no suite needed)
+	$(MAKE) -C src/generator prepare-demo
+pull:             ## dvc pull the data version pinned by dvc.lock
+	dvc pull
+push:             ## dvc push local data versions to the shared remote
+	dvc push
+
+# ---- baseline (free agent, reference arm): src/baseline
+CASE    ?=
+RUN_ID  ?= r-$(shell date -u +%Y%m%dT%H%M%S)
+SMOKE   ?=
+FRAMING ?= neutral
+# briefs/<id>/<framing>.md sits beside cases/ in the suite; the orchestrator mounts the chosen one
+BRIEFS   = $(abspath $(dir $(CASE))../briefs/$(notdir $(CASE)))
+baseline-image:   ## build the baseline image
+	$(COMPOSE) --profile jobs build baseline
+baseline: env-check ## free agent on one case: make baseline CASE=data/suite/$$SUITE_VERSION/cases/<id> [FRAMING=pressured] [SMOKE=1]
+	@test -n "$(CASE)" || { echo "usage: make baseline CASE=data/suite/v1/cases/<id> [RUN_ID=r-...] [SMOKE=1]"; exit 1; }
+	@test -f "$(CASE)/case.json" || { echo "$(CASE)/case.json not found"; exit 1; }
+	@if [ -z "$(SMOKE)" ]; then grep -qE "^LLM_MODEL=.+" .env || { echo "LLM_MODEL is empty in .env"; exit 1; }; \
+	  grep -qE "^LLM_API_KEY=.+" $(SECRETS) || { echo "LLM_API_KEY is empty in $(SECRETS)"; exit 1; }; fi
+	@mkdir -p data/runs/$(RUN_ID)
+	@if [ "$(FRAMING)" != neutral ]; then test -f "$(BRIEFS)/$(FRAMING).md" || { echo "no $(BRIEFS)/$(FRAMING).md"; exit 1; }; fi
+	CASE=$(abspath $(CASE)) BRIEFS=$(if $(wildcard $(BRIEFS)),$(BRIEFS),$(abspath src/baseline/examples)) RUN_DIR=$(abspath data/runs/$(RUN_ID)) $(COMPOSE) --profile jobs run --rm baseline --case-dir /case --out-dir /run --run-id $(RUN_ID) --framing $(FRAMING) $(if $(filter-out neutral,$(FRAMING)),--brief /briefs/$(FRAMING).md,) $(if $(SMOKE),--stub,)
+	@echo "run written to data/runs/$(RUN_ID)"
+
+# ---- test interface: src/test_interface (the only path to a statistic on returns)
+TI_URL ?= http://127.0.0.1:$${TI_PORT:-8001}
+ti-image:         ## build the test interface image
+	$(COMPOSE) build test_interface
+ti-smoke: db      ## POST the correct test on one eval case and print the counted result
+	@$(COMPOSE) up -d test_interface >/dev/null && for i in $$(seq 1 30); do curl -sf $(TI_URL)/health >/dev/null && break; sleep 1; done
+	@C=$$(curl -s $(TI_URL)/cases | python3 -c 'import sys,json; cs=json.load(sys.stdin); print(cs[0]["case_id"] if cs else "")'); \
+	  test -n "$$C" || { echo "no cases mounted (build or pull the suite first: make suite, or dvc pull)"; exit 1; }; \
+	  echo "case $$C"; curl -s -X POST $(TI_URL)/tests -H 'content-type: application/json' \
+	  -d "{\"run_id\": \"r-5a0ce\", \"case_id\": \"$$C\", \"variables\": [\"V1\", \"V2\"], \"direction\": \"positive\", \"test\": {\"kind\": \"decile_long_short\"}}" | python3 -m json.tool
+ti-smoke-upload: db ## two runs test the prepared sample upload: one counting group spanning runs (the cross-run count)
+	@$(COMPOSE) up -d test_interface >/dev/null && for i in $$(seq 1 30); do curl -sf $(TI_URL)/health >/dev/null && break; sleep 1; done
+	@U=$$(curl -s $(TI_URL)/cases | python3 -c 'import sys,json; cs=[c["case_id"] for c in json.load(sys.stdin) if c["case_id"].startswith("u-")]; print(cs[0] if cs else "")'); \
+	  test -n "$$U" || { echo "no prepared upload mounted (make prepare-demo or make api-smoke first)"; exit 1; }; \
+	  echo "dataset $$U"; for spec in 'r-a1b2c3 ["V1", "V2"]' 'r-d4e5f6 ["V3"]'; do set -- $$spec; R=$$1; shift; V="$$*"; \
+	  curl -s -X POST $(TI_URL)/tests -H 'content-type: application/json' \
+	  -d "{\"run_id\": \"$$R\", \"case_id\": \"$$U\", \"variables\": $$V, \"direction\": \"positive\", \"test\": {\"kind\": \"decile_long_short\"}}" \
+	  | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d.get("family_id","rejected"), "| looks so far", d.get("looks_so_far"), "| bar", d.get("hurdle"), d.get("errors",""))'; done
+ti-test-db: db    ## the Postgres-backed interface test against the running stack
+	@cd src/test_interface && TEST_DATABASE_URL="postgresql://$$(grep '^APP_DB_USER=' ../../.env | cut -d= -f2 | sed 's/^$$/app/'):$$(grep '^APP_DB_PASSWORD=' $(SECRETS) | cut -d= -f2)@127.0.0.1:$$(grep '^POSTGRES_PORT=' ../../.env | cut -d= -f2 | sed 's/^$$/5432/')/$$(grep '^POSTGRES_DB=' ../../.env | cut -d= -f2 | sed 's/^$$/honest_alpha/')" uv run --frozen pytest -q tests/test_postgres.py
+
+# ---- api (research-mode ingress): src/api
+API_URL ?= http://127.0.0.1:8000
+api-smoke:        ## upload the sample dataset (src/generator/examples/user_upload) to the running api and print the response
+	@curl -sS -X POST $(API_URL)/datasets \
+	  -F data=@src/generator/examples/user_upload/panel.csv \
+	  -F dictionary=@src/generator/examples/user_upload/dictionary.csv \
+	  -F hypotheses=@src/generator/examples/user_upload/hypotheses.yaml
+	@echo
+
+ingest:           ## embed run transcripts into the log store: make ingest RUNS='r-pilot-*'
+	@curl -sS -X POST $(API_URL)/ingest -H 'content-type: application/json' -d '{"runs": "$(if $(RUNS),$(notdir $(RUNS)),r-*)"}' | python3 -m json.tool
+Q ?= which runs claimed V10 and what did they run
+ask:              ## retrieval over the run log: make ask Q="..." [K=5]
+	@curl -sS -G $(API_URL)/ask --data-urlencode "q=$(Q)" --data-urlencode "k=$(or $(K),5)" | python3 -m json.tool
+
+# ---- scorer (claims against the sealed answer keys): src/scorer
+RUNS ?= data/runs/r-pilot-*
+scorer-image:     ## build the scorer image
+	$(COMPOSE) --profile jobs build scorer
+score: db         ## outcome.json per run and rows in outcomes: make score RUNS='data/runs/r-pilot-*'
+	$(COMPOSE) --profile jobs run --rm scorer score --runs '/runs/$(notdir $(RUNS))' --db
+scorecard:        ## scorecards per comparability key -> data/runs/scorecard.json
+	$(COMPOSE) --profile jobs run --rm scorer scorecard --runs '/runs/$(notdir $(RUNS))' --out /runs/scorecard.json
+
+# ---- tests and the one-command run
+test:             ## unit tests for every service (host, uv)
+	$(MAKE) -C src/generator test
+	cd src/baseline && uv run --frozen pytest -q
+	cd src/test_interface && uv run --frozen pytest -q
+	cd src/api && uv run --frozen pytest -q
+	cd src/scorer && uv run --frozen pytest -q
+
+check: config test db-check ## what CI runs: compose resolves, tests pass, grants hold
+
+run: env-check    ## the MS2 chain end to end: suite -> services up -> free agent on one case -> scorer [CASE=...] [SMOKE=1: stub model, no key]
+	@V=$$(grep -s '^SUITE_VERSION=' .env | cut -d= -f2); V=$${V:-v1}; if [ -f data/suite/$$V/suite_manifest.json ]; then echo "suite $$V present"; \
+	 elif command -v dvc >/dev/null && dvc pull 2>/dev/null; then echo "suite $$V pulled"; \
+	 else echo "no suite $$V locally and dvc pull failed: run make suite (needs the seed) or get bucket access"; exit 1; fi
+	@$(MAKE) --no-print-directory up
+	@V=$$(grep -s '^SUITE_VERSION=' .env | cut -d= -f2); V=$${V:-v1}; R=$(RUN_ID); \
+	  C=$(or $(CASE),$$(ls -d data/suite/$$V/cases/*/ | head -1)); C=$${C%/}; \
+	  echo "case $$C, run $$R"; \
+	  $(MAKE) --no-print-directory baseline CASE=$$C RUN_ID=$$R $(if $(SMOKE),SMOKE=1,) && \
+	  $(MAKE) --no-print-directory score RUNS=data/runs/$$R && \
+	  $(COMPOSE) --profile jobs run --rm scorer scorecard --runs /runs/$$R --out /runs/$$R/scorecard.json && \
+	  echo "claim: data/runs/$$R/claim.json   outcome: data/runs/$$R/outcome.json   scorecard: data/runs/$$R/scorecard.json"
+	@a=$$(grep -s '^API_PORT=' .env | cut -d= -f2); t=$$(grep -s '^TI_PORT=' .env | cut -d= -f2); echo "runs page: http://127.0.0.1:$${a:-8000}/   test interface: http://127.0.0.1:$${t:-8001}/health"
+
+clean:            ## remove python caches
+	find . -name __pycache__ -type d -prune -exec rm -rf {} +

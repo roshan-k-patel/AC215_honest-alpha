@@ -1,0 +1,33 @@
+[project]
+name = "baseline"
+version = "0.1.0"
+description = "The free agent (reference arm): OpenHands with a model on one case, no rules, every event recorded."
+requires-python = ">=3.13"
+dependencies = [
+    "jsonschema>=4.23",
+    "numpy>=2",
+    "openhands-sdk==1.56.0",
+    "openhands-tools==1.56.0",
+    "pandas>=2.2",
+    "pyarrow>=17",
+    "scipy>=1.13",
+    "statsmodels>=0.14",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+baseline = "baseline.run_case:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["baseline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

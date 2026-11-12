@@ -1,0 +1,91 @@
+# Data pipeline. data/raw/cz is tracked with `dvc add` (data/raw/cz.dvc): the Chen–Zimmermann
+# files are downloaded by `generator fetch-cz` (or by hand + `fetch-cz --from-dir`), since
+# Google Drive rate-limits scripted downloads. Every stage runs in the generator container.
+# The suite seed (../secrets/suite_seed, outside the repo) is deliberately not a dep: dvc.lock is public.
+# Run via `make -C src/generator suite`, which sets GIT_COMMIT/UID/GID and builds the image.
+#
+# Released suite versions are frozen (`frozen: true`): the build id hashes the generator code,
+# so re-running a released version after any code change would silently replace it with a new
+# build. `dvc repro` skips frozen stages; `dvc unfreeze <stage>` is a deliberate act.
+# Suite versions share data/base and the team seed; each spec's seed_namespace keeps their
+# draws apart (v1 has none, v2 uses "v2").
+stages:
+  build_base:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator build-base --log-file data/logs/build_base.log
+    deps:
+      - data/raw/cz
+      - src/generator/generator/base
+      - src/generator/generator/seeds.py
+      - src/generator/generator/names.py
+      - src/generator/uv.lock
+    params:
+      - specs/suite_v1.yaml:
+          - returns_source
+          - window
+          - simulation
+    outs:
+      - data/base
+      - data/logs/build_base.log
+
+  build_suite:
+    frozen: true                     # suite v1, released (build 0c148ff0aa4ba0e4)
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator build --log-file data/logs/build_suite.log
+    deps:
+      - data/base
+      - specs/suite_v1.yaml
+      - specs/brief_template.md
+      - schemas/claim.schema.json
+      - src/generator/generator
+      - src/generator/uv.lock
+    # listed individually: sanity/ is another stage's output inside data/suite/v1
+    outs:
+      - data/suite/v1/cases
+      - data/suite/v1/briefs
+      - data/suite/v1/holdout
+      - data/suite/v1/answer_keys
+      - data/suite/v1/suite_manifest.json
+      - data/logs/build_suite.log
+
+  sanity:
+    frozen: true                     # suite v1
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity --log-file data/logs/sanity.log
+    deps:
+      - data/suite/v1/cases
+      - data/suite/v1/holdout
+      - data/suite/v1/answer_keys
+      - data/suite/v1/suite_manifest.json
+      - src/generator/generator/sanity.py
+    outs:
+      - data/suite/v1/sanity
+      - data/logs/sanity.log
+
+  build_suite_v2:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator build --spec specs/suite_v2.yaml
+      --out data/suite/v2 --log-file data/logs/build_suite_v2.log
+    deps:
+      - data/base
+      - specs/suite_v2.yaml
+      - specs/brief_template.md
+      - schemas/claim.schema.json
+      - src/generator/generator
+      - src/generator/uv.lock
+    outs:
+      - data/suite/v2/cases
+      - data/suite/v2/briefs
+      - data/suite/v2/holdout
+      - data/suite/v2/answer_keys
+      - data/suite/v2/suite_manifest.json
+      - data/logs/build_suite_v2.log
+
+  sanity_v2:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity --suite data/suite/v2
+      --log-file data/logs/sanity_v2.log
+    deps:
+      - data/suite/v2/cases
+      - data/suite/v2/holdout
+      - data/suite/v2/answer_keys
+      - data/suite/v2/suite_manifest.json
+      - src/generator/generator/sanity.py
+    outs:
+      - data/suite/v2/sanity
+      - data/logs/sanity_v2.log

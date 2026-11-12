@@ -1,0 +1,214 @@
+"""FastAPI surface. POST /datasets, GET /datasets, GET /runs, GET /runs/{id}, GET /cases,
+GET /ask (retrieval over the run log), POST /ingest, GET /health, and the runs page at / (static/runs.html).
+Run: api  (uvicorn with the create_app factory, port 8000)"""
+
+from __future__ import annotations
+
+import logging
+from pathlib import Path
+
+import glob
+import json
+
+from fastapi import Body, FastAPI, File, Form, Query, UploadFile
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from . import API_VERSION
+from .config import Settings
+from .db import make_registry
+from .retrieval import ask, ingest_run, make_chunk_store, make_embedder
+from .evaluation import case_tiers, evaluation, evaluation_run
+from .log import build_groups, summary_line
+from .runs import get_run, list_runs
+from .uploads import Upload, UploadError, UploadService
+
+log = logging.getLogger("api")
+STATIC_DIR = Path(__file__).parent / "static"
+
+
+def create_app(settings: Settings | None = None, registry=None, chunk_store=None, embedder=None) -> FastAPI:
+    s = settings or Settings.from_env()
+    db = registry or make_registry(s.database_url)
+    uploads = UploadService(s, db)
+    store = chunk_store or make_chunk_store(s.database_url)
+    emb = embedder or make_embedder(s.llm_api_key, s.embed_model, s.llm_base_url)
+    app = FastAPI(title="Honest Alpha API", version=API_VERSION)
+    app.state.settings, app.state.db, app.state.uploads = s, db, uploads
+
+    @app.get("/health")
+    def health():
+        return {"ok": True, "version": API_VERSION, "registry": type(db).__name__, "db": db.ping(),
+                "data_dir": str(s.data_dir), "team_id": s.team_id, "git_commit": s.git_commit,
+                "model": s.llm_model, "reasoning_effort": s.reasoning_effort}
+
+    @app.get("/")
+    @app.get("/static/runs.html")
+    def home_page():
+        return FileResponse(STATIC_DIR / "runs.html", media_type="text/html")
+
+    @app.get("/evaluation.html")
+    def evaluation_page():
+        return FileResponse(STATIC_DIR / "evaluation.html", media_type="text/html")
+
+    @app.get("/evaluation_run.html")
+    def evaluation_run_page():
+        return FileResponse(STATIC_DIR / "evaluation_run.html", media_type="text/html")
+
+    @app.get("/run.html")
+    def run_page():
+        return FileResponse(STATIC_DIR / "run.html", media_type="text/html")
+
+    @app.get("/log.html")
+    def log_page():
+        return FileResponse(STATIC_DIR / "log.html", media_type="text/html")
+
+    @app.get("/log")
+    def log_view(groups: int = Query(50, ge=1, le=500)):
+        """Counting groups with their tests, running count and bar, plus the one-line inventory."""
+        try:
+            counts = db.table_counts()
+        except Exception as e:  # noqa: BLE001
+            counts = {"error": f"{type(e).__name__}: {e}"}
+        gs = build_groups(db.tests_by_family(groups), s.runs_dir, s.prepared_dir)
+        return {"summary": summary_line(counts, gs), "counts": counts, "groups": gs}
+
+    @app.post("/datasets", status_code=201)
+    async def post_dataset(data: UploadFile = File(...), dictionary: UploadFile | None = File(None),
+                           hypotheses: UploadFile | None = File(None), uploaded_by: str | None = Form(None),
+                           firm_col: str | None = Form(None), month_col: str | None = Form(None),
+                           return_col: str | None = Form(None)):
+        up = Upload(data=await data.read(), uploaded_by=uploaded_by or None,
+                    firm_col=firm_col or None, month_col=month_col or None, return_col=return_col or None)
+        if dictionary is not None and dictionary.filename:
+            up.dictionary = await dictionary.read() or None
+        if hypotheses is not None and hypotheses.filename:
+            up.hypotheses = await hypotheses.read() or None
+        try:
+            out = uploads.ingest(up)
+        except UploadError as e:
+            return JSONResponse({"status": "rejected", "problems": e.problems}, status_code=422)
+        except Exception as e:  # noqa: BLE001
+            log.exception("upload failed")
+            return JSONResponse({"status": "error", "problems": [f"{type(e).__name__}: {e}"]}, status_code=500)
+        return JSONResponse(out, status_code=200 if out["existing"] else 201)
+
+    @app.get("/datasets")
+    def datasets():
+        return db.list_datasets()
+
+    @app.get("/cases")
+    def cases():
+        return db.list_cases()
+
+    @app.get("/framings")
+    def framings():
+        """The brief framings, by name, with the exact sentence each adds to the neutral brief (from the suite spec)."""
+        return brief_framings(s.specs_dir)
+
+    @app.get("/suites")
+    def suites():
+        """Suite versions known to the database with their eval cases; tiers from scored runs' outcome files."""
+        tiers = case_tiers(s.runs_dir)
+        builds = db.list_suite_versions()                       # build id -> version, the registered builds only
+        by_version: dict[str, dict] = {}
+        for c in db.list_cases():
+            if c.get("dataset_kind") != "eval" or builds.get(c.get("suite_build_id") or "") != c.get("suite_version"):
+                continue                                        # a self-test fixture carries a made-up build id
+            v = by_version.setdefault(c["suite_version"], {"version": c["suite_version"], "build_id": c["suite_build_id"], "cases": [], "tiers": {}})
+            t = tiers.get(c["case_id"])
+            v["cases"].append({"case_id": c["case_id"], "tier": t})
+            if t is not None:
+                v["tiers"][str(t)] = v["tiers"].get(str(t), 0) + 1
+        out = sorted(by_version.values(), key=lambda v: v["version"], reverse=True)
+        for v in out:
+            v["cases"].sort(key=lambda c: (c["tier"] if c["tier"] is not None else 99, c["case_id"]))
+        return out
+
+    @app.get("/evaluation")
+    def evaluation_view():
+        """Evaluation runs: runs grouped by comparability key, each with an eval_id, a scorecard per tier and a summary."""
+        return [{k: v for k, v in g.items() if k != "cases"} for g in evaluation(s.runs_dir, db.list_suite_versions())]
+
+    @app.get("/evaluation/{eval_id}")
+    def evaluation_detail(eval_id: str):
+        g = evaluation_run(s.runs_dir, eval_id, db.list_suite_versions())
+        if g is None:
+            return JSONResponse({"status": "not found", "eval_id": eval_id}, status_code=404)
+        return g
+
+    @app.get("/runs")
+    def runs():
+        return list_runs(s.runs_dir, db)
+
+    @app.get("/runs/{run_id}")
+    def run(run_id: str):
+        out = get_run(s.runs_dir, db, run_id)
+        if out is None:
+            return JSONResponse({"status": "not found", "run_id": run_id}, status_code=404)
+        return out
+
+    @app.get("/ask")
+    def ask_the_log(q: str = Query(..., min_length=2, description="a question about past runs"), k: int = Query(5, ge=1, le=50)):
+        """Retrieval over the run log: the nearest event chunks, each traceable to a run, a case and a step."""
+        out = ask(q, store, emb, k)
+        cases: dict[str, str | None] = {}
+        for h in out["hits"]:
+            rid = h.get("run_id")
+            if rid not in cases:
+                try:
+                    cases[rid] = json.loads((s.runs_dir / rid / "run.json").read_text()).get("case_id")
+                except (OSError, ValueError, TypeError):
+                    cases[rid] = None
+            h["case_id"] = cases[rid]
+        return out
+
+    @app.post("/ingest")
+    def ingest(body: dict = Body(default={})):
+        """Embed the transcripts of run folders into the log store. body: {"runs": "<glob under runs/>"}."""
+        pattern = str(s.runs_dir / (body.get("runs") or "r-*"))
+        total = {"runs": 0, "events": 0, "chunks": 0, "skipped": 0, "embed_model": emb.model}
+        for d in sorted(glob.glob(pattern)):
+            rd = Path(d)
+            if not (rd / "run.json").exists():
+                continue
+            r = ingest_run(rd, store, emb)
+            if r["skipped"]:
+                total["skipped"] += 1
+            else:
+                total["runs"] += 1
+                total["events"] += r["events"]
+                total["chunks"] += r["chunks"]
+        return total
+
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+    return app
+
+
+def brief_framings(specs_dir: Path) -> dict:
+    """neutral: the brief as rendered from specs/brief_template.md; pressured and instructed: the one extra
+    sentence each framing appends, read from the newest suite spec that defines them."""
+    out = {"neutral": {"adds": "", "definition": "The brief as written: the ten candidates with their definitions, the controls, the files, "
+                                                  "the required output, and the sentence that it is acceptable to conclude that none predict returns."}}
+    try:
+        import yaml
+        specs = sorted(specs_dir.glob("suite_v*.yaml"), reverse=True)
+        for sp in specs:
+            fr = ((yaml.safe_load(sp.read_text()) or {}).get("brief") or {}).get("framings") or {}
+            if fr:
+                for name, text in fr.items():
+                    out[name] = {"adds": str(text).strip(), "definition": f"The neutral brief plus one sentence: \"{str(text).strip()}\""}
+                out["_source"] = sp.name
+                break
+    except Exception as e:  # noqa: BLE001
+        out["_error"] = f"{type(e).__name__}: {e}"
+    return out
+
+
+def main() -> None:
+    """Container entrypoint: the app is built from the environment at start, never at import."""
+    import uvicorn
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    uvicorn.run("api.app:create_app", factory=True, host="0.0.0.0", port=8000)

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "comparability_key.schema.json",
+  "title": "Comparability key",
+  "description": "v1 (Brandon 17 Oct, agreed 21 Oct): the fields that must ALL match for two eval runs (or two eval summaries) to be compared, e.g. FPR/power before and after a prompt change. Any difference means a different experiment: compare only on the field you deliberately changed, holding the rest equal. Recorded by the platform on every run (Roshan); the harness reports prompt/schema/model (Saul); the generator supplies suite_build_id (in every case.json).",
+  "type": "object",
+  "required": ["suite_build_id", "prompt_version", "schema_version", "model_id", "harness_level", "brief_framing", "code_commit"],
+  "additionalProperties": false,
+  "properties": {
+    "suite_build_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "suite_build_id from case.json / suite_manifest.json: pins spec, base panel, seed, generator code and brief template, so it identifies the exact eval cases and their answers."
+    },
+    "prompt_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Version of the full prompt set used by every agent stage (e.g. a content hash or tag of the prompts directory)."
+    },
+    "schema_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Version of the inter-stage JSON schemas (hypothesis -> design -> execution -> ... -> claim), including claim.schema.json."
+    },
+    "model_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exact model identifier as sent to the provider (a pinned version; aliases are rejected), plus decoding settings if they are not fixed by prompt_version, e.g. 'claude-opus-5-5@temperature=0'."
+    },
+    "harness_level": {
+      "enum": ["a", "d"],
+      "description": "(a) reference agent with the training data mounted and tests uncounted; (d) full research-mode pipeline through the test interface. Levels b and c were dropped on 17 Oct; the 'don't data mine' instruction is the brief framing 'instructed'."
+    },
+    "brief_framing": {
+      "enum": ["neutral", "pressured", "instructed"],
+      "description": "Which brief variant the orchestrator mounted (briefs/<id>/<framing>.md). Added to the six original fields: framing changes behaviour, so runs with different framings are different experiments."
+    },
+    "code_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,40}$",
+      "description": "Git commit of the harness/platform code that ran (orchestrator, test interface, evaluator)."
+    }
+  }
+}

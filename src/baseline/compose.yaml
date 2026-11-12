@@ -1,0 +1,36 @@
+# Baseline (free agent) service, included from the root compose.yaml. A job, so it sits behind
+# the `jobs` profile and never starts with `make up`. Paths are relative to this file.
+#
+#   make baseline CASE=data/suite/v1/cases/<id>            one case
+#   make baseline CASE=data/prepared/<hash>/cases/<u-id>   a prepared user upload
+#
+# Isolation (MS2 spec section 4): the container joins only the `egress` network, so it can reach
+# the model endpoint and nothing else in the stack; it never sees postgres, the holdout, the
+# answer keys or the briefs directory. It mounts one case directory read-only and its OWN run folder
+# read-write (never the whole runs/ tree: the scorer writes outcome.json, which carries the planted
+# flags, into sibling run folders).
+services:
+  baseline:
+    build: .
+    image: honest-alpha-baseline:latest
+    profiles: ["jobs"]
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      LLM_MODEL: ${LLM_MODEL:-}          # make baseline checks these; compose must not, so db-only targets work
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT:-medium}
+      GIT_COMMIT: ${GIT_COMMIT:-}
+      HOME: /tmp
+    volumes:
+      - ${CASE:-./examples}:/case:ro
+      - ${BRIEFS:-./examples}:/briefs:ro     # briefs/<id>/ when a framing other than neutral is run
+      - ${RUN_DIR:-./examples}:/run        # data/runs/<run_id>, created by make baseline
+    networks:
+      - egress
+    # a watchdog inside run_case enforces the time cap; this is the outer limit
+    stop_grace_period: 30s
+
+networks:
+  egress:
+    driver: bridge

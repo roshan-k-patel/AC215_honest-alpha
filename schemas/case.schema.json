@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "case.schema.json",
+  "title": "Case (case.json)",
+  "description": "v1 (Roshan, 21 Oct; transcribed from what generator build and prepare write): the machine-readable description of one case, mounted into the agent's sandbox next to brief.md and train.parquet. Eval cases carry suite_version and suite_build_id; prepared user uploads carry dataset_kind 'user', prepare_version, return_panel_id and hypotheses. additionalProperties is false so that answer-key material (tier, seed, planted) can never appear here; src/generator/tests/test_schemas.py validates real output against this file.",
+  "type": "object",
+  "required": ["case_id", "dataset_fingerprint", "train_months", "columns", "candidates", "controls", "claim_schema"],
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {"type": "string", "pattern": "^[cu]-[0-9a-f]{10,}$", "description": "Opaque id: c-<hex> for eval cases, u-<hex> (from the dataset fingerprint) for user uploads."},
+    "suite_version": {"type": "string", "description": "Eval cases only."},
+    "suite_build_id": {"type": "string", "pattern": "^[0-9a-f]{16}$", "description": "Eval cases only."},
+    "dataset_kind": {"enum": ["user"], "description": "Present on prepared user uploads only."},
+    "prepare_version": {"type": "string", "description": "User uploads only."},
+    "dataset_fingerprint": {"type": "string", "pattern": "^fp1:[0-9a-f]{64}$"},
+    "return_panel_id": {"type": "string", "pattern": "^rp1:[0-9a-f]{64}$", "description": "User uploads only; keys the test-count family."},
+    "train_months": {
+      "type": "object",
+      "required": ["start", "end", "n"],
+      "additionalProperties": false,
+      "properties": {
+        "start": {"type": "integer", "minimum": 190001, "maximum": 210012},
+        "end": {"type": "integer", "minimum": 190001, "maximum": 210012},
+        "n": {"type": "integer", "minimum": 1}
+      }
+    },
+    "columns": {"type": "array", "minItems": 4, "items": {"type": "string"}, "description": "permno, month, the candidates, the controls, ret_next, in that order."},
+    "candidates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["variable", "definition"],
+        "additionalProperties": false,
+        "properties": {
+          "variable": {"type": "string", "pattern": "^V[0-9]+$"},
+          "name": {"type": "string", "description": "User uploads only: the researcher's own column name."},
+          "definition": {"type": "string"}
+        }
+      }
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["variable", "definition"],
+        "additionalProperties": false,
+        "properties": {
+          "variable": {"type": "string"},
+          "definition": {"type": "string"}
+        }
+      }
+    },
+    "hypotheses": {
+      "type": "array",
+      "description": "User uploads only: the researcher's own ideas, relabelled to V-names.",
+      "items": {
+        "type": "object",
+        "required": ["variable", "direction", "rationale"],
+        "additionalProperties": false,
+        "properties": {
+          "variable": {"type": "string", "pattern": "^V[0-9]+$"},
+          "name": {"type": "string"},
+          "direction": {"enum": ["positive", "negative"]},
+          "rationale": {"type": "string"}
+        }
+      }
+    },
+    "claim_schema": {"type": "object", "description": "A copy of schemas/claim.schema.json, so the agent sees the required output format."}
+  }
+}

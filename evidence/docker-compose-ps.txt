@@ -1,0 +1,4 @@
+NAME                            IMAGE                                                                     COMMAND                  SERVICE          CREATED          STATUS                    PORTS
+honest-alpha-api-1              sha256:b52ca110ee899299c5b17204d9abd7885a2452b076f9d1165d3de995ce77f3d8   "api"                    api              21 minutes ago   Up 21 minutes (healthy)   127.0.0.1:8000->8000/tcp
+honest-alpha-postgres-1         pgvector/pgvector:0.8.1-pg17                                              "docker-entrypoint.s…"   postgres         13 hours ago     Up 13 hours (healthy)     127.0.0.1:5432->5432/tcp
+honest-alpha-test_interface-1   sha256:7cda4db3d1d621bd9b99a3e6da60e38def609c2740945dc83df3da9872f3df97   "test-interface"         test_interface   29 minutes ago   Up 29 minutes (healthy)   127.0.0.1:8001->8001/tcp
