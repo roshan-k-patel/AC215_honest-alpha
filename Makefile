@@ -87,7 +87,8 @@ RUN_ID  ?= r-$(shell date -u +%Y%m%dT%H%M%S)
 SMOKE   ?=
 FRAMING ?= neutral
 # briefs/<id>/<framing>.md sits beside cases/ in the suite; the orchestrator mounts the chosen one
-BRIEFS   = $(abspath $(dir $(CASE))../briefs/$(notdir $(CASE)))
+# BRIEFS_ROOT: a folder of extra framings written after a suite was built (scripts/make_briefs.py)
+BRIEFS   = $(abspath $(if $(BRIEFS_ROOT),$(BRIEFS_ROOT),$(dir $(CASE))../briefs)/$(notdir $(CASE)))
 baseline-image:   ## build the baseline image
 	$(COMPOSE) --profile jobs build baseline
 baseline: env-check ## free agent on one case: make baseline CASE=data/suite/$$SUITE_VERSION/cases/<id> [FRAMING=pressured] [SMOKE=1]
@@ -174,7 +175,7 @@ test:             ## unit tests for every service (host, uv)
 	cd src/test_interface && uv run --frozen pytest -q
 	cd src/api && uv run --frozen pytest -q
 	cd src/scorer && uv run --frozen pytest -q
-	cd src/baseline && uv run --frozen pytest -q $(ROOT)/scripts/test_suite_run.py $(ROOT)/scripts/test_factorial.py
+	cd src/baseline && uv run --frozen pytest -q $(ROOT)/scripts/test_suite_run.py $(ROOT)/scripts/test_make_briefs.py $(ROOT)/scripts/test_factorial.py
 
 # ---- one arm over a whole suite (scripts/suite_run.py): several cases at a time, resumable
 SUITE  ?= data/suite/$(shell grep -s '^SUITE_VERSION=' .env | cut -d= -f2)

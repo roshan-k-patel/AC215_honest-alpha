@@ -145,6 +145,12 @@ Recorded at 11:40 ET on 12 November, before the arm below was started.
 
 Three more planted signals found and no false claim added. The expectation of a false claim let back in did not happen. Against the free agent on the same cases the design now loses 2 of 39 planted signals and removes 12 of 13 false claims. W&B: [scorecard](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/gu25lhlp), [against the earlier kept design](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/mm6raiyh), [against the free agent](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/hbvgneod). Three cases changing is at the edge of the one-case noise measured above, so this is a decision made by a rule fixed in advance; the suite cannot prove the gain.
 
+## Deviations and corrections
+
+- **The audit wording changed once more after a rule said it would not (12:00 ET).** The rule recorded at 11:40 ended "whichever is kept ... is not changed afterwards". After the neutral wording was kept, the audit prompt's criteria were reworded: the line telling it to doubt a result "only just above the bar after many looks" was removed, because the bar already rises with the count, and a line was added saying a false claim and a missed predictor are both errors. This is a change to the kept wording that no arm had tested. It is the reason the plan has a development check of the design to be frozen, with a pass rule fixed in advance, before any fresh case is used (plan, stage 3).
+- **The generator image on the build machine was three weeks old (12:20 ET).** It predated the padding tier, rejected the held-out specification, and had started building the no-signal suite. Both builds were stopped, the partial output set aside, and the image rebuilt. Before use the rebuilt image was shown to reproduce suite v3_dev: stored hashes, build id, and one case per tier byte for byte (7 of 7 checks).
+- **The plan for the confirmation was changed by an independent review before anything was frozen (12:50 ET).** The changes are listed in the plan's last section. The largest: the 32-arm screen no longer chooses the design. It runs after the freeze as exploration.
+
 ## What these runs cannot show
 
 - **Differences smaller than about half a tier.** Tiers have 10 or 20 cases. Six cases changing one way are needed for p below 0.05; one case per tier is noise.
