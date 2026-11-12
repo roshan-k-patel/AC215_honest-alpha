@@ -30,7 +30,7 @@ A role's answer is checked against its schema and against the rules above. An in
 
 These are the starting point that every variant is compared with. Each one is a CLI flag and an environment variable, and all four are recorded in `run.json` under `harness_params`.
 
-**`max_hypotheses` = 5** (`--max-hypotheses`, `HARNESS_MAX_HYPOTHESES`). A person with a research idea brings a short list. Five forces the role to rank its ideas before it sees any data, and it keeps the count of looks low, so the bar stays near 2.58. The cost is coverage: a suite case has 10 candidates, and a planted variable that is left off the list cannot be found. This is the first parameter to vary. A value of 10 tests every candidate against a bar of about 2.81.
+**`max_hypotheses` = 10** (`--max-hypotheses`, `HARNESS_MAX_HYPOTHESES`). A suite case has 10 candidates, and the baseline lets the role state a direction and a reason for each of them before any data is seen. Every candidate then gets one test that was fixed in advance, and the count does the work: ten looks put the bar at about 2.81. A lower value forces the role to rank its ideas first, which keeps the bar lower (about 2.58 at five looks) at the cost of coverage: a planted variable that is left off the list cannot be found. In the suite the returns are shuffled and the signal is planted on a candidate chosen at random, so the definitions give no basis for ranking and a short list would cap detection near its share of the candidates. `max_hypotheses` = 5 is therefore the first variant to run against this baseline.
 
 **`max_tests` = 10** (`--max-tests`, `HARNESS_MAX_TESTS`). One test per hypothesis is the rule, so this cap binds only when `max_hypotheses` is raised above it. Ten matches the number of candidates in a suite case. With the robustness cap it keeps a run at 14 looks, under the test interface's own cap of 20 looks per run.
 
@@ -76,7 +76,7 @@ make harness CASE=data/suite/v3_dev/cases/<id>                 # one case, the m
 make harness CASE=data/suite/v3_dev/cases/<id> SMOKE=1         # stub model, real test interface, no key
 make harness CASE=... FRAMING=pressured RUN_ID=r-0a1b2c
 make suite-run SUITE=data/suite/v3_dev ARM=harness TAG=<label>  # every case of a suite
-HARNESS_MAX_HYPOTHESES=10 make harness CASE=...                # a parameter variant
+HARNESS_MAX_HYPOTHESES=5 make harness CASE=...                 # a parameter variant
 make test                                                      # includes the harness tests
 ```
 

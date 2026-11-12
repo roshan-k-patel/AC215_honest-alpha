@@ -43,7 +43,7 @@ def test_end_to_end_on_the_stub_model(env):
     assert run["harness_level"] == "d" and run["model_id"] == "stub" and run["brief_framing"] == "neutral"
     assert run["claim_valid"] is True and run["n_claims"] == 1
     assert run["prompt_version"].startswith("harness:") and run["schema_version"].startswith("harness:")
-    assert run["harness_params"] == {"max_hypotheses": 5, "max_tests": 10, "max_robustness": 4, "audit_view": "full"}
+    assert run["harness_params"] == {"max_hypotheses": 10, "max_tests": 10, "max_robustness": 4, "audit_view": "full"}
     assert "code_commit" in run and run["suite_build_id"] == "0123456789abcdef" and run["case_id"] == "c-0000000001"
 
     # the folder the other services read
@@ -118,7 +118,7 @@ def test_hypothesis_role_input_holds_no_returns(env):
     first = spy.calls[0]
     case = json.loads((env.root / "c-0000000001" / "case.json").read_text())
     assert first["role"] == "hypothesis" and first["rows_logged"] == 0     # asked before any test existed
-    assert first["payload"] == {"brief": BRIEF, "max_hypotheses": 5,
+    assert first["payload"] == {"brief": BRIEF, "max_hypotheses": 10,
                                 "candidates": [{"variable": v, "definition": f"definition of {v}"} for v in ("V1", "V2", "V3", "V4", "V5")]}
     assert first["payload"] == hypothesis_input(case, BRIEF, HarnessParams())
     text = render_user(first["payload"], first["schema"]) + first["system"]
@@ -427,7 +427,7 @@ def test_a_parameter_prompt_or_schema_change_changes_the_key(env, tmp_path):
 
 def test_parameters_come_from_the_environment_and_flags_win():
     p = HarnessParams.from_env({"HARNESS_MAX_TESTS": "3", "HARNESS_AUDIT_VIEW": "count"})
-    assert (p.max_hypotheses, p.max_tests, p.max_robustness, p.audit_view) == (5, 3, 4, "count")
+    assert (p.max_hypotheses, p.max_tests, p.max_robustness, p.audit_view) == (10, 3, 4, "count")
     assert HarnessParams.from_env({"HARNESS_MAX_TESTS": "3"}, max_tests=7, audit_view=None).max_tests == 7
     with pytest.raises(ValueError):
         HarnessParams(audit_view="everything")

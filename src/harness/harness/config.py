@@ -30,7 +30,7 @@ def canonical(obj) -> str:
 @dataclass(frozen=True)
 class HarnessParams:
     """The baseline: the reasoned starting point every variant is compared with."""
-    max_hypotheses: int = 5
+    max_hypotheses: int = 10
     max_tests: int = 10
     max_robustness: int = 4
     audit_view: str = "full"          # full: the audit sees every test of the run; count: only the survivors and the count
