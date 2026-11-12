@@ -299,7 +299,7 @@ State of the suite, reported as it is:
 
 ### Replay with a flat bar: what the rising bar does
 
-Computed at 18:25 ET from the saved files of the frozen-design runs on the 280 fresh cases, with `scripts/flat_bar_replay.py`. No model call and no new test. Every pipeline run saves the statistic of each test it ran, so the claim can be recomputed under another rule. Two replays against the run's own result:
+Computed at 18:00 ET from the saved files of the frozen-design runs on the 280 fresh cases, with `scripts/flat_bar_replay.py`. No model call and no new test. Every pipeline run saves the statistic of each test it ran, so the claim can be recomputed under another rule. Two replays against the run's own result:
 
 - **Flat bar, nothing else:** every tested variable with a statistic of 1.96 or more is claimed.
 - **Flat bar, later steps kept:** the same, minus any variable that the run's own audit, stress checks or overlap check removed. Results between 1.96 and the run's bar never reached those steps, so they are admitted unchecked. This is an upper bound on false claims for a pipeline that kept its later steps.
@@ -318,7 +318,7 @@ Computed at 18:25 ET from the saved files of the frozen-design runs on the 280 f
 
 The replay reproduces the registered counts in its first row, which checks the script. With a flat bar the pipeline would have made a false claim on about 39% of cases with nothing to find, against 7.5%, and would have found 19 or 20 more of the 120 planted signals. The rising bar is what holds false claims down, and it is where the lost detection goes. 186 tested results on Opus lay between 1.96 and the run's bar.
 
-**Correction (18:25 ET).** The first version of this log and of the README gave the frozen design's count of cases with a false claim left after the holdout replay as 1 of 280. The registered output says 2 (one planted case and one decoy case). Both tables are corrected. The registered files were never wrong.
+**Correction (18:00 ET).** The first version of this log and of the README gave the frozen design's count of cases with a false claim left after the holdout replay as 1 of 280. The registered output says 2 (one planted case and one decoy case). Both tables are corrected. The registered files were never wrong.
 
 ## What these runs cannot show
 
