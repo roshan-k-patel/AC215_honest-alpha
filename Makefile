@@ -118,7 +118,8 @@ harness: env-check ## the pipeline on one case: make harness CASE=data/suite/$$S
 	  grep -qE "^$$K=.+" $(SECRETS) || { echo "$$K is empty in $(SECRETS)"; exit 1; }; fi
 	@mkdir -p data/runs/$(RUN_ID)
 	@# An arm never starts or restarts the test interface: a restart in mid-arm cuts the runs in flight.
-	@curl -sf -m 10 $(TI_URL)/health >/dev/null || { echo "the test interface is not answering at $(TI_URL): run make up before an arm"; exit 1; }
+	@# Wait up to two minutes for it: a short outage must cost one wait, never a string of cases.
+	@n=0; until curl -sf -m 10 $(TI_URL)/health >/dev/null; do n=$$((n+1)); [ $$n -ge 40 ] && { echo "the test interface is not answering at $(TI_URL): run make up before an arm"; exit 1; }; sleep 3; done
 	@if [ -n "$(PROMPTS)" ]; then test -f "$(PROMPTS)/audit.md" || { echo "no role prompts in $(PROMPTS)"; exit 1; }; fi
 	CASE=$(abspath $(CASE)) HARNESS_CASE_JSON=$(abspath $(CASE))/case.json HARNESS_BRIEF=$(BRIEF_FILE) RUN_DIR=$(abspath data/runs/$(RUN_ID)) $(if $(PROMPTS),HARNESS_PROMPTS_DIR=$(abspath $(PROMPTS)),) $(COMPOSE) --profile jobs run --rm --no-deps harness --case-dir /case --out-dir /run --run-id $(RUN_ID) --framing $(FRAMING) $(if $(PROMPTS),--prompts-dir /prompts,) $(if $(SMOKE),--stub,)
 	@echo "run written to data/runs/$(RUN_ID)"

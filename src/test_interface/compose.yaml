@@ -31,3 +31,6 @@ services:
       timeout: 3s
       retries: 6
     restart: unless-stopped
+    # Every arm depends on this one process. When memory runs short the kernel kills by this score,
+    # so the interface is made the last candidate; a job container goes first and only its run stops.
+    oom_score_adj: -900

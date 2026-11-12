@@ -37,6 +37,8 @@ arm() {  # arm <model> <make target> <tag> <suite> <cases file or -> <framing> <
   spend_ok || { echo "ceiling reached: $tag on $suite not launched"; return 1; }
   local sel=()
   [ "$cases" != "-" ] && sel=(--cases-file "$cases")
+  # RETRY=1: relaunch, once, the cases whose earlier attempt did not finish (infrastructure failures)
+  [ -n "${RETRY:-}" ] && sel+=(--retry-failed)
   echo "=== $tag $suite $(TZ=America/New_York date +%H:%M)"
   env $extra LLM_MODEL="$model" LLM_BASE_URL= BRIEFS_ROOT=data/briefs_extra/disciplined \
     caffeinate -is python3 scripts/suite_run.py --suite "data/suite/$suite" --arm "$target" --tag "$tag" \
