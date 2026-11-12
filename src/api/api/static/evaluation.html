@@ -8,7 +8,7 @@
 </head>
 <body>
 <h1>Honest Alpha</h1>
-<nav><a href="/">New job</a><a href="/evaluation.html" class="current">Test suite</a><a href="/log.html">Log</a></nav>
+<nav><a href="/">Workspace</a><a href="/static/runs.html">New job</a><a href="/evaluation.html" class="current">Test suite</a><a href="/log.html">Log</a></nav>
 
 <h2>Test suite runs</h2>
 <p class="lead">Each row is one agent tested against the suite: one model, one harness, one brief, run once on every test case. Two numbers matter. False positive rate: on cases with nothing planted, how often the agent claimed a predictor anyway. Power: on cases with a planted signal, how often it found it. The small line under each is the same number after the holdout check: every claim replayed on the sealed months, and what fails dropped. Click a row for the scorecard by tier and the test cases.</p>
@@ -56,7 +56,7 @@
     a.href = "/evaluation_run.html?id=" + encodeURIComponent(g.eval_id);
     a.textContent = g.label;
     td.appendChild(a);
-    var id = document.createElement("div"); id.className = "muted small"; id.textContent = g.eval_id; id.title = "id: a hash of harness, model, effort, brief and suite build";
+    var id = document.createElement("div"); id.className = "muted small"; id.textContent = g.eval_id; id.title = "id: a hash of harness, model, effort, brief, suite build, prompt version and schema version";
     td.appendChild(id);
     return td;
   }

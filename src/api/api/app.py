@@ -1,5 +1,5 @@
 """FastAPI surface. POST /datasets, GET /datasets, GET /runs, GET /runs/{id}, GET /cases,
-GET /ask (retrieval over the run log), POST /ingest, GET /health, and the runs page at / (static/runs.html).
+GET /ask (retrieval over the run log), POST /ingest, GET /health, and the workspace at /.
 Run: api  (uvicorn with the create_app factory, port 8000)"""
 
 from __future__ import annotations
@@ -21,13 +21,14 @@ from .retrieval import ask, ingest_run, make_chunk_store, make_embedder
 from .evaluation import case_tiers, evaluation, evaluation_run
 from .log import build_groups, summary_line
 from .runs import get_run, list_runs
-from .uploads import Upload, UploadError, UploadService
+from .uploads import Upload, UploadConflict, UploadError, UploadService
+from .workspace import attach_workspace
 
 log = logging.getLogger("api")
 STATIC_DIR = Path(__file__).parent / "static"
 
 
-def create_app(settings: Settings | None = None, registry=None, chunk_store=None, embedder=None) -> FastAPI:
+def create_app(settings: Settings | None = None, registry=None, chunk_store=None, embedder=None, launcher=None, sample_dir=None) -> FastAPI:
     s = settings or Settings.from_env()
     db = registry or make_registry(s.database_url)
     uploads = UploadService(s, db)
@@ -43,6 +44,9 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
                 "model": s.llm_model, "reasoning_effort": s.reasoning_effort}
 
     @app.get("/")
+    def workspace_page():
+        return FileResponse(STATIC_DIR / "workspace.html", media_type="text/html")
+
     @app.get("/static/runs.html")
     def home_page():
         return FileResponse(STATIC_DIR / "runs.html", media_type="text/html")
@@ -86,6 +90,9 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
             up.hypotheses = await hypotheses.read() or None
         try:
             out = uploads.ingest(up)
+        except UploadConflict as e:
+            return JSONResponse({"status": "conflict", "problems": e.problems,
+                                 "dataset_hash": e.dataset_hash}, status_code=409)
         except UploadError as e:
             return JSONResponse({"status": "rejected", "problems": e.problems}, status_code=422)
         except Exception as e:  # noqa: BLE001
@@ -180,6 +187,8 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
                 total["events"] += r["events"]
                 total["chunks"] += r["chunks"]
         return total
+
+    attach_workspace(app, s, db, launcher=launcher, sample_dir=sample_dir)
 
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 

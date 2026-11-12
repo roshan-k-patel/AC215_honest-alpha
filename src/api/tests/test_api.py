@@ -184,10 +184,13 @@ def test_runs_empty_without_folder(env):
 
 def test_runs_page_served(env):
     client, _, _ = env
-    for path in ("/", "/static/runs.html"):
-        r = client.get(path)
-        assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
-        assert 'fetch("/datasets"' in r.text and 'href="/evaluation.html"' in r.text and 'name="data"' in r.text
+    # the workspace is the home page since milestone 3; the earlier New job page keeps its own address
+    r = client.get("/static/runs.html")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
+    assert 'fetch("/datasets"' in r.text and 'href="/evaluation.html"' in r.text and 'name="data"' in r.text
+    home = client.get("/")
+    assert home.status_code == 200 and home.headers["content-type"].startswith("text/html")
+    assert "/static/workspace.js" in home.text and 'name="data"' not in home.text
 
 
 def test_evaluation_groups_and_scores(env, tmp_path):
@@ -276,7 +279,7 @@ def test_suites_and_health_model(env, monkeypatch):
     suites = client.get("/suites").json()
     assert len(suites) == 1 and suites[0]["version"] == "v9" and suites[0]["tiers"] == {"2": 1}
     assert [c["case_id"] for c in suites[0]["cases"]] == ["c-s1", "c-s2"] and suites[0]["cases"][1]["tier"] is None
-    assert "Run the test suite" in client.get("/").text
+    assert "Run the test suite" in client.get("/static/runs.html").text
 
 
 def test_log_view_groups_running_count_and_sources(env):

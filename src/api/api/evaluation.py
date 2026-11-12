@@ -11,7 +11,8 @@ Two headline numbers per test suite run:
                         although nothing was planted;
   padding               planted tiers only: share of valid cases where the agent claimed an extra,
                         unplanted variable beside the real signal.
-Each is also given after the holdout check (scorer 0.2 replays every claim on the sealed months
+Runs are grouped by suite build, model, harness level, brief, reasoning effort, prompt version
+and schema version. Each is also given after the holdout check (scorer 0.2 replays every claim on the sealed months
 and drops what fails the one-sided hurdle), when every scored case in the tier carries it.
 """
 
@@ -22,7 +23,12 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-KEY_FIELDS = ("suite_build_id", "model_id", "harness_level", "brief_framing", "reasoning_effort")
+# prompt_version and schema_version are hashes written by the runner (the task template and the
+# claim schema for the free agent), so two prompt or schema variants are two test suite runs.
+KEY_FIELDS = ("suite_build_id", "model_id", "harness_level", "brief_framing", "reasoning_effort",
+              "prompt_version", "schema_version")
+VARIANT_FIELDS = (("prompt_version", "prompt"), ("schema_version", "schema"))
+_BASE_FIELDS = tuple(f for f in KEY_FIELDS if f not in dict(VARIANT_FIELDS))
 HARNESS_NAMES = {"a": "free agent (a)", "d": "pipeline (d)"}
 
 
@@ -135,6 +141,12 @@ def evaluation(runs_dir: Path, versions: dict[str, str] | None = None) -> list[d
         g["n_unscored"] = sum(not c["scored"] for c in g["cases"])
         g["eval_id"] = eval_id(g["key"])
         g["label"] = label_for(g["key"])
+        # groups alike in every other field are told apart by the version that differs
+        base = tuple(g["key"].get(f) for f in _BASE_FIELDS)
+        siblings = [o for o in groups.values() if tuple(o["key"].get(f) for f in _BASE_FIELDS) == base]
+        for field, name in VARIANT_FIELDS:
+            if len({o["key"].get(field) for o in siblings}) > 1:
+                g["label"] += f" · {name} {g['key'].get(field) or 'not recorded'}"
         g["started"] = min((c.get("started") or "" for c in g["cases"]), default="") or None
         t0 = g["tiers"].get("0")
         planted_cases = [c for c in g["cases"] if c["scored"] and c["claim_valid"] and (c["planted"] or 0) > 0]

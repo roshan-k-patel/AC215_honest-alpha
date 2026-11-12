@@ -8,7 +8,7 @@
 </head>
 <body>
 <h1>Honest Alpha</h1>
-<nav><a href="/">New job</a><a href="/evaluation.html" class="current">Test suite</a><a href="/log.html">Log</a></nav>
+<nav><a href="/">Workspace</a><a href="/static/runs.html">New job</a><a href="/evaluation.html" class="current">Test suite</a><a href="/log.html">Log</a></nav>
 
 <h2 id="title">Test suite run</h2>
 <dl id="key"></dl>
@@ -55,7 +55,7 @@
     var k = g.key;
     document.getElementById("title").textContent = g.label || ("Test suite run " + g.eval_id);
     var dl = document.getElementById("key");
-    [["id", g.eval_id], ["harness", k.harness], ["model", k.model_id + (k.reasoning_effort ? " (" + k.reasoning_effort + ")" : "")], ["brief", k.brief_framing],
+    [["id", g.eval_id], ["harness", k.harness], ["model", k.model_id + (k.reasoning_effort ? " (" + k.reasoning_effort + ")" : "")], ["brief", k.brief_framing], ["prompt version", k.prompt_version || "not recorded"], ["schema version", k.schema_version || "not recorded"],
      ["suite", (k.suite_version ? "v" + String(k.suite_version).replace(/^v/, "") : "practice") + " (build " + k.suite_build_id + ")"], ["test cases", g.n_runs + (g.n_distinct_cases && g.n_distinct_cases < g.n_runs ? " on " + g.n_distinct_cases + " cases (a repeated case counts each time)" : "") + (g.n_unscored ? " (" + g.n_unscored + " unscored)" : "")], ["first run", (g.started || "").slice(0, 16).replace("T", " ")]]
       .forEach(function (kv) { var dt = document.createElement("dt"); dt.textContent = kv[0]; var dd = document.createElement("dd"); dd.textContent = kv[1] || ""; dl.appendChild(dt); dl.appendChild(dd); });
     var tiers = Object.keys(g.tiers).sort(function (a, b) { return a - b; });
