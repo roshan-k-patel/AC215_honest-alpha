@@ -1,0 +1,45 @@
+# Harness (the controlled pipeline, level d), included from the root compose.yaml. A job, so it
+# sits behind the `jobs` profile and never starts with `make up`. Paths are relative to this file.
+#
+#   make harness CASE=data/suite/v3_dev/cases/<id>            one case
+#   make harness CASE=... SMOKE=1                             stub model, real test interface
+#
+# Isolation: the container mounts two files of the case, case.json and the brief, read-only, and
+# its OWN run folder read-write. It never mounts train.parquet, the holdout, the answer keys or
+# the runs/ tree. Its only route to a statistic is the test interface, which it reaches on the
+# `testnet` network; postgres is on `backend`, which this container does not join. The `egress`
+# network (defined in src/baseline/compose.yaml) is for the model endpoint.
+services:
+  harness:
+    build: .
+    image: honest-alpha-harness:latest
+    profiles: ["jobs"]
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      LLM_MODEL: ${LLM_MODEL:-}          # make harness checks these; compose must not, so db-only targets work
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}   # used only when LLM_MODEL is an anthropic/ model
+      LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT:-medium}
+      GIT_COMMIT: ${GIT_COMMIT:-}
+      TEST_INTERFACE_URL: http://test_interface:8001
+      SCHEMAS_DIR: /schemas
+      # the baseline parameters; a variant changes one of these (or mounts other prompts)
+      HARNESS_MAX_HYPOTHESES: ${HARNESS_MAX_HYPOTHESES:-}
+      HARNESS_MAX_TESTS: ${HARNESS_MAX_TESTS:-}
+      HARNESS_MAX_ROBUSTNESS: ${HARNESS_MAX_ROBUSTNESS:-}
+      HARNESS_AUDIT_VIEW: ${HARNESS_AUDIT_VIEW:-}
+      HARNESS_MAX_OUTPUT_TOKENS: ${HARNESS_MAX_OUTPUT_TOKENS:-}
+      HARNESS_DROP_REASONING_EFFORT: ${HARNESS_DROP_REASONING_EFFORT:-}
+      HOME: /tmp
+    volumes:
+      - ${HARNESS_CASE_JSON:-./examples/case.json}:/case/case.json:ro
+      - ${HARNESS_BRIEF:-./examples/brief.md}:/case/brief.md:ro
+      - ${RUN_DIR:-./examples/run}:/run            # data/runs/<run_id>, created by make harness
+      - ../../schemas:/schemas:ro                  # the shared JSON schemas; no data
+    networks:
+      - egress
+      - testnet
+    # No depends_on: `make harness` starts the test interface when it is not running and then runs
+    # this job with --no-deps, so several cases at once never restart the service under each other.
+    stop_grace_period: 30s

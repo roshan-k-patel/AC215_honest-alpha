@@ -31,6 +31,27 @@ def litellm_model(model: str) -> str:
     return model if "/" in model else f"openai/{model}"
 
 
+def provider_credentials(model: str, env=None) -> tuple[str, str | None]:
+    """The API key and base URL for the model's provider: the free agent's rule, copied so both arms
+    pick a key the same way (src/baseline/baseline/run_case.py).
+
+    Claude models (anthropic/...) use ANTHROPIC_API_KEY and the provider's own endpoint. Every other
+    model uses LLM_API_KEY and the optional LLM_BASE_URL. One arm of an experiment can then run on a
+    second provider by changing LLM_MODEL alone."""
+    import os
+
+    env = os.environ if env is None else env
+    if litellm_model(model).startswith("anthropic/"):
+        key = env.get("ANTHROPIC_API_KEY")
+        if not key:
+            raise SystemExit("ANTHROPIC_API_KEY is not set (needed for an anthropic/ model)")
+        return key, None
+    key = env.get("LLM_API_KEY")
+    if not key:
+        raise SystemExit("LLM_API_KEY is not set")
+    return key, env.get("LLM_BASE_URL") or None
+
+
 def render_user(payload: dict, schema: dict, repair: dict | None = None) -> str:
     """The user message of a role call: the input as JSON, the schema the answer must match, and,
     on the one repair retry, the previous answer with the reason it was refused."""
@@ -63,7 +84,8 @@ def extract_json(text: str):
 
 class LiteLLMClient:
     def __init__(self, model: str, api_key: str, base_url: str | None = None, reasoning_effort: str | None = None,
-                 max_output_tokens: int | None = None, timeout: int = 300, num_retries: int = 4):
+                 max_output_tokens: int | None = None, timeout: int = 300, num_retries: int = 4, extra: dict | None = None):
+        self.extra = dict(extra or {})     # further completion arguments; the tests pass LiteLLM's mock_response
         self.model_id = model
         self.model = litellm_model(model)
         self.api_key, self.base_url, self.reasoning_effort = api_key, base_url, reasoning_effort
@@ -84,7 +106,7 @@ class LiteLLMClient:
             kwargs["reasoning_effort"] = self.reasoning_effort
         if self.max_output_tokens:
             kwargs["max_tokens"] = self.max_output_tokens
-        resp = litellm.completion(**kwargs)
+        resp = litellm.completion(**kwargs, **self.extra)
         text = resp.choices[0].message.content or ""
         usage = {}
         u = getattr(resp, "usage", None)

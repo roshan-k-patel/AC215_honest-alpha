@@ -35,6 +35,13 @@ class TestInterfaceClient:
             time.sleep(1.0)
         raise InterfaceError(f"test interface not ready after {seconds:.0f}s: {last}")
 
+    def has_case(self, case_id: str) -> bool:
+        try:
+            cases = self.http.get("/cases").json()
+        except Exception as e:  # noqa: BLE001
+            raise InterfaceError(f"GET /cases failed: {type(e).__name__}: {e}") from None
+        return any(c.get("case_id") == case_id for c in cases)
+
     def post_test(self, spec: dict) -> tuple[int, dict]:
         """(200, result) for a counted or repeated test, (422, {status: rejected, errors}) for a
         refused request. Anything else raises: no statistic exists without a log row."""

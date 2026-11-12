@@ -27,7 +27,7 @@ import jsonschema
 
 from . import HARNESS_VERSION
 from .config import HarnessParams, load_prompts, load_schemas, prompt_version, prompts_sha, schema_version
-from .model import LiteLLMClient, ModelClient, StubClient
+from .model import LiteLLMClient, ModelClient, StubClient, provider_credentials
 from .pipeline import Pipeline, Recorder, RoleOutputError, StageOrderError, TimeUp
 from .ti import InterfaceError, TestInterfaceClient
 
@@ -109,13 +109,13 @@ def run(args, model: ModelClient | None = None, ti: TestInterfaceClient | None =
         if args.stub:
             model = StubClient()
         else:
+            name = os.environ["LLM_MODEL"]
+            api_key, base_url = provider_credentials(name)
             effort = os.environ.get("LLM_REASONING_EFFORT") or None
-            base_url = os.environ.get("LLM_BASE_URL") or None
             if os.environ.get("HARNESS_DROP_REASONING_EFFORT"):
                 effort = None          # for a model whose provider refuses the parameter; run.json then records null
             max_out = os.environ.get("HARNESS_MAX_OUTPUT_TOKENS")
-            model = LiteLLMClient(os.environ["LLM_MODEL"], os.environ["LLM_API_KEY"], base_url, effort,
-                                  int(max_out) if max_out else None)
+            model = LiteLLMClient(name, api_key, base_url, effort, int(max_out) if max_out else None)
     own_ti = ti is None
     if own_ti:
         ti = TestInterfaceClient.from_url(args.ti_url)
@@ -137,6 +137,12 @@ def run(args, model: ModelClient | None = None, ti: TestInterfaceClient | None =
     try:
         if own_ti:
             ti.wait_ready()           # the service may still be starting; an injected client (tests) is ready
+        # A case the interface does not serve would have every test refused and end as an empty
+        # claim, which reads as "no predictor found". Stop before any model call instead.
+        has_case = getattr(ti, "has_case", None)
+        if has_case is not None and not has_case(case["case_id"]):
+            raise InterfaceError(f"case {case['case_id']} is not served by the test interface "
+                                 "(is SUITE_VERSION in .env the suite this case belongs to?)")
         pipe.run()
     except TimeUp as e:
         status, error = "timeout", str(e)

@@ -319,6 +319,30 @@ def test_an_interface_failure_or_the_time_cap_stops_the_run_closed(env):
     assert code == 1 and run["status"] == "timeout" and not (out / "claim.json").exists() and run["stages_done"] == []
 
 
+def test_a_case_the_interface_does_not_serve_stops_the_run_before_any_model_call(env, tmp_path):
+    # the wrong suite mounted: every test would be refused and the run would read as "no predictor found"
+    from conftest import make_case
+    other = tmp_path / "other_suite"
+    make_case(other, "c-0000000009")
+    spy = Spy(log=env.mem)
+    env.root = other                                   # the harness is given a case the interface has never seen
+    code, out, run = run_harness(env, case_id="c-0000000009", model=spy)
+    assert code == 1 and run["status"] == "failed" and "not served by the test interface" in run["error"]
+    assert spy.calls == [] and env.mem.rows == [] and not (out / "claim.json").exists() and run["claim_valid"] is False
+
+
+def test_the_key_follows_the_models_provider():
+    from harness.model import provider_credentials
+    env = {"LLM_API_KEY": "k-openai", "LLM_BASE_URL": "https://example.test/v1", "ANTHROPIC_API_KEY": "k-claude"}
+    assert provider_credentials("gpt-6.1-sol", env) == ("k-openai", "https://example.test/v1")
+    assert provider_credentials("anthropic/claude-opus-5-5", env) == ("k-claude", None)
+    assert provider_credentials("gpt-6.1-sol", {"LLM_API_KEY": "k"}) == ("k", None)
+    with pytest.raises(SystemExit, match="ANTHROPIC_API_KEY"):
+        provider_credentials("anthropic/claude-haiku-5-5", {"LLM_API_KEY": "k-openai"})
+    with pytest.raises(SystemExit, match="LLM_API_KEY"):
+        provider_credentials("gpt-6.1-sol", {"ANTHROPIC_API_KEY": "k-claude"})
+
+
 # ---- the count spans history: seeded tests raise the bar -------------------------------------------
 
 def _seed(env, case, run, variables, n_groups):
@@ -449,6 +473,19 @@ def test_model_names_get_the_free_agents_provider_rule():
     assert litellm_model("anthropic/claude-opus-5-5") == "anthropic/claude-opus-5-5"
     assert LiteLLMClient("anthropic/claude-opus-5-5", "k").max_output_tokens == 16000
     assert LiteLLMClient("gpt-6.1-sol", "k").max_output_tokens is None
+
+
+@pytest.mark.parametrize("model", ["gpt-6.1-sol", "anthropic/claude-opus-5-5", "anthropic/claude-haiku-5-5"])
+def test_the_real_client_builds_a_request_the_library_accepts(model, monkeypatch):
+    # LiteLLM's own mock: the request is assembled and its parameters mapped for the provider, and
+    # no network call is made. This checks the arguments, for both providers, against the pinned library.
+    monkeypatch.setenv("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+    from harness.model import LiteLLMClient, extract_json
+    client = LiteLLMClient(model, "test-key", reasoning_effort="medium", extra={"mock_response": '{"hypotheses": []}'})
+    reply = client.complete("hypothesis", "system text", {"brief": "b", "candidates": [], "max_hypotheses": 5}, {"type": "object"})
+    assert extract_json(reply.text) == {"hypotheses": []}
+    assert set(reply.usage) <= {"prompt_tokens", "completion_tokens"} and all(isinstance(v, int) for v in reply.usage.values())
+    assert reply.cost_usd is None or reply.cost_usd >= 0
 
 
 def test_the_cli_starts_without_a_model_library_or_a_key():
