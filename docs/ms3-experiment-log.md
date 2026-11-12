@@ -170,7 +170,68 @@ Three more planted signals found and no false claim added. The expectation of a 
 
 **Reviews before the freeze.** The plan (changes in its last section). The analysis and validity scripts: nine defects in the analysis script and three in the validity check, each fixed with a test; the reviewer recomputed the development-suite numbers from the raw outcome files and they matched.
 
+## The confirmation
+
+Run from 14:03 to 16:26 ET on 12 November, after the tag. Scored at 16:27 to 16:40, once every arm had finished. The analysis is `evidence/ms3/confirm/analysis.md` and `results.json`, written by `scripts/confirm_analysis.py` and committed unedited (commit `ab5bb03`). W&B: [confirmation](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/rklblvip). The numbers below are copied from that file.
+
+**Arms.** 280 fresh cases: 120 with no signal, 120 planted in tiers 1 to 3, 40 padding. Ten arms, 2,200 runs, one comparability key per arm.
+
+| Model | Arm | Runs | Invalid | Cost |
+|---|---|---|---|---|
+| Opus 5.5 | Free agent | 280, and a second run of the 160 primary cases | 0 | $27.30 and $15.10 |
+| Opus 5.5 | Frozen design | 280, and a second run of the 160 primary cases | 0 | $19.10 and $9.79 |
+| Opus 5.5 | Free agent given the pipeline's rules in prose (disciplined) | 280 | 0 | $30.70 |
+| Opus 5.5 | Pipeline, counting only, padding cases | 40 | 0 | $3.29 |
+| Haiku 5.5 | Free agent | 280 | 0 | $1.13 |
+| Haiku 5.5 | Frozen design | 280 | 0 | $0.57 |
+| Haiku 5.5 | Disciplined free agent | 280 | 0 | $1.46 |
+| Haiku 5.5 | Pipeline, counting only | 280 | 1 | $0.56 |
+
+**Verdict on Opus 5.5, by the rules fixed in the plan.**
+
+- **H2 is not confirmed.** On the 40 padding cases the frozen design made a false claim on 7 (17.5%) and the free agent on 11 (27.5%). Difference -10 points, 95% interval -21.4 to +0.8; four cases changed, all in the frozen design's favour; exact McNemar p = 0.125.
+- **The result counts against the design**, by two of the plan's rules: H2 is not confirmed, and the frozen design's no-signal rate is above the free agent's (9 of 120 against 7 of 120).
+- **The rule "counts against the need for software" prints "no", and that understates what happened.** The rule fires when the disciplined free agent's padding rate is within 5 points of the frozen design's. The disciplined free agent made a false claim on 1 of 40 padding cases and the frozen design on 7 (p = 0.031). The rule was written without the case where prose rules do better than the pipeline. On Opus, three rules in the brief did better on padding with similar detection (89 against 94 of 120 planted cases).
+
+| Opus 5.5 | Free agent | Disciplined free agent | Counting only | Frozen design |
+|---|---|---|---|---|
+| Padding cases with a false claim, of 40 | 11 (27.5%) | 1 (2.5%) | 14 (35.0%) | 7 (17.5%) |
+| No-signal cases with a false claim, of 120 | 7 (5.8%) | 10 (8.3%) | | 9 (7.5%) |
+| Planted cases, tiers 1 to 3, with a false claim, of 120 | 12 | 5 | | 8 |
+| Planted cases, tiers 1 to 3, every signal found, of 120 | 111 | 89 | | 94 |
+| Padding cases, every signal found, of 40 | 40 | 38 | 38 | 39 |
+| Cases with a false claim left after the holdout replay, of 280 | 6 | 1 | | 1 |
+| Cost per case | $0.098 | $0.110 | $0.082 | $0.068 |
+
+Other registered results on Opus:
+
+- **No-signal rate against 5%.** Frozen design 9 of 120; one-sided exact binomial p = 0.147, so the rate is compatible with 5% or less. The mechanical Bonferroni rule gives 10 of 120 on the same cases, so the pipeline behaves as its bar predicts.
+- **Detection.** The frozen design finds every planted signal on 94 of 120 tier 1 to 3 cases against the free agent's 111: 14.2 points fewer (interval -21.3 to -7.9, p < 0.001). The plan's limit was 15 points.
+- **The conditional check.** Against counting only on the padding cases, false claims fall from 14 to 7 of 40 (p = 0.039, unadjusted).
+- **The holdout replay.** It removes nearly every false claim in every arm. On no-signal cases none is left in any arm.
+- **Second runs.** With the second run of both arms the H2 test gives 7 against 14 of 40, p = 0.016. The plan named the first run as the test, so this is a robustness line and the verdict does not change. Two runs of the same arm disagree on a false claim in 4 of 120 no-signal cases and 3 of 40 padding cases (free agent), and 2 of 120 and 0 of 40 (frozen design).
+
+**Replication on Haiku 5.5.** H2 is confirmed there: 6 of 40 padding false claims against the free agent's 15 (p = 0.004). The frozen design's no-signal rate is 6 of 120 against 7. It loses 27.5 points of detection on tiers 1 to 3 (81 of 120 against 114), which counts against the design under the 15-point rule. The disciplined free agent made 3 of 40 padding false claims against the frozen design's 6 (p = 0.453), which by the rule counts against the need for software. The frozen design on Haiku at $0.002 a case makes fewer false claims over all 280 cases than the free agent on Opus at $0.098 (6.4% against 10.7%, p = 0.017) and finds fewer signals (73.1% against 94.4% of planted cases).
+
+**What the confirmation says, in plain terms.**
+
+1. The development suite overstated the pipeline. On 10 development padding cases the frozen design made 1 false claim and the free agent 8. On 40 fresh padding cases it is 7 against 11. Choosing settings on 60 cases fitted those cases.
+2. The suite validity check, run after the tag and before any arm, predicted this shape: about 20% on padding for a rule of this kind, and a no-signal rate near the free agent's.
+3. The free agent's weakness is the padding tier, and telling it the rules in the brief removes most of that weakness on both models. The cost is detection: the disciplined free agent finds about as few planted signals as the pipeline.
+4. What software adds over prose rules is unproven by these runs. The pipeline's count is enforced and auditable, and it costs about a third less per case. Its false claim rate on padding was no better than the disciplined free agent's.
+5. The conditional check is the one pipeline component with its own evidence on fresh cases.
+
+**Invalid and relaunched runs.**
+
+- Haiku, counting only, one no-signal case: the model returned invalid JSON twice at the hypothesis step and the run stopped closed. It is a design outcome, so it was not relaunched. Its pairs are dropped and counted, as the plan says.
+- Haiku, frozen design, two no-signal cases: a DNS lookup of the model provider failed before any stage. Relaunched once at 15:31 ET under a new evaluation family; both completed with the arm's key. The first attempts are kept in `data/dryrun/confirm-relaunched/`. A first relaunch command at 15:30 failed at parameter validation before any model call, because the shell passed the settings as one string.
+- Opus, frozen design: the relaunches after the memory incident are described under Deviations.
+
 ## Deviations and corrections
+
+- **Confirmation runs were scored to files only (16:27 ET).** The scorer's database insert rejects the brief framing `disciplined`: the table's check constraint lists the framings that existed when it was written. Scoring was run with the same frozen scorer image without the database flag, so every run has its `outcome.json`, which is what the analysis reads. No scoring code was changed.
+- **The commit recorded in confirmation runs is the tag object.** The runner passed `git rev-parse ms3-design-frozen`, which for an annotated tag returns the tag's own id (`84374cbe`). It resolves to the frozen commit `b3b850d`. Every arm records the same value, so the comparability keys are consistent.
+- **The exploratory screen was started while confirmation arms were still running (15:13 ET), then paused at 15:18 and resumed at 15:53.** It uses development cases only and cannot change the frozen design. It was paused because containers were using 5.8 GB of Docker's 7.7 GB. Two runs cut off by the pause are in `data/dryrun/screen-interrupted/` and were run again.
 
 - **The test interface container was recreated during the development check (13:55 ET).** `make harness` started the interface when it did not see it running. With six cases launching at once that check misfired once, and because a commit had been made since the stack was started, Compose rebuilt the container. One run stopped closed. The target no longer starts the interface: it stops with a message if the interface is not answering. From the tag on, the stack is started once and no `make up` is run while an arm is running.
 
@@ -186,7 +247,10 @@ Three more planted signals found and no false claim added. The expectation of a 
 ## What these runs cannot show
 
 - **Differences smaller than about half a tier.** Tiers have 10 or 20 cases. Six cases changing one way are needed for p below 0.05; one case per tier is noise.
-- **The kept design's performance without selection.** It was chosen on these cases. The 120-case held-out suite (`specs/suite_v3_holdout.yaml`, still unbuilt) is for one confirmation run.
+- **The development arms cannot show the kept design's performance without selection.** It was chosen on those 60 cases. The confirmation above is the one test on fresh cases, and it came out weaker than the development numbers.
+- **The confirmation has 40 padding cases.** A 10-point difference there (7 against 11) is inside the noise of the test; the second runs moved the free agent from 11 to 14. For a true 10-point difference the exact test at this size has about 20% power. Reaching 80% takes 80 padding cases if every changed case goes one way, about 120 if one in six goes the other way, and about 170 if one in four does (computed by enumeration).
+- **The fresh suites are now used.** Any further choice of settings made after reading the confirmation needs new cases before it can be tested.
+- **Why the disciplined free agent did well is not known.** It may have counted honestly, or it may simply have claimed less. Its transcripts have not been audited for how many tests it ran against how many it reported.
 - **What the conditional check costs when two real signals are correlated.** No tier plants two. On the ten padding cases the planted variable keeps a statistic of 2.30 or more net of its copy, against a rule of 1.96, so weaker real signals would be at risk.
 - **What the half-sample sign checks cost on a signal present in part of the sample.** No tier has one.
 - **Anything about open-weight models.** All three models are vendor models, and the harness has run only on Claude.
@@ -195,7 +259,7 @@ Three more planted signals found and no false claim added. The expectation of a 
 
 For milestone 4, in the order we would take them:
 
-1. **Confirm the kept design once on the held-out suite**, against the free agent, on Opus and on Haiku (about $21).
+1. **Act on the confirmation.** Done once on 280 fresh cases; the primary claim was not confirmed on Opus. Three questions follow from it. First, audit the disciplined free agent's transcripts: count the tests it ran against the tests it reported, since an unenforced count is the product's stated risk. Second, recover detection in the pipeline (items 5 and 6), since both forms of discipline lose planted signals. Third, build a larger padding tier (120 to 170 cases) so a 10-point difference can be tested.
 2. **Run the harness on a non-Claude model and on an open-weight model.** The client takes any provider; an open-weight model needs a hosted endpoint and a key.
 3. **A tier with two real, correlated signals** (research core, Brandon), to measure the risk named above.
 4. **Robustness and the conditional check as their own container, run asynchronously.** Today they are steps inside the one harness container. As a separate worker fed by a queue they would hold no model key, and the hypothesis step could then be given no route to the test interface, so "the idea step sees no returns" would be enforced by the network. The data that motivates it: these two stages are where the measured gain came from, they make no model call (the conditional check) or one short one (robustness), and their inputs and outputs are already files (`05_robustness.json`, `06_conditional.json`). One constraint: every check is a counted look, so the final bar must be read after all of them have finished.

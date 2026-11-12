@@ -148,7 +148,30 @@ Every prompt, schema and parameter is hashed into the run's comparability key (`
 
 ### Experiments
 
-The plan agreed with our TF: start from a reasoned baseline, change one thing at a time, rerun the suite, and compare with the baseline on the same cases by false positive rate and power, including some distant variants. Every arm below is 60 runs on suite v3_dev with Claude Opus 5.5 unless stated, and each is one tracked run in W&B.
+The plan agreed with our TF: start from a reasoned baseline, change one thing at a time, rerun the suite, and compare with the baseline on the same cases by false positive rate and power, including some distant variants. That work was done on the 60 cases of suite v3_dev. The design it produced was then frozen by a git tag (`ms3-design-frozen`) and tested once on 280 fresh cases under a plan registered beforehand ([`docs/ms3-confirmation-plan.md`](docs/ms3-confirmation-plan.md)).
+
+#### The confirmation on fresh cases
+
+**The primary claim was not confirmed.** The plan's one primary test asked whether the frozen design makes fewer false claims than the free agent on padding cases, with Claude Opus 5.5. It made 7 of 40 against 11 of 40; exact McNemar p = 0.125. The table is copied from the analysis the registered script wrote, [`evidence/ms3/confirm/analysis.md`](evidence/ms3/confirm/analysis.md), which is committed unedited.
+
+| Opus 5.5, 280 fresh cases | Free agent | Free agent given the rules in its brief | Frozen design |
+|---|---|---|---|
+| Padding cases with a false claim, of 40 | 11 (27.5%) | 1 (2.5%) | 7 (17.5%) |
+| No-signal cases with a false claim, of 120 | 7 (5.8%) | 10 (8.3%) | 9 (7.5%) |
+| Planted cases, tiers 1 to 3, every signal found, of 120 | 111 | 89 | 94 |
+| Cases with a false claim left after the holdout replay, of 280 | 6 | 1 | 1 |
+| Cost per case | $0.098 | $0.110 | $0.068 |
+
+- **By the plan's own rules the result counts against the design:** the primary test failed, and the frozen design's no-signal rate is above the free agent's. Its no-signal rate is compatible with the 5% its bar allows (one-sided exact p = 0.147).
+- **Rules written in the brief did at least as well as the pipeline on Opus.** A free agent told to state hypotheses first, count every test and correct for the count made 1 padding false claim of 40 against the pipeline's 7 (p = 0.031), with similar detection. What the software adds over prose rules is unproven by these runs.
+- **Both forms of discipline cost detection.** The frozen design finds every planted signal on 14 points fewer tier 1 to 3 cases than the free agent (p < 0.001).
+- **The conditional check has its own evidence.** Against the same pipeline with counting only, padding false claims fall from 14 to 7 of 40 (p = 0.039).
+- **On Haiku 5.5 the primary test passes** (6 of 40 against 15, p = 0.004), and the pipeline loses 27.5 points of detection there.
+- **The development suite overstated the pipeline.** On its 10 padding cases the score was 1 false claim against 8. Settings chosen on 60 cases fitted those cases, which is the effect the product is about. A check of the suites run before any arm predicted the fresh-case result: about 20% on padding for a rule of this kind.
+
+#### Development runs
+
+Every arm below is 60 runs on suite v3_dev with Claude Opus 5.5 unless stated, and each is one tracked run in W&B. Read these as the record of how the design was chosen. The confirmation above is the test of it.
 
 | Arm | Key id | Tier 0 false positives | Padding tier false claims | Power, tiers 1 / 2 / 3 / padding | Cost per case |
 |---|---|---|---|---|---|
@@ -162,10 +185,10 @@ The plan agreed with our TF: start from a reasoned baseline, change one thing at
 
 Rates are as claimed, before the scorer's replay on the holdout months. After the replay the padding tier's false claims are 30% for the free agent and for the harness baseline, and 0% for the two arms with the conditional check. The first three harness arms ran at commit `970c742`; the last two at `6723b8b`, after an independent review of the conditional check. The tier 0 rate of the conditional-check arm is over 19 valid runs: one run stopped closed on a failed model call.
 
-What the experiments showed:
+What the development runs showed (the first two points did not hold at this size on fresh cases):
 
-- **Padding is the free agent's failure, and the conditional check removes it.** On a padding case the free agent finds the planted signal and, in 8 of 10 cases, also claims something false, usually the correlated copy. Counting looks and raising the bar does not help much (60% and 50% for the harness baseline): the copy carries a real effect second-hand and clears the bar. Testing each surviving claim net of the others does (10%). Free agent against the kept design: 7 of 10 cases change, all in the same direction; difference −70 points, 95% interval −87 to −27; exact McNemar p = 0.016, and 0.06 after adjusting for the four variants compared with that baseline.
-- **The harness makes no false claim on a no-signal case** (0 of 20, against 2 of 20 and 1 of 20 for the free agent). Two cases cannot settle this; the suite needs about 80 no-signal cases to do so.
+- **Padding is the free agent's failure, and on these 10 cases the conditional check removed it.** On a padding case the free agent finds the planted signal and, in 8 of 10 cases, also claims something false, usually the correlated copy. Counting looks and raising the bar does not help much (60% and 50% for the harness baseline): the copy carries a real effect second-hand and clears the bar. Testing each surviving claim net of the others does (10%). Free agent against the kept design: 7 of 10 cases change, all in the same direction; difference −70 points, 95% interval −87 to −27; exact McNemar p = 0.016, and 0.06 after adjusting for the four variants compared with that baseline.
+- **The harness made no false claim on a development no-signal case** (0 of 20, against 2 of 20 and 1 of 20 for the free agent). Two cases cannot settle this. On the 120 fresh no-signal cases the frozen design made 9 false claims and the free agent 7.
 - **Discipline costs power.** The harness finds 90 / 70 / 90% of the planted signals in tiers 1 to 3 against 100 / 90 / 100%. Of the six signals the baseline missed, four had an effect with the opposite sign to the one the model predicted before the data, and two were below the bar of 2.81.
 - **A two-sided rule recovers one of them.** The bar is already two-sided, so a result can count in either direction for the same look. The audit role then rejected most opposite-sign results, because its prompt calls a sign mismatch a reason for doubt. Before that sentence existed the audit rejected nothing in 59 runs. What the audit is told is a parameter with a visible effect.
 - **The model matters less than the process.** Opus 5.5 and gpt-6.1-sol as the free agent differ by one case in any tier.
