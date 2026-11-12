@@ -16,13 +16,22 @@ lists of prefixes; replicate 1 is the primary. Either shape is read:
 
 Arms: `free_agent`; `free_agent_disciplined` (the free agent given a brief that states the
 pipeline's three rules in prose); `counting_only` (the pipeline with counting alone, run on padding
-cases); `frozen` (the frozen design). The script refuses to run when the file is missing or when a
-prefix has no scored run, and it prints how many runs it found per arm, scored, invalid or unscored.
+cases); `frozen` (the frozen design).
 
-Unit and pooling. The case is the unit. Cases are pooled by tier across suites, using the prefixes
-in arms.json: no signal (tier 0), planted (tiers 1 to 3), padding (tier 4, a real signal beside a
-correlated copy). Each suite is also reported on its own. Tiers 5 and 6 are left out of everything
-below (see "Exploratory").
+The script refuses to run, and says why, when:
+    the arms file is missing, or a prefix has no scored run;
+    a prefix does not end with '-', is listed twice, or shares a run folder with another prefix;
+    two run folders in one replicate of an arm are for the same case (a relaunch goes into the same
+    run folder, so this means two arms or two attempts were listed together);
+    a run was made with a model other than the one the arms file names for its arm.
+It prints how many runs it found per arm, scored, invalid or unscored, with the number of suite
+builds and code commits among them, and warns when an arm's runs carry more than one code commit.
+
+Unit and pooling. The case is the unit, and a case is named by its suite build and its case id
+together. Cases are pooled by tier across suites, using the prefixes in arms.json: no signal
+(tier 0), planted (tiers 1 to 3), padding (tier 4, a real signal beside a correlated copy). Each
+suite is also reported on its own. Tiers 5 and 6 are left out of everything below (see
+"Exploratory").
 
 The one primary test, on the model named by --primary-model:
     H2  frozen against free_agent, runs with a false claim, padding cases.
@@ -42,7 +51,8 @@ the exact McNemar p, none adjusted:
     frozen against free_agent_disciplined, false claims, no-signal and padding cases
     frozen against counting_only, false claims, padding cases (what the conditional check adds)
     detection, frozen against free_agent and against free_agent_disciplined, tiers 1 to 3, padding, pooled
-    false claims left after the scorer's holdout replay
+    false claims left after the scorer's holdout replay (computed only when every valid run in the
+    comparison has a replay; otherwise the output says it was not computed)
     every comparison again for each other model, as a replication (models are never pooled)
     the frozen design on another model against the free agent on the primary model, same cases
     cost and seconds per case per arm
@@ -52,7 +62,8 @@ share of no-signal cases with a false claim in either replicate.
 
 Sensitivity: the primary test again with an invalid frozen run counted as "no claim".
 
-Verdict, by these rules and no others:
+Verdict, by these rules and no others. Each is decided on whole counts and on the exact p-value,
+never on a rounded number:
     H2 is "confirmed" if p is below 0.05 and the frozen design has fewer padding false claims;
     otherwise "not confirmed".
     The result "counts against the design" if any of these holds: H2 is not confirmed; the frozen
@@ -82,8 +93,9 @@ from pathlib import Path
 from scipy.stats import binom
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from analysis_common import (ROOT, NO_SIGNAL, PADDING, PLANTED_1_TO_3, Run, first_per_case, forbidden_from_suites, interval,  # noqa: E402
-                             load_prefix, paired_binary, pct, pval, rate, read_json, rnd)
+from analysis_common import (ROOT, NO_SIGNAL, PADDING, PLANTED_1_TO_3, Run, bare_model, check_prefixes, exact_p,  # noqa: E402
+                             forbidden_from_suites, interval, load_prefix, one_per_case, paired_binary, pct, pval, rate, read_json,
+                             rnd, run_folders)
 
 ARMS = ("free_agent", "free_agent_disciplined", "counting_only", "frozen")
 ARM_LABEL = {"free_agent": "Free agent", "free_agent_disciplined": "Free agent, given the pipeline's rules in prose",
@@ -94,8 +106,11 @@ GROUP_LABEL = {"no_signal": "No-signal cases", "planted_1_to_3": "Planted cases,
 TWIN_HEADING = "Exploratory: correlated real signals (new tier, not reviewed by its owner)"
 ALPHA = 0.05
 NULL_RATE = 0.05            # the rate the pipeline's bar allows on no-signal cases
-MAX_POWER_LOSS = -0.15      # paired loss in planted signals found, tiers 1 to 3, that counts against the design
-SOFTWARE_MARGIN = 0.05      # padding false-claim rates this close count as "no worse"
+# The two bounds below are applied to whole counts, so a case exactly on a bound always falls the same way:
+#   margin:  20 * (disciplined events - frozen events) <= pairs       5 points or less counts as "no worse"
+#   loss:    20 * (free agent found - frozen found) > 3 * pairs       more than 15 points counts against the design
+SOFTWARE_MARGIN = 0.05
+MAX_POWER_LOSS = -0.15
 
 
 # ---- reading ---------------------------------------------------------------------------------------
@@ -116,6 +131,8 @@ def _arm_map(block) -> dict[str, dict[str, list[list[str]]]]:
     if isinstance(block, list):
         for a in block:
             arm = str(a.get("arm") or a.get("name"))
+            if arm in models.get(str(a["model"]), {}):
+                raise SystemExit(f"the arm {arm} of {a['model']} is listed twice; put its runs under one entry (use `replicates`)")
             models.setdefault(str(a["model"]), {})[arm] = _replicates(a)
     elif isinstance(block, dict):
         for model, arms in (block.get("models") or block).items():
@@ -132,7 +149,10 @@ def read_arms(path: Path) -> tuple[dict, dict, str | None]:
     d = json.loads(path.read_text())
     models = _arm_map(d["arms"]) if isinstance(d.get("arms"), list) else {}
     for m, arms in _arm_map({"models": d.get("models") or {}}).items():
-        models.setdefault(m, {}).update(arms)
+        for arm, reps in arms.items():
+            if arm in models.get(m, {}):
+                raise SystemExit(f"{path}: the arm {arm} of {m} is given under both `arms` and `models`")
+            models.setdefault(m, {})[arm] = reps
     twin = _arm_map(d.get("exploratory_twin")) if d.get("exploratory_twin") else {}
     for block in (models, twin):
         unknown = sorted({arm for arms in block.values() for arm in arms} - set(ARMS))
@@ -143,42 +163,40 @@ def read_arms(path: Path) -> tuple[dict, dict, str | None]:
     return models, twin, d.get("primary_model")
 
 
+def prefix_entries(models: dict, twin: dict) -> list[tuple[str, str]]:
+    """Every prefix of the arms file with what it is listed for."""
+    out = [(f"{m}, {arm}, replicate {i + 1}", p) for m, arms in models.items() for arm, reps in arms.items()
+           for i, rep in enumerate(reps) for p in rep]
+    out += [(f"{m}, {arm}, exploratory twin", p) for m, arms in twin.items() for arm, reps in arms.items() for rep in reps for p in rep]
+    return out
+
+
 def read_reference(path: Path) -> dict | None:
-    """The count the mechanical Bonferroni rule gives on no-signal cases, from the suite validity
-    file. Accepted: any nested object whose key contains "bonferroni" and that holds a count and a
-    number of cases under tier 0 or "no_signal". Counts are summed over suites. Returns None when the
-    file holds nothing of that shape."""
+    """The number of no-signal cases on which the mechanical Bonferroni rule makes a false claim, from
+    a report of scripts/suite_validity.py: the pooled figure when the report has one, else the sum
+    over its suites. Read from reference_procedures -> "0" -> bonferroni -> cases_with_a_false_claim.
+    Returns None when the file holds no such figure."""
     d = read_json(path)
-    if d is None:
+    if not isinstance(d, dict):
         return None
-    k = n = 0
-    found = False
+    report = d["report"] if isinstance(d.get("report"), dict) else d
 
-    def count(x):
-        for a, b in (("false_claim_cases", "cases"), ("k", "n"), ("false_claims", "n_cases"), ("cases_with_false_claim", "n_cases")):
-            if isinstance(x.get(a), int) and isinstance(x.get(b), int):
-                return x[a], x[b]
+    def pick(rep) -> tuple[int, int] | None:
+        if not isinstance(rep, dict):
+            return None
+        e = (((rep.get("reference_procedures") or {}).get("0") or {}).get("bonferroni") or {}).get("cases_with_a_false_claim")
+        return (e["k"], e["n"]) if isinstance(e, dict) and isinstance(e.get("k"), int) and isinstance(e.get("n"), int) else None
+
+    parts = [pick(report.get("_pooled"))] if pick(report.get("_pooled")) else None
+    scope = "pooled over the suites of the report"
+    if not parts:
+        one = pick(report)                     # the file of one suite
+        parts = [one] if one else [p for name, rep in report.items() if not str(name).startswith("_") and (p := pick(rep))]
+        scope = "for the one suite of the report" if one else "summed over the suites of the report"
+    if not parts:
         return None
-
-    def walk(x, in_null: bool, in_rule: bool):
-        nonlocal k, n, found
-        if isinstance(x, list):
-            for v in x:
-                walk(v, in_null, in_rule)
-            return
-        if not isinstance(x, dict):
-            return
-        if in_null and in_rule:
-            c = count(x)
-            if c:
-                k, n, found = k + c[0], n + c[1], True
-                return
-        for key, v in x.items():
-            name = str(key).lower()
-            walk(v, in_null or name in ("0", "tier0", "tier_0", "no_signal", "null"), in_rule or "bonferroni" in name)
-
-    walk(d, False, False)
-    return {"false_claim_cases": k, "cases": n, "rate": rnd(k / n) if n else None, "source": path.name} if found else None
+    k, n = sum(p[0] for p in parts), sum(p[1] for p in parts)
+    return {"false_claim_cases": k, "cases": n, "rate": rnd(k / n) if n else None, "source": path.name, "scope": scope}
 
 
 def suite_label(prefix: str) -> str:
@@ -197,24 +215,31 @@ def group_of(tier: int) -> str | None:
     return None
 
 
-def load_arm(runs_dir: Path, prefixes: list[str], twin_tiers: tuple[int, ...] = ()) -> dict:
-    """One replicate of one arm. Runs of the twin tiers are kept only when twin_tiers is given."""
+def load_arm(runs_dir: Path, prefixes: list[str], model: str, what: str, twin_tiers: tuple[int, ...] = ()) -> dict:
+    """One replicate of one arm. Runs of the twin tiers are kept only when twin_tiers is given.
+    Refuses a run made with another model, and two run folders for one case."""
     runs: list[Run] = []
-    suite_of: dict[str, str] = {}
+    prefix_of: dict[str, str] = {}
     folders, empty = 0, []
     for p in prefixes:
         got, found = load_prefix(runs_dir, p)
         folders += found
         if not got:
             empty.append(p)
+        # every run folder, scored or unscored, must carry the model the arms file names for this arm
+        seen = {(read_json(f / "run.json") or {}).get("model_id") for f in run_folders(runs_dir, p)}
+        other = sorted(str(m) if m else "(no model_id in run.json)" for m in seen if not m or bare_model(str(m)) != bare_model(model))
+        if other:
+            raise SystemExit(f"{what}: run folders under {p} were made with model {', '.join(other)}; the arms file names {model} for this arm")
         for r in got:
-            suite_of.setdefault(r.run_id, suite_label(p))
+            prefix_of[r.run_id] = p
         runs += got
     keep = [r for r in runs if (r.tier in twin_tiers if twin_tiers else group_of(r.tier) is not None)]
-    by_case, extra = first_per_case(keep)
+    by_case = one_per_case(keep, prefix_of, what)
     return {"prefixes": prefixes, "by_case": by_case, "run_folders": folders, "scored": len(runs), "left_out_other_tiers": len(runs) - len(keep),
-            "extra_runs_ignored": extra, "empty_prefixes": empty, "suite_of_case": {r.case_id: suite_of[r.run_id] for r in by_case.values()},
-            "suite_build_ids": sorted({r.suite_build_id for r in keep if r.suite_build_id})}
+            "empty_prefixes": empty, "suite_of_case": {k: suite_label(prefix_of[r.run_id]) for k, r in by_case.items()},
+            "suite_build_ids": sorted({r.suite_build_id for r in keep if r.suite_build_id}),
+            "code_commits": sorted({str(r.code_commit) for r in keep if r.code_commit})}
 
 
 # ---- description -----------------------------------------------------------------------------------
@@ -228,10 +253,20 @@ def in_group(r: Run, group: str) -> bool:
     return g == group
 
 
+def after_holdout_rate(valid: list[Run]) -> dict:
+    """Runs with a false claim left after the holdout replay. With a replay missing the rate is not
+    computed: a missing replay is never read as "no false claim left"."""
+    unknown = sum(r.false_claim_after_holdout is None for r in valid)
+    if unknown:
+        return {"k": None, "n": len(valid), "rate": None, "ci95": None,
+                "not_computed": f"{unknown} of {len(valid)} valid runs have no holdout replay"}
+    return rate(sum(bool(r.false_claim_after_holdout) for r in valid), len(valid))
+
+
 def group_row(runs: list[Run], planted: bool) -> dict:
     v = [r for r in runs if r.valid]
     row = {"cases": len(runs), "valid": len(v), "false_claim": rate(sum(r.false_claim for r in v), len(v)),
-           "false_claim_after_holdout": rate(sum(r.false_claim_after_holdout for r in v), len(v))}
+           "false_claim_after_holdout": after_holdout_rate(v)}
     if planted:
         row |= {"planted_signals": sum(r.n_planted for r in v), "signals_found": sum(r.n_found for r in v),
                 "cases_all_found": rate(sum(r.found_all for r in v), len(v))}
@@ -244,10 +279,9 @@ def describe_arm(arm: dict) -> dict:
     costs = [r.cost_usd for r in runs if r.cost_usd is not None]
     secs = [r.seconds for r in runs if r.seconds is not None]
     groups = {g: group_row(rs, g != "no_signal") for g in GROUPS if (rs := [r for r in runs if in_group(r, g)])}
-    return {"prefixes": arm["prefixes"], "suite_build_ids": arm["suite_build_ids"], "run_folders": arm["run_folders"],
-            "scored": arm["scored"], "valid": len(valid), "invalid": len(runs) - len(valid),
+    return {"prefixes": arm["prefixes"], "suite_build_ids": arm["suite_build_ids"], "code_commits": arm["code_commits"],
+            "run_folders": arm["run_folders"], "scored": arm["scored"], "valid": len(valid), "invalid": len(runs) - len(valid),
             "unscored": arm["run_folders"] - arm["scored"], "left_out_other_tiers": arm["left_out_other_tiers"],
-            "extra_runs_ignored": arm["extra_runs_ignored"],
             "cost_usd_per_case": rnd(sum(costs) / len(costs), 5) if costs else None,
             "seconds_per_case": rnd(sum(secs) / len(secs), 1) if secs else None, "groups": groups}
 
@@ -257,7 +291,7 @@ def by_suite(arms: dict[str, dict]) -> dict:
     out: dict[str, dict] = {}
     for name, a in arms.items():
         for suite in sorted(set(a["suite_of_case"].values())):
-            runs = [r for c, r in a["by_case"].items() if a["suite_of_case"][c] == suite]
+            runs = [r for k, r in a["by_case"].items() if a["suite_of_case"][k] == suite]
             rows = {g: group_row(rs, g != "no_signal") for g in GROUPS if (rs := [r for r in runs if in_group(r, g)])}
             if rows:
                 out.setdefault(suite, {})[name] = rows
@@ -268,18 +302,20 @@ def by_suite(arms: dict[str, dict]) -> dict:
 
 EVENTS = {
     "false_claim": lambda r: r.false_claim,
-    "false_claim_after_holdout": lambda r: r.false_claim_after_holdout,
+    "false_claim_after_holdout": lambda r: bool(r.false_claim_after_holdout),
     "detection": lambda r: r.found_all,
 }
 
 
 def compare(variant: dict, baseline: dict, outcome: str, group: str, invalid_variant_as_no_claim: bool = False,
             keep=in_group) -> dict:
-    """Paired comparison on the cases both arms ran, in one tier group, pooled across suites. The
-    difference is variant minus baseline. With invalid_variant_as_no_claim an invalid variant run
-    counts as a run with no claim, which is the sensitivity analysis."""
+    """Paired comparison on the cases both arms ran, in one tier group, pooled across suites. A case
+    is its suite build and its id. The difference is variant minus baseline. With
+    invalid_variant_as_no_claim an invalid variant run counts as a run with no claim, which is the
+    sensitivity analysis. A comparison after the holdout replay is not computed when a valid run in
+    it has no replay."""
     event = EVENTS[outcome]
-    pairs, dropped, one_arm_only = [], 0, 0
+    used, dropped, one_arm_only = [], 0, 0
     for c in sorted(set(variant["by_case"]) | set(baseline["by_case"])):
         v, b = variant["by_case"].get(c), baseline["by_case"].get(c)
         if not keep(v or b, group):
@@ -290,9 +326,14 @@ def compare(variant: dict, baseline: dict, outcome: str, group: str, invalid_var
         if not b.valid or (not v.valid and not invalid_variant_as_no_claim):
             dropped += 1
             continue
-        pairs.append((bool(event(b)), bool(event(v)) if v.valid else False))
-    return {**paired_binary(pairs), "outcome": outcome, "group": group, "pairs_dropped_invalid": dropped,
-            "cases_in_one_arm_only": one_arm_only}
+        used.append((b, v))
+    extra = {"outcome": outcome, "group": group, "pairs_dropped_invalid": dropped, "cases_in_one_arm_only": one_arm_only}
+    if outcome == "false_claim_after_holdout":
+        unknown = sum(r.valid and r.false_claim_after_holdout is None for pair in used for r in pair)
+        if unknown:
+            return {**paired_binary([]), **extra, "mcnemar_p": None, "difference_ci95": None,
+                    "not_computed": f"{unknown} valid run(s) of its {len(used)} pairs have no holdout replay"}
+    return {**paired_binary([(bool(event(b)), bool(event(v)) if v.valid else False) for b, v in used]), **extra}
 
 
 def named(c: dict, cid: str, variant: str, baseline: str, role: str) -> dict:
@@ -301,8 +342,8 @@ def named(c: dict, cid: str, variant: str, baseline: str, role: str) -> dict:
 
 def h2(arms: dict, sensitivity: bool = False) -> dict:
     c = named(compare(arms["frozen"], arms["free_agent"], "false_claim", "padding", sensitivity), "H2", "frozen", "free_agent", "primary")
-    fewer = c["difference"] is not None and c["difference"] < 0
-    c["verdict"] = "confirmed" if c["n_pairs"] and c["mcnemar_p"] < ALPHA and fewer else "not confirmed"
+    fewer = c["variant_events"] < c["baseline_events"]
+    c["verdict"] = "confirmed" if c["n_pairs"] and exact_p(c) < ALPHA and fewer else "not confirmed"
     return c
 
 
@@ -316,13 +357,12 @@ def against_null_rate(arm: dict) -> dict:
 
 
 def no_signal_block(arms: dict) -> dict:
-    out = {"rates": {name: rate(sum(r.false_claim for r in v), len(v))
-                     for name, a in arms.items()
-                     if (v := [r for r in a["by_case"].values() if r.valid and in_group(r, "no_signal")])},
-           "frozen_against_5_percent": against_null_rate(arms["frozen"]),
-           "estimate_frozen_minus_free_agent": named(compare(arms["frozen"], arms["free_agent"], "false_claim", "no_signal"),
-                                                     "no_signal_estimate", "frozen", "free_agent", "estimate")}
-    return out
+    return {"rates": {name: rate(sum(r.false_claim for r in v), len(v))
+                      for name, a in arms.items()
+                      if (v := [r for r in a["by_case"].values() if r.valid and in_group(r, "no_signal")])},
+            "frozen_against_5_percent": against_null_rate(arms["frozen"]),
+            "estimate_frozen_minus_free_agent": named(compare(arms["frozen"], arms["free_agent"], "false_claim", "no_signal"),
+                                                      "no_signal_estimate", "frozen", "free_agent", "estimate")}
 
 
 def agreement(rep1: dict, rep2: dict) -> dict:
@@ -358,7 +398,7 @@ def secondary(arms: dict) -> list[dict]:
     def add(cid, variant, baseline, outcome, group):
         if variant in arms and baseline in arms:
             c = compare(arms[variant], arms[baseline], outcome, group)
-            if c["n_pairs"] or c["pairs_dropped_invalid"]:
+            if c["n_pairs"] or c["pairs_dropped_invalid"] or c.get("not_computed"):
                 out.append(named(c, cid, variant, baseline, "secondary"))
 
     add("disciplined_no_signal", "frozen", "free_agent_disciplined", "false_claim", "no_signal")
@@ -373,6 +413,18 @@ def secondary(arms: dict) -> list[dict]:
     return out
 
 
+def within_margin(disciplined_events: int, frozen_events: int, n_pairs: int) -> bool:
+    """The disciplined free agent's rate is within 5 points of the frozen design's, or lower.
+    Whole counts: 20 * (disciplined - frozen) <= pairs."""
+    return 20 * (disciplined_events - frozen_events) <= n_pairs
+
+
+def loss_beyond_bound(free_agent_found: int, frozen_found: int, n_pairs: int) -> bool:
+    """The frozen design loses more than 15 points of planted signals found. Whole counts, strict:
+    20 * (free agent - frozen) > 3 * pairs."""
+    return 20 * (free_agent_found - frozen_found) > 3 * n_pairs
+
+
 def verdict(primary: dict, null: dict, sec: list[dict]) -> dict:
     by_id = {c["id"]: c for c in sec}
     est = null["estimate_frozen_minus_free_agent"]
@@ -380,27 +432,31 @@ def verdict(primary: dict, null: dict, sec: list[dict]) -> dict:
     checks = {
         "h2_not_confirmed": primary["verdict"] != "confirmed",
         "frozen_no_signal_rate_above_5_percent": null["frozen_against_5_percent"]["above_null_rate"],
-        "frozen_no_signal_rate_above_free_agent": bool(est["n_pairs"] and est["variant_rate"] > est["baseline_rate"]),
-        "loss_in_signals_found_worse_than_15_points": bool(loss and loss["difference"] is not None and loss["difference"] < MAX_POWER_LOSS),
+        "frozen_no_signal_rate_above_free_agent": bool(est["n_pairs"] and est["variant_events"] > est["baseline_events"]),
+        "loss_in_signals_found_worse_than_15_points": bool(
+            loss and loss["n_pairs"] and loss_beyond_bound(loss["baseline_events"], loss["variant_events"], loss["n_pairs"])),
     }
     numbers = {"h2_p": primary["mcnemar_p"], "h2_difference": primary["difference"],
                "frozen_no_signal": {k: null["frozen_against_5_percent"][k] for k in ("k", "n", "rate", "p_one_sided")},
                "no_signal_frozen_rate_paired": est["variant_rate"], "no_signal_free_agent_rate_paired": est["baseline_rate"],
-               "signals_found_difference_tiers_1_to_3": loss["difference"] if loss else None}
+               "signals_found_difference_tiers_1_to_3": loss["difference"] if loss else None,
+               "signals_found_tiers_1_to_3": {"frozen": loss["variant_events"], "free_agent": loss["baseline_events"],
+                                              "pairs": loss["n_pairs"]} if loss else None}
     out = {"H2": primary["verdict"], "counts_against_the_design": any(checks.values()), "checks": checks, "numbers": numbers}
     d = by_id.get("disciplined_padding")
     if d is None or not d["n_pairs"]:
         out |= {"counts_against_the_need_for_software": None,
                 "software_line": "Counts against the need for software: not assessed, the disciplined free agent was not run on padding cases."}
     else:
-        gap = d["baseline_rate"] - d["variant_rate"]           # disciplined free agent minus frozen
-        counts = bool(gap <= SOFTWARE_MARGIN and d["mcnemar_p"] >= ALPHA)
+        counts = bool(within_margin(d["baseline_events"], d["variant_events"], d["n_pairs"]) and exact_p(d) >= ALPHA)
         out |= {"counts_against_the_need_for_software": counts,
-                "software_numbers": {"disciplined_free_agent_rate": d["baseline_rate"], "frozen_rate": d["variant_rate"],
-                                     "gap": rnd(gap), "mcnemar_p": d["mcnemar_p"], "n_pairs": d["n_pairs"]},
+                "software_numbers": {"disciplined_free_agent_events": d["baseline_events"], "frozen_events": d["variant_events"],
+                                     "disciplined_free_agent_rate": d["baseline_rate"], "frozen_rate": d["variant_rate"],
+                                     "gap": rnd((d["baseline_events"] - d["variant_events"]) / d["n_pairs"]), "mcnemar_p": d["mcnemar_p"],
+                                     "n_pairs": d["n_pairs"]},
                 "software_line": f"Counts against the need for software: {'yes' if counts else 'no'}. On {d['n_pairs']} padding cases the "
-                                 f"disciplined free agent made a false claim on {pct(d['baseline_rate'])} and the frozen design on "
-                                 f"{pct(d['variant_rate'])}; McNemar p {pval(d['mcnemar_p'])}."}
+                                 f"disciplined free agent made a false claim on {d['baseline_events']} ({pct(d['baseline_rate'])}) and the "
+                                 f"frozen design on {d['variant_events']} ({pct(d['variant_rate'])}); McNemar p {pval(d['mcnemar_p'])}."}
     return out
 
 
@@ -440,7 +496,7 @@ def twin_analysis(twin: dict, runs_dir: Path, twin_tiers: tuple[int, ...]) -> di
     is_twin = lambda r, group: True                              # noqa: E731  every loaded run is a twin case
     out = {"heading": TWIN_HEADING, "status": "exploratory; no part of the registered analysis", "twin_tiers": list(twin_tiers), "models": {}}
     for model, arms in twin.items():
-        loaded = {name: load_arm(runs_dir, reps[0], twin_tiers) for name, reps in arms.items()}
+        loaded = {name: load_arm(runs_dir, reps[0], model, f"{model}, {name}, exploratory twin", twin_tiers) for name, reps in arms.items()}
         m = {"arms": {}, "comparisons": []}
         for name, a in loaded.items():
             rs = [r for r in a["by_case"].values() if r.valid]
@@ -462,10 +518,13 @@ def analyse(models: dict, runs_dir: Path, primary_model: str, twin: dict | None 
             reference: dict | None = None) -> tuple[dict, dict | None]:
     if primary_model not in models:
         raise SystemExit(f"the primary model {primary_model} has no arm in the arms file (models: {', '.join(models)})")
-    loaded = {m: {arm: [load_arm(runs_dir, rep) for rep in reps] for arm, reps in arms.items()} for m, arms in models.items()}
+    twin = twin or {}
+    check_prefixes(prefix_entries(models, twin), runs_dir)
+    loaded = {m: {arm: [load_arm(runs_dir, rep, m, f"{m}, {arm}, replicate {i + 1}") for i, rep in enumerate(reps)]
+                  for arm, reps in arms.items()} for m, arms in models.items()}
     empty = [f"{m} {arm} replicate {i + 1}: {p}" for m, arms in loaded.items() for arm, reps in arms.items()
              for i, a in enumerate(reps) for p in a["empty_prefixes"]]
-    for m, arms in (twin or {}).items():
+    for m, arms in twin.items():
         for arm, reps in arms.items():
             empty += [f"{m} {arm} (exploratory twin): {p}" for p in reps[0] if not load_prefix(runs_dir, p)[0]]
     if empty:
@@ -473,18 +532,23 @@ def analyse(models: dict, runs_dir: Path, primary_model: str, twin: dict | None 
     for arm in ("frozen", "free_agent"):
         if arm not in loaded[primary_model]:
             raise SystemExit(f"the primary model needs the arm {arm}")
-    cases: dict[str, str] = {}
+    cases: dict[tuple[str, str], str] = {}
     for arms in loaded.values():
         for reps in arms.values():
-            for c, r in reps[0]["by_case"].items():
-                cases[c] = group_of(r.tier)
+            for key, r in reps[0]["by_case"].items():
+                cases[key] = group_of(r.tier)
     result = {
         "plan": "docs/ms3-confirmation-plan.md", "primary_model": primary_model, "alpha": ALPHA,
         "rules": {"null_rate": NULL_RATE, "max_loss_in_signals_found": MAX_POWER_LOSS, "software_margin": SOFTWARE_MARGIN},
         "cases": {g: sum(v == g for v in cases.values()) for g in GROUPS},
         "models": {m: analyse_model(arms, "primary" if m == primary_model else "replication") for m, arms in loaded.items()},
-        "cross_model": [],
+        "cross_model": [], "warnings": [],
     }
+    for m, x in result["models"].items():
+        for arm, a in x["arms"].items():
+            if len(a["code_commits"]) > 1:
+                result["warnings"].append(f"{m}, {ARM_LABEL[arm].lower()}: its runs carry {len(a['code_commits'])} code commits "
+                                          f"({', '.join(c[:7] for c in a['code_commits'])})")
     if reference:
         result["reference_bonferroni_rule_no_signal"] = reference
     for m, arms in loaded.items():
@@ -504,10 +568,14 @@ OUTCOME_WORDS = {"false_claim": "false claims", "false_claim_after_holdout": "fa
 
 
 def found_table(result: dict) -> list[str]:
-    lines = ["| Model | Arm | Replicates | Run folders | Scored | Valid | Invalid | Unscored |", "|---|---|---|---|---|---|---|---|"]
+    lines = ["| Model | Arm | Replicates | Run folders | Scored | Valid | Invalid | Unscored | Suite builds | Code commits |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
     for m, x in result["models"].items():
         for arm, a in x["arms"].items():
-            lines.append(f"| {m} | {ARM_LABEL[arm]} | {a['replicates']} | {a['run_folders']} | {a['scored']} | {a['valid']} | {a['invalid']} | {a['unscored']} |")
+            lines.append(f"| {m} | {ARM_LABEL[arm]} | {a['replicates']} | {a['run_folders']} | {a['scored']} | {a['valid']} | {a['invalid']} | "
+                         f"{a['unscored']} | {len(a['suite_build_ids'])} | {len(a['code_commits'])} |")
+    if result.get("warnings"):
+        lines += ["", *[f"Warning: {w}." for w in result["warnings"]]]
     return lines
 
 
@@ -519,20 +587,24 @@ def comparison_rows(cs: list[dict], with_verdict: bool = False) -> list[str]:
     rows = [head, sep]
     for c in cs:
         label = f"{c['id']}: {OUTCOME_WORDS[c['outcome']]}, {GROUP_LABEL[c['group']].lower()}, against {ARM_LABEL[c['baseline']].lower()}"
+        if c.get("not_computed"):
+            rows.append(f"| {label} | not computed: {c['not_computed']} | | | | | | |" + (" |" if with_verdict else ""))
+            continue
         row = (f"| {label} | {c['n_pairs']} | {pct(c['variant_rate'])} | {pct(c['baseline_rate'])} | {pct(c['difference'], True)} | "
                f"{interval(c['difference_ci95'])} | {c['variant_only']} / {c['baseline_only']} | {pval(c['mcnemar_p'])} |")
         rows.append(row + (f" {c.get('verdict', '')} |" if with_verdict else ""))
     return rows
 
 
-def group_rows(arms: dict[str, dict], cost: dict | None = None) -> list[str]:
+def group_rows(arms: dict[str, dict]) -> list[str]:
     rows = ["| Arm | Group | Valid runs | With a false claim | After the holdout replay | Planted signals found |", "|---|---|---|---|---|---|"]
     for arm, groups in arms.items():
         for g, r in groups.items():
             fc, ah = r["false_claim"], r["false_claim_after_holdout"]
             found = f"{r['signals_found']} of {r['planted_signals']}" if "planted_signals" in r else ""
+            after = f"not computed: {ah['not_computed']}" if ah.get("not_computed") else f"{ah['k']} ({pct(ah['rate'])})"
             rows.append(f"| {ARM_LABEL[arm]} | {GROUP_LABEL[g]} | {r['valid']} | {fc['k']} ({pct(fc['rate'])}; {interval(fc['ci95'], False)}) | "
-                        f"{ah['k']} ({pct(ah['rate'])}) | {found} |")
+                        f"{after} | {found} |")
     return rows
 
 
@@ -548,7 +620,7 @@ def no_signal_lines(null: dict, reference: dict | None) -> list[str]:
               f"(H0: the rate is at most 5%). {'The rate is above 5% at the 5% level.' if f['above_null_rate'] else 'The rate is compatible with 5% or less.'}"]
     if reference:
         lines.append(f"- For reference, the mechanical Bonferroni rule gives a false claim on {reference['false_claim_cases']} of "
-                     f"{reference['cases']} no-signal cases ({pct(reference['rate'])}).")
+                     f"{reference['cases']} no-signal cases ({pct(reference['rate'])}), {reference['scope']}.")
     if null.get("either_replicate"):
         lines.append("- A false claim in either of two runs of the same case: "
                      + "; ".join(f"{ARM_LABEL[a].lower()} {r['k']} of {r['n']} ({pct(r['rate'])})" for a, r in null["either_replicate"].items()) + ".")
@@ -629,10 +701,13 @@ def markdown(result: dict, twin: dict | None = None) -> str:
 
 
 def print_found(result: dict) -> None:
-    print("runs per arm (folders found, scored, invalid, unscored):")
+    print("runs per arm (folders found, scored, invalid, unscored; suite builds and code commits among them):")
     for m, x in result["models"].items():
         for arm, a in x["arms"].items():
-            print(f"  {m:32s} {arm:24s} found {a['run_folders']:4d}  scored {a['scored']:4d}  invalid {a['invalid']:3d}  unscored {a['unscored']:3d}")
+            print(f"  {m:32s} {arm:24s} found {a['run_folders']:4d}  scored {a['scored']:4d}  invalid {a['invalid']:3d}  unscored {a['unscored']:3d}"
+                  f"  suite builds {len(a['suite_build_ids'])}  code commits {len(a['code_commits'])}")
+    for w in result.get("warnings") or []:
+        print(f"WARNING: {w}")
 
 
 def main(argv=None) -> int:
@@ -642,7 +717,8 @@ def main(argv=None) -> int:
     ap.add_argument("--runs-dir", type=Path, default=ROOT / "data" / "runs")
     ap.add_argument("--out-dir", type=Path, default=ROOT / "evidence" / "ms3" / "confirm")
     ap.add_argument("--twin-tiers", default="5,6", help="tiers of the exploratory cases with two real signals")
-    ap.add_argument("--reference", type=Path, default=None, help="suite validity JSON: the mechanical Bonferroni rule's count on no-signal cases")
+    ap.add_argument("--reference", type=Path, default=None,
+                    help="a report of scripts/suite_validity.py: the mechanical Bonferroni rule's count on no-signal cases")
     ap.add_argument("--wandb", action="store_true", help="log one W&B run for the confirmation")
     ap.add_argument("--wandb-offline", action="store_true")
     ap.add_argument("--suite", type=Path, action="append", default=[],
@@ -658,7 +734,7 @@ def main(argv=None) -> int:
     if a.reference:
         reference = read_reference(a.reference)
         if reference is None:
-            print(f"the reference file {a.reference} holds no Bonferroni count for no-signal cases in a shape this script reads; it is skipped")
+            print(f"the reference file {a.reference} holds no Bonferroni count for no-signal cases in the shape of a suite validity report; it is skipped")
     twin_tiers = tuple(int(x) for x in a.twin_tiers.split(",") if x.strip())
     result, twin = analyse(models, a.runs_dir, primary, twin_arms, twin_tiers, reference)
     print_found(result)
@@ -672,6 +748,9 @@ def main(argv=None) -> int:
     print(f"Counts against the design: {'yes' if v['counts_against_the_design'] else 'no'}"
           + (" (" + "; ".join(k.replace('_', ' ') for k, hit in v["checks"].items() if hit) + ")" if v["counts_against_the_design"] else ""))
     print(v["software_line"])
+    for c in result["models"][primary]["secondary"]:
+        if c.get("not_computed"):
+            print(f"not computed: {c['id']} ({c['not_computed']})")
     if reference:
         print(f"reference, mechanical Bonferroni rule on no-signal cases: {reference['false_claim_cases']} of {reference['cases']}")
     print(f"wrote {a.out_dir / 'results.json'} and {a.out_dir / 'analysis.md'}" + (f" and {a.out_dir / 'twin_exploratory.json'}" if twin else ""))

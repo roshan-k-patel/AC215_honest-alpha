@@ -28,4 +28,4 @@ Tests:
 
 Both read scored run folders: `data/runs/<run id>/run.json` and `outcome.json`. The case is the unit of analysis. Their committed outputs hold counts by tier group only: no case id and no variable name.
 
-`confirm_analysis.py` needs `evidence/ms3/confirm/arms.json`, which names the run-id prefixes of each arm for each model. `evidence/ms3/confirm/arms.example.json` shows the shape. The script refuses to run while that file is missing or while a prefix has no scored run.
+`confirm_analysis.py` needs `evidence/ms3/confirm/arms.json`, which names the run-id prefixes of each arm for each model. `evidence/ms3/confirm/arms.example.json` shows the shape. The script refuses to run while that file is missing or while a prefix has no scored run. It also refuses when a prefix does not end with `-`, when a prefix is listed twice or shares a run folder with another, when one case has two run folders in a replicate of an arm, and when a run was made with a model other than the one the file names for its arm.
