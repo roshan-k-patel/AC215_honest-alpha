@@ -187,6 +187,8 @@ Run from 14:03 to 16:26 ET on 12 November, after the tag. Scored at 16:27 to 16:
 | Haiku 5.5 | Disciplined free agent | 280 | 0 | $1.46 |
 | Haiku 5.5 | Pipeline, counting only | 280 | 1 | $0.56 |
 
+Figure: `evidence/ms3/confirm/confirmation.png`, drawn by `docs/figures/ms3_confirmation.py` from the numbers in `results.json`.
+
 **Verdict on Opus 5.5, by the rules fixed in the plan.**
 
 - **H2 is not confirmed.** On the 40 padding cases the frozen design made a false claim on 7 (17.5%) and the free agent on 11 (27.5%). Difference -10 points, 95% interval -21.4 to +0.8; four cases changed, all in the frozen design's favour; exact McNemar p = 0.125.

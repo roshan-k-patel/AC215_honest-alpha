@@ -162,6 +162,8 @@ The plan agreed with our TF: start from a reasoned baseline, change one thing at
 | Cases with a false claim left after the holdout replay, of 280 | 6 | 1 | 1 |
 | Cost per case | $0.098 | $0.110 | $0.068 |
 
+![The confirmation on fresh cases: false claims and detection for three arms on two models](evidence/ms3/confirm/confirmation.png)
+
 - **By the plan's own rules the result counts against the design:** the primary test failed, and the frozen design's no-signal rate is above the free agent's. Its no-signal rate is compatible with the 5% its bar allows (one-sided exact p = 0.147).
 - **Rules written in the brief did at least as well as the pipeline on Opus.** A free agent told to state hypotheses first, count every test and correct for the count made 1 padding false claim of 40 against the pipeline's 7 (p = 0.031), with similar detection. What the software adds over prose rules is unproven by these runs.
 - **Both forms of discipline cost detection.** The frozen design finds every planted signal on 14 points fewer tier 1 to 3 cases than the free agent (p < 0.001).
