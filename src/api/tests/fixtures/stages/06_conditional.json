@@ -1,0 +1,13 @@
+{
+  "stage": "conditional",
+  "skipped_reason": null,
+  "specs": [
+    {"index": 0, "variable": "V1", "net_of": ["V3"]},
+    {"index": 1, "variable": "V3", "net_of": ["V1"]}
+  ],
+  "decisions": [
+    {"variable": "V1", "signed_t": 4.8, "net_of": ["V3"], "net_signed_t": [3.9], "survives_conditional": true, "claimed": true},
+    {"variable": "V3", "signed_t": 3.4, "net_of": ["V1"], "net_signed_t": [0.3], "survives_conditional": false, "claimed": false}
+  ],
+  "final_hurdle": 2.9
+}

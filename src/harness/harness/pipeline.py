@@ -1,11 +1,15 @@
-"""The fixed-order loop. Six stages, always in this order:
+"""The fixed-order loop. Seven stages, always in this order:
 
     1 hypothesis   model   brief + candidate definitions            -> stages/01_hypotheses.json
     2 design       model   the hypotheses                           -> stages/02_design.json (frozen plan)
     3 execution    code    each planned test, POST /tests           -> stages/03_results.json
     4 audit        model   tests, results, the count and the bar    -> stages/04_audit.json
     5 robustness   model   surviving claims, a fixed menu           -> stages/05_robustness.json
-    6 claim        code    survivors, with their logged statistics  -> claim.json
+    6 conditional  code    each survivor net of the other survivors -> stages/06_conditional.json (the final bar)
+    7 claim        code    survivors, with their logged statistics  -> claim.json
+
+The conditional stage runs its tests only when the parameter net_of_claims is on and at least two
+claims survive. It always applies the final bar, once, after the last look of the run.
 
 What the models decide: which ideas to test, with which sort, which results to drop, which
 further checks to buy. What code decides: the order, the caps, which variables pass the bar,
@@ -30,7 +34,17 @@ from .config import HarnessParams, canonical
 from .model import ModelClient, extract_json
 from .ti import InterfaceError, TestInterfaceClient
 
-STAGES = ("hypothesis", "design", "execution", "audit", "robustness", "claim")
+STAGES = ("hypothesis", "design", "execution", "audit", "robustness", "conditional", "claim")
+# The conditional stage. A claim tested net of another surviving claim must still show its effect in
+# the claimed direction above the bar of a single test: it is a check on a result that has already
+# cleared the family bar, as the robustness sign rule is, and a variable whose effect is borrowed
+# from the other claim falls to about zero.
+NET_OF_BAR = 1.96
+# Most looks the stage may add. With three survivors or fewer every ordered pair is tested (2 or 6
+# looks). With more, each claim is tested net of the strongest other claim only, strongest claims
+# first, and a claim that is left unchecked is dropped. 10 planned tests, 4 robustness checks and 6
+# of these fit the test interface's cap of 20 counted looks per run.
+MAX_CONDITIONAL_LOOKS = 6
 # The robustness menu. value_weighted is in the schema and waits for the test interface to
 # accept value weights (it needs a size column, which arrives with CRSP).
 CHECKS = {
@@ -116,6 +130,21 @@ def robustness_input(claims: list[dict], looks_so_far: int, hurdle: float, param
             "cost": "Each check is one counted look and raises the hurdle every claim must clear at the end."}
 
 
+def conditional_pairs(survivors: list[str], strength: dict[str, float]) -> tuple[list[tuple[str, str]], list[str]]:
+    """((claim, the claim it is tested net of), ...) and the claims the look budget leaves unchecked.
+
+    Three survivors or fewer: every ordered pair. More: each claim against the other claim with the
+    largest |signed_t|, for the MAX_CONDITIONAL_LOOKS strongest claims."""
+    if len(survivors) < 2:
+        return [], []
+    if len(survivors) <= 3:
+        return [(a, b) for a in survivors for b in survivors if a != b], []
+    ranked = sorted(survivors, key=lambda v: -abs(strength[v]))       # stable: ties keep the survivors' order
+    checked = set(ranked[:MAX_CONDITIONAL_LOOKS])
+    pairs = [(a, ranked[1] if a == ranked[0] else ranked[0]) for a in survivors if a in checked]
+    return pairs, [a for a in survivors if a not in checked]
+
+
 def check_test(base: dict, check: str, case: dict) -> dict:
     """The test request for one robustness check, derived from the claim's own test."""
     t = {k: v for k, v in base.items() if k in ("kind", "n_groups", "weighting")}
@@ -176,7 +205,10 @@ class Pipeline:
         self.candidates: list[str] = []          # cleared the bar after execution (code)
         self.kept: list[str] = []                # candidates the audit did not reject
         self.checks: list[dict] = []             # robustness tests with their results
-        self.decisions: list[dict] = []
+        self.decisions: list[dict] = []          # the robustness decisions
+        self.survivors: list[str] = []           # kept claims whose checks all kept the sign
+        self.net_checks: list[dict] = []         # conditional tests (a claim net of another) with their results
+        self.final: list[dict] = []              # the conditional decisions and the final bar, per survivor
         self.claimed: list[str] = []
         self.claim: dict | None = None
         # what the test interface reported
@@ -263,7 +295,7 @@ class Pipeline:
                                  f"{str(entry['errors'])[:300]}")
         return entry
 
-    def _refresh_family(self) -> None:
+    def _refresh_family(self, stage: str = "conditional") -> None:
         """Before the final decision, read the family's count and bar from the test interface. On a
         family shared across runs, another run may have added looks since this run's last response."""
         read = getattr(self.ti, "family", None)
@@ -273,7 +305,7 @@ class Pipeline:
         if isinstance(fam, dict) and fam.get("hurdle") is not None:
             self.looks_so_far = max(self.looks_so_far, int(fam.get("looks_so_far") or 0))
             self.hurdle = max(self.hurdle or 0.0, float(fam["hurdle"]))
-            self.rec.event("HarnessDecisionEvent", {"stage": "robustness", "decision": "family read before the final bar",
+            self.rec.event("HarnessDecisionEvent", {"stage": stage, "decision": "family read before the final bar",
                                                     "looks_so_far": self.looks_so_far, "final_hurdle": self.hurdle})
 
     def _spec(self, variable: str, direction: str, test: dict) -> dict:
@@ -435,31 +467,84 @@ class Pipeline:
             entry = {"index": i, "variable": c["variable"], "direction": base["direction"], "check": c["check"], "test": test,
                      "spec": spec, "spec_hash": spec_sha(spec)}
             self.checks.append(self._post("robustness", entry))
-        # the decision, by code: every check that returned a statistic keeps the claimed sign, and the
-        # claim's own statistic clears the FINAL bar, the one after every look of this run
-        self._refresh_family()
+        # the decision, by code: every check that returned a statistic keeps the claimed sign. The
+        # final bar is applied later, once, after the last stage that can add looks (conditional).
         self.decisions = []
         for v in self.kept:
             rows = [c["row"] for c in self.checks if c["variable"] == v and c["status"] == "ok" and c["row"]]
-            signed = by_var[v]["row"]["signed_t"]
             survives = all(r["signed_t"] > 0 for r in rows)
-            passes_final = bool(self.hurdle is not None and signed > self.hurdle)
-            self.decisions.append({"variable": v, "signed_t": signed, "checks_run": len(rows),
-                                   "check_signed_t": [r["signed_t"] for r in rows], "survives_robustness": survives,
-                                   "final_hurdle": self.hurdle, "passes_final_hurdle": passes_final,
-                                   "claimed": survives and passes_final})
-        self.claimed = [d["variable"] for d in self.decisions if d["claimed"]]
-        self.rec.event("HarnessDecisionEvent", {"stage": "robustness", "decisions": self.decisions, "claimed": self.claimed,
-                                                "final_hurdle": self.hurdle, "looks_so_far": self.looks_so_far})
+            self.decisions.append({"variable": v, "signed_t": by_var[v]["row"]["signed_t"], "checks_run": len(rows),
+                                   "check_signed_t": [r["signed_t"] for r in rows], "survives_robustness": survives})
+        self.survivors = [d["variable"] for d in self.decisions if d["survives_robustness"]]
+        self.rec.event("HarnessDecisionEvent", {"stage": "robustness", "decisions": self.decisions, "survivors": self.survivors,
+                                                "hurdle": self.hurdle, "looks_so_far": self.looks_so_far})
         self._leave("robustness", {"stage": "robustness", "role": "robustness", "model_called": called, "attempts": attempts,
                                    "skipped_reason": skipped, "input": payload, "output": out,
                                    "specs": [{k: c[k] for k in ("index", "variable", "check", "spec", "spec_hash")} for c in self.checks],
                                    "results": [{"index": c["index"], "spec_hash": c["spec_hash"], "status_code": c["status_code"],
                                                 "status": c["status"], "result": c["result"]} for c in self.checks],
-                                   "decisions": self.decisions, "final_hurdle": self.hurdle, "looks_so_far": self.looks_so_far})
+                                   "decisions": self.decisions, "survivors": self.survivors,
+                                   "hurdle": self.hurdle, "looks_so_far": self.looks_so_far})
         return self.decisions
 
     # -- stage 6 ----------------------------------------------------------------------------
+    def conditional(self) -> list[dict]:
+        """Code only. With net_of_claims on and two or more survivors, each survivor's own test is run
+        again net of another survivor, through the test interface, and a claim whose effect does not
+        stay above NET_OF_BAR is dropped. Then, in every case, the final bar: each remaining claim's
+        ORIGINAL statistic against the family's bar after every look."""
+        self._enter("conditional")
+        by_var = {t["variable"]: t for t in self.tests}
+        strength = {v: by_var[v]["row"]["signed_t"] for v in self.survivors}
+        claims = [{"variable": v, "direction": by_var[v]["direction"], "test": by_var[v]["test"], "signed_t": strength[v]}
+                  for v in self.survivors]
+        pairs, unchecked, skipped = [], [], None
+        if not self.params.net_of_claims:
+            skipped = "net_of_claims is off"
+        elif len(self.survivors) < 2:
+            skipped = "fewer than two claims survived, so there is nothing to test a claim net of"
+        else:
+            pairs, unchecked = conditional_pairs(self.survivors, strength)
+        self.net_checks = []
+        for i, (a, b) in enumerate(pairs):
+            base = by_var[a]
+            test = {**base["test"], "net_of": [b]}
+            spec = self._spec(a, base["direction"], test)
+            entry = {"index": i, "variable": a, "direction": base["direction"], "net_of": [b], "test": test,
+                     "spec": spec, "spec_hash": spec_sha(spec)}
+            self.net_checks.append(self._post("conditional", entry))      # a refused test stops the run closed
+        self._refresh_family("conditional")
+        self.final = []
+        for v in self.survivors:
+            rows = [(c["net_of"][0], c["row"]["signed_t"]) for c in self.net_checks if c["variable"] == v]
+            if skipped:
+                survives = None                       # the stage ran no test
+            elif v in unchecked:
+                survives = False                      # a claim that could not be checked is not claimed
+            else:
+                survives = all(t > NET_OF_BAR for _, t in rows)
+            passes_final = bool(self.hurdle is not None and strength[v] > self.hurdle)
+            self.final.append({"variable": v, "signed_t": strength[v], "net_of": [b for b, _ in rows],
+                               "net_signed_t": [t for _, t in rows], "net_of_bar": NET_OF_BAR,
+                               "checked": bool(rows), "survives_conditional": survives,
+                               "final_hurdle": self.hurdle, "passes_final_hurdle": passes_final,
+                               "claimed": survives is not False and passes_final})
+        self.claimed = [d["variable"] for d in self.final if d["claimed"]]
+        self.rec.event("HarnessDecisionEvent", {"stage": "conditional", "decisions": self.final, "claimed": self.claimed,
+                                                "skipped_reason": skipped, "final_hurdle": self.hurdle,
+                                                "looks_so_far": self.looks_so_far})
+        self._leave("conditional", {
+            "stage": "conditional", "model_called": False, "skipped_reason": skipped,
+            "input": {"claims": claims, "net_of_claims": self.params.net_of_claims, "net_of_bar": NET_OF_BAR,
+                      "max_looks": MAX_CONDITIONAL_LOOKS},
+            "unchecked": unchecked,
+            "specs": [{k: c[k] for k in ("index", "variable", "net_of", "spec", "spec_hash")} for c in self.net_checks],
+            "results": [{"index": c["index"], "spec_hash": c["spec_hash"], "status_code": c["status_code"],
+                         "status": c["status"], "result": c["result"]} for c in self.net_checks],
+            "decisions": self.final, "claimed": self.claimed, "final_hurdle": self.hurdle, "looks_so_far": self.looks_so_far})
+        return self.final
+
+    # -- stage 7 ----------------------------------------------------------------------------
     def write_claim(self) -> dict:
         self._enter("claim")
         by_var = {t["variable"]: t for t in self.tests}
@@ -485,4 +570,5 @@ class Pipeline:
         self.execution()
         self.audit()
         self.robustness()
+        self.conditional()
         return self.write_claim()

@@ -44,13 +44,13 @@ def test_end_to_end_on_the_stub_model(env):
     assert run["claim_valid"] is True and run["n_claims"] == 1
     assert run["prompt_version"].startswith("harness:") and run["schema_version"].startswith("harness:")
     assert run["harness_params"] == {"max_hypotheses": 10, "max_tests": 10, "max_robustness": 4, "audit_view": "full",
-                                     "max_output_tokens": None}
+                                     "max_output_tokens": None, "net_of_claims": False}
     assert "code_commit" in run and run["suite_build_id"] == "0123456789abcdef" and run["case_id"] == "c-0000000001"
 
     # the folder the other services read
     for name in ("run.json", "claim.json", "transcript.jsonl", "stages/00_prompts.json", "stages/00_params.json",
                  "stages/01_hypotheses.json", "stages/02_design.json", "stages/03_results.json", "stages/04_audit.json",
-                 "stages/05_robustness.json"):
+                 "stages/05_robustness.json", "stages/06_conditional.json"):
         assert (out / name).is_file(), name
     assert set(stage(out, "00_prompts.json")) == set(ROLE_ORDER)
     assert all(set(v) == {"sha", "text"} for v in stage(out, "00_prompts.json").values())
@@ -61,8 +61,10 @@ def test_end_to_end_on_the_stub_model(env):
     assert [c["variable"] for c in claim["claims"]] == ["V1"] and claim["case_id"] == "c-0000000001"
     assert stage(out, "04_audit.json")["candidates"] == ["V1", "V4"] == stage(out, "04_audit.json")["kept"]
     decisions = {d["variable"]: d for d in stage(out, "05_robustness.json")["decisions"]}
-    assert decisions["V1"]["claimed"] is True
-    assert decisions["V4"]["survives_robustness"] is False and decisions["V4"]["claimed"] is False
+    assert decisions["V1"]["survives_robustness"] is True and decisions["V4"]["survives_robustness"] is False
+    last = stage(out, "06_conditional.json")
+    assert last["skipped_reason"] == "net_of_claims is off" and last["specs"] == [] and last["claimed"] == ["V1"]
+    assert [(d["variable"], d["claimed"]) for d in last["decisions"]] == [("V1", True)]     # V4 never reached the stage
 
     # the transcript: the free agent's line shape, one line per role call, test and decision
     lines = [json.loads(x) for x in (out / "transcript.jsonl").read_text().splitlines()]
@@ -83,7 +85,7 @@ def test_looks_in_the_run_equal_the_count_the_interface_reports(env):
     # the bar rose with each look, and the claim was held to the last one
     hurdles = [r.result["hurdle"] for r in env.mem.rows]
     assert hurdles == sorted(hurdles) and hurdles[0] == pytest.approx(1.96, abs=0.005)
-    assert stage(out, "05_robustness.json")["final_hurdle"] == hurdles[-1]
+    assert stage(out, "06_conditional.json")["final_hurdle"] == hurdles[-1]
 
 
 def test_every_statistic_in_the_claim_is_a_logged_test_result(env):
@@ -147,7 +149,7 @@ def _pipeline(env, tmp_path, model=None):
 
 def test_no_stage_can_be_skipped_or_repeated(env, tmp_path):
     p = _pipeline(env, tmp_path)
-    for early in (p.design, p.execution, p.audit, p.robustness, p.write_claim):
+    for early in (p.design, p.execution, p.audit, p.robustness, p.conditional, p.write_claim):
         with pytest.raises(StageOrderError):
             early()
     p.hypothesis()
@@ -162,7 +164,12 @@ def test_no_stage_can_be_skipped_or_repeated(env, tmp_path):
     with pytest.raises(StageOrderError):
         p.write_claim()        # audit and robustness come first
     p.audit()
+    with pytest.raises(StageOrderError):
+        p.conditional()        # robustness comes first
     p.robustness()
+    with pytest.raises(StageOrderError):
+        p.write_claim()        # the final bar is applied in the conditional stage
+    p.conditional()
     p.write_claim()
     assert p.done == list(STAGES) and env.mem.rows
 
@@ -173,9 +180,10 @@ def test_every_stage_is_recorded_when_nothing_clears_the_bar(env):
     assert code == 0 and run["stages_done"] == list(STAGES) and run["n_claims"] == 0 and run["claim_valid"] is True
     assert json.loads((out / "claim.json").read_text())["claims"] == []
     assert [c["role"] for c in spy.calls] == ["hypothesis", "design"]      # nothing to audit: no model call, the stage still ran
-    a, r = stage(out, "04_audit.json"), stage(out, "05_robustness.json")
+    a, r, c = stage(out, "04_audit.json"), stage(out, "05_robustness.json"), stage(out, "06_conditional.json")
     assert a["model_called"] is False and a["skipped_reason"] and a["candidates"] == []
     assert r["model_called"] is False and r["skipped_reason"] and r["decisions"] == []
+    assert c["model_called"] is False and c["skipped_reason"] and c["decisions"] == [] and c["claimed"] == []
     assert run["looks_counted"] == 1
 
 
@@ -237,9 +245,10 @@ def test_a_claim_is_held_to_the_final_bar_after_every_look(env):
     one = {"hypotheses": [{"variable": "V1", "direction": "positive", "reason": "x"}]}
     ti = ScriptedInterface({("V1", False): 2.2, ("V1", True): 1.0}, [1.96, 2.24, 2.4])
     code, out, run = run_harness(env, model=Spy({"hypothesis": one}), ti=ti)
-    d = stage(out, "05_robustness.json")["decisions"][0]
+    d = stage(out, "06_conditional.json")["decisions"][0]
     assert code == 0 and stage(out, "04_audit.json")["candidates"] == ["V1"]
-    assert d["survives_robustness"] is True and d["passes_final_hurdle"] is False and d["claimed"] is False
+    assert stage(out, "05_robustness.json")["decisions"][0]["survives_robustness"] is True
+    assert d["passes_final_hurdle"] is False and d["claimed"] is False
     assert run["n_claims"] == 0 and run["hurdle_applied"] == 2.4
     # the same result with a bar that stays below it is claimed, with the logged statistic
     ti = ScriptedInterface({("V1", False): 2.2, ("V1", True): 1.0}, [1.96, 2.0, 2.1])
