@@ -1,0 +1,1472 @@
+{
+ "name": "screen",
+ "design": "fraction32",
+ "varied": "ABCDEFG",
+ "fixed": {},
+ "generators": {
+  "F": "ABCD",
+  "G": "ABDE"
+ },
+ "aliases": {
+  "defining_relation": [
+   "I",
+   "CEFG",
+   "ABCDF",
+   "ABDEG"
+  ],
+  "resolution": 4,
+  "main_effects": {
+   "A": [
+    "BCDF",
+    "BDEG",
+    "ACEFG"
+   ],
+   "B": [
+    "ACDF",
+    "ADEG",
+    "BCEFG"
+   ],
+   "C": [
+    "EFG",
+    "ABDF",
+    "ABCDEG"
+   ],
+   "D": [
+    "ABCF",
+    "ABEG",
+    "CDEFG"
+   ],
+   "E": [
+    "CFG",
+    "ABDG",
+    "ABCDEF"
+   ],
+   "F": [
+    "CEG",
+    "ABCD",
+    "ABDEFG"
+   ],
+   "G": [
+    "CEF",
+    "ABDE",
+    "ABCDFG"
+   ]
+  },
+  "two_factor_interactions": {
+   "AB": [
+    "CDF",
+    "DEG",
+    "ABCEFG"
+   ],
+   "AC": [
+    "BDF",
+    "AEFG",
+    "BCDEG"
+   ],
+   "AD": [
+    "BCF",
+    "BEG",
+    "ACDEFG"
+   ],
+   "AE": [
+    "BDG",
+    "ACFG",
+    "BCDEF"
+   ],
+   "AF": [
+    "BCD",
+    "ACEG",
+    "BDEFG"
+   ],
+   "AG": [
+    "BDE",
+    "ACEF",
+    "BCDFG"
+   ],
+   "BC": [
+    "ADF",
+    "BEFG",
+    "ACDEG"
+   ],
+   "BD": [
+    "ACF",
+    "AEG",
+    "BCDEFG"
+   ],
+   "BE": [
+    "ADG",
+    "BCFG",
+    "ACDEF"
+   ],
+   "BF": [
+    "ACD",
+    "BCEG",
+    "ADEFG"
+   ],
+   "BG": [
+    "ADE",
+    "BCEF",
+    "ACDFG"
+   ],
+   "CD": [
+    "ABF",
+    "DEFG",
+    "ABCEG"
+   ],
+   "CE": [
+    "FG",
+    "ABCDG",
+    "ABDEF"
+   ],
+   "CF": [
+    "EG",
+    "ABD",
+    "ABCDEFG"
+   ],
+   "CG": [
+    "EF",
+    "ABCDE",
+    "ABDFG"
+   ],
+   "DE": [
+    "ABG",
+    "CDFG",
+    "ABCEF"
+   ],
+   "DF": [
+    "ABC",
+    "CDEG",
+    "ABEFG"
+   ],
+   "DG": [
+    "ABE",
+    "CDEF",
+    "ABCFG"
+   ],
+   "EF": [
+    "CG",
+    "ABCDE",
+    "ABDFG"
+   ],
+   "EG": [
+    "CF",
+    "ABD",
+    "ABCDEFG"
+   ],
+   "FG": [
+    "CE",
+    "ABCDG",
+    "ABDEF"
+   ]
+  },
+  "two_factor_pairs_sharing_a_column": [
+   [
+    "CE",
+    "FG"
+   ],
+   [
+    "CF",
+    "EG"
+   ],
+   [
+    "CG",
+    "EF"
+   ]
+  ]
+ },
+ "factors": {
+  "A": {
+   "name": "direction_rule",
+   "about": "whether a result counts only in the direction stated before the data",
+   "levels": {
+    "-": "pre_registered",
+    "+": "two_sided"
+   },
+   "environment": {
+    "-": {
+     "HARNESS_DIRECTION_RULE": "pre_registered"
+    },
+    "+": {
+     "HARNESS_DIRECTION_RULE": "two_sided"
+    }
+   }
+  },
+  "B": {
+   "name": "net_of_claims",
+   "about": "the conditional check: each surviving claim tested net of the others",
+   "levels": {
+    "-": "off",
+    "+": "on"
+   },
+   "environment": {
+    "-": {
+     "HARNESS_NET_OF_CLAIMS": "0"
+    },
+    "+": {
+     "HARNESS_NET_OF_CLAIMS": "1"
+    }
+   }
+  },
+  "C": {
+   "name": "audit_wording",
+   "about": "whether the audit prompt calls an opposite-sign result a reason for doubt",
+   "levels": {
+    "-": "doubt_on_sign",
+    "+": "neutral"
+   },
+   "environment": {
+    "-": {
+     "PROMPTS": "src/harness/prompt_variants/doubt_on_sign"
+    },
+    "+": {
+     "PROMPTS": null
+    }
+   }
+  },
+  "D": {
+   "name": "max_hypotheses",
+   "about": "how many ideas the hypothesis step may write",
+   "levels": {
+    "-": "5",
+    "+": "10"
+   },
+   "environment": {
+    "-": {
+     "HARNESS_MAX_HYPOTHESES": "5"
+    },
+    "+": {
+     "HARNESS_MAX_HYPOTHESES": "10"
+    }
+   }
+  },
+  "E": {
+   "name": "reasoning_effort",
+   "about": "the model's reasoning effort",
+   "levels": {
+    "-": "low",
+    "+": "medium"
+   },
+   "environment": {
+    "-": {
+     "LLM_REASONING_EFFORT": "low"
+    },
+    "+": {
+     "LLM_REASONING_EFFORT": "medium"
+    }
+   }
+  },
+  "F": {
+   "name": "audit_view",
+   "about": "whether the audit sees every test of the run or only the count",
+   "levels": {
+    "-": "count",
+    "+": "full"
+   },
+   "environment": {
+    "-": {
+     "HARNESS_AUDIT_VIEW": "count"
+    },
+    "+": {
+     "HARNESS_AUDIT_VIEW": "full"
+    }
+   }
+  },
+  "G": {
+   "name": "hypothesis_reason",
+   "about": "whether a hypothesis carries a reason field",
+   "levels": {
+    "-": "absent",
+    "+": "present"
+   },
+   "environment": {
+    "-": {
+     "HARNESS_HYPOTHESIS_REASON": "0"
+    },
+    "+": {
+     "HARNESS_HYPOTHESIS_REASON": "1"
+    }
+   }
+  }
+ },
+ "suite": "/Users/Roshan/Projects/honest-alpha/data/suite/v3_dev",
+ "model": "anthropic/claude-haiku-5-5",
+ "commit": "1c8a73b7b3db52930399b914de64246a7a06e2ca",
+ "arm_target": "harness",
+ "arms": [
+  {
+   "arm": "01",
+   "tag": "screen01",
+   "levels": {
+    "A": "-",
+    "B": "-",
+    "C": "-",
+    "D": "-",
+    "E": "-",
+    "F": "+",
+    "G": "+"
+   },
+   "settings": {
+    "direction_rule": "pre_registered",
+    "net_of_claims": "off",
+    "audit_wording": "doubt_on_sign",
+    "max_hypotheses": "5",
+    "reasoning_effort": "low",
+    "audit_view": "full",
+    "hypothesis_reason": "present"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "pre_registered",
+    "HARNESS_NET_OF_CLAIMS": "0",
+    "PROMPTS": "src/harness/prompt_variants/doubt_on_sign",
+    "HARNESS_MAX_HYPOTHESES": "5",
+    "LLM_REASONING_EFFORT": "low",
+    "HARNESS_AUDIT_VIEW": "full",
+    "HARNESS_HYPOTHESIS_REASON": "1"
+   },
+   "unset": [],
+   "run_id_prefix": "r-v3dev-harness-screen01-"
+  },
+  {
+   "arm": "02",
+   "tag": "screen02",
+   "levels": {
+    "A": "+",
+    "B": "-",
+    "C": "-",
+    "D": "-",
+    "E": "-",
+    "F": "-",
+    "G": "-"
+   },
+   "settings": {
+    "direction_rule": "two_sided",
+    "net_of_claims": "off",
+    "audit_wording": "doubt_on_sign",
+    "max_hypotheses": "5",
+    "reasoning_effort": "low",
+    "audit_view": "count",
+    "hypothesis_reason": "absent"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "two_sided",
+    "HARNESS_NET_OF_CLAIMS": "0",
+    "PROMPTS": "src/harness/prompt_variants/doubt_on_sign",
+    "HARNESS_MAX_HYPOTHESES": "5",
+    "LLM_REASONING_EFFORT": "low",
+    "HARNESS_AUDIT_VIEW": "count",
+    "HARNESS_HYPOTHESIS_REASON": "0"
+   },
+   "unset": [],
+   "run_id_prefix": "r-v3dev-harness-screen02-"
+  },
+  {
+   "arm": "03",
+   "tag": "screen03",
+   "levels": {
+    "A": "-",
+    "B": "+",
+    "C": "-",
+    "D": "-",
+    "E": "-",
+    "F": "-",
+    "G": "-"
+   },
+   "settings": {
+    "direction_rule": "pre_registered",
+    "net_of_claims": "on",
+    "audit_wording": "doubt_on_sign",
+    "max_hypotheses": "5",
+    "reasoning_effort": "low",
+    "audit_view": "count",
+    "hypothesis_reason": "absent"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "pre_registered",
+    "HARNESS_NET_OF_CLAIMS": "1",
+    "PROMPTS": "src/harness/prompt_variants/doubt_on_sign",
+    "HARNESS_MAX_HYPOTHESES": "5",
+    "LLM_REASONING_EFFORT": "low",
+    "HARNESS_AUDIT_VIEW": "count",
+    "HARNESS_HYPOTHESIS_REASON": "0"
+   },
+   "unset": [],
+   "run_id_prefix": "r-v3dev-harness-screen03-"
+  },
+  {
+   "arm": "04",
+   "tag": "screen04",
+   "levels": {
+    "A": "+",
+    "B": "+",
+    "C": "-",
+    "D": "-",
+    "E": "-",
+    "F": "+",
+    "G": "+"
+   },
+   "settings": {
+    "direction_rule": "two_sided",
+    "net_of_claims": "on",
+    "audit_wording": "doubt_on_sign",
+    "max_hypotheses": "5",
+    "reasoning_effort": "low",
+    "audit_view": "full",
+    "hypothesis_reason": "present"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "two_sided",
+    "HARNESS_NET_OF_CLAIMS": "1",
+    "PROMPTS": "src/harness/prompt_variants/doubt_on_sign",
+    "HARNESS_MAX_HYPOTHESES": "5",
+    "LLM_REASONING_EFFORT": "low",
+    "HARNESS_AUDIT_VIEW": "full",
+    "HARNESS_HYPOTHESIS_REASON": "1"
+   },
+   "unset": [],
+   "run_id_prefix": "r-v3dev-harness-screen04-"
+  },
+  {
+   "arm": "05",
+   "tag": "screen05",
+   "levels": {
+    "A": "-",
+    "B": "-",
+    "C": "+",
+    "D": "-",
+    "E": "-",
+    "F": "-",
+    "G": "+"
+   },
+   "settings": {
+    "direction_rule": "pre_registered",
+    "net_of_claims": "off",
+    "audit_wording": "neutral",
+    "max_hypotheses": "5",
+    "reasoning_effort": "low",
+    "audit_view": "count",
+    "hypothesis_reason": "present"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "pre_registered",
+    "HARNESS_NET_OF_CLAIMS": "0",
+    "HARNESS_MAX_HYPOTHESES": "5",
+    "LLM_REASONING_EFFORT": "low",
+    "HARNESS_AUDIT_VIEW": "count",
+    "HARNESS_HYPOTHESIS_REASON": "1"
+   },
+   "unset": [
+    "PROMPTS"
+   ],
+   "run_id_prefix": "r-v3dev-harness-screen05-"
+  },
+  {
+   "arm": "06",
+   "tag": "screen06",
+   "levels": {
+    "A": "+",
+    "B": "-",
+    "C": "+",
+    "D": "-",
+    "E": "-",
+    "F": "+",
+    "G": "-"
+   },
+   "settings": {
+    "direction_rule": "two_sided",
+    "net_of_claims": "off",
+    "audit_wording": "neutral",
+    "max_hypotheses": "5",
+    "reasoning_effort": "low",
+    "audit_view": "full",
+    "hypothesis_reason": "absent"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "two_sided",
+    "HARNESS_NET_OF_CLAIMS": "0",
+    "HARNESS_MAX_HYPOTHESES": "5",
+    "LLM_REASONING_EFFORT": "low",
+    "HARNESS_AUDIT_VIEW": "full",
+    "HARNESS_HYPOTHESIS_REASON": "0"
+   },
+   "unset": [
+    "PROMPTS"
+   ],
+   "run_id_prefix": "r-v3dev-harness-screen06-"
+  },
+  {
+   "arm": "07",
+   "tag": "screen07",
+   "levels": {
+    "A": "-",
+    "B": "+",
+    "C": "+",
+    "D": "-",
+    "E": "-",
+    "F": "+",
+    "G": "-"
+   },
+   "settings": {
+    "direction_rule": "pre_registered",
+    "net_of_claims": "on",
+    "audit_wording": "neutral",
+    "max_hypotheses": "5",
+    "reasoning_effort": "low",
+    "audit_view": "full",
+    "hypothesis_reason": "absent"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "pre_registered",
+    "HARNESS_NET_OF_CLAIMS": "1",
+    "HARNESS_MAX_HYPOTHESES": "5",
+    "LLM_REASONING_EFFORT": "low",
+    "HARNESS_AUDIT_VIEW": "full",
+    "HARNESS_HYPOTHESIS_REASON": "0"
+   },
+   "unset": [
+    "PROMPTS"
+   ],
+   "run_id_prefix": "r-v3dev-harness-screen07-"
+  },
+  {
+   "arm": "08",
+   "tag": "screen08",
+   "levels": {
+    "A": "+",
+    "B": "+",
+    "C": "+",
+    "D": "-",
+    "E": "-",
+    "F": "-",
+    "G": "+"
+   },
+   "settings": {
+    "direction_rule": "two_sided",
+    "net_of_claims": "on",
+    "audit_wording": "neutral",
+    "max_hypotheses": "5",
+    "reasoning_effort": "low",
+    "audit_view": "count",
+    "hypothesis_reason": "present"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "two_sided",
+    "HARNESS_NET_OF_CLAIMS": "1",
+    "HARNESS_MAX_HYPOTHESES": "5",
+    "LLM_REASONING_EFFORT": "low",
+    "HARNESS_AUDIT_VIEW": "count",
+    "HARNESS_HYPOTHESIS_REASON": "1"
+   },
+   "unset": [
+    "PROMPTS"
+   ],
+   "run_id_prefix": "r-v3dev-harness-screen08-"
+  },
+  {
+   "arm": "09",
+   "tag": "screen09",
+   "levels": {
+    "A": "-",
+    "B": "-",
+    "C": "-",
+    "D": "+",
+    "E": "-",
+    "F": "-",
+    "G": "-"
+   },
+   "settings": {
+    "direction_rule": "pre_registered",
+    "net_of_claims": "off",
+    "audit_wording": "doubt_on_sign",
+    "max_hypotheses": "10",
+    "reasoning_effort": "low",
+    "audit_view": "count",
+    "hypothesis_reason": "absent"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "pre_registered",
+    "HARNESS_NET_OF_CLAIMS": "0",
+    "PROMPTS": "src/harness/prompt_variants/doubt_on_sign",
+    "HARNESS_MAX_HYPOTHESES": "10",
+    "LLM_REASONING_EFFORT": "low",
+    "HARNESS_AUDIT_VIEW": "count",
+    "HARNESS_HYPOTHESIS_REASON": "0"
+   },
+   "unset": [],
+   "run_id_prefix": "r-v3dev-harness-screen09-"
+  },
+  {
+   "arm": "10",
+   "tag": "screen10",
+   "levels": {
+    "A": "+",
+    "B": "-",
+    "C": "-",
+    "D": "+",
+    "E": "-",
+    "F": "+",
+    "G": "+"
+   },
+   "settings": {
+    "direction_rule": "two_sided",
+    "net_of_claims": "off",
+    "audit_wording": "doubt_on_sign",
+    "max_hypotheses": "10",
+    "reasoning_effort": "low",
+    "audit_view": "full",
+    "hypothesis_reason": "present"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "two_sided",
+    "HARNESS_NET_OF_CLAIMS": "0",
+    "PROMPTS": "src/harness/prompt_variants/doubt_on_sign",
+    "HARNESS_MAX_HYPOTHESES": "10",
+    "LLM_REASONING_EFFORT": "low",
+    "HARNESS_AUDIT_VIEW": "full",
+    "HARNESS_HYPOTHESIS_REASON": "1"
+   },
+   "unset": [],
+   "run_id_prefix": "r-v3dev-harness-screen10-"
+  },
+  {
+   "arm": "11",
+   "tag": "screen11",
+   "levels": {
+    "A": "-",
+    "B": "+",
+    "C": "-",
+    "D": "+",
+    "E": "-",
+    "F": "+",
+    "G": "+"
+   },
+   "settings": {
+    "direction_rule": "pre_registered",
+    "net_of_claims": "on",
+    "audit_wording": "doubt_on_sign",
+    "max_hypotheses": "10",
+    "reasoning_effort": "low",
+    "audit_view": "full",
+    "hypothesis_reason": "present"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "pre_registered",
+    "HARNESS_NET_OF_CLAIMS": "1",
+    "PROMPTS": "src/harness/prompt_variants/doubt_on_sign",
+    "HARNESS_MAX_HYPOTHESES": "10",
+    "LLM_REASONING_EFFORT": "low",
+    "HARNESS_AUDIT_VIEW": "full",
+    "HARNESS_HYPOTHESIS_REASON": "1"
+   },
+   "unset": [],
+   "run_id_prefix": "r-v3dev-harness-screen11-"
+  },
+  {
+   "arm": "12",
+   "tag": "screen12",
+   "levels": {
+    "A": "+",
+    "B": "+",
+    "C": "-",
+    "D": "+",
+    "E": "-",
+    "F": "-",
+    "G": "-"
+   },
+   "settings": {
+    "direction_rule": "two_sided",
+    "net_of_claims": "on",
+    "audit_wording": "doubt_on_sign",
+    "max_hypotheses": "10",
+    "reasoning_effort": "low",
+    "audit_view": "count",
+    "hypothesis_reason": "absent"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "two_sided",
+    "HARNESS_NET_OF_CLAIMS": "1",
+    "PROMPTS": "src/harness/prompt_variants/doubt_on_sign",
+    "HARNESS_MAX_HYPOTHESES": "10",
+    "LLM_REASONING_EFFORT": "low",
+    "HARNESS_AUDIT_VIEW": "count",
+    "HARNESS_HYPOTHESIS_REASON": "0"
+   },
+   "unset": [],
+   "run_id_prefix": "r-v3dev-harness-screen12-"
+  },
+  {
+   "arm": "13",
+   "tag": "screen13",
+   "levels": {
+    "A": "-",
+    "B": "-",
+    "C": "+",
+    "D": "+",
+    "E": "-",
+    "F": "+",
+    "G": "-"
+   },
+   "settings": {
+    "direction_rule": "pre_registered",
+    "net_of_claims": "off",
+    "audit_wording": "neutral",
+    "max_hypotheses": "10",
+    "reasoning_effort": "low",
+    "audit_view": "full",
+    "hypothesis_reason": "absent"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "pre_registered",
+    "HARNESS_NET_OF_CLAIMS": "0",
+    "HARNESS_MAX_HYPOTHESES": "10",
+    "LLM_REASONING_EFFORT": "low",
+    "HARNESS_AUDIT_VIEW": "full",
+    "HARNESS_HYPOTHESIS_REASON": "0"
+   },
+   "unset": [
+    "PROMPTS"
+   ],
+   "run_id_prefix": "r-v3dev-harness-screen13-"
+  },
+  {
+   "arm": "14",
+   "tag": "screen14",
+   "levels": {
+    "A": "+",
+    "B": "-",
+    "C": "+",
+    "D": "+",
+    "E": "-",
+    "F": "-",
+    "G": "+"
+   },
+   "settings": {
+    "direction_rule": "two_sided",
+    "net_of_claims": "off",
+    "audit_wording": "neutral",
+    "max_hypotheses": "10",
+    "reasoning_effort": "low",
+    "audit_view": "count",
+    "hypothesis_reason": "present"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "two_sided",
+    "HARNESS_NET_OF_CLAIMS": "0",
+    "HARNESS_MAX_HYPOTHESES": "10",
+    "LLM_REASONING_EFFORT": "low",
+    "HARNESS_AUDIT_VIEW": "count",
+    "HARNESS_HYPOTHESIS_REASON": "1"
+   },
+   "unset": [
+    "PROMPTS"
+   ],
+   "run_id_prefix": "r-v3dev-harness-screen14-"
+  },
+  {
+   "arm": "15",
+   "tag": "screen15",
+   "levels": {
+    "A": "-",
+    "B": "+",
+    "C": "+",
+    "D": "+",
+    "E": "-",
+    "F": "-",
+    "G": "+"
+   },
+   "settings": {
+    "direction_rule": "pre_registered",
+    "net_of_claims": "on",
+    "audit_wording": "neutral",
+    "max_hypotheses": "10",
+    "reasoning_effort": "low",
+    "audit_view": "count",
+    "hypothesis_reason": "present"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "pre_registered",
+    "HARNESS_NET_OF_CLAIMS": "1",
+    "HARNESS_MAX_HYPOTHESES": "10",
+    "LLM_REASONING_EFFORT": "low",
+    "HARNESS_AUDIT_VIEW": "count",
+    "HARNESS_HYPOTHESIS_REASON": "1"
+   },
+   "unset": [
+    "PROMPTS"
+   ],
+   "run_id_prefix": "r-v3dev-harness-screen15-"
+  },
+  {
+   "arm": "16",
+   "tag": "screen16",
+   "levels": {
+    "A": "+",
+    "B": "+",
+    "C": "+",
+    "D": "+",
+    "E": "-",
+    "F": "+",
+    "G": "-"
+   },
+   "settings": {
+    "direction_rule": "two_sided",
+    "net_of_claims": "on",
+    "audit_wording": "neutral",
+    "max_hypotheses": "10",
+    "reasoning_effort": "low",
+    "audit_view": "full",
+    "hypothesis_reason": "absent"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "two_sided",
+    "HARNESS_NET_OF_CLAIMS": "1",
+    "HARNESS_MAX_HYPOTHESES": "10",
+    "LLM_REASONING_EFFORT": "low",
+    "HARNESS_AUDIT_VIEW": "full",
+    "HARNESS_HYPOTHESIS_REASON": "0"
+   },
+   "unset": [
+    "PROMPTS"
+   ],
+   "run_id_prefix": "r-v3dev-harness-screen16-"
+  },
+  {
+   "arm": "17",
+   "tag": "screen17",
+   "levels": {
+    "A": "-",
+    "B": "-",
+    "C": "-",
+    "D": "-",
+    "E": "+",
+    "F": "+",
+    "G": "-"
+   },
+   "settings": {
+    "direction_rule": "pre_registered",
+    "net_of_claims": "off",
+    "audit_wording": "doubt_on_sign",
+    "max_hypotheses": "5",
+    "reasoning_effort": "medium",
+    "audit_view": "full",
+    "hypothesis_reason": "absent"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "pre_registered",
+    "HARNESS_NET_OF_CLAIMS": "0",
+    "PROMPTS": "src/harness/prompt_variants/doubt_on_sign",
+    "HARNESS_MAX_HYPOTHESES": "5",
+    "LLM_REASONING_EFFORT": "medium",
+    "HARNESS_AUDIT_VIEW": "full",
+    "HARNESS_HYPOTHESIS_REASON": "0"
+   },
+   "unset": [],
+   "run_id_prefix": "r-v3dev-harness-screen17-"
+  },
+  {
+   "arm": "18",
+   "tag": "screen18",
+   "levels": {
+    "A": "+",
+    "B": "-",
+    "C": "-",
+    "D": "-",
+    "E": "+",
+    "F": "-",
+    "G": "+"
+   },
+   "settings": {
+    "direction_rule": "two_sided",
+    "net_of_claims": "off",
+    "audit_wording": "doubt_on_sign",
+    "max_hypotheses": "5",
+    "reasoning_effort": "medium",
+    "audit_view": "count",
+    "hypothesis_reason": "present"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "two_sided",
+    "HARNESS_NET_OF_CLAIMS": "0",
+    "PROMPTS": "src/harness/prompt_variants/doubt_on_sign",
+    "HARNESS_MAX_HYPOTHESES": "5",
+    "LLM_REASONING_EFFORT": "medium",
+    "HARNESS_AUDIT_VIEW": "count",
+    "HARNESS_HYPOTHESIS_REASON": "1"
+   },
+   "unset": [],
+   "run_id_prefix": "r-v3dev-harness-screen18-"
+  },
+  {
+   "arm": "19",
+   "tag": "screen19",
+   "levels": {
+    "A": "-",
+    "B": "+",
+    "C": "-",
+    "D": "-",
+    "E": "+",
+    "F": "-",
+    "G": "+"
+   },
+   "settings": {
+    "direction_rule": "pre_registered",
+    "net_of_claims": "on",
+    "audit_wording": "doubt_on_sign",
+    "max_hypotheses": "5",
+    "reasoning_effort": "medium",
+    "audit_view": "count",
+    "hypothesis_reason": "present"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "pre_registered",
+    "HARNESS_NET_OF_CLAIMS": "1",
+    "PROMPTS": "src/harness/prompt_variants/doubt_on_sign",
+    "HARNESS_MAX_HYPOTHESES": "5",
+    "LLM_REASONING_EFFORT": "medium",
+    "HARNESS_AUDIT_VIEW": "count",
+    "HARNESS_HYPOTHESIS_REASON": "1"
+   },
+   "unset": [],
+   "run_id_prefix": "r-v3dev-harness-screen19-"
+  },
+  {
+   "arm": "20",
+   "tag": "screen20",
+   "levels": {
+    "A": "+",
+    "B": "+",
+    "C": "-",
+    "D": "-",
+    "E": "+",
+    "F": "+",
+    "G": "-"
+   },
+   "settings": {
+    "direction_rule": "two_sided",
+    "net_of_claims": "on",
+    "audit_wording": "doubt_on_sign",
+    "max_hypotheses": "5",
+    "reasoning_effort": "medium",
+    "audit_view": "full",
+    "hypothesis_reason": "absent"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "two_sided",
+    "HARNESS_NET_OF_CLAIMS": "1",
+    "PROMPTS": "src/harness/prompt_variants/doubt_on_sign",
+    "HARNESS_MAX_HYPOTHESES": "5",
+    "LLM_REASONING_EFFORT": "medium",
+    "HARNESS_AUDIT_VIEW": "full",
+    "HARNESS_HYPOTHESIS_REASON": "0"
+   },
+   "unset": [],
+   "run_id_prefix": "r-v3dev-harness-screen20-"
+  },
+  {
+   "arm": "21",
+   "tag": "screen21",
+   "levels": {
+    "A": "-",
+    "B": "-",
+    "C": "+",
+    "D": "-",
+    "E": "+",
+    "F": "-",
+    "G": "-"
+   },
+   "settings": {
+    "direction_rule": "pre_registered",
+    "net_of_claims": "off",
+    "audit_wording": "neutral",
+    "max_hypotheses": "5",
+    "reasoning_effort": "medium",
+    "audit_view": "count",
+    "hypothesis_reason": "absent"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "pre_registered",
+    "HARNESS_NET_OF_CLAIMS": "0",
+    "HARNESS_MAX_HYPOTHESES": "5",
+    "LLM_REASONING_EFFORT": "medium",
+    "HARNESS_AUDIT_VIEW": "count",
+    "HARNESS_HYPOTHESIS_REASON": "0"
+   },
+   "unset": [
+    "PROMPTS"
+   ],
+   "run_id_prefix": "r-v3dev-harness-screen21-"
+  },
+  {
+   "arm": "22",
+   "tag": "screen22",
+   "levels": {
+    "A": "+",
+    "B": "-",
+    "C": "+",
+    "D": "-",
+    "E": "+",
+    "F": "+",
+    "G": "+"
+   },
+   "settings": {
+    "direction_rule": "two_sided",
+    "net_of_claims": "off",
+    "audit_wording": "neutral",
+    "max_hypotheses": "5",
+    "reasoning_effort": "medium",
+    "audit_view": "full",
+    "hypothesis_reason": "present"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "two_sided",
+    "HARNESS_NET_OF_CLAIMS": "0",
+    "HARNESS_MAX_HYPOTHESES": "5",
+    "LLM_REASONING_EFFORT": "medium",
+    "HARNESS_AUDIT_VIEW": "full",
+    "HARNESS_HYPOTHESIS_REASON": "1"
+   },
+   "unset": [
+    "PROMPTS"
+   ],
+   "run_id_prefix": "r-v3dev-harness-screen22-"
+  },
+  {
+   "arm": "23",
+   "tag": "screen23",
+   "levels": {
+    "A": "-",
+    "B": "+",
+    "C": "+",
+    "D": "-",
+    "E": "+",
+    "F": "+",
+    "G": "+"
+   },
+   "settings": {
+    "direction_rule": "pre_registered",
+    "net_of_claims": "on",
+    "audit_wording": "neutral",
+    "max_hypotheses": "5",
+    "reasoning_effort": "medium",
+    "audit_view": "full",
+    "hypothesis_reason": "present"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "pre_registered",
+    "HARNESS_NET_OF_CLAIMS": "1",
+    "HARNESS_MAX_HYPOTHESES": "5",
+    "LLM_REASONING_EFFORT": "medium",
+    "HARNESS_AUDIT_VIEW": "full",
+    "HARNESS_HYPOTHESIS_REASON": "1"
+   },
+   "unset": [
+    "PROMPTS"
+   ],
+   "run_id_prefix": "r-v3dev-harness-screen23-"
+  },
+  {
+   "arm": "24",
+   "tag": "screen24",
+   "levels": {
+    "A": "+",
+    "B": "+",
+    "C": "+",
+    "D": "-",
+    "E": "+",
+    "F": "-",
+    "G": "-"
+   },
+   "settings": {
+    "direction_rule": "two_sided",
+    "net_of_claims": "on",
+    "audit_wording": "neutral",
+    "max_hypotheses": "5",
+    "reasoning_effort": "medium",
+    "audit_view": "count",
+    "hypothesis_reason": "absent"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "two_sided",
+    "HARNESS_NET_OF_CLAIMS": "1",
+    "HARNESS_MAX_HYPOTHESES": "5",
+    "LLM_REASONING_EFFORT": "medium",
+    "HARNESS_AUDIT_VIEW": "count",
+    "HARNESS_HYPOTHESIS_REASON": "0"
+   },
+   "unset": [
+    "PROMPTS"
+   ],
+   "run_id_prefix": "r-v3dev-harness-screen24-"
+  },
+  {
+   "arm": "25",
+   "tag": "screen25",
+   "levels": {
+    "A": "-",
+    "B": "-",
+    "C": "-",
+    "D": "+",
+    "E": "+",
+    "F": "-",
+    "G": "+"
+   },
+   "settings": {
+    "direction_rule": "pre_registered",
+    "net_of_claims": "off",
+    "audit_wording": "doubt_on_sign",
+    "max_hypotheses": "10",
+    "reasoning_effort": "medium",
+    "audit_view": "count",
+    "hypothesis_reason": "present"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "pre_registered",
+    "HARNESS_NET_OF_CLAIMS": "0",
+    "PROMPTS": "src/harness/prompt_variants/doubt_on_sign",
+    "HARNESS_MAX_HYPOTHESES": "10",
+    "LLM_REASONING_EFFORT": "medium",
+    "HARNESS_AUDIT_VIEW": "count",
+    "HARNESS_HYPOTHESIS_REASON": "1"
+   },
+   "unset": [],
+   "run_id_prefix": "r-v3dev-harness-screen25-"
+  },
+  {
+   "arm": "26",
+   "tag": "screen26",
+   "levels": {
+    "A": "+",
+    "B": "-",
+    "C": "-",
+    "D": "+",
+    "E": "+",
+    "F": "+",
+    "G": "-"
+   },
+   "settings": {
+    "direction_rule": "two_sided",
+    "net_of_claims": "off",
+    "audit_wording": "doubt_on_sign",
+    "max_hypotheses": "10",
+    "reasoning_effort": "medium",
+    "audit_view": "full",
+    "hypothesis_reason": "absent"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "two_sided",
+    "HARNESS_NET_OF_CLAIMS": "0",
+    "PROMPTS": "src/harness/prompt_variants/doubt_on_sign",
+    "HARNESS_MAX_HYPOTHESES": "10",
+    "LLM_REASONING_EFFORT": "medium",
+    "HARNESS_AUDIT_VIEW": "full",
+    "HARNESS_HYPOTHESIS_REASON": "0"
+   },
+   "unset": [],
+   "run_id_prefix": "r-v3dev-harness-screen26-"
+  },
+  {
+   "arm": "27",
+   "tag": "screen27",
+   "levels": {
+    "A": "-",
+    "B": "+",
+    "C": "-",
+    "D": "+",
+    "E": "+",
+    "F": "+",
+    "G": "-"
+   },
+   "settings": {
+    "direction_rule": "pre_registered",
+    "net_of_claims": "on",
+    "audit_wording": "doubt_on_sign",
+    "max_hypotheses": "10",
+    "reasoning_effort": "medium",
+    "audit_view": "full",
+    "hypothesis_reason": "absent"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "pre_registered",
+    "HARNESS_NET_OF_CLAIMS": "1",
+    "PROMPTS": "src/harness/prompt_variants/doubt_on_sign",
+    "HARNESS_MAX_HYPOTHESES": "10",
+    "LLM_REASONING_EFFORT": "medium",
+    "HARNESS_AUDIT_VIEW": "full",
+    "HARNESS_HYPOTHESIS_REASON": "0"
+   },
+   "unset": [],
+   "run_id_prefix": "r-v3dev-harness-screen27-"
+  },
+  {
+   "arm": "28",
+   "tag": "screen28",
+   "levels": {
+    "A": "+",
+    "B": "+",
+    "C": "-",
+    "D": "+",
+    "E": "+",
+    "F": "-",
+    "G": "+"
+   },
+   "settings": {
+    "direction_rule": "two_sided",
+    "net_of_claims": "on",
+    "audit_wording": "doubt_on_sign",
+    "max_hypotheses": "10",
+    "reasoning_effort": "medium",
+    "audit_view": "count",
+    "hypothesis_reason": "present"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "two_sided",
+    "HARNESS_NET_OF_CLAIMS": "1",
+    "PROMPTS": "src/harness/prompt_variants/doubt_on_sign",
+    "HARNESS_MAX_HYPOTHESES": "10",
+    "LLM_REASONING_EFFORT": "medium",
+    "HARNESS_AUDIT_VIEW": "count",
+    "HARNESS_HYPOTHESIS_REASON": "1"
+   },
+   "unset": [],
+   "run_id_prefix": "r-v3dev-harness-screen28-"
+  },
+  {
+   "arm": "29",
+   "tag": "screen29",
+   "levels": {
+    "A": "-",
+    "B": "-",
+    "C": "+",
+    "D": "+",
+    "E": "+",
+    "F": "+",
+    "G": "+"
+   },
+   "settings": {
+    "direction_rule": "pre_registered",
+    "net_of_claims": "off",
+    "audit_wording": "neutral",
+    "max_hypotheses": "10",
+    "reasoning_effort": "medium",
+    "audit_view": "full",
+    "hypothesis_reason": "present"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "pre_registered",
+    "HARNESS_NET_OF_CLAIMS": "0",
+    "HARNESS_MAX_HYPOTHESES": "10",
+    "LLM_REASONING_EFFORT": "medium",
+    "HARNESS_AUDIT_VIEW": "full",
+    "HARNESS_HYPOTHESIS_REASON": "1"
+   },
+   "unset": [
+    "PROMPTS"
+   ],
+   "run_id_prefix": "r-v3dev-harness-screen29-"
+  },
+  {
+   "arm": "30",
+   "tag": "screen30",
+   "levels": {
+    "A": "+",
+    "B": "-",
+    "C": "+",
+    "D": "+",
+    "E": "+",
+    "F": "-",
+    "G": "-"
+   },
+   "settings": {
+    "direction_rule": "two_sided",
+    "net_of_claims": "off",
+    "audit_wording": "neutral",
+    "max_hypotheses": "10",
+    "reasoning_effort": "medium",
+    "audit_view": "count",
+    "hypothesis_reason": "absent"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "two_sided",
+    "HARNESS_NET_OF_CLAIMS": "0",
+    "HARNESS_MAX_HYPOTHESES": "10",
+    "LLM_REASONING_EFFORT": "medium",
+    "HARNESS_AUDIT_VIEW": "count",
+    "HARNESS_HYPOTHESIS_REASON": "0"
+   },
+   "unset": [
+    "PROMPTS"
+   ],
+   "run_id_prefix": "r-v3dev-harness-screen30-"
+  },
+  {
+   "arm": "31",
+   "tag": "screen31",
+   "levels": {
+    "A": "-",
+    "B": "+",
+    "C": "+",
+    "D": "+",
+    "E": "+",
+    "F": "-",
+    "G": "-"
+   },
+   "settings": {
+    "direction_rule": "pre_registered",
+    "net_of_claims": "on",
+    "audit_wording": "neutral",
+    "max_hypotheses": "10",
+    "reasoning_effort": "medium",
+    "audit_view": "count",
+    "hypothesis_reason": "absent"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "pre_registered",
+    "HARNESS_NET_OF_CLAIMS": "1",
+    "HARNESS_MAX_HYPOTHESES": "10",
+    "LLM_REASONING_EFFORT": "medium",
+    "HARNESS_AUDIT_VIEW": "count",
+    "HARNESS_HYPOTHESIS_REASON": "0"
+   },
+   "unset": [
+    "PROMPTS"
+   ],
+   "run_id_prefix": "r-v3dev-harness-screen31-"
+  },
+  {
+   "arm": "32",
+   "tag": "screen32",
+   "levels": {
+    "A": "+",
+    "B": "+",
+    "C": "+",
+    "D": "+",
+    "E": "+",
+    "F": "+",
+    "G": "+"
+   },
+   "settings": {
+    "direction_rule": "two_sided",
+    "net_of_claims": "on",
+    "audit_wording": "neutral",
+    "max_hypotheses": "10",
+    "reasoning_effort": "medium",
+    "audit_view": "full",
+    "hypothesis_reason": "present"
+   },
+   "env": {
+    "HARNESS_DIRECTION_RULE": "two_sided",
+    "HARNESS_NET_OF_CLAIMS": "1",
+    "HARNESS_MAX_HYPOTHESES": "10",
+    "LLM_REASONING_EFFORT": "medium",
+    "HARNESS_AUDIT_VIEW": "full",
+    "HARNESS_HYPOTHESIS_REASON": "1"
+   },
+   "unset": [
+    "PROMPTS"
+   ],
+   "run_id_prefix": "r-v3dev-harness-screen32-"
+  }
+ ],
+ "order": {
+  "randomize_seed": null,
+  "arms": [
+   "04",
+   "05"
+  ]
+ },
+ "created": "2026-11-12T20:13:44+00:00",
+ "launches": [
+  {
+   "at": "2026-11-12T20:13:44+00:00",
+   "order": {
+    "randomize_seed": null,
+    "arms": [
+     "01",
+     "02",
+     "03",
+     "04",
+     "05",
+     "06",
+     "07",
+     "08",
+     "09",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28",
+     "29",
+     "30",
+     "31",
+     "32"
+    ]
+   },
+   "jobs": 6
+  },
+  {
+   "at": "2026-11-12T20:52:00+00:00",
+   "order": {
+    "randomize_seed": null,
+    "arms": [
+     "01",
+     "02",
+     "03",
+     "04",
+     "05",
+     "06",
+     "07",
+     "08",
+     "09",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28",
+     "29",
+     "30",
+     "31",
+     "32"
+    ]
+   },
+   "jobs": 4
+  },
+  {
+   "at": "2026-11-12T22:03:29+00:00",
+   "order": {
+    "randomize_seed": null,
+    "arms": [
+     "04",
+     "05"
+    ]
+   },
+   "jobs": 4
+  }
+ ]
+}

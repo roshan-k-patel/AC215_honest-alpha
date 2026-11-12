@@ -231,9 +231,9 @@ Other registered results on Opus:
 
 ## Deviations and corrections
 
-- **Confirmation runs were scored to files only (16:27 ET).** The scorer's database insert rejects the brief framing `disciplined`: the table's check constraint lists the framings that existed when it was written. Scoring was run with the same frozen scorer image without the database flag, so every run has its `outcome.json`, which is what the analysis reads. No scoring code was changed.
+- **Confirmation runs were scored to files only (16:27 ET).** The scorer's database insert rejects the brief framing `disciplined`: the table's check constraint lists the framings that existed when it was written. Scoring was run with the same frozen scorer image without the database flag, so every run has its `outcome.json`, which is what the analysis reads. No scoring code was changed. The constraint now accepts the framing (`db/01-schema.sql`, and the local database was altered to match), so the rows can be added later with `make score`.
 - **The commit recorded in confirmation runs is the tag object.** The runner passed `git rev-parse ms3-design-frozen`, which for an annotated tag returns the tag's own id (`84374cbe`). It resolves to the frozen commit `b3b850d`. Every arm records the same value, so the comparability keys are consistent.
-- **The exploratory screen was started while confirmation arms were still running (15:13 ET), then paused at 15:18 and resumed at 15:53.** It uses development cases only and cannot change the frozen design. It was paused because containers were using 5.8 GB of Docker's 7.7 GB. Two runs cut off by the pause are in `data/dryrun/screen-interrupted/` and were run again.
+- **The exploratory screen was started while confirmation arms were still running (15:13 ET), then paused at 15:18 and resumed at 15:53.** It uses development cases only and cannot change the frozen design. It was paused because containers were using 5.8 GB of Docker's 7.7 GB. Two runs cut off by the pause are in `data/dryrun/screen-interrupted/` and were run again. At 15:57, four minutes after the screen was resumed, the test interface answered four requests with "cannot allocate memory" and refused them. All four were screen runs; they stopped closed, are kept in the same folder, and were run again at 17:05. The interface's log holds exactly four such errors since its restart at 14:39, and no confirmation pipeline arm was running at 15:57 (the Haiku frozen arm ended at 15:51 and the Haiku counting-only arm started at 16:03), so no confirmation run was touched. Running the screen beside the confirmation saved about an hour and was a risk the plan did not call for.
 
 - **The test interface container was recreated during the development check (13:55 ET).** `make harness` started the interface when it did not see it running. With six cases launching at once that check misfired once, and because a commit had been made since the stack was started, Compose rebuilt the container. One run stopped closed. The target no longer starts the interface: it stops with a message if the interface is not answering. From the tag on, the stack is started once and no `make up` is run while an arm is running.
 
@@ -245,6 +245,34 @@ Other registered results on Opus:
 
 - **The test interface was killed for lack of memory during the confirmation (14:23 ET), after the tag.** Adding the disciplined free agent arm took the number of free agent containers from 8 to 12; each can use over 600 MB and Docker had 7.7 GB. The kernel killed the largest process, the test interface, which restarted within seconds. Effect: on the held-out primary cases the frozen-design arm launched 60 cases, of which 16 finished, 4 lost their connection in flight and stopped closed, and 40 failed their start-up health check and never ran (no model call). Two more frozen-design runs and two Haiku runs had failed earlier on a DNS lookup before any stage. No claim was written by any of these. Changes made, none to the frozen design: the interface is now the last process the kernel would kill (`oom_score_adj`), and it was restarted once to apply that, at a moment when no pipeline run was in flight; an arm now waits up to two minutes for the interface where it used to fail at once; arms are launched one per phase (`scripts/run_confirmation_phases.sh`) so at most eight free agent containers run together. The unfinished cases were relaunched once, as the plan allows for infrastructure failures. These files were edited after the tag: `Makefile` (the wait), `src/test_interface/compose.yaml` (the score), and the two runner scripts. No prompt, schema, setting, statistic or scoring code was touched; runs record the tagged commit, and the images were not rebuilt.
 - **A runner script bug delayed the Haiku arms by four minutes (14:03 ET).** An empty case selection tripped the shell's unset-variable check, so the four Haiku arms printed their headings and launched nothing. Fixed and relaunched; nothing had run.
+
+## Exploration
+
+Everything in this section is outside the registered analysis. It ran after the tag and changes nothing in the frozen design. It is material for milestone 4.
+
+### The screen: seven settings, 32 arms, Haiku 5.5, suite v3_dev
+
+Run 15:13 to 17:02 ET; 1,920 runs, 1,919 valid, $2.3. Design: `evidence/ms3/factorial/screen-design.json` (a 2^(7-2) fraction, written before any arm ran). Output: `evidence/ms3/factorial/screen.json`, from `scripts/factorial_analysis.py` with the frozen design's levels as the baseline. W&B: [factorial-screen](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/4bpube9e). An effect is the second level minus the first, averaged over the 60 cases with 16 arms at each level; intervals are 95%; Holm p adjusts across the seven settings.
+
+| Setting | Levels compared | False claims, all cases | Planted signals found | Holm p (detection) | Padding false claims |
+|---|---|---|---|---|---|
+| Hypotheses allowed | 10 against 5 | +0.6% (-2.4 to +3.7) | +33.5% (+21.8 to +45.2) | <0.001 | +8.8% (-8.9 to +26.4) |
+| Audit wording | neutral against doubt-on-sign | -0.2% (-1.3 to +0.9) | +5.4% (+2.0 to +8.7) | 0.015 | -2.5% (-9.6 to +4.6) |
+| Direction rule | two-sided against pre-registered | -0.8% (-2.3 to +0.6) | +4.4% (+0.9 to +8.0) | 0.077 | -5.0% (-14.6 to +4.6) |
+| Conditional check | on against off | -4.8% (-9.1 to -0.5) | -1.9% (-4.8 to +0.9) | 0.353 | -25.0% (-48.5 to -1.5) |
+| Hypothesis `reason` field | present against absent | -0.6% (-2.1 to +0.9) | -5.1% (-9.8 to -0.4) | 0.143 | -3.8% (-13.7 to +6.2) |
+| Reasoning effort | medium against low | -0.4% (-1.6 to +0.7) | +4.7% (-1.1 to +10.5) | 0.338 | -2.5% (-10.2 to +5.2) |
+| What the audit sees | every test against the count | -0.4% (-1.2 to +0.4) | +0.7% (-2.3 to +3.6) | 0.649 | -1.2% (-6.3 to +3.8) |
+
+What it suggests:
+
+- **The number of hypotheses is the largest lever by far.** Ten ideas against five finds a third more of the planted signals, with no measurable change in false claims. The pipeline's detection loss is mostly a search-budget effect: the bar rises with each look, and five looks often do not reach the planted variable.
+- **The conditional check is the only setting that lowers false claims**, and it does so on the padding cases, as designed. This agrees with the confirmation's secondary result on fresh cases.
+- **Neutral audit wording and the two-sided rule each recover a few points of detection**, as the development arms suggested.
+- **The `reason` field may cost detection.** It is the one setting where the screen's rule picks the level the frozen design does not have. The interval only just excludes zero and the adjusted p is 0.14, so this is a lead to test on new cases.
+- **Reasoning effort and what the audit sees made no measurable difference** on Haiku.
+
+Limits: one model (Haiku), the development cases that the design was chosen on, and a fraction in which pairs of settings share columns with other pairs. Four runs failed on a memory error and were run again; one stopped closed on an invalid model reply.
 
 ## What these runs cannot show
 
