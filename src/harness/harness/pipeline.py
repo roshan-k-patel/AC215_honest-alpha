@@ -324,6 +324,12 @@ class Pipeline:
                     p.append(f"{v}: only equal weighting is available")
             if len(o["tests"]) > self.params.max_tests:
                 p.append(f"more than max_tests = {self.params.max_tests} tests")
+            # The design step fixes how each idea is tested. It does not choose which ideas are tested:
+            # a hypothesis dropped here would never be looked at, and nothing would record why.
+            expected = [h["variable"] for h in self.hypotheses][: self.params.max_tests]
+            missing = [v for v in expected if v not in seen]
+            if missing:
+                p.append("no test planned for " + ", ".join(missing) + ": every hypothesis gets one test, in the order given")
             return p
 
         if self.hypotheses:

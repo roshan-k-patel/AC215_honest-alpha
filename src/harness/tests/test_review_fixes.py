@@ -124,3 +124,25 @@ def test_the_rationale_says_it_was_written_before_any_test(env):
 
 def test_interface_error_is_raised_for_a_refusal():
     assert issubclass(InterfaceError, RuntimeError)
+
+
+def test_the_design_step_cannot_drop_a_hypothesis(env):
+    """Seen in the first real runs: the design role left one hypothesis untested, in one case the planted
+    variable. It now has to plan every hypothesis, and gets one repair attempt."""
+    def drops_last(payload, attempt):
+        hyps = payload["hypotheses"] if attempt > 1 else payload["hypotheses"][:-1]
+        return {"tests": [{"variable": h["variable"], "direction": h["direction"], "test": {"kind": "decile_long_short"}} for h in hyps]}
+    spy = Spy({"design": drops_last}, env.mem)
+    code, out, run = run_harness(env, model=spy)
+    assert code == 0 and len(stage(out, "02_design.json")["specs"]) == 5
+    repair = [c["repair"] for c in spy.calls if c["role"] == "design"][1]
+    assert "no test planned for V5" in repair["error"]
+
+    def always_drops(payload, attempt):
+        return {"tests": [{"variable": h["variable"], "direction": h["direction"], "test": {"kind": "decile_long_short"}}
+                          for h in payload["hypotheses"][:-1]]}
+    code, out, run = run_harness(env, run_id="r-bbbb", model=Spy({"design": always_drops}, env.mem))
+    assert code == 1 and run["status"] == "failed" and env.mem.rows[-1].run_id != "r-bbbb"   # no test of the second run was sent
+    # more hypotheses than max_tests: the first max_tests are planned, and that is accepted
+    code, out, run = run_harness(env, run_id="r-cccc", extra=("--max-tests", "2"))
+    assert code == 0 and [s["spec"]["variables"][0] for s in stage(out, "02_design.json")["specs"]] == ["V1", "V2"]
