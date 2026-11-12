@@ -4,7 +4,7 @@
 Run with the API service's Python environment. Storage is separate from the MS2
 demo by default. --agent-python enables fresh model runs using existing settings;
 without it, recorded examples and uploads work and launch is explicitly disabled.
-This is a single-process, loopback-only development adapter, not a cloud queue.
+This is a single-process, loopback-only development adapter. It does not stand in for a cloud queue.
 """
 from __future__ import annotations
 
