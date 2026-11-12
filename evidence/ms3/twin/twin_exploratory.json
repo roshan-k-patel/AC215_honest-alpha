@@ -1,0 +1,170 @@
+{
+ "heading": "Exploratory: correlated real signals (new tier, not reviewed by its owner)",
+ "status": "exploratory; no part of the registered analysis",
+ "twin_tiers": [
+  5,
+  6
+ ],
+ "models": {
+  "anthropic/claude-opus-5-5": {
+   "arms": {
+    "free_agent": {
+     "cases": 20,
+     "valid": 20,
+     "found_both": 20,
+     "found_one": 0,
+     "found_neither": 0,
+     "planted_signals": 40,
+     "signals_found": 40,
+     "false_claim": {
+      "k": 2,
+      "n": 20,
+      "rate": 0.1,
+      "ci95": [
+       0.0123,
+       0.317
+      ]
+     }
+    },
+    "counting_only": {
+     "cases": 20,
+     "valid": 20,
+     "found_both": 17,
+     "found_one": 3,
+     "found_neither": 0,
+     "planted_signals": 40,
+     "signals_found": 37,
+     "false_claim": {
+      "k": 5,
+      "n": 20,
+      "rate": 0.25,
+      "ci95": [
+       0.0866,
+       0.491
+      ]
+     }
+    },
+    "frozen": {
+     "cases": 20,
+     "valid": 20,
+     "found_both": 13,
+     "found_one": 7,
+     "found_neither": 0,
+     "planted_signals": 40,
+     "signals_found": 33,
+     "false_claim": {
+      "k": 0,
+      "n": 20,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.1684
+      ]
+     }
+    }
+   },
+   "comparisons": [
+    {
+     "n_pairs": 20,
+     "baseline_events": 20,
+     "variant_events": 13,
+     "baseline_rate": 1.0,
+     "variant_rate": 0.65,
+     "difference": -0.35,
+     "difference_ci95": [
+      -0.5671,
+      -0.1166
+     ],
+     "both": 13,
+     "variant_only": 0,
+     "baseline_only": 7,
+     "neither": 0,
+     "mcnemar_p": 0.015625,
+     "outcome": "detection",
+     "group": "twin",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "twin_detection_free_agent",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "exploratory"
+    },
+    {
+     "n_pairs": 20,
+     "baseline_events": 2,
+     "variant_events": 0,
+     "baseline_rate": 0.1,
+     "variant_rate": 0.0,
+     "difference": -0.1,
+     "difference_ci95": [
+      -0.301,
+      0.0765
+     ],
+     "both": 0,
+     "variant_only": 0,
+     "baseline_only": 2,
+     "neither": 18,
+     "mcnemar_p": 0.5,
+     "outcome": "false_claim",
+     "group": "twin",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "twin_false_claim_free_agent",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "exploratory"
+    },
+    {
+     "n_pairs": 20,
+     "baseline_events": 17,
+     "variant_events": 13,
+     "baseline_rate": 0.85,
+     "variant_rate": 0.65,
+     "difference": -0.2,
+     "difference_ci95": [
+      -0.4394,
+      0.0717
+     ],
+     "both": 11,
+     "variant_only": 2,
+     "baseline_only": 6,
+     "neither": 1,
+     "mcnemar_p": 0.289062,
+     "outcome": "detection",
+     "group": "twin",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "twin_detection_counting_only",
+     "variant": "frozen",
+     "baseline": "counting_only",
+     "role": "exploratory"
+    },
+    {
+     "n_pairs": 20,
+     "baseline_events": 5,
+     "variant_events": 0,
+     "baseline_rate": 0.25,
+     "variant_rate": 0.0,
+     "difference": -0.25,
+     "difference_ci95": [
+      -0.4687,
+      -0.0378
+     ],
+     "both": 0,
+     "variant_only": 0,
+     "baseline_only": 5,
+     "neither": 15,
+     "mcnemar_p": 0.0625,
+     "outcome": "false_claim",
+     "group": "twin",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "twin_false_claim_counting_only",
+     "variant": "frozen",
+     "baseline": "counting_only",
+     "role": "exploratory"
+    }
+   ]
+  }
+ }
+}

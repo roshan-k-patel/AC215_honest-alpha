@@ -114,13 +114,15 @@ Found by the second independent review (the conditional check):
 
 ## Cost
 
+Every run recorded on the machine at 17:40 ET on 12 November, including milestone 2 pilots, relaunches and attempts that were set aside. Figures are from the client library's price table; the providers' consoles hold the billed amounts.
+
 | API | Model | Runs | Cost |
 |---|---|---|---|
-| Anthropic | Claude Opus 5.5 | 435 | $32.14 |
-| Anthropic | Claude Haiku 5.5 | 182 | $0.51 |
-| OpenAI | gpt-6.1-sol | 60 | $4.47 |
+| Anthropic | Claude Opus 5.5 | 1,815 | $151.67 |
+| Anthropic | Claude Haiku 5.5 | 3,230 | $6.96 |
+| OpenAI | gpt-6.1-sol | 133 | $9.74 |
 
-Total $37.12, from the client library's price table; the providers' consoles hold the billed amounts. One arm of 60 cases costs about $6 (free agent) or $4.25 (harness) on Opus, and about 25 or 13 cents on Haiku. W&B tracking has no model cost. Search embeddings in the app (OpenAI) are cents and are not counted.
+Anthropic total $158.63 against a ceiling of $165 set in the plan. By part: development arms about $36; the frozen design's development check $4; the confirmation $109.00 (Opus $105.28, Haiku $3.72); the screen $2.3; the twin tier $5.65; about $1.40 in trial runs and attempts that were set aside. Per case on the fresh suites: free agent $0.098, disciplined free agent $0.110, frozen design $0.068 on Opus; $0.004, $0.005 and $0.002 on Haiku. W&B tracking has no model cost. Search embeddings in the app (OpenAI) are cents and are not counted.
 
 ## A rule fixed before its arm was run
 
@@ -274,6 +276,27 @@ What it suggests:
 
 Limits: one model (Haiku), the development cases that the design was chosen on, and a fraction in which pairs of settings share columns with other pairs. Four runs failed on a memory error and were run again; one stopped closed on an invalid model reply.
 
+### The correlated-pair tier: two real signals per case (v3_twin)
+
+Built at 17:19 ET after the confirmation was scored, from `specs/suite_v3_twin.yaml` (build `550b794847f363a2`): 20 cases, each with two real signals whose rank correlation is between 0.5 and 0.8, ten at tier 1 strength and ten at tier 2 strength. Three arms on Opus 5.5, 20 runs each, no invalid run, $5.65. Output: `evidence/ms3/twin/twin.md` and `twin_exploratory.json`.
+
+| Opus 5.5, 20 cases | Found both | Found one | Found neither | Signals found, of 40 | Cases with a false claim |
+|---|---|---|---|---|---|
+| Free agent | 20 | 0 | 0 | 40 | 2 |
+| Pipeline, counting only | 17 | 3 | 0 | 37 | 5 |
+| Frozen design (with the conditional check) | 13 | 7 | 0 | 33 | 0 |
+
+- **The frozen design finds both signals in 13 of 20 cases against the free agent's 20** (-35 points, interval -56.7 to -11.7, exact McNemar p = 0.016). It never loses both.
+- **Against counting only, the conditional check loses one of the pair in more cases than it gains** (six cases against two; p = 0.289) and removes every false claim (0 against 5; p = 0.062). With 20 cases neither difference is established. The direction is the risk this tier was built to measure: a check that tests each claim net of the others can drop a real predictor that is correlated with another real one.
+
+State of the suite, reported as it is:
+
+- **Verify passes** (stored hashes, build id, one case per tier rebuilt byte for byte).
+- **The sanity report fails one of seven checks.** The check forbids case labels in files an agent can read. Tier 6 creates the label "6-10", and that string is also in one published variable definition ("the preceding 6-10 years"), which appears among the candidates of two cases. The hit is a collision between the label format and a definition; no file an agent reads says anything about the answer. The suite was used as built. The check needs a label format that cannot collide (research core).
+- **The tier's statistics have not been reviewed by the research-core owner.**
+- **The generator code changed with this tier, so the earlier suites' build ids no longer reproduce with the current code.** The build id hashes the generator's code by design. Checked directly: with the merged code, one case per tier of v3_dev rebuilds with every data file byte for byte identical (`train.parquet`, `holdout.parquet`, the briefs, the planted and simulation tables), and `case.json` and the answer key identical once the build id field is removed. The earlier suites verify with the generator at the tag `ms3-design-frozen`; their DVC stages are frozen.
+- **The scorer image was rebuilt for this tier** (`0dca43b70ffe`), after the confirmation was scored with the frozen image. Rerunning the registered analysis after the merge reproduces `evidence/ms3/confirm/results.json` exactly.
+
 ## What these runs cannot show
 
 - **Differences smaller than about half a tier.** Tiers have 10 or 20 cases. Six cases changing one way are needed for p below 0.05; one case per tier is noise.
@@ -281,7 +304,7 @@ Limits: one model (Haiku), the development cases that the design was chosen on, 
 - **The confirmation has 40 padding cases.** A 10-point difference there (7 against 11) is inside the noise of the test; the second runs moved the free agent from 11 to 14. For a true 10-point difference the exact test at this size has about 20% power. Reaching 80% takes 80 padding cases if every changed case goes one way, about 120 if one in six goes the other way, and about 170 if one in four does (computed by enumeration).
 - **The fresh suites are now used.** Any further choice of settings made after reading the confirmation needs new cases before it can be tested.
 - **Why the disciplined free agent did well is not known.** It may have counted honestly, or it may simply have claimed less. Its transcripts have not been audited for how many tests it ran against how many it reported.
-- **What the conditional check costs when two real signals are correlated.** No tier plants two. On the ten padding cases the planted variable keeps a statistic of 2.30 or more net of its copy, against a rule of 1.96, so weaker real signals would be at risk.
+- **What the conditional check costs when two real signals are correlated, beyond a first look.** The development and confirmation suites plant no such pair; the exploratory twin tier has 20 cases. On the ten padding cases the planted variable keeps a statistic of 2.30 or more net of its copy, against a rule of 1.96, so weaker real signals would be at risk.
 - **What the half-sample sign checks cost on a signal present in part of the sample.** No tier has one.
 - **Anything about open-weight models.** All three models are vendor models, and the harness has run only on Claude.
 
@@ -291,7 +314,7 @@ For milestone 4, in the order we would take them:
 
 1. **Act on the confirmation.** Done once on 280 fresh cases; the primary claim was not confirmed on Opus. Three questions follow from it. First, audit the disciplined free agent's transcripts: count the tests it ran against the tests it reported, since an unenforced count is the product's stated risk. Second, recover detection in the pipeline (items 5 and 6), since both forms of discipline lose planted signals. Third, build a larger padding tier (120 to 170 cases) so a 10-point difference can be tested.
 2. **Run the harness on a non-Claude model and on an open-weight model.** The client takes any provider; an open-weight model needs a hosted endpoint and a key.
-3. **A tier with two real, correlated signals** (research core, Brandon), to measure the risk named above.
+3. **Review and enlarge the tier with two real, correlated signals** (research core, Brandon). A first version exists (Exploration): 20 cases, where the frozen design misses one of the pair in 7 cases against 3 with counting only. It needs the owner's review, a label format that passes the sanity check, and about 100 cases.
 4. **Robustness and the conditional check as their own container, run asynchronously.** Today they are steps inside the one harness container. As a separate worker fed by a queue they would hold no model key, and the hypothesis step could then be given no route to the test interface, so "the idea step sees no returns" would be enforced by the network. The data that motivates it: these two stages are where the measured gain came from, they make no model call (the conditional check) or one short one (robustness), and their inputs and outputs are already files (`05_robustness.json`, `06_conditional.json`). One constraint: every check is a counted look, so the final bar must be read after all of them have finished.
 5. **A holdout stage inside the harness with a lower first bar.** Three planted effects between 2.16 and 2.74 failed a bar of 2.81; a confirmation on untouched months is the designed way to recover such signals.
 6. **Design by code.** The design role's only freedom is the number of groups, which is itself a way to fish, and it caused the one run that failed closed.

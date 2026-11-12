@@ -632,3 +632,63 @@ stages:
       md5: 2cfc401d48de92a48794ecb5d3be2ceb.dir
       size: 211291
       nfiles: 5
+  build_suite_v3_twin:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator build 
+      --spec specs/suite_v3_twin.yaml --out data/suite/v3_twin --log-file 
+      data/logs/build_suite_v3_twin.log
+    deps:
+    - path: data/base
+      hash: md5
+      md5: 120828dce7df39870ea6688e3b19c94e.dir
+      size: 877047487
+      nfiles: 3
+    - path: schemas/claim.schema.json
+      hash: md5
+      md5: ce7ced731a8c1b25dc4da4273341b1dc
+      size: 2992
+    - path: specs/brief_template.md
+      hash: md5
+      md5: 84209b8e090ae033a37ef436c96c2c2d
+      size: 1178
+    - path: specs/suite_v3_twin.yaml
+      hash: md5
+      md5: 2200c6747cc9256f916ac676260fb8ff
+      size: 3946
+    - path: src/generator/generator
+      hash: md5
+      md5: 4811014ec5851981172136024cd2f114.dir
+      size: 142386
+      nfiles: 27
+    - path: src/generator/uv.lock
+      hash: md5
+      md5: bf853763231d8e88dce1f101b8e90b43
+      size: 382160
+    outs:
+    - path: data/logs/build_suite_v3_twin.log
+      hash: md5
+      md5: af56c7b20b6f82810696bb7fecae35d5
+      size: 16653
+    - path: data/suite/v3_twin/answer_keys
+      hash: md5
+      md5: 160cd11ad9fa4fcc263d165a08ed84e5.dir
+      size: 281793429
+      nfiles: 60
+    - path: data/suite/v3_twin/briefs
+      hash: md5
+      md5: 1cbbc6c4f2e89c043897bb09b1ebf646.dir
+      size: 244012
+      nfiles: 60
+    - path: data/suite/v3_twin/cases
+      hash: md5
+      md5: d87e349ba9ba10a33f4710110c3e0a23.dir
+      size: 984243786
+      nfiles: 60
+    - path: data/suite/v3_twin/holdout
+      hash: md5
+      md5: 78c8ece7f2a22b1e7db3ae85f83da4d7.dir
+      size: 312939390
+      nfiles: 20
+    - path: data/suite/v3_twin/suite_manifest.json
+      hash: md5
+      md5: 0b0250c88daf5971da1fefb397c675ba
+      size: 32488

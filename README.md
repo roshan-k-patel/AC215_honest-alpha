@@ -171,6 +171,13 @@ The plan agreed with our TF: start from a reasoned baseline, change one thing at
 - **On Haiku 5.5 the primary test passes** (6 of 40 against 15, p = 0.004), and the pipeline loses 27.5 points of detection there.
 - **The development suite overstated the pipeline.** On its 10 padding cases the score was 1 false claim against 8. Settings chosen on 60 cases fitted those cases, which is the effect the product is about. A check of the suites run before any arm predicted the fresh-case result: about 20% on padding for a rule of this kind.
 
+#### Exploration after the confirmation
+
+Two further experiments ran after the tag. They are outside the registered analysis and change nothing in the frozen design; details are in the log under "Exploration".
+
+- **A screen of seven settings** (32 arms on Haiku 5.5, 1,920 runs on the development cases; `evidence/ms3/factorial/screen.json`). The number of hypotheses the pipeline may write is the largest lever: ten against five finds 33.5 points more of the planted signals (adjusted p < 0.001) with no measurable change in false claims. The conditional check is the only setting that lowers false claims. Reasoning effort and what the audit sees made no measurable difference.
+- **A tier with two real, correlated signals per case** (20 cases, Opus 5.5; `evidence/ms3/twin/twin.md`). The frozen design finds both signals in 13 of 20 cases, the free agent in 20 (p = 0.016), and the frozen design makes no false claim against the free agent's 2. This is the cost side of the conditional check. The tier is new, its owner has not reviewed it, and its sanity report fails one check on a label collision described in the log.
+
 #### Development runs
 
 Every arm below is 60 runs on suite v3_dev with Claude Opus 5.5 unless stated, and each is one tracked run in W&B. Read these as the record of how the design was chosen. The confirmation above is the test of it.
@@ -200,7 +207,7 @@ Limits. A tier has 10 or 20 cases, so only large differences can be told apart; 
 
 The full record of every arm, comparison, observation, defect, decision and next step is in [`docs/ms3-experiment-log.md`](docs/ms3-experiment-log.md); per-arm counts are in `evidence/ms3/results.json` and the figure is `evidence/ms3/evolution.png`.
 
-W&B project: https://forge.coreweave.com/wandb/rpatel9/honest-alpha. It holds one scorecard run per arm above and one run per comparison. Two scorecards were logged twice; the duplicates are identical.
+W&B project: https://forge.coreweave.com/wandb/rpatel9/honest-alpha. It holds one scorecard run per arm above and one run per comparison. The confirmation is run [rklblvip](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/rklblvip) and the screen is run [4bpube9e](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/4bpube9e). Two scorecards were logged twice; the duplicates are identical.
 
 ### Reproducing it
 
@@ -218,6 +225,21 @@ make score RUNS='data/runs/r-v3dev-*'            # outcome.json per run against 
 make track RUNS='data/runs/r-v3dev-*'            # scorecards per configuration, one W&B run each; prints the key ids
 make compare BASELINE=<key id> VARIANT=<key id> RUNS='data/runs/r-v3dev-*'   # paired comparison, logged to W&B
 ```
+
+The confirmation, from the frozen tag:
+
+```bash
+git checkout ms3-design-frozen                   # the design, the plan and the analysis script as registered
+dvc pull                                         # adds suites v3_holdout, v3_null and v3_signal
+# .env: SUITE_VERSION=v3_all (a folder holding the cases of every v3 suite); make up
+scripts/run_confirmation_phases.sh               # lists the phases; run each one, e.g. opus-frozen-primary
+make score RUNS='data/runs/r-v3null-*'           # then r-v3holdout-* and r-v3signal-*, once every arm has finished
+uv run --project src/scorer --frozen python scripts/confirm_analysis.py --arms evidence/ms3/confirm/arms.json \
+  --primary-model anthropic/claude-opus-5-5 --reference evidence/ms3/confirm/validity.json   # results.json, analysis.md
+uv run --project src/scorer --frozen --with matplotlib python docs/figures/ms3_confirmation.py   # the figure
+```
+
+The runner script and the arms file were added after the tag (commits `063a724` to `1c8a73b`), so take those two from `milestone3`. The 2,200 confirmation runs cost about $109.
 
 An `anthropic/` model uses `ANTHROPIC_API_KEY`; any other model uses `LLM_API_KEY`. `make suite-run` skips cases that already finished and records one code commit per arm. `make track WANDB=--wandb-offline` needs no W&B key.
 
