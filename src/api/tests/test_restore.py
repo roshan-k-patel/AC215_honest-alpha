@@ -35,11 +35,14 @@ def _start(s: Settings) -> TestClient:
     return TestClient(create_app(s, MemoryRegistry()))
 
 
+def _sample_files() -> dict:
+    return {"data": ("panel.csv", (SAMPLE / "panel.csv").read_bytes(), "text/csv"),
+            "dictionary": ("dictionary.csv", (SAMPLE / "dictionary.csv").read_bytes(), "text/csv"),
+            "hypotheses": ("hypotheses.yaml", (SAMPLE / "hypotheses.yaml").read_bytes(), "application/x-yaml")}
+
+
 def _upload(client: TestClient) -> str:
-    files = {"data": ("panel.csv", (SAMPLE / "panel.csv").read_bytes(), "text/csv"),
-             "dictionary": ("dictionary.csv", (SAMPLE / "dictionary.csv").read_bytes(), "text/csv"),
-             "hypotheses": ("hypotheses.yaml", (SAMPLE / "hypotheses.yaml").read_bytes(), "application/x-yaml")}
-    r = client.post("/datasets", files=files)
+    r = client.post("/datasets", files=_sample_files())
     assert r.status_code == 201, r.text
     return r.json()["dataset_hash"]
 
@@ -66,9 +69,12 @@ def test_restart_keeps_the_uploaded_dataset_and_the_index(settings):
     assert listed[0]["prepare_manifest"]["dataset_id"] == listed[0]["case_id"]
     assert [c["case_id"] for c in second.get("/cases").json()] == [listed[0]["case_id"]]
     assert second.get("/ask", params={"q": "decile portfolios"}).json()["hits"]
-    # the same file again is recognised as already prepared
-    again = second.post("/datasets", files={"data": ("panel.csv", (SAMPLE / "panel.csv").read_bytes(), "text/csv")})
+    # the same upload again is recognised as already prepared
+    again = second.post("/datasets", files=_sample_files())
     assert again.status_code == 200 and again.json()["existing"] is True
+    # the same CSV without its dictionary and hypotheses is a conflict, and the saved preparation stays
+    bare = second.post("/datasets", files={"data": ("panel.csv", (SAMPLE / "panel.csv").read_bytes(), "text/csv")})
+    assert bare.status_code == 409 and bare.json()["dataset_hash"] == digest
 
 
 def test_a_second_instance_sees_an_upload_taken_by_the_first(settings):
