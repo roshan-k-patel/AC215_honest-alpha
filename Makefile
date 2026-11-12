@@ -176,7 +176,7 @@ test:             ## unit tests for every service (host, uv)
 	cd src/api && uv run --frozen pytest -q
 	cd src/scorer && uv run --frozen pytest -q
 	cd src/baseline && uv run --frozen pytest -q $(ROOT)/scripts/test_suite_run.py $(ROOT)/scripts/test_make_briefs.py $(ROOT)/scripts/test_factorial.py
-	cd src/scorer && uv run --frozen pytest -q $(ROOT)/scripts/test_suite_validity.py
+	cd src/scorer && uv run --frozen pytest -q $(ROOT)/scripts/test_suite_validity.py $(ROOT)/scripts/test_factorial_analysis.py $(ROOT)/scripts/test_confirm_analysis.py
 
 # ---- is a built suite a sound test? (scripts/suite_validity.py): no model, no service
 SUITES ?= $(SUITE)
