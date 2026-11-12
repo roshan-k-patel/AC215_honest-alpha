@@ -165,11 +165,15 @@ def run(args, model: ModelClient | None = None, ti: TestInterfaceClient | None =
     pipe = Pipeline(case, brief, params, model, ti, prompts, schemas, out, ti_run_id, recorder,
                     deadline=started + args.time_cap_min * 60)
     status, error = "done", None
+    interface = None
     try:
         if own_ti:
             ti.wait_ready()           # the service may still be starting; an injected client (tests) is ready
         # A case the interface does not serve would have every test refused and end as an empty
         # claim, which reads as "no predictor found". Stop before any model call instead.
+        read_settings = getattr(ti, "settings", None)      # absent only on the tests' scripted stand-ins
+        if read_settings is not None:
+            interface = read_settings()
         has_case = getattr(ti, "has_case", None)
         if has_case is not None and not has_case(case["case_id"]):
             raise InterfaceError(f"case {case['case_id']} is not served by the test interface "
@@ -202,7 +206,7 @@ def run(args, model: ModelClient | None = None, ti: TestInterfaceClient | None =
         **key_fields(case, prompts, schemas, params),
         # level d only: the parameters, the stages reached, and what the test interface counted
         "harness_params": params.as_dict(), "stages_done": pipe.done, "role_calls": pipe.role_calls,
-        "test_interface_run_id": ti_run_id, "family_id": pipe.family_id,
+        "test_interface_run_id": ti_run_id, "family_id": pipe.family_id, "test_interface": interface,
         "looks_counted": pipe.looks_counted, "looks_so_far": pipe.looks_so_far, "hurdle_applied": pipe.hurdle,
     }
     (out / "run.json").write_text(json.dumps(summary, indent=1, default=str))

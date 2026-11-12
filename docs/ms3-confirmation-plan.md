@@ -18,7 +18,7 @@ The claims:
 | Step | What | Check |
 |---|---|---|
 | A1 | The neutral audit wording becomes the baseline audit prompt (decided by the rule in the experiment log). | Prompt hash recorded |
-| A2 | Audit prompt: remove the criterion "only just above the bar after many looks", which penalises the count a second time. Design prompt: remove the phrase that contradicts "plan every hypothesis". Robustness schema: remove `value_weighted`, which the test interface refuses. | Unit tests |
+| A2 | Audit prompt: remove the criterion "only just above the bar after many looks", which penalises the count a second time, and say that a false claim and a missed predictor are both errors. Design prompt: remove the phrase that contradicts "plan every hypothesis". (`value_weighted` stays in the robustness schema: it is a documented placeholder for when the test interface has value weights, and the harness refuses it today with a test.) | Unit tests |
 | A3 | Every run records the test interface's settings (significance level, two-sided, look cap, interface version). The harness stops if it cannot read them. | Unit test |
 | A4 | Logging: the ledger opens on uploaded data; the dataset page shows earlier looks, the current bar and the runs; a run on uploaded data says how many looks the data had before and after. | API tests, browser check |
 | A5 | One command per arm that runs, scores, indexes for search, tracks in W&B and archives the run folders to the private bucket (`make arm`). | Stub run end to end |

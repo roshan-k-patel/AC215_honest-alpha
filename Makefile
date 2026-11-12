@@ -16,7 +16,7 @@ export GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
 .PHONY: help env-check config db db-wait db-check db-psql db-reset up down logs \
-        image suite sanity verify prepare-demo baseline-image baseline harness-image harness ti-image ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard suite-run track compare test check run pull push clean
+        image suite sanity verify prepare-demo baseline-image baseline harness-image harness ti-image ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard suite-run track compare arm backup-runs test check run pull push clean
 
 help:             ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -194,6 +194,18 @@ compare:          ## variant against baseline on shared cases: make compare BASE
 	@test -n "$(BASELINE)" -a -n "$(VARIANT)" || { echo "usage: make compare BASELINE=<12-character key id> VARIANT=<12-character key id> RUNS='data/runs/r-v3dev-*' (ids are printed by make track)"; exit 1; }
 	@mkdir -p data/runs/comparisons
 	$(SCORER_HOST) compare --baseline $(BASELINE) --variant $(VARIANT) --suite $(ROOT)/$(SUITE) --runs '$(ROOT)/$(RUNS)' --ledger $(ROOT)/data/runs/comparisons.jsonl --out $(ROOT)/data/runs/comparisons/$(BASELINE)-vs-$(VARIANT).json $(WANDB)
+
+# ---- one arm end to end: run every case, score, index for search, track in W&B, archive
+arm: env-check    ## run, score, index, track and archive one arm: make arm SUITE=data/suite/v3_dev ARM=harness TAG=<label> [JOBS=4]
+	@test -n "$(TAG)" || { echo "usage: make arm SUITE=data/suite/v3_dev ARM=baseline|harness TAG=<label> [JOBS=4]"; exit 1; }
+	@$(MAKE) --no-print-directory suite-run SUITE=$(SUITE) ARM=$(ARM) TAG=$(TAG) JOBS=$(JOBS) FRAMING=$(FRAMING) || echo "some cases did not finish; the finished ones are scored"
+	@P=$$(python3 scripts/suite_run.py --suite $(SUITE) --arm $(ARM) --tag $(TAG) --print-prefix); \
+	  $(MAKE) --no-print-directory score RUNS="data/runs/$$P*" && \
+	  $(MAKE) --no-print-directory ingest RUNS="$$P*" && \
+	  $(MAKE) --no-print-directory track RUNS="data/runs/$$P*" && \
+	  python3 scripts/backup_runs.py
+backup-runs:      ## archive every run's record (no data files) and copy it to RUNS_BACKUP_URL when set in .env
+	python3 scripts/backup_runs.py
 
 check: config test db-check ## what CI runs: compose resolves, tests pass, grants hold
 

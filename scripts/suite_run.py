@@ -100,6 +100,7 @@ def main(argv=None) -> int:
     ap.add_argument("--runs-dir", type=Path, default=ROOT / "data" / "runs")
     ap.add_argument("--commit", default=None, help="code commit recorded for every run of this arm (default: HEAD now); "
                                                    "pass the arm's original commit when resuming after later commits")
+    ap.add_argument("--print-prefix", action="store_true", help="print this arm's run-id prefix and exit")
     ap.add_argument("--launcher", default=os.environ.get("SUITE_RUN_LAUNCHER", DEFAULT_LAUNCHER),
                     help="command template for one case; fields {arm} {case} {run_id} {framing} {smoke}")
     a = ap.parse_args(argv)
@@ -108,6 +109,9 @@ def main(argv=None) -> int:
     if a.jobs < 1:
         raise SystemExit("--jobs must be at least 1")
     suite = a.suite if a.suite.is_absolute() else (ROOT / a.suite)
+    if a.print_prefix:
+        print(run_id_for(suite, a.arm, a.tag, ""))
+        return 0
     cases = case_dirs(suite, a.limit, a.case)
     if not cases:
         raise SystemExit(f"no cases under {suite}/cases")

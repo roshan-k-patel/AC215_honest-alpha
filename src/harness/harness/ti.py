@@ -35,6 +35,17 @@ class TestInterfaceClient:
             time.sleep(1.0)
         raise InterfaceError(f"test interface not ready after {seconds:.0f}s: {last}")
 
+    def settings(self) -> dict:
+        """The interface's version and the settings behind its bar and its counts. A run records them;
+        a service that does not report them is refused, since the run could not say what bar it faced."""
+        try:
+            body = self.http.get("/health").json()
+        except Exception as e:  # noqa: BLE001
+            raise InterfaceError(f"GET /health failed: {type(e).__name__}: {e}") from None
+        if not isinstance(body, dict) or not isinstance(body.get("settings"), dict):
+            raise InterfaceError("the test interface does not report its settings")
+        return {"version": body.get("version"), **body["settings"]}
+
     def has_case(self, case_id: str) -> bool:
         try:
             cases = self.http.get("/cases").json()

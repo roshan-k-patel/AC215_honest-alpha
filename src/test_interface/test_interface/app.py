@@ -25,7 +25,10 @@ def create_app(settings: Settings | None = None, log_backend=None) -> FastAPI:
 
     @app.get("/health")
     def health():
-        return {"ok": True, "version": INTERFACE_VERSION, "log": type(service.log).__name__, "cases": len(service.store.list())}
+        # the settings behind every bar and count this service returns, so a run can record them
+        return {"ok": True, "version": INTERFACE_VERSION, "log": type(service.log).__name__, "cases": len(service.store.list()),
+                "settings": {"alpha": s.alpha, "two_sided": s.two_sided, "max_looks_per_run": s.max_looks_per_run,
+                             "holdout_cap": s.holdout_cap}}
 
     @app.get("/cases")
     def cases():

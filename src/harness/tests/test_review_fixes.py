@@ -154,3 +154,19 @@ def test_the_retry_library_is_installed():
     was due."""
     import tenacity  # noqa: F401
     from litellm.utils import _get_wrapper_num_retries  # noqa: F401  the retry path is importable
+
+
+def test_a_run_records_the_test_interface_settings(env):
+    _, _, run = run_harness(env)
+    assert run["test_interface"] == {"version": run["test_interface"]["version"], "alpha": 0.05, "two_sided": True,
+                                     "max_looks_per_run": 20, "holdout_cap": 3}
+    assert run["test_interface"]["version"]
+
+
+def test_an_interface_that_does_not_report_its_settings_is_refused(env):
+    class Silent(TestInterfaceClient):
+        def settings(self):
+            raise InterfaceError("the test interface does not report its settings")
+    code, out, run = run_harness(env, run_id="r-bbbb", ti=Silent(env.client))
+    assert code == 1 and run["status"] == "failed" and "does not report its settings" in run["error"]
+    assert not (out / "claim.json").exists() and all(r.run_id != "r-bbbb" for r in env.mem.rows)   # stopped before any test
