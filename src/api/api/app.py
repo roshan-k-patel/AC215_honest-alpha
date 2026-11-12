@@ -9,6 +9,7 @@ from pathlib import Path
 
 import glob
 import json
+import os
 
 from fastapi import Body, FastAPI, File, Form, Query, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
@@ -17,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from . import API_VERSION
 from .config import Settings
 from .db import make_registry
+from .restore import keep_datasets_fresh, restore_from_disk
 from .retrieval import ask, ingest_run, make_chunk_store, make_embedder
 from .evaluation import case_tiers, evaluation, evaluation_run
 from .log import build_groups, summary_line
@@ -35,6 +37,10 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
     emb = embedder or make_embedder(s.llm_api_key, s.embed_model, s.llm_base_url)
     app = FastAPI(title="Honest Alpha API", version=API_VERSION)
     app.state.settings, app.state.db, app.state.uploads = s, db, uploads
+    if s.restore_from_disk and s.database_url is None:
+        # no Postgres (the Cloud Run deployment): the files under data_dir are the record
+        app.state.restored = restore_from_disk(s, uploads, store, emb)
+        keep_datasets_fresh(app, s, uploads)
 
     @app.get("/health")
     def health():
@@ -211,4 +217,5 @@ def main() -> None:
     import uvicorn
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    uvicorn.run("api.app:create_app", factory=True, host="0.0.0.0", port=8000)
+    # Cloud Run tells the container which port to listen on through PORT; 8000 everywhere else
+    uvicorn.run("api.app:create_app", factory=True, host="0.0.0.0", port=int(os.environ.get("PORT") or 8000))
