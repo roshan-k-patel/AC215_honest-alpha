@@ -113,6 +113,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--direction-rule", choices=("pre_registered", "two_sided"), default=None,
                     help="pre_registered: a result counts only in the hypothesis's direction; two_sided: in either, "
                          "and the claim takes the sign the data shows")
+    ap.add_argument("--no-hypothesis-reason", dest="hypothesis_reason", action="store_false", default=None,
+                    help="the hypothesis JSON has no `reason` field: a change to the structure of what is passed between the steps")
     ap.add_argument("--prompts-dir", type=Path, default=None, help="role prompts to use in place of the built-in ones (a prompt variant)")
     ap.add_argument("--interface-run-id", default=None,
                     help="continue an existing evaluation family on purpose: the run id to send to the test interface "
@@ -130,9 +132,10 @@ def run(args, model: ModelClient | None = None, ti: TestInterfaceClient | None =
     brief = (args.brief or args.case_dir / "brief.md").read_text()
     params = HarnessParams.from_env(max_hypotheses=args.max_hypotheses, max_tests=args.max_tests,
                                     max_robustness=args.max_robustness, audit_view=args.audit_view,
-                                    net_of_claims=args.net_of_claims, direction_rule=args.direction_rule)
-    prompts = load_prompts(args.prompts_dir)
-    schemas = load_schemas()
+                                    net_of_claims=args.net_of_claims, direction_rule=args.direction_rule,
+                                    hypothesis_reason=args.hypothesis_reason)
+    prompts = load_prompts(args.prompts_dir, params)
+    schemas = load_schemas(hypothesis_reason=params.hypothesis_reason)
     if args.interface_run_id and not RUN_ID.match(args.interface_run_id):
         raise SystemExit("--interface-run-id must look like r-<hex>")
     ti_run_id = args.interface_run_id or interface_run_id(run_id, uuid.uuid4().hex)

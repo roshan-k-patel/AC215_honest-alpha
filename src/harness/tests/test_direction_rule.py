@@ -64,7 +64,7 @@ def test_the_rule_is_a_keyed_parameter_and_the_baseline_key_is_unchanged():
     assert prompt_version(prompts, base) != prompt_version(prompts, two)
     # the default rule is left out of the hashed body: the parameters hash as they did before the rule
     # and the net_of_claims switch existed, and each of the two, once set, changes the hash
-    earlier = {k: v for k, v in base.as_dict().items() if k not in ("direction_rule", "net_of_claims")}
+    earlier = {k: v for k, v in base.as_dict().items() if k not in ("direction_rule", "net_of_claims", "hypothesis_reason")}
     assert base.sha() == _sha(canonical(earlier)) and "direction_rule" in base.as_dict()
     assert two.sha() == _sha(canonical({**earlier, "direction_rule": "two_sided"})) != base.sha()
     with pytest.raises(ValueError):
