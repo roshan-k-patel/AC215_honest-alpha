@@ -1,0 +1,40 @@
+"""The results dashboard: the page is served, and its data file holds tier-level counts only."""
+import json
+import re
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from api.app import create_app
+from api.config import Settings
+from api.db import MemoryRegistry
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def client(tmp_path):
+    s = Settings(tmp_path, ROOT / "specs", ROOT / "schemas", None, "results-test")
+    return TestClient(create_app(s, registry=MemoryRegistry()))
+
+
+def test_results_page_is_served(tmp_path):
+    r = client(tmp_path).get("/results.html")
+    assert r.status_code == 200
+    assert "Results dashboard" in r.text and "/static/results.js" in r.text
+
+
+def test_dashboard_data_is_served_and_has_no_case_level_content(tmp_path):
+    r = client(tmp_path).get("/static/data/ms3_results.json")
+    assert r.status_code == 200
+    data = json.loads(r.text)
+    assert {"rows", "comparisons", "models", "arms", "groups", "experiments"} <= set(data)
+    assert {row["experiment"] for row in data["rows"]} >= {"confirmation"}
+    assert not re.search(r"c-[0-9a-f]{10}", r.text), "a case id is in the dashboard data"
+    assert not re.search(r'"V\d{1,2}"', r.text), "a candidate variable name is in the dashboard data"
+    for row in data["rows"]:
+        assert 0 <= row["false_k"] <= row["valid"] <= row["cases"]
+        assert row["found_k"] is None or 0 <= row["found_k"] <= row["valid"]
+
+
+def test_workspace_links_to_the_dashboard(tmp_path):
+    assert 'href="/results.html"' in client(tmp_path).get("/").text

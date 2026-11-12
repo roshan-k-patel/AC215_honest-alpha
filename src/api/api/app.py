@@ -70,6 +70,10 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
     def run_page():
         return FileResponse(STATIC_DIR / "run.html", media_type="text/html")
 
+    @app.get("/results.html")
+    def results_page():
+        return FileResponse(STATIC_DIR / "results.html", media_type="text/html")
+
     @app.get("/log.html")
     def log_page():
         return FileResponse(STATIC_DIR / "log.html", media_type="text/html")

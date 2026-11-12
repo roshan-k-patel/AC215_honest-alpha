@@ -176,7 +176,7 @@ Three more planted signals found and no false claim added. The expectation of a 
 
 Run from 14:03 to 16:26 ET on 12 November, after the tag. Scored at 16:27 to 16:40, once every arm had finished. The analysis is `evidence/ms3/confirm/analysis.md` and `results.json`, written by `scripts/confirm_analysis.py` and committed unedited (commit `ab5bb03`). W&B: [confirmation](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/rklblvip). The numbers below are copied from that file.
 
-**Arms.** 280 fresh cases: 120 with no signal, 120 planted in tiers 1 to 3, 40 padding. Ten arms, 2,200 runs, one comparability key per arm.
+**Arms.** 280 fresh cases: 120 with no signal, 120 planted in tiers 1 to 3, 40 padding. Ten arms, 2,320 runs, one comparability key per arm.
 
 | Model | Arm | Runs | Invalid | Cost |
 |---|---|---|---|---|
@@ -317,6 +317,48 @@ Computed at 18:00 ET from the saved files of the frozen-design runs on the 280 f
 | Flat bar, nothing else | 46 | 113 | 33 |
 
 The replay reproduces the registered counts in its first row, which checks the script. With a flat bar the pipeline would have made a false claim on about 39% of cases with nothing to find, against 7.5%, and would have found 19 or 20 more of the 120 planted signals. The rising bar is what holds false claims down, and it is where the lost detection goes. 186 tested results on Opus lay between 1.96 and the run's bar.
+
+### Transcript audit of the free agent arms: did they cheat?
+
+Computed at 18:23 ET with `scripts/free_agent_audit.py` from the transcripts of all 1,120 free agent runs on the fresh cases (every terminal command and its output). Summary: `evidence/ms3/audit/free_agent_audit.json`. Three ways a free agent could look better than it is were checked.
+
+| | Opus, free agent | Opus, with rules | Haiku, free agent | Haiku, with rules |
+|---|---|---|---|---|
+| Runs | 280 | 280 | 280 | 280 |
+| Runs with a command that lists or reads a path outside the working folder | 0 | 0 | 0 | 0 |
+| Runs with more than one command computing statistics on returns | 23% | 12% | 80% | 26% |
+| Candidate-level results seen per run, median | 10 | 10 | 12 | 10 |
+| Runs whose claim notes state a test count | 37 | 264 | 14 | 11 |
+| Of those, runs that saw far more results than the stated count | 12 | 2 | 8 | 0 |
+| Claims made / claims whose recomputed statistic is under 2.81 | 185 / 23 | 143 / 3 | 193 / 31 | 130 / 2 |
+
+- **Reading the answers is not possible by construction.** The free agent's container mounts its case folder, its brief and its run folder. Answer keys and held-back months are never mounted, and no command reached outside the working folder.
+- **The Opus agent with written rules followed them.** It stated its test count in 264 of 280 runs, saw results in line with that count in all but 2, and made 3 claims of 143 under the bar. On the 40 decoy cases every transcript shows a residual test (rule 3), and 39 runs then claimed exactly one variable. That is why it made 1 decoy false claim: it ran its own overlap check.
+- **Without rules, Opus mostly runs one batch of ten tests and then applies a looser bar** (23 of 185 claims under 2.81). Haiku without rules does the most repeated testing: 80% of runs ran more than one round.
+- **Limits.** The counts come from patterns in commands and output. A test tried inside a script and never printed is not seen, and "results seen" counts output lines that name a candidate beside a number. A manual recount of a sample of transcripts is the stronger check. Nothing enforced the rules; the transcripts show they were followed.
+
+### The trade, in counts
+
+All 280 fresh cases, from the registered output. "Found" counts the 160 cases with a planted signal, decoy cases included.
+
+| | Cases with a false claim, of 280 | Cases with every real signal found, of 160 | False claims left after the holdout replay |
+|---|---|---|---|
+| Opus, free agent | 30 | 151 | 6 |
+| Opus, free agent with rules | 16 | 127 | 1 |
+| Opus, frozen design | 24 | 133 | 2 |
+| Haiku, free agent | 35 | 154 | 8 |
+| Haiku, free agent with rules | 14 | 116 | 1 |
+| Haiku, frozen design | 18 | 117 | 1 |
+
+On Opus the frozen design avoids 6 cases with a false claim (p = 0.263, from the registered comparison over all cases) and loses 18 findings (p < 0.001): three findings given up for each false claim avoided. On Haiku it avoids 17 (p = 0.002) and loses 37: about two for one.
+
+### Results dashboard in the application
+
+`/results.html` in the API (linked from the workspace sidebar) shows these results interactively: filter by experiment, model, kind of case and approach; combine models; see false claims before or after the holdout replay; a table with intervals and a CSV download; the registered paired tests; the screen, the flat-bar replay and the transcript audit. It reads one file of tier-level counts, `src/api/api/static/data/ms3_results.json`, built from the evidence files by `scripts/build_dashboard_data.py`. A test fails if that file is stale or holds a case id or a variable name. The page computes no test; it adds counts and shows a Wilson interval.
+
+**Correction (18:13 ET).** The confirmation is 2,320 runs (1,200 on Opus, 1,120 on Haiku). An earlier version of this log and of the README said 2,200, an arithmetic slip; the cost table always counted 2,320.
+
+**Database rows added (18:10 ET).** The confirmation runs were scored again with the database flag, now that the table accepts the `disciplined` framing, so their outcomes are in the local database (2,319 runs; the one invalid run has no outcome row). The scorer image was the one rebuilt for the twin tier. Rerunning the registered analysis on the re-scored files reproduces `results.json` and `analysis.md` byte for byte.
 
 **Correction (18:00 ET).** The first version of this log and of the README gave the frozen design's count of cases with a false claim left after the holdout replay as 1 of 280. The registered output says 2 (one planted case and one decoy case). Both tables are corrected. The registered files were never wrong.
 

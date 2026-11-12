@@ -178,6 +178,10 @@ Two further experiments ran after the tag. They are outside the registered analy
 - **A screen of seven settings** (32 arms on Haiku 5.5, 1,920 runs on the development cases; `evidence/ms3/factorial/screen.json`). The number of hypotheses the pipeline may write is the largest lever: ten against five finds 33.5 points more of the planted signals (adjusted p < 0.001) with no measurable change in false claims. The conditional check is the only setting that lowers false claims. Reasoning effort and what the audit sees made no measurable difference.
 - **A tier with two real, correlated signals per case** (20 cases, Opus 5.5; `evidence/ms3/twin/twin.md`). The frozen design finds both signals in 13 of 20 cases, the free agent in 20 (p = 0.016), and the frozen design makes no false claim against the free agent's 2. This is the cost side of the conditional check. The tier is new, its owner has not reviewed it, and its sanity report fails one check on a label collision described in the log.
 
+- **Flat-bar replay, transcript audit and the trade in counts** are in the log under "Exploration". With a fixed bar of 1.96 the pipeline's false claims on cases with nothing to find would have been 47 of 120 against 9. A scan of all 1,120 free agent transcripts found no run reading outside its folder and found that the Opus agent with written rules followed them.
+
+The application has a results dashboard at `/results.html` (linked from the workspace sidebar): filter these results by experiment, model, kind of case and approach, combine models, and download the table. Its data file is rebuilt with `python3 scripts/build_dashboard_data.py`.
+
 #### Development runs
 
 Every arm below is 60 runs on suite v3_dev with Claude Opus 5.5 unless stated, and each is one tracked run in W&B. Read these as the record of how the design was chosen. The confirmation above is the test of it.
@@ -239,7 +243,7 @@ uv run --project src/scorer --frozen python scripts/confirm_analysis.py --arms e
 uv run --project src/scorer --frozen --with matplotlib python docs/figures/ms3_confirmation.py   # the figure
 ```
 
-The runner script and the arms file were added after the tag (commits `063a724` to `1c8a73b`), so take those two from `milestone3`. The 2,200 confirmation runs cost about $109.
+The runner script and the arms file were added after the tag (commits `063a724` to `1c8a73b`), so take those two from `milestone3`. The 2,320 confirmation runs cost about $109.
 
 An `anthropic/` model uses `ANTHROPIC_API_KEY`; any other model uses `LLM_API_KEY`. `make suite-run` skips cases that already finished and records one code commit per arm. `make track WANDB=--wandb-offline` needs no W&B key.
 
