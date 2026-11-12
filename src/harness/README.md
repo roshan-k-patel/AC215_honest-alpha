@@ -13,7 +13,7 @@ What the models decide: which ideas to test, which sort to use, which results to
 | 3 | Execution | code | the frozen plan | `stages/03_results.json`: the test interface's response to each request | `schemas/result.schema.json` |
 | 4 | Audit | model | tests, results, the count of looks, the bar | `stages/04_audit.json`: keep or reject for each variable above the bar | `schemas/audit.schema.json` |
 | 5 | Robustness | model | the surviving claims; a fixed menu of checks | `stages/05_robustness.json`: the checks, their results, which claims keep their sign | `schemas/robustness.schema.json` |
-| 6 | Conditional | code | the claims that survived robustness | `stages/06_conditional.json`: each claim net of another, the decision per claim, the final bar | the `test` object of `schemas/spec.schema.json`, with `net_of` |
+| 6 | Conditional | code | the claims that survived robustness | `stages/06_conditional.json`: each claim net of all the others, round by round, the decision per claim, the final bar | the `test` object of `schemas/spec.schema.json`, with `net_of` |
 | 7 | Claim | code | the survivors and their logged statistics | `claim.json` | `schemas/claim.schema.json` |
 
 Rules that code enforces at each layer:
@@ -23,7 +23,13 @@ Rules that code enforces at each layer:
 3. **Execution.** Each request is one `POST /tests`. The response carries the statistic, the family's count of looks and the bar at that count. This is the only source of a statistic.
 4. **Audit.** Code lists the variables whose logged statistic is above the bar. The role gives each one a verdict. It can reject. It cannot promote: a verdict on a variable below the bar is recorded and ignored.
 5. **Robustness.** The role picks checks from a menu: the same sort with 5 groups, the first half of the training months, the second half. Code builds each request and sends it through the test interface, so each check is a counted look. A claim survives if every check keeps the claimed sign.
-6. **Conditional.** No model is asked. When `net_of_claims` is on and at least two claims survive, code runs each claim's own test again net of another surviving claim (`net_of` in the test request, see `src/test_interface/README.md`). Each is a counted look. A claim is kept only if every one of these results is above 1.96 in the claimed direction. With three survivors or fewer every ordered pair is tested. With more, each claim is tested net of the strongest other claim, for the six strongest claims, and a claim that is left unchecked is dropped. A refused test stops the run closed. When the parameter is off, or fewer than two claims survive, the stage runs no test and records why. In every case the stage then applies the final bar: it reads the family's count again and compares each remaining claim's original statistic with the bar after every look of the run. This is the only place the final bar is applied.
+6. **Conditional.** No model is asked. The stage runs its tests when `net_of_claims` is on and at least two claims are live. Each test is a counted look (`net_of` in the test request, see `src/test_interface/README.md`).
+   - **Who is live.** A claim whose own statistic is no longer above the bar after the robustness looks is set aside first. It will fail the final bar, so it is never used as a control.
+   - **A round.** Each live claim's own test is run again net of all the other live claims, one request per claim. If every result is above 1.96 in the claimed direction, the stage stops.
+   - **Elimination.** Otherwise only the claim with the lowest net statistic is dropped, and the rest are tested again without it. On a tie the claim with the weaker original statistic goes. Two claims that each fail net of the other therefore lose only the weaker one, and a single claim that is left needs no test.
+   - **Budget.** The stage adds at most 6 looks. Two claims take 2. Three take 3, then 2 if one is dropped. When another round would pass 6, the elimination stops and every claim that failed the last round is dropped at once; the stage file says so (`budget_ended`). With more than 6 live claims, the 6 with the largest original statistic are tested and the others are dropped untested.
+   - **Closed on refusal.** A refused test stops the run closed.
+   - **The final bar.** In every case, also when the stage runs no test, it then reads the family's count again and compares each remaining claim's original statistic with the bar after every look of the run. This is the only place the final bar is applied.
 7. **Claim.** Code writes the claim from the survivors. Each `t_stat` is copied from the stored response to the planned test. A net-of statistic is never written to the claim.
 
 A role's answer is checked against its schema and against the rules above. An invalid answer gets one repair retry that quotes the reason. A second invalid answer stops the run closed: `status` is `failed`, no `claim.json` is written, and the scorer counts the run as "no valid claim". The same holds for a test interface failure, for the time cap, and for a case the test interface does not serve.
@@ -40,13 +46,21 @@ These are the starting point that every variant is compared with. Each one is a 
 
 **`audit_view` = full** (`--audit-view`, `HARNESS_AUDIT_VIEW`). With `full` the audit sees every test of the run, including the ones that failed, so it can weigh a result against how many ideas were tried. With `count` it sees only the results above the bar and the number of looks. The comparison between the two measures whether the audit uses the history or only the count.
 
-**`net_of_claims` = off** (`--net-of-claims`, `HARNESS_NET_OF_CLAIMS=1`). The first real run of the harness, on a padding case, claimed a variable that only copies the planted one: its statistic was 4.01 against a bar of 2.77, and both half-sample checks kept the sign. Counting looks cannot remove such a variable, because its effect is real and borrowed. With this parameter on, the conditional stage tests each surviving claim net of the others. A copy falls to about zero once the variable it copies is controlled for, and the real predictor keeps most of its strength. The baseline has it off so that the comparison between off and on measures what the stage does to false claims on the padding tier and to power on the other tiers. The stage costs looks (2 for two survivors, 6 for three or more), and those looks raise the final bar for every claim.
+**`net_of_claims` = off** (`--net-of-claims`, `HARNESS_NET_OF_CLAIMS=1`). The first real run of the harness, on a padding case, claimed a variable that only copies the planted one: its statistic was 4.01 against a bar of 2.77, and both half-sample checks kept the sign. Counting looks cannot remove such a variable, because its effect is real and borrowed. With this parameter on, the conditional stage tests each surviving claim net of all the others together. A copy falls to about zero once the variable it copies is controlled for, and the real predictor keeps most of its strength. The baseline has it off so that the comparison between off and on measures what the stage does to false claims on the padding tier and to power on the other tiers. The stage costs looks (2 for two claims, up to 6 for more), and those looks raise the final bar for every claim.
+
+The stage's own bar is 1.96, the bar of a single test, and it is a constant in the code (`NET_OF_BAR`). A claim reaches the stage only after its plain statistic has cleared the family bar, and that same statistic must still clear the final bar afterwards. The net-of result answers a narrower question: is anything left of this claim once the others are held fixed? The robustness checks answer their question with a sign rule for the same reason. Holding the net-of result to the family bar would drop real predictors that share part of their information with another claim.
+
+Three limits of the stage, measured on synthetic data:
+
+- A copy stays above 1.96 by chance in about 3 runs in 100 at effects of the size the suite plants. The rate rises when the effects are far stronger (about 12 in 100 at a plain statistic of 45), because the control is on normal scores and a little of a very strong effect leaks through.
+- The stage only separates a copy from the variable it copies when both were tested and both survived. If the real predictor was never hypothesised, the copy is tested net of nothing that explains it.
+- With four or more live claims the budget allows one round. Two claims that are copies of each other then both fail it and are both dropped.
+
+The look budget is checked before a run starts: `max_tests + max_robustness`, plus 6 when `net_of_claims` is on, may be at most 20, the test interface's cap of counted looks per run. Parameters beyond that are refused with a message.
 
 **`direction_rule` = pre_registered** (`--direction-rule`, `HARNESS_DIRECTION_RULE`). The hypothesis states a direction before the data, and under the baseline a result counts only in that direction. This is the strictest reading of "ideas before evidence". Its cost showed in the first full arm: of six planted signals the harness missed, three had an effect above the bar with the opposite sign to the one predicted. The bar from the test interface is two-sided, so it already pays for a result in either direction. The variant `two_sided` uses that: a result counts in either direction for the same single look, the claim takes the sign the data shows, the audit is told that the idea predicted the other sign, and the claim's rationale says so. The stored test interface response is never altered.
 
-The stage's own bar is 1.96, the bar of a single test, and it is a constant in the code (`NET_OF_BAR`). A claim reaches the stage only after its plain statistic has cleared the family bar, and that same statistic must still clear the final bar afterwards. The net-of result answers a narrower question: is anything left of this claim once the other one is held fixed? The robustness checks answer their question with a sign rule for the same reason. Holding the net-of result to the family bar would drop real predictors that share part of their information with another claim.
-
-The switch is left out of the parameter hash while it is off, so a baseline run has the same `prompt_version` it had before the switch existed.
+`net_of_claims` and `direction_rule` are left out of the parameter hash while they are at their defaults, so adding them did not change the hash of the default parameters. That is all it means. The baseline's `prompt_version` and `schema_version` did change on 12 November, when `prompts/audit.md` and `prompts/design.md` were edited and `net_of` was added to `schemas/spec.schema.json`. Runs made before and after those edits are different comparability keys.
 
 ## The comparability key
 
@@ -72,7 +86,9 @@ data/runs/<run_id>/
   stages/03_results.json     {results: [{index, spec_hash, status, result}], looks_so_far, hurdle}
   stages/04_audit.json       {input, output, candidates, kept, rejected, ignored_verdicts}
   stages/05_robustness.json  {input, output, specs, results, decisions, survivors}
-  stages/06_conditional.json {input, specs, results, decisions, claimed, final_hurdle, skipped_reason}
+  stages/06_conditional.json {input, rounds, specs, results, decisions, dropped, budget_ended, claimed,
+                              final_hurdle, skipped_reason}; each decision carries net_signed_t per round
+                              and the interface's net_of_coverage and net_of_note
 ```
 
 Each model stage file holds the exact input the role was given and the answer that was accepted. Transcript kinds are `HarnessRoleEvent`, `HarnessTestEvent` and `HarnessDecisionEvent`.

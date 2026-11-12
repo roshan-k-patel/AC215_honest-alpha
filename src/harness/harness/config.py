@@ -12,6 +12,12 @@ from pathlib import Path
 ROLES = ("hypothesis", "design", "audit", "robustness")
 AUDIT_VIEWS = ("full", "count")
 DIRECTION_RULES = ("pre_registered", "two_sided")
+# The test interface refuses a run's test once the run has this many counted looks
+# (its max_looks_per_run). A refused test stops a run closed, so the parameters are checked
+# against the cap before the run starts.
+INTERFACE_LOOK_CAP = 20
+# Most looks the conditional stage may add (pipeline.py).
+MAX_CONDITIONAL_LOOKS = 6
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 # prompts/ sits next to the package in the repo; the image copies it to /app/prompts
@@ -54,6 +60,12 @@ class HarnessParams:
             raise ValueError("net_of_claims must be true or false")
         if self.direction_rule not in DIRECTION_RULES:
             raise ValueError(f"direction_rule must be one of {DIRECTION_RULES}")
+        budget = self.max_tests + self.max_robustness + (MAX_CONDITIONAL_LOOKS if self.net_of_claims is True else 0)
+        if budget > INTERFACE_LOOK_CAP:
+            raise ValueError(
+                f"the parameters allow {budget} counted looks in one run (max_tests {self.max_tests} + max_robustness "
+                f"{self.max_robustness}" + (f" + {MAX_CONDITIONAL_LOOKS} for net_of_claims" if self.net_of_claims is True else "")
+                + f"), and the test interface refuses a run's test after {INTERFACE_LOOK_CAP}; lower one of them")
         m = self.max_output_tokens
         if m is not None and (not isinstance(m, int) or isinstance(m, bool) or m < 1):
             raise ValueError("max_output_tokens must be a positive integer or unset")
@@ -62,8 +74,13 @@ class HarnessParams:
         return asdict(self)
 
     def sha(self) -> str:
-        """Hash of the parameters. A switch that was added later is left out while it is off, so a
-        baseline run has the same prompt_version before and after the switch existed."""
+        """Hash of the parameters. A switch that was added later is left out while it is at its
+        default, so adding the switch does not change this hash for a default run.
+
+        That is all it guarantees. A run's `prompt_version` also covers the role prompts and its
+        `schema_version` covers the schemas, and both did change for the baseline when
+        `prompts/audit.md`, `prompts/design.md` and `schemas/spec.schema.json` were edited. Runs made
+        before and after such an edit are different comparability keys, whatever this hash says."""
         body = self.as_dict()
         if not body["net_of_claims"]:
             del body["net_of_claims"]

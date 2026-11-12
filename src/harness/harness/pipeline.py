@@ -5,7 +5,7 @@
     3 execution    code    each planned test, POST /tests           -> stages/03_results.json
     4 audit        model   tests, results, the count and the bar    -> stages/04_audit.json
     5 robustness   model   surviving claims, a fixed menu           -> stages/05_robustness.json
-    6 conditional  code    each survivor net of the other survivors -> stages/06_conditional.json (the final bar)
+    6 conditional  code    each survivor net of all other survivors -> stages/06_conditional.json (the final bar)
     7 claim        code    survivors, with their logged statistics  -> claim.json
 
 The conditional stage runs its tests only when the parameter net_of_claims is on and at least two
@@ -30,21 +30,19 @@ from pathlib import Path
 
 import jsonschema
 
-from .config import HarnessParams, canonical
+from .config import MAX_CONDITIONAL_LOOKS, HarnessParams, canonical
 from .model import ModelClient, extract_json
 from .ti import InterfaceError, TestInterfaceClient
 
 STAGES = ("hypothesis", "design", "execution", "audit", "robustness", "conditional", "claim")
-# The conditional stage. A claim tested net of another surviving claim must still show its effect in
-# the claimed direction above the bar of a single test: it is a check on a result that has already
-# cleared the family bar, as the robustness sign rule is, and a variable whose effect is borrowed
-# from the other claim falls to about zero.
+# The conditional stage. A claim tested net of the other surviving claims must still show its effect
+# in the claimed direction above the bar of a single test: it is a check on a result that has
+# already cleared the family bar, as the robustness sign rule is, and a variable whose effect is
+# borrowed from another claim falls to about zero.
 NET_OF_BAR = 1.96
-# Most looks the stage may add. With three survivors or fewer every ordered pair is tested (2 or 6
-# looks). With more, each claim is tested net of the strongest other claim only, strongest claims
-# first, and a claim that is left unchecked is dropped. 10 planned tests, 4 robustness checks and 6
-# of these fit the test interface's cap of 20 counted looks per run.
-MAX_CONDITIONAL_LOOKS = 6
+# The stage adds at most MAX_CONDITIONAL_LOOKS (config.py) looks: one request per claim per round.
+# 10 planned tests, 4 robustness checks and 6 of these are the test interface's cap of 20 counted
+# looks per run; HarnessParams refuses parameters that could exceed it.
 # The robustness menu. value_weighted is in the schema and waits for the test interface to
 # accept value weights (it needs a size column, which arrives with CRSP).
 CHECKS = {
@@ -131,19 +129,10 @@ def robustness_input(claims: list[dict], looks_so_far: int, hurdle: float, param
             "cost": "Each check is one counted look and raises the hurdle every claim must clear at the end."}
 
 
-def conditional_pairs(survivors: list[str], strength: dict[str, float]) -> tuple[list[tuple[str, str]], list[str]]:
-    """((claim, the claim it is tested net of), ...) and the claims the look budget leaves unchecked.
-
-    Three survivors or fewer: every ordered pair. More: each claim against the other claim with the
-    largest |signed_t|, for the MAX_CONDITIONAL_LOOKS strongest claims."""
-    if len(survivors) < 2:
-        return [], []
-    if len(survivors) <= 3:
-        return [(a, b) for a in survivors for b in survivors if a != b], []
-    ranked = sorted(survivors, key=lambda v: -abs(strength[v]))       # stable: ties keep the survivors' order
-    checked = set(ranked[:MAX_CONDITIONAL_LOOKS])
-    pairs = [(a, ranked[1] if a == ranked[0] else ranked[0]) for a in survivors if a in checked]
-    return pairs, [a for a in survivors if a not in checked]
+def strongest(claims: list[str], strength: dict[str, float], k: int) -> list[str]:
+    """The k claims with the largest original |signed_t|, in the order they were given (ties keep the earlier)."""
+    keep = set(sorted(claims, key=lambda v: -abs(strength[v]))[:k])      # sorted is stable
+    return [v for v in claims if v in keep]
 
 
 def check_test(base: dict, check: str, case: dict) -> dict:
@@ -516,56 +505,102 @@ class Pipeline:
 
     # -- stage 6 ----------------------------------------------------------------------------
     def conditional(self) -> list[dict]:
-        """Code only. With net_of_claims on and two or more survivors, each survivor's own test is run
-        again net of another survivor, through the test interface, and a claim whose effect does not
-        stay above NET_OF_BAR is dropped. Then, in every case, the final bar: each remaining claim's
-        ORIGINAL statistic against the family's bar after every look."""
+        """Code only. With net_of_claims on and two or more live claims, each claim's own test is run
+        again net of ALL the other live claims, through the test interface. If every claim stays above
+        NET_OF_BAR the stage stops. Otherwise the one claim with the lowest net statistic is dropped
+        and the rest are tested again without it (backward elimination), within the look budget.
+        Then, in every case, the final bar: each remaining claim's ORIGINAL statistic against the
+        family's bar after every look."""
         self._enter("conditional")
         by_var = {t["variable"]: t for t in self.tests}
         strength = {v: by_var[v]["row"]["signed_t"] for v in self.survivors}
+        position = {v: i for i, v in enumerate(self.survivors)}
         claims = [{"variable": v, "direction": by_var[v]["direction"], "test": by_var[v]["test"], "signed_t": strength[v]}
                   for v in self.survivors]
-        pairs, unchecked, skipped = [], [], None
+        self._refresh_family("conditional")
+        dropped: dict[str, str] = {}          # claim -> why it left the stage
+        history: dict[str, list[dict]] = {v: [] for v in self.survivors}     # claim -> its net-of result in each round
+        rounds: list[dict] = []
+        skipped, budget_ended = None, False
+        self.net_checks = []
         if not self.params.net_of_claims:
             skipped = "net_of_claims is off"
-        elif len(self.survivors) < 2:
-            skipped = "fewer than two claims survived, so there is nothing to test a claim net of"
         else:
-            pairs, unchecked = conditional_pairs(self.survivors, strength)
-        self.net_checks = []
-        for i, (a, b) in enumerate(pairs):
-            base = by_var[a]
-            test = {**base["test"], "net_of": [b]}
-            spec = self._spec(a, base["direction"], test)
-            entry = {"index": i, "variable": a, "direction": base["direction"], "net_of": [b], "test": test,
-                     "spec": spec, "spec_hash": spec_sha(spec)}
-            self.net_checks.append(self._post("conditional", entry))      # a refused test stops the run closed
+            # A claim whose own statistic is already below the bar will fail the final bar. It must
+            # not be used as a control: it could remove a real claim and then disappear itself.
+            for v in self.survivors:
+                if not (self.hurdle is not None and strength[v] > self.hurdle):
+                    dropped[v] = "its own statistic is no longer above the bar after the robustness looks"
+            alive = [v for v in self.survivors if v not in dropped]
+            if len(alive) < 2:
+                skipped = "fewer than two live claims, so there is nothing to test a claim net of"
+            else:
+                kept = strongest(alive, strength, MAX_CONDITIONAL_LOOKS)
+                for v in alive:
+                    if v not in kept:
+                        dropped[v] = f"not tested: more than {MAX_CONDITIONAL_LOOKS} live claims, and it is among the weakest"
+                alive, used, failed = kept, 0, []
+                while len(alive) >= 2:
+                    if used + len(alive) > MAX_CONDITIONAL_LOOKS:
+                        # no looks left for another round: every claim that failed the last one goes
+                        budget_ended = True
+                        for v in failed:
+                            dropped[v] = f"failed round {len(rounds)}, and the look budget of the stage ended the elimination"
+                        alive = [v for v in alive if v not in failed]
+                        break
+                    net: dict[str, float] = {}
+                    for a in alive:
+                        base = by_var[a]
+                        others = sorted(b for b in alive if b != a)
+                        test = {**base["test"], "net_of": others}
+                        spec = self._spec(a, base["direction"], test)
+                        entry = {"index": len(self.net_checks), "round": len(rounds) + 1, "variable": a,
+                                 "direction": base["direction"], "net_of": others, "test": test,
+                                 "spec": spec, "spec_hash": spec_sha(spec)}
+                        self.net_checks.append(self._post("conditional", entry))     # a refused test stops the run closed
+                        used += 1
+                        row = entry["row"]
+                        net[a] = row["signed_t"]
+                        history[a].append({"round": entry["round"], "net_of": others, "net_signed_t": row["signed_t"],
+                                           "net_of_coverage": row.get("net_of_coverage"), "net_of_note": row.get("net_of_note")})
+                    failed = [a for a in alive if not net[a] > NET_OF_BAR]
+                    # the lowest net statistic goes; on a tie the weaker original, then the later claim
+                    worst = min(failed, key=lambda a: (net[a], strength[a], -position[a])) if failed else None
+                    rounds.append({"round": len(rounds) + 1, "claims": list(alive), "net_signed_t": net,
+                                   "failed": list(failed), "dropped": worst})
+                    if worst is None:
+                        break
+                    dropped[worst] = f"the lowest net statistic of round {len(rounds)}, below {NET_OF_BAR}"
+                    alive = [v for v in alive if v != worst]
+                    failed = [v for v in failed if v != worst]
         self._refresh_family("conditional")
         self.final = []
         for v in self.survivors:
-            rows = [(c["net_of"][0], c["row"]["signed_t"]) for c in self.net_checks if c["variable"] == v]
+            h = history[v]
             if skipped:
                 survives = None                       # the stage ran no test
-            elif v in unchecked:
-                survives = False                      # a claim that could not be checked is not claimed
             else:
-                survives = all(t > NET_OF_BAR for _, t in rows)
+                survives = v not in dropped
             passes_final = bool(self.hurdle is not None and strength[v] > self.hurdle)
-            self.final.append({"variable": v, "signed_t": strength[v], "net_of": [b for b, _ in rows],
-                               "net_signed_t": [t for _, t in rows], "net_of_bar": NET_OF_BAR,
-                               "checked": bool(rows), "survives_conditional": survives,
+            self.final.append({"variable": v, "signed_t": strength[v],
+                               "net_of": h[-1]["net_of"] if h else [],                      # the controls of its last round
+                               "net_signed_t": [x["net_signed_t"] for x in h],              # one per round it was tested in
+                               "net_of_coverage": [x["net_of_coverage"] for x in h],
+                               "net_of_note": next((x["net_of_note"] for x in reversed(h) if x["net_of_note"]), None),
+                               "net_of_bar": NET_OF_BAR, "checked": bool(h), "survives_conditional": survives,
+                               "dropped_reason": dropped.get(v),
                                "final_hurdle": self.hurdle, "passes_final_hurdle": passes_final,
-                               "claimed": survives is not False and passes_final})
+                               "claimed": v not in dropped and passes_final})
         self.claimed = [d["variable"] for d in self.final if d["claimed"]]
         self.rec.event("HarnessDecisionEvent", {"stage": "conditional", "decisions": self.final, "claimed": self.claimed,
-                                                "skipped_reason": skipped, "final_hurdle": self.hurdle,
-                                                "looks_so_far": self.looks_so_far})
+                                                "rounds": rounds, "budget_ended": budget_ended, "skipped_reason": skipped,
+                                                "final_hurdle": self.hurdle, "looks_so_far": self.looks_so_far})
         self._leave("conditional", {
             "stage": "conditional", "model_called": False, "skipped_reason": skipped,
             "input": {"claims": claims, "net_of_claims": self.params.net_of_claims, "net_of_bar": NET_OF_BAR,
                       "max_looks": MAX_CONDITIONAL_LOOKS},
-            "unchecked": unchecked,
-            "specs": [{k: c[k] for k in ("index", "variable", "net_of", "spec", "spec_hash")} for c in self.net_checks],
+            "rounds": rounds, "budget_ended": budget_ended, "dropped": dropped,
+            "specs": [{k: c[k] for k in ("index", "round", "variable", "net_of", "spec", "spec_hash")} for c in self.net_checks],
             "results": [{"index": c["index"], "spec_hash": c["spec_hash"], "status_code": c["status_code"],
                          "status": c["status"], "result": c["result"]} for c in self.net_checks],
             "decisions": self.final, "claimed": self.claimed, "final_hurdle": self.hurdle, "looks_so_far": self.looks_so_far})

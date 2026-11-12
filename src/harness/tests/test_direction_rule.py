@@ -7,7 +7,7 @@ import json
 import pytest
 from conftest import Spy, run_harness, stage
 
-from harness.config import HarnessParams, prompt_version
+from harness.config import HarnessParams, _sha, canonical, prompt_version
 
 # V1 has a strong positive effect and V2 a strong negative one (see conftest.make_case)
 WRONG = {"hypotheses": [{"variable": "V1", "direction": "negative", "reason": "an idea with the wrong sign"},
@@ -62,7 +62,10 @@ def test_the_rule_is_a_keyed_parameter_and_the_baseline_key_is_unchanged():
     base, two = HarnessParams(), HarnessParams.from_env({"HARNESS_DIRECTION_RULE": "two_sided"})
     assert base.direction_rule == "pre_registered" and two.direction_rule == "two_sided"
     assert prompt_version(prompts, base) != prompt_version(prompts, two)
-    assert "direction_rule" not in json.loads(json.dumps({k: v for k, v in base.as_dict().items()
-                                                          if k != "direction_rule"}))
+    # the default rule is left out of the hashed body: the parameters hash as they did before the rule
+    # and the net_of_claims switch existed, and each of the two, once set, changes the hash
+    earlier = {k: v for k, v in base.as_dict().items() if k not in ("direction_rule", "net_of_claims")}
+    assert base.sha() == _sha(canonical(earlier)) and "direction_rule" in base.as_dict()
+    assert two.sha() == _sha(canonical({**earlier, "direction_rule": "two_sided"})) != base.sha()
     with pytest.raises(ValueError):
         HarnessParams(direction_rule="whatever")

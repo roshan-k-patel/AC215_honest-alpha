@@ -47,11 +47,11 @@
         "net_of": {
           "type": "array",
           "minItems": 0,
-          "maxItems": 2,
+          "maxItems": 5,
           "uniqueItems": true,
           "items": {"type": "string", "pattern": "^V[0-9]+$"},
           "default": [],
-          "description": "Other candidates of the same case to control for. Within each month the tested variable is replaced by the residual of its normal score regressed on the normal scores of these variables, and the sort runs on the residual. A variable cannot be net of itself. An empty list is the plain test with the same spec_hash; a non-empty list is a different test and one more look per tested variable."
+          "description": "Other candidates of the same case to control for, up to five. Within each month the tested variable is replaced by the residual of its normal score regressed on the normal scores of these variables, and the sort runs on the residual. A variable cannot be net of itself. An empty list is the plain test with the same spec_hash; a non-empty list is a different test and one more look per tested variable. Refused, uncounted: a variable with fewer than max(n_groups, 20) distinct values in the median month, and a control with no variation in some month."
         }
       }
     }
