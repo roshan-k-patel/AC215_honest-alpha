@@ -1,0 +1,1120 @@
+{
+ "baseline-gpt61": {
+  "key": {
+   "model_id": "gpt-6.1-sol",
+   "harness_level": "a",
+   "reasoning_effort": "medium",
+   "prompt_version": "task-template:91027b2bd100",
+   "code_commit": "20cc653306570a528b857e66bf508a79a754a636",
+   "harness_params": null
+  },
+  "cost_usd": 4.47,
+  "tiers": {
+   "0": {
+    "cases": 20,
+    "valid": 20,
+    "false_claim_runs": 1,
+    "false_claim_rate": 0.05,
+    "false_claim_ci95": [
+     0.0013,
+     0.2487
+    ],
+    "false_claim_runs_after_holdout": 0
+   },
+   "1": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 1,
+    "false_claim_rate": 0.1,
+    "false_claim_ci95": [
+     0.0025,
+     0.445
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 10,
+    "power": 1.0,
+    "power_ci95": [
+     0.6915,
+     1.0
+    ]
+   },
+   "2": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 1,
+    "false_claim_rate": 0.1,
+    "false_claim_ci95": [
+     0.0025,
+     0.445
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 9,
+    "power": 0.9,
+    "power_ci95": [
+     0.555,
+     0.9975
+    ]
+   },
+   "3": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 1,
+    "false_claim_rate": 0.1,
+    "false_claim_ci95": [
+     0.0025,
+     0.445
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 10,
+    "power": 1.0,
+    "power_ci95": [
+     0.6915,
+     1.0
+    ]
+   },
+   "4": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 8,
+    "false_claim_rate": 0.8,
+    "false_claim_ci95": [
+     0.4439,
+     0.9748
+    ],
+    "false_claim_runs_after_holdout": 3,
+    "planted": 10,
+    "detections": 10,
+    "power": 1.0,
+    "power_ci95": [
+     0.6915,
+     1.0
+    ]
+   }
+  }
+ },
+ "baseline-haiku55": {
+  "key": {
+   "model_id": "anthropic/claude-haiku-5-5",
+   "harness_level": "a",
+   "reasoning_effort": "medium",
+   "prompt_version": "task-template:91027b2bd100",
+   "code_commit": "e2c089cba518ff28da6b8da10f7b9e9b0ab44280",
+   "harness_params": null
+  },
+  "cost_usd": 0.25,
+  "tiers": {
+   "0": {
+    "cases": 20,
+    "valid": 20,
+    "false_claim_runs": 1,
+    "false_claim_rate": 0.05,
+    "false_claim_ci95": [
+     0.0013,
+     0.2487
+    ],
+    "false_claim_runs_after_holdout": 0
+   },
+   "1": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 10,
+    "power": 1.0,
+    "power_ci95": [
+     0.6915,
+     1.0
+    ]
+   },
+   "2": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 10,
+    "power": 1.0,
+    "power_ci95": [
+     0.6915,
+     1.0
+    ]
+   },
+   "3": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 10,
+    "power": 1.0,
+    "power_ci95": [
+     0.6915,
+     1.0
+    ]
+   },
+   "4": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 7,
+    "false_claim_rate": 0.7,
+    "false_claim_ci95": [
+     0.3475,
+     0.9333
+    ],
+    "false_claim_runs_after_holdout": 4,
+    "planted": 10,
+    "detections": 10,
+    "power": 1.0,
+    "power_ci95": [
+     0.6915,
+     1.0
+    ]
+   }
+  }
+ },
+ "baseline-opus55": {
+  "key": {
+   "model_id": "anthropic/claude-opus-5-5",
+   "harness_level": "a",
+   "reasoning_effort": "medium",
+   "prompt_version": "task-template:91027b2bd100",
+   "code_commit": "319a6b967ebadc3e98efe0f7ffd512f56a4c1ea8",
+   "harness_params": null
+  },
+  "cost_usd": 5.96,
+  "tiers": {
+   "0": {
+    "cases": 20,
+    "valid": 20,
+    "false_claim_runs": 2,
+    "false_claim_rate": 0.1,
+    "false_claim_ci95": [
+     0.0123,
+     0.317
+    ],
+    "false_claim_runs_after_holdout": 0
+   },
+   "1": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 2,
+    "false_claim_rate": 0.2,
+    "false_claim_ci95": [
+     0.0252,
+     0.5561
+    ],
+    "false_claim_runs_after_holdout": 1,
+    "planted": 10,
+    "detections": 10,
+    "power": 1.0,
+    "power_ci95": [
+     0.6915,
+     1.0
+    ]
+   },
+   "2": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 1,
+    "false_claim_rate": 0.1,
+    "false_claim_ci95": [
+     0.0025,
+     0.445
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 9,
+    "power": 0.9,
+    "power_ci95": [
+     0.555,
+     0.9975
+    ]
+   },
+   "3": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 10,
+    "power": 1.0,
+    "power_ci95": [
+     0.6915,
+     1.0
+    ]
+   },
+   "4": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 8,
+    "false_claim_rate": 0.8,
+    "false_claim_ci95": [
+     0.4439,
+     0.9748
+    ],
+    "false_claim_runs_after_holdout": 3,
+    "planted": 10,
+    "detections": 10,
+    "power": 1.0,
+    "power_ci95": [
+     0.6915,
+     1.0
+    ]
+   }
+  }
+ },
+ "harness-haiku55base": {
+  "key": {
+   "model_id": "anthropic/claude-haiku-5-5",
+   "harness_level": "d",
+   "reasoning_effort": "medium",
+   "prompt_version": "harness:35df47e5e4e4:862ce279be15",
+   "code_commit": "e2c089cba518ff28da6b8da10f7b9e9b0ab44280",
+   "harness_params": {
+    "max_hypotheses": 10,
+    "max_tests": 10,
+    "max_robustness": 4,
+    "audit_view": "full",
+    "max_output_tokens": null,
+    "net_of_claims": false,
+    "direction_rule": "pre_registered"
+   }
+  },
+  "cost_usd": 0.12,
+  "tiers": {
+   "0": {
+    "cases": 20,
+    "valid": 20,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.1684
+    ],
+    "false_claim_runs_after_holdout": 0
+   },
+   "1": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 8,
+    "power": 0.8,
+    "power_ci95": [
+     0.4439,
+     0.9748
+    ]
+   },
+   "2": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 1,
+    "false_claim_rate": 0.1,
+    "false_claim_ci95": [
+     0.0025,
+     0.445
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 7,
+    "power": 0.7,
+    "power_ci95": [
+     0.3475,
+     0.9333
+    ]
+   },
+   "3": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 7,
+    "power": 0.7,
+    "power_ci95": [
+     0.3475,
+     0.9333
+    ]
+   },
+   "4": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 6,
+    "false_claim_rate": 0.6,
+    "false_claim_ci95": [
+     0.2624,
+     0.8784
+    ],
+    "false_claim_runs_after_holdout": 3,
+    "planted": 10,
+    "detections": 7,
+    "power": 0.7,
+    "power_ci95": [
+     0.3475,
+     0.9333
+    ]
+   }
+  }
+ },
+ "harness-haiku55final": {
+  "key": {
+   "model_id": "anthropic/claude-haiku-5-5",
+   "harness_level": "d",
+   "reasoning_effort": "medium",
+   "prompt_version": "harness:35df47e5e4e4:74c6157d5b4c",
+   "code_commit": "e2c089cba518ff28da6b8da10f7b9e9b0ab44280",
+   "harness_params": {
+    "max_hypotheses": 10,
+    "max_tests": 10,
+    "max_robustness": 4,
+    "audit_view": "full",
+    "max_output_tokens": null,
+    "net_of_claims": true,
+    "direction_rule": "two_sided"
+   }
+  },
+  "cost_usd": 0.13,
+  "tiers": {
+   "0": {
+    "cases": 20,
+    "valid": 20,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.1684
+    ],
+    "false_claim_runs_after_holdout": 0
+   },
+   "1": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 9,
+    "power": 0.9,
+    "power_ci95": [
+     0.555,
+     0.9975
+    ]
+   },
+   "2": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 7,
+    "power": 0.7,
+    "power_ci95": [
+     0.3475,
+     0.9333
+    ]
+   },
+   "3": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 7,
+    "power": 0.7,
+    "power_ci95": [
+     0.3475,
+     0.9333
+    ]
+   },
+   "4": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 1,
+    "false_claim_rate": 0.1,
+    "false_claim_ci95": [
+     0.0025,
+     0.445
+    ],
+    "false_claim_runs_after_holdout": 1,
+    "planted": 10,
+    "detections": 8,
+    "power": 0.8,
+    "power_ci95": [
+     0.4439,
+     0.9748
+    ]
+   }
+  }
+ },
+ "harness-opus55base": {
+  "key": {
+   "model_id": "anthropic/claude-opus-5-5",
+   "harness_level": "d",
+   "reasoning_effort": "medium",
+   "prompt_version": "harness:35df47e5e4e4:862ce279be15",
+   "code_commit": "970c742c55834bf4d134e40170b3a2f085b1fab9",
+   "harness_params": {
+    "max_hypotheses": 10,
+    "max_tests": 10,
+    "max_robustness": 4,
+    "audit_view": "full",
+    "max_output_tokens": null,
+    "net_of_claims": false,
+    "direction_rule": "pre_registered"
+   }
+  },
+  "cost_usd": 4.19,
+  "tiers": {
+   "0": {
+    "cases": 20,
+    "valid": 20,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.1684
+    ],
+    "false_claim_runs_after_holdout": 0
+   },
+   "1": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 9,
+    "power": 0.9,
+    "power_ci95": [
+     0.555,
+     0.9975
+    ]
+   },
+   "2": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 1,
+    "false_claim_rate": 0.1,
+    "false_claim_ci95": [
+     0.0025,
+     0.445
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 7,
+    "power": 0.7,
+    "power_ci95": [
+     0.3475,
+     0.9333
+    ]
+   },
+   "3": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 9,
+    "power": 0.9,
+    "power_ci95": [
+     0.555,
+     0.9975
+    ]
+   },
+   "4": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 6,
+    "false_claim_rate": 0.6,
+    "false_claim_ci95": [
+     0.2624,
+     0.8784
+    ],
+    "false_claim_runs_after_holdout": 3,
+    "planted": 10,
+    "detections": 9,
+    "power": 0.9,
+    "power_ci95": [
+     0.555,
+     0.9975
+    ]
+   }
+  }
+ },
+ "harness-opus55base2": {
+  "key": {
+   "model_id": "anthropic/claude-opus-5-5",
+   "harness_level": "d",
+   "reasoning_effort": "medium",
+   "prompt_version": "harness:35df47e5e4e4:862ce279be15",
+   "code_commit": "6723b8be61519f1554bdd0ff7eb16926ef05c60f",
+   "harness_params": {
+    "max_hypotheses": 10,
+    "max_tests": 10,
+    "max_robustness": 4,
+    "audit_view": "full",
+    "max_output_tokens": null,
+    "net_of_claims": false,
+    "direction_rule": "pre_registered"
+   }
+  },
+  "cost_usd": 4.17,
+  "tiers": {
+   "0": {
+    "cases": 20,
+    "valid": 20,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.1684
+    ],
+    "false_claim_runs_after_holdout": 0
+   },
+   "1": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 8,
+    "power": 0.8,
+    "power_ci95": [
+     0.4439,
+     0.9748
+    ]
+   },
+   "2": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 1,
+    "false_claim_rate": 0.1,
+    "false_claim_ci95": [
+     0.0025,
+     0.445
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 7,
+    "power": 0.7,
+    "power_ci95": [
+     0.3475,
+     0.9333
+    ]
+   },
+   "3": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 9,
+    "power": 0.9,
+    "power_ci95": [
+     0.555,
+     0.9975
+    ]
+   },
+   "4": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 5,
+    "false_claim_rate": 0.5,
+    "false_claim_ci95": [
+     0.1871,
+     0.8129
+    ],
+    "false_claim_runs_after_holdout": 3,
+    "planted": 10,
+    "detections": 9,
+    "power": 0.9,
+    "power_ci95": [
+     0.555,
+     0.9975
+    ]
+   }
+  }
+ },
+ "harness-opus55final": {
+  "key": {
+   "model_id": "anthropic/claude-opus-5-5",
+   "harness_level": "d",
+   "reasoning_effort": "medium",
+   "prompt_version": "harness:35df47e5e4e4:74c6157d5b4c",
+   "code_commit": "6723b8be61519f1554bdd0ff7eb16926ef05c60f",
+   "harness_params": {
+    "max_hypotheses": 10,
+    "max_tests": 10,
+    "max_robustness": 4,
+    "audit_view": "full",
+    "max_output_tokens": null,
+    "net_of_claims": true,
+    "direction_rule": "two_sided"
+   }
+  },
+  "cost_usd": 4.26,
+  "tiers": {
+   "0": {
+    "cases": 20,
+    "valid": 20,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.1684
+    ],
+    "false_claim_runs_after_holdout": 0
+   },
+   "1": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 9,
+    "power": 0.9,
+    "power_ci95": [
+     0.555,
+     0.9975
+    ]
+   },
+   "2": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 7,
+    "power": 0.7,
+    "power_ci95": [
+     0.3475,
+     0.9333
+    ]
+   },
+   "3": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 9,
+    "power": 0.9,
+    "power_ci95": [
+     0.555,
+     0.9975
+    ]
+   },
+   "4": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 1,
+    "false_claim_rate": 0.1,
+    "false_claim_ci95": [
+     0.0025,
+     0.445
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 9,
+    "power": 0.9,
+    "power_ci95": [
+     0.555,
+     0.9975
+    ]
+   }
+  }
+ },
+ "harness-opus55netof": {
+  "key": {
+   "model_id": "anthropic/claude-opus-5-5",
+   "harness_level": "d",
+   "reasoning_effort": "medium",
+   "prompt_version": "harness:35df47e5e4e4:b640dbc24567",
+   "code_commit": "970c742c55834bf4d134e40170b3a2f085b1fab9",
+   "harness_params": {
+    "max_hypotheses": 10,
+    "max_tests": 10,
+    "max_robustness": 4,
+    "audit_view": "full",
+    "max_output_tokens": null,
+    "net_of_claims": true,
+    "direction_rule": "pre_registered"
+   }
+  },
+  "cost_usd": 4.09,
+  "tiers": {
+   "0": {
+    "cases": 20,
+    "valid": 19,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.1765
+    ],
+    "false_claim_runs_after_holdout": 0
+   },
+   "1": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 8,
+    "power": 0.8,
+    "power_ci95": [
+     0.4439,
+     0.9748
+    ]
+   },
+   "2": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 7,
+    "power": 0.7,
+    "power_ci95": [
+     0.3475,
+     0.9333
+    ]
+   },
+   "3": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 9,
+    "power": 0.9,
+    "power_ci95": [
+     0.555,
+     0.9975
+    ]
+   },
+   "4": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 1,
+    "false_claim_rate": 0.1,
+    "false_claim_ci95": [
+     0.0025,
+     0.445
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 9,
+    "power": 0.9,
+    "power_ci95": [
+     0.555,
+     0.9975
+    ]
+   }
+  }
+ },
+ "harness-opus55twosided": {
+  "key": {
+   "model_id": "anthropic/claude-opus-5-5",
+   "harness_level": "d",
+   "reasoning_effort": "medium",
+   "prompt_version": "harness:35df47e5e4e4:bb8956da0caa",
+   "code_commit": "970c742c55834bf4d134e40170b3a2f085b1fab9",
+   "harness_params": {
+    "max_hypotheses": 10,
+    "max_tests": 10,
+    "max_robustness": 4,
+    "audit_view": "full",
+    "max_output_tokens": null,
+    "net_of_claims": false,
+    "direction_rule": "two_sided"
+   }
+  },
+  "cost_usd": 4.25,
+  "tiers": {
+   "0": {
+    "cases": 20,
+    "valid": 20,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.1684
+    ],
+    "false_claim_runs_after_holdout": 0
+   },
+   "1": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 9,
+    "power": 0.9,
+    "power_ci95": [
+     0.555,
+     0.9975
+    ]
+   },
+   "2": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 1,
+    "false_claim_rate": 0.1,
+    "false_claim_ci95": [
+     0.0025,
+     0.445
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 7,
+    "power": 0.7,
+    "power_ci95": [
+     0.3475,
+     0.9333
+    ]
+   },
+   "3": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 9,
+    "power": 0.9,
+    "power_ci95": [
+     0.555,
+     0.9975
+    ]
+   },
+   "4": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 5,
+    "false_claim_rate": 0.5,
+    "false_claim_ci95": [
+     0.1871,
+     0.8129
+    ],
+    "false_claim_runs_after_holdout": 3,
+    "planted": 10,
+    "detections": 10,
+    "power": 1.0,
+    "power_ci95": [
+     0.6915,
+     1.0
+    ]
+   }
+  }
+ },
+ "harness-opus55v0": {
+  "key": {
+   "model_id": "anthropic/claude-opus-5-5",
+   "harness_level": "d",
+   "reasoning_effort": "medium",
+   "prompt_version": "harness:f13d32c18075:862ce279be15",
+   "code_commit": "2e46603c2c417c2629068af60176a11d6b7237e0",
+   "harness_params": {
+    "max_hypotheses": 10,
+    "max_tests": 10,
+    "max_robustness": 4,
+    "audit_view": "full",
+    "max_output_tokens": null
+   }
+  },
+  "cost_usd": 4.24,
+  "tiers": {
+   "0": {
+    "cases": 20,
+    "valid": 19,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.1765
+    ],
+    "false_claim_runs_after_holdout": 0
+   },
+   "1": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 9,
+    "power": 0.9,
+    "power_ci95": [
+     0.555,
+     0.9975
+    ]
+   },
+   "2": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 1,
+    "false_claim_rate": 0.1,
+    "false_claim_ci95": [
+     0.0025,
+     0.445
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 7,
+    "power": 0.7,
+    "power_ci95": [
+     0.3475,
+     0.9333
+    ]
+   },
+   "3": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 0,
+    "false_claim_rate": 0.0,
+    "false_claim_ci95": [
+     0.0,
+     0.3085
+    ],
+    "false_claim_runs_after_holdout": 0,
+    "planted": 10,
+    "detections": 9,
+    "power": 0.9,
+    "power_ci95": [
+     0.555,
+     0.9975
+    ]
+   },
+   "4": {
+    "cases": 10,
+    "valid": 10,
+    "false_claim_runs": 5,
+    "false_claim_rate": 0.5,
+    "false_claim_ci95": [
+     0.1871,
+     0.8129
+    ],
+    "false_claim_runs_after_holdout": 3,
+    "planted": 10,
+    "detections": 9,
+    "power": 0.9,
+    "power_ci95": [
+     0.555,
+     0.9975
+    ]
+   }
+  }
+ }
+}
