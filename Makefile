@@ -16,7 +16,7 @@ export GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
 .PHONY: help env-check config db db-wait db-check db-psql db-reset up down logs \
-        image suite sanity verify prepare-demo baseline-image baseline harness-image harness ti-image ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard suite-run track compare arm backup-runs test check run pull push clean
+        image suite sanity verify prepare-demo baseline-image baseline harness-image harness ti-image ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard suite-run suite-validity track compare arm backup-runs test check run pull push clean
 
 help:             ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -175,6 +175,12 @@ test:             ## unit tests for every service (host, uv)
 	cd src/api && uv run --frozen pytest -q
 	cd src/scorer && uv run --frozen pytest -q
 	cd src/baseline && uv run --frozen pytest -q $(ROOT)/scripts/test_suite_run.py
+	cd src/scorer && uv run --frozen pytest -q $(ROOT)/scripts/test_suite_validity.py
+
+# ---- is a built suite a sound test? (scripts/suite_validity.py): no model, no service
+SUITES ?= $(SUITE)
+suite-validity:   ## null calibration, reference procedures, leakage of built suites: make suite-validity SUITES="data/suite/v3_holdout data/suite/v3_null" [VALIDITY="--pooled --dev data/suite/v3_dev --pass-fail-only"]
+	uv run --project src/scorer --frozen python scripts/suite_validity.py $(foreach s,$(SUITES),--suite $(s)) $(VALIDITY)
 
 # ---- one arm over a whole suite (scripts/suite_run.py): several cases at a time, resumable
 SUITE  ?= data/suite/$(shell grep -s '^SUITE_VERSION=' .env | cut -d= -f2)

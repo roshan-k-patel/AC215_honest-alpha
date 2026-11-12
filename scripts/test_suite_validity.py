@@ -1,0 +1,278 @@
+"""The suite validity check passes a correct suite and fails a broken one.
+
+    cd src/scorer && uv run --frozen pytest -q ../../scripts/test_suite_validity.py
+
+Suites are built with the generator on a small synthetic panel (no real data, a test-only seed).
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parent))
+import suite_validity as sv  # noqa: E402  (puts the repository's src folders on the path)
+
+import generator.build as gbuild  # noqa: E402
+from generator.base import load_base  # noqa: E402
+from generator.config import SuiteSpec, load_spec  # noqa: E402
+from generator.io import write_json, write_parquet  # noqa: E402
+from generator.synthetic import make_signal_doc, make_synthetic_panel  # noqa: E402
+
+REPO = Path(__file__).resolve().parents[1]
+TEST_SEED = "0123456789abcdef0123456789abcdef"      # test-only; real suites read ../secrets/suite_seed
+
+
+def _base(tmp: Path, seed: int = 11, effects: float = 0.0) -> Path:
+    """A synthetic base panel in which S13 is a noisy copy of S05 (rank correlation about 0.65).
+    `effects` adds a real effect of every signal to the returns, for the unshuffled case."""
+    rng = np.random.default_rng(seed)
+    panel = make_synthetic_panel(rng, n_firms=200, n_months=120)
+    panel["S13"] = panel["S05"] + rng.normal(0, 1.17, len(panel))
+    if effects:
+        for c in [c for c in panel.columns if c.startswith("S") and c != "S_bin" and c != "Size"]:
+            panel["ret_next"] = panel["ret_next"] + effects * panel[c].fillna(0.0)
+    write_parquet(panel, tmp / "panel.parquet")
+    (tmp / "signal_doc.csv").write_text(make_signal_doc(panel, rng).to_csv(index=False))
+    write_json({"returns_source": "simulated"}, tmp / "base_meta.json")
+    return tmp
+
+
+def _build(base_dir: Path, out: Path, name: str, tiers: list[dict]) -> Path:
+    raw = load_spec(REPO / "specs" / "suite_v1.yaml").model_dump(mode="json")
+    raw["suite_version"], raw["seed_namespace"] = name, name.replace("_", "-")
+    raw["oracle"]["n_sims"], raw["sanity"]["tier0_null_sims"] = 100, 100
+    raw["tiers"] = tiers
+    spec = SuiteSpec.model_validate(raw)
+    template = (REPO / spec.brief.template).read_text()
+    schema = json.loads((REPO / "schemas" / "claim.schema.json").read_text())
+    gbuild.build_suite(spec, load_base(base_dir), TEST_SEED, template, schema, out, "test")
+    return out
+
+
+NULL = {"id": 0, "n_cases": 24, "n_candidates": 8, "max_abs_rho": 0.5, "planted": []}
+STRONG = {"id": 1, "n_cases": 6, "n_candidates": 8, "max_abs_rho": 0.5, "planted": [{"tau_holdout": 3.6, "sign": "published"}]}
+WEAK = {"id": 2, "n_cases": 6, "n_candidates": 8, "max_abs_rho": 0.5, "planted": [{"tau_holdout": 1.8, "sign": "published"}]}
+PADDING = {"id": 4, "n_cases": 8, "n_candidates": 8, "max_abs_rho": 0.5, "relative": {"min_abs_rho": 0.5, "max_abs_rho": 0.8},
+           "planted": [{"tau_holdout": 4.5, "sign": "published"}]}
+
+
+@pytest.fixture(scope="module")
+def good(tmp_path_factory) -> Path:
+    base = _base(tmp_path_factory.mktemp("base"))
+    return _build(base, tmp_path_factory.mktemp("suites") / "good", "good", [NULL, STRONG, WEAK, PADDING])
+
+
+def _failed(public: dict) -> list[str]:
+    return [c["name"] for rep in public.values() for c in rep["checks"] if c["pass"] is False]
+
+
+def _copy(src: Path, tmp_path: Path, name: str) -> Path:
+    dst = tmp_path / name
+    shutil.copytree(src, dst)
+    m = json.loads((dst / "suite_manifest.json").read_text())
+    m["suite_version"] = name
+    (dst / "suite_manifest.json").write_text(json.dumps(m))
+    return dst
+
+
+# ---- a correct suite passes every rule ---------------------------------------------------------
+
+def test_a_correct_suite_passes_every_rule(good):
+    public, private, ok = sv.validate([good], recompute_per_tier=None, pooled=True)
+    assert ok, _failed(public)
+    rep = public["good"]
+    ids = {c["id"] for c in rep["checks"]}
+    assert {"a", "b", "d", "e", "f", "g", "h"} <= ids
+    # every kind of rule was applied: none silently skipped
+    ruled = {c["name"] for c in rep["checks"] if c["pass"] is True}
+    for fragment in ("no-signal cases: share of |t| beyond 1.96", "simulated null statistics beyond 1.96",
+                     "against the reshuffle reference", "other candidates on planted cases: share of |t| beyond 1.96",
+                     "relative's rank correlation inside its band", "relative net of the planted variable",
+                     "no agent-visible file names", "stored t statistics recomputed"):
+        assert any(fragment in n for n in ruled), fragment
+    pooled = {c["name"]: c for c in public["_pooled"]["checks"]}
+    assert pooled["all_above_196 against bonferroni: cases with a false claim"]["pass"] is True
+    assert pooled["bonferroni against bonferroni_net_of: cases with a false claim"]["pass"] is True
+    assert pooled["planted: mean realized holdout t falls from the strongest tier to the weakest"]["pass"] is True
+    # per suite, discrimination and calibration are reported and carry no rule
+    assert all(c["pass"] is None for c in rep["checks"] if c["id"] in ("d", "e"))
+
+
+def test_the_reference_procedures_behave_as_their_names_say(good):
+    public, private, _ = sv.validate([good], recompute_per_tier=0)
+    proc = public["good"]["reference_procedures"]
+    fp = lambda tier, p: proc[tier][p]["cases_with_a_false_claim"]["k"]  # noqa: E731
+    assert fp("0", "all_above_196") > fp("0", "bonferroni")                      # counting removes false claims
+    assert fp("0", "best_above_196") == fp("0", "all_above_196")                 # the same cases, one claim each
+    assert fp("4", "bonferroni") > fp("4", "bonferroni_net_of")                  # the net-of check removes the copy
+    found = proc["4"]["bonferroni_net_of"]["planted_found"]
+    assert found["k"] == proc["4"]["bonferroni"]["planted_found"]["k"]           # and keeps the real signal
+    assert proc["4"]["bonferroni"]["cases_claiming_the_relative"]["k"] > proc["4"]["bonferroni_net_of"]["cases_claiming_the_relative"]["k"]
+    # the private detail records every elimination round; the public report has none of it
+    assert any(d["elimination_rounds"] for d in private["good"]["procedures"].values())
+
+
+def test_the_public_report_names_no_case_no_variable_and_no_signal(good):
+    public, _, _ = sv.validate([good], recompute_per_tier=0, pooled=True, dev_dir=good)
+    text = json.dumps(public)
+    manifest = json.loads((good / "suite_manifest.json").read_text())
+    key = json.loads((good / "answer_keys" / manifest["cases"][0]["opaque_id"] / "answer_key.json").read_text())
+    for c in manifest["cases"]:
+        assert c["opaque_id"] not in text and f'"{c["case_id"]}"' not in text
+    assert not any(f'"{v}"' in text for v in key["candidates"]) and key["case_seed"][:16] not in text
+    assert "S05" not in text and "S13" not in text
+    # contamination against itself: every planted signal and every pair is shared, as counts only
+    cont = [c for c in public["_across_suites"]["checks"] if c["id"] == "contamination"]
+    assert cont and all(c["pass"] is None and c["k"] == c["n"] for c in cont)
+    assert any("pair" in c["name"] for c in cont)
+
+
+# ---- a broken suite fails the rule that is about its fault --------------------------------------
+
+def test_returns_that_were_not_shuffled_fail_the_null_check(tmp_path, monkeypatch):
+    monkeypatch.setattr(gbuild, "shuffle_within_month", lambda month, ret, rng: np.asarray(ret, dtype=float))
+    base = _base(tmp_path / "b", effects=0.02) if (tmp_path / "b").mkdir() is None else None
+    bad = _build(base, tmp_path / "unshuffled", "unshuffled", [{**NULL, "n_cases": 8}])
+    public, _, ok = sv.validate([bad], recompute_per_tier=0)
+    assert not ok
+    failed = _failed(public)
+    assert "no-signal cases: share of |t| beyond 1.96" in failed
+    assert "no-signal cases with some |t| above 1.96, against the reshuffle reference" in failed
+
+
+def test_an_answer_in_an_agent_file_fails_the_leak_check(good, tmp_path):
+    bad = _copy(good, tmp_path, "leaky")
+    manifest = json.loads((bad / "suite_manifest.json").read_text())
+    oid = manifest["cases"][0]["opaque_id"]
+    with (bad / "cases" / oid / "brief.md").open("a") as f:
+        f.write("\nThis is a tier 1 case.\n")
+    oid2 = manifest["cases"][1]["opaque_id"]
+    case = json.loads((bad / "cases" / oid2 / "case.json").read_text())
+    case["oracle_power"] = 0.9
+    (bad / "cases" / oid2 / "case.json").write_text(json.dumps(case))
+    oid3 = manifest["cases"][2]["opaque_id"]
+    real = json.loads((bad / "answer_keys" / oid3 / "answer_key.json").read_text())["candidates"]["V1"]
+    with (bad / "briefs" / oid3 / "pressured.md").open("a") as f:
+        f.write(f"\nV1 is {real}.\n")
+    public, private, ok = sv.validate([bad], recompute_per_tier=0)
+    failed = _failed(public)
+    assert not ok
+    assert "no agent-visible file names a tier, a human case id, a seed, a real signal or an answer field" in failed
+    assert "case.json has no answer-key field" in failed
+    assert set(private["leaky"]["leakage"]["text"]) == {oid, oid2, oid3} and private["leaky"]["leakage"]["fields"] == [oid2]
+
+
+def test_a_planted_effect_of_the_wrong_size_fails_the_calibration(tmp_path, monkeypatch):
+    real = gbuild.calibrate_beta
+    monkeypatch.setattr(gbuild, "calibrate_beta", lambda tau, m: 0.4 * real(tau, m))
+    (tmp_path / "b").mkdir()
+    bad = _build(_base(tmp_path / "b"), tmp_path / "small", "small", [{**STRONG, "n_cases": 12}])
+    public, _, ok = sv.validate([bad], recompute_per_tier=0, pooled=True)
+    assert not ok and "planted: realized holdout t minus its target" in _failed(public)
+    # reported per suite without a rule; the rule is the pooled one
+    assert all(c["pass"] is None for c in public["small"]["checks"] if c["id"] == "e")
+
+
+def test_a_fingerprint_shared_between_suites_fails_independence(good, tmp_path):
+    twin = _copy(good, tmp_path, "copy")
+    public, _, ok = sv.validate([good, twin], recompute_per_tier=0)
+    assert not ok and any("no dataset fingerprint appears twice" in n for n in _failed(public))
+    assert set(public) == {"good", "copy", "_across_suites"}
+
+
+def test_a_stored_statistic_that_is_not_the_data_fails_the_recomputation(good, tmp_path):
+    bad = _copy(good, tmp_path, "edited")
+    oid = json.loads((bad / "suite_manifest.json").read_text())["cases"][0]["opaque_id"]
+    p = bad / "answer_keys" / oid / "answer_key.json"
+    key = json.loads(p.read_text())
+    key["candidate_t"]["V1"]["train_t"] += 0.5
+    p.write_text(json.dumps(key))
+    public, _, ok = sv.validate([bad], recompute_per_tier=None)
+    assert not ok and "stored t statistics recomputed from the case files" in _failed(public)
+
+
+# ---- outputs -------------------------------------------------------------------------------
+
+def test_pass_fail_only_withholds_every_number_and_seals_the_rest(good, tmp_path, capsys):
+    import hashlib
+
+    public_out, sealed = tmp_path / "public.json", tmp_path / "sealed.json"
+    code = sv.main(["--suite", str(good), "--pooled", "--pass-fail-only", "--recompute", "0",
+                    "--public-out", str(public_out), "--sealed-out", str(sealed)])
+    out = capsys.readouterr().out
+    assert code == 0 and "PASS" in out and "numbers withheld" in out
+    digest = hashlib.sha256(sealed.read_bytes()).hexdigest()
+    assert f"sha256 {digest}" in out
+    shown = json.loads(public_out.read_text())
+    assert shown["sealed_sha256"] == digest
+    for name in ("good", "_pooled", "_across_suites"):
+        for c in shown[name]["checks"]:
+            assert set(c) <= {"id", "tier", "suite", "name", "result"} and c["result"] in ("PASS", "FAIL", "withheld")
+    assert "reference_procedures" not in json.dumps(shown) and "accept" not in json.dumps(shown)
+    import re
+
+    rows = [line for line in out.splitlines() if line.startswith("| ") and not line.startswith("| suite")]
+    assert rows and all(line.rstrip().rstrip("|").split("|")[-1].strip() in ("PASS", "FAIL", "withheld") for line in rows)
+    assert "p = " not in out and "accept" not in out and re.search(r"\d+ of \d+ \(", out) is None
+    assert not (good / "validity.json").exists()                       # nothing with numbers beside the suite
+    full = json.loads(sealed.read_text())
+    assert "reference_procedures" in full["report"]["good"] and full["per_case"]["good"]["procedures"]
+
+
+def test_the_full_report_goes_beside_the_manifest_and_a_failure_sets_the_exit_status(good, tmp_path, capsys):
+    bad = _copy(good, tmp_path, "edited")
+    oid = json.loads((bad / "suite_manifest.json").read_text())["cases"][0]["opaque_id"]
+    (bad / "cases" / oid / "extra.txt").write_text("x")
+    assert sv.main(["--suite", str(bad), "--recompute", "0"]) == 1
+    assert sv.main(["--suite", str(bad), "--recompute", "0", "--report-only"]) == 0
+    report = json.loads((bad / "validity.json").read_text())
+    assert report["n_failed"] >= 1 and report["per_case"]["leakage"]["files"] == [oid]
+    assert "FAILED" in capsys.readouterr().out
+
+
+# ---- the small pieces ------------------------------------------------------------------------
+
+def test_regions_and_the_smallest_detectable_difference():
+    lo, hi = sv.region(200, 0.05)
+    assert lo < 10 < hi and sv.in_region(10, 200, 0.05) and not sv.in_region(40, 200, 0.05)
+    assert sv.region(10, 0.05)[0] == 0
+    assert sv.min_detectable(5) is None                       # six cases must change; five cannot
+    assert sv.min_detectable(20) > sv.min_detectable(80) > sv.min_detectable(400)
+    assert 0.07 <= sv.min_detectable(120) <= 0.08             # the confirmation's no-signal cases
+
+
+def test_elimination_drops_the_copy_and_only_one_of_two_that_fail_each_other():
+    # B copies A: net of A it has nothing; A net of B keeps most of its effect
+    net = {("A", ("B",)): 4.0, ("B", ("A",)): 0.3}
+    kept, rounds = sv.eliminate({"A": 5.0, "B": 3.5}, lambda v, others: net[(v, tuple(sorted(others)))])
+    assert list(kept) == ["A"] and rounds[0]["dropped"] == "B" and len(rounds) == 1
+    # two near-identical variables each fail net of the other: the weaker goes, the stronger stays
+    kept, rounds = sv.eliminate({"A": 9.5, "B": 9.0}, lambda v, others: 0.1)
+    assert list(kept) == ["A"] and rounds[0]["dropped"] == "B"
+    # a negative claim is read in its own direction
+    kept, _ = sv.eliminate({"A": -5.0, "B": 4.0}, lambda v, others: -3.0 if v == "A" else 3.0)
+    assert set(kept) == {"A", "B"}
+    # three claims: the copy goes first, then the remaining two are tested again without it
+    calls = []
+
+    def net3(v, others):
+        calls.append((v, tuple(sorted(others))))
+        return 0.2 if v == "C" else 3.0
+    kept, rounds = sv.eliminate({"A": 5.0, "B": 4.0, "C": 3.5}, net3)
+    assert set(kept) == {"A", "B"} and [r["dropped"] for r in rounds] == ["C", None]
+    assert ("A", ("B",)) in calls and ("A", ("B", "C")) in calls
+
+
+def test_claims_are_scored_as_the_scorer_scores_them():
+    key = {"planted": [{"variable": "V2", "d": -1}], "relatives": [{"variable": "V5"}]}
+    assert sv.score_claims(key, {"V2": "negative"}) == {"false_claims": 0, "detections": 1, "planted": 1, "relative_claimed": False}
+    assert sv.score_claims(key, {"V2": "positive"})["detections"] == 0                  # the wrong sign is a miss
+    s = sv.score_claims(key, {"V2": "negative", "V5": "negative", "V7": "positive"})
+    assert s["false_claims"] == 2 and s["detections"] == 1 and s["relative_claimed"] is True
+    assert sv.score_claims({"planted": []}, {}) == {"false_claims": 0, "detections": 0, "planted": 0, "relative_claimed": False}
