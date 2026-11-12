@@ -122,6 +122,20 @@ Found by the second independent review (the conditional check):
 
 Total $37.12, from the client library's price table; the providers' consoles hold the billed amounts. One arm of 60 cases costs about $6 (free agent) or $4.25 (harness) on Opus, and about 25 or 13 cents on Haiku. W&B tracking has no model cost. Search embeddings in the app (OpenAI) are cents and are not counted.
 
+## A rule fixed before its arm was run
+
+Recorded at 11:40 ET on 12 November, before the arm below was started.
+
+**Arm:** the kept design with the audit prompt in `src/harness/prompt_variants/neutral_audit/`, which no longer calls an opposite-sign result a reason for doubt. Everything else as in the kept design.
+
+**Why:** observations 7 and 8. The two-sided rule and that sentence went in together, so their effects are confounded, and the audit rejected two real signals because of it.
+
+**Expectation:** more planted signals found, and possibly a false claim let back in.
+
+**Decision rule:** keep the neutral wording if, against the kept design on the same 60 cases, it finds at least two more planted signals, with no false claim on the no-signal tier and at most one on the padding tier. Otherwise keep the current wording. Whichever is kept is then confirmed once on the held-out suite and is not changed afterwards.
+
+**Result:** pending when this was committed.
+
 ## What these runs cannot show
 
 - **Differences smaller than about half a tier.** Tiers have 10 or 20 cases. Six cases changing one way are needed for p below 0.05; one case per tier is noise.

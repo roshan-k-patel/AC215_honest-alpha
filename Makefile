@@ -117,7 +117,8 @@ harness: env-check ## the pipeline on one case: make harness CASE=data/suite/$$S
 	  grep -qE "^$$K=.+" $(SECRETS) || { echo "$$K is empty in $(SECRETS)"; exit 1; }; fi
 	@mkdir -p data/runs/$(RUN_ID)
 	@$(COMPOSE) ps --status running --services 2>/dev/null | grep -qx test_interface || $(COMPOSE) up -d test_interface
-	CASE=$(abspath $(CASE)) HARNESS_CASE_JSON=$(abspath $(CASE))/case.json HARNESS_BRIEF=$(BRIEF_FILE) RUN_DIR=$(abspath data/runs/$(RUN_ID)) $(COMPOSE) --profile jobs run --rm --no-deps harness --case-dir /case --out-dir /run --run-id $(RUN_ID) --framing $(FRAMING) $(if $(SMOKE),--stub,)
+	@if [ -n "$(PROMPTS)" ]; then test -f "$(PROMPTS)/audit.md" || { echo "no role prompts in $(PROMPTS)"; exit 1; }; fi
+	CASE=$(abspath $(CASE)) HARNESS_CASE_JSON=$(abspath $(CASE))/case.json HARNESS_BRIEF=$(BRIEF_FILE) RUN_DIR=$(abspath data/runs/$(RUN_ID)) $(if $(PROMPTS),HARNESS_PROMPTS_DIR=$(abspath $(PROMPTS)),) $(COMPOSE) --profile jobs run --rm --no-deps harness --case-dir /case --out-dir /run --run-id $(RUN_ID) --framing $(FRAMING) $(if $(PROMPTS),--prompts-dir /prompts,) $(if $(SMOKE),--stub,)
 	@echo "run written to data/runs/$(RUN_ID)"
 
 # ---- test interface: src/test_interface (the only path to a statistic on returns)

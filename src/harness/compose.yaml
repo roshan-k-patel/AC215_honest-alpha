@@ -39,6 +39,7 @@ services:
       - ${HARNESS_BRIEF:-./examples/brief.md}:/case/brief.md:ro
       - ${RUN_DIR:-./examples/run}:/run            # data/runs/<run_id>, created by make harness
       - ../../schemas:/schemas:ro                  # the shared JSON schemas; no data
+      - ${HARNESS_PROMPTS_DIR:-./prompts}:/prompts:ro   # a prompt variant, used only when make harness is given PROMPTS=
     networks:
       - egress
       - testnet
