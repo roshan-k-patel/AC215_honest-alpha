@@ -94,3 +94,6 @@ dialog::backdrop { background: rgba(10, 16, 26, 0.5); }
 #tiers-table td { white-space: normal; vertical-align: top; }
 #tiers-table td.nowrap { white-space: nowrap; }
 .tierno { font-weight: 700; }
+
+.hint { color: var(--muted); font-size: 12px; line-height: 1.4; max-width: 46ch; }
+.arrow { color: var(--muted); padding: 0 4px; }

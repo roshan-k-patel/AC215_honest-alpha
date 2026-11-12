@@ -9,6 +9,7 @@ Inputs, all under evidence/ms3/ and all tier-level (no case id, no variable name
     twin/twin_exploratory.json      the 20 cases with two real signals
     factorial/screen.json           the screen of seven settings
     replay/flat_bar.json            the flat-bar replay
+    replay/holdout_effect.json      counts before and after the scorer's re-test on held-back months
     audit/free_agent_audit.json     the transcript audit of the free agent arms
 
 The dashboard never computes a test: paired comparisons, intervals and p-values are copied from the
@@ -160,6 +161,13 @@ def build() -> dict:
         raise SystemExit("evidence/ms3/confirm/results.json is missing: run scripts/confirm_analysis.py first")
     dev, twin, screen = load("results.json"), load("twin/twin_exploratory.json"), load("factorial/screen.json")
     rows = confirmation_rows(res) + (practice_rows(dev) if dev else []) + (twin_rows(twin) if twin else [])
+    effect = {(e["experiment"], e["model"], e["arm"], e["group"]): e for e in load("replay/holdout_effect.json") or []}
+    for r in rows:
+        e = effect.get((r["experiment"], r["model"], r["arm"], r["group"]))
+        same = e is not None and e["valid"] == r["valid"] and e["false_before"] == r["false_k"] and (r["found_k"] is None or e["found_before"] == r["found_k"])
+        r["found_after_k"] = e["found_after"] if same and r["found_k"] is not None else None
+        if same and r["false_after_k"] is None:
+            r["false_after_k"] = e["false_after"]
     try:
         commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
@@ -174,7 +182,7 @@ def build() -> dict:
             "replay": load("replay/flat_bar.json"), "audit": load("audit/free_agent_audit.json"),
             "sources": {"confirmation": "evidence/ms3/confirm/results.json", "practice": "evidence/ms3/results.json",
                         "twin": "evidence/ms3/twin/twin_exploratory.json", "screen": "evidence/ms3/factorial/screen.json",
-                        "replay": "evidence/ms3/replay/flat_bar.json", "audit": "evidence/ms3/audit/free_agent_audit.json"}}
+                        "replay": "evidence/ms3/replay/flat_bar.json", "retest": "evidence/ms3/replay/holdout_effect.json", "audit": "evidence/ms3/audit/free_agent_audit.json"}}
 
 
 def main(argv=None) -> int:

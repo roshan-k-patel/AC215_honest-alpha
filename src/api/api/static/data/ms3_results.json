@@ -1,5 +1,5 @@
 {
- "built_from_commit": "989a928",
+ "built_from_commit": "484a4c4",
  "models": {
   "anthropic/claude-opus-5-5": "Opus 5.5",
   "anthropic/claude-haiku-5-5": "Haiku 5.5",
@@ -131,7 +131,8 @@
    "false_after_k": 0,
    "found_k": null,
    "cost_per_case": 0.09751,
-   "seconds_per_case": 39.7
+   "seconds_per_case": 39.7,
+   "found_after_k": null
   },
   {
    "experiment": "confirmation",
@@ -144,7 +145,8 @@
    "false_after_k": 3,
    "found_k": 111,
    "cost_per_case": 0.09751,
-   "seconds_per_case": 39.7
+   "seconds_per_case": 39.7,
+   "found_after_k": 77
   },
   {
    "experiment": "confirmation",
@@ -157,7 +159,8 @@
    "false_after_k": 3,
    "found_k": 40,
    "cost_per_case": 0.09751,
-   "seconds_per_case": 39.7
+   "seconds_per_case": 39.7,
+   "found_after_k": 36
   },
   {
    "experiment": "confirmation",
@@ -170,7 +173,8 @@
    "false_after_k": 0,
    "found_k": null,
    "cost_per_case": 0.10964,
-   "seconds_per_case": 38.7
+   "seconds_per_case": 38.7,
+   "found_after_k": null
   },
   {
    "experiment": "confirmation",
@@ -183,7 +187,8 @@
    "false_after_k": 1,
    "found_k": 89,
    "cost_per_case": 0.10964,
-   "seconds_per_case": 38.7
+   "seconds_per_case": 38.7,
+   "found_after_k": 61
   },
   {
    "experiment": "confirmation",
@@ -196,7 +201,8 @@
    "false_after_k": 0,
    "found_k": 38,
    "cost_per_case": 0.10964,
-   "seconds_per_case": 38.7
+   "seconds_per_case": 38.7,
+   "found_after_k": 34
   },
   {
    "experiment": "confirmation",
@@ -209,7 +215,8 @@
    "false_after_k": 4,
    "found_k": 38,
    "cost_per_case": 0.08218,
-   "seconds_per_case": 30.5
+   "seconds_per_case": 30.5,
+   "found_after_k": 34
   },
   {
    "experiment": "confirmation",
@@ -222,7 +229,8 @@
    "false_after_k": 0,
    "found_k": null,
    "cost_per_case": 0.06823,
-   "seconds_per_case": 27.9
+   "seconds_per_case": 27.9,
+   "found_after_k": null
   },
   {
    "experiment": "confirmation",
@@ -235,7 +243,8 @@
    "false_after_k": 1,
    "found_k": 94,
    "cost_per_case": 0.06823,
-   "seconds_per_case": 27.9
+   "seconds_per_case": 27.9,
+   "found_after_k": 66
   },
   {
    "experiment": "confirmation",
@@ -248,7 +257,8 @@
    "false_after_k": 1,
    "found_k": 39,
    "cost_per_case": 0.06823,
-   "seconds_per_case": 27.9
+   "seconds_per_case": 27.9,
+   "found_after_k": 35
   },
   {
    "experiment": "confirmation",
@@ -261,7 +271,8 @@
    "false_after_k": 0,
    "found_k": null,
    "cost_per_case": 0.00403,
-   "seconds_per_case": 31.4
+   "seconds_per_case": 31.4,
+   "found_after_k": null
   },
   {
    "experiment": "confirmation",
@@ -274,7 +285,8 @@
    "false_after_k": 3,
    "found_k": 114,
    "cost_per_case": 0.00403,
-   "seconds_per_case": 31.4
+   "seconds_per_case": 31.4,
+   "found_after_k": 78
   },
   {
    "experiment": "confirmation",
@@ -287,7 +299,8 @@
    "false_after_k": 5,
    "found_k": 40,
    "cost_per_case": 0.00403,
-   "seconds_per_case": 31.4
+   "seconds_per_case": 31.4,
+   "found_after_k": 36
   },
   {
    "experiment": "confirmation",
@@ -300,7 +313,8 @@
    "false_after_k": 0,
    "found_k": null,
    "cost_per_case": 0.00522,
-   "seconds_per_case": 32.5
+   "seconds_per_case": 32.5,
+   "found_after_k": null
   },
   {
    "experiment": "confirmation",
@@ -313,7 +327,8 @@
    "false_after_k": 1,
    "found_k": 86,
    "cost_per_case": 0.00522,
-   "seconds_per_case": 32.5
+   "seconds_per_case": 32.5,
+   "found_after_k": 61
   },
   {
    "experiment": "confirmation",
@@ -326,7 +341,8 @@
    "false_after_k": 0,
    "found_k": 30,
    "cost_per_case": 0.00522,
-   "seconds_per_case": 32.5
+   "seconds_per_case": 32.5,
+   "found_after_k": 27
   },
   {
    "experiment": "confirmation",
@@ -339,7 +355,8 @@
    "false_after_k": 0,
    "found_k": null,
    "cost_per_case": 0.002,
-   "seconds_per_case": 21.8
+   "seconds_per_case": 21.8,
+   "found_after_k": null
   },
   {
    "experiment": "confirmation",
@@ -352,7 +369,8 @@
    "false_after_k": 2,
    "found_k": 78,
    "cost_per_case": 0.002,
-   "seconds_per_case": 21.8
+   "seconds_per_case": 21.8,
+   "found_after_k": 54
   },
   {
    "experiment": "confirmation",
@@ -365,7 +383,8 @@
    "false_after_k": 2,
    "found_k": 36,
    "cost_per_case": 0.002,
-   "seconds_per_case": 21.8
+   "seconds_per_case": 21.8,
+   "found_after_k": 32
   },
   {
    "experiment": "confirmation",
@@ -378,7 +397,8 @@
    "false_after_k": 0,
    "found_k": null,
    "cost_per_case": 0.00203,
-   "seconds_per_case": 20.9
+   "seconds_per_case": 20.9,
+   "found_after_k": null
   },
   {
    "experiment": "confirmation",
@@ -391,7 +411,8 @@
    "false_after_k": 1,
    "found_k": 81,
    "cost_per_case": 0.00203,
-   "seconds_per_case": 20.9
+   "seconds_per_case": 20.9,
+   "found_after_k": 55
   },
   {
    "experiment": "confirmation",
@@ -404,7 +425,8 @@
    "false_after_k": 0,
    "found_k": 36,
    "cost_per_case": 0.00203,
-   "seconds_per_case": 20.9
+   "seconds_per_case": 20.9,
+   "found_after_k": 32
   },
   {
    "experiment": "practice",
@@ -417,7 +439,8 @@
    "false_after_k": 0,
    "found_k": null,
    "cost_per_case": 0.09933,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": null
   },
   {
    "experiment": "practice",
@@ -430,7 +453,8 @@
    "false_after_k": 1,
    "found_k": 29,
    "cost_per_case": 0.09933,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": 27
   },
   {
    "experiment": "practice",
@@ -443,7 +467,8 @@
    "false_after_k": 3,
    "found_k": 10,
    "cost_per_case": 0.09933,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": 10
   },
   {
    "experiment": "practice",
@@ -456,7 +481,8 @@
    "false_after_k": 0,
    "found_k": null,
    "cost_per_case": 0.00417,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": null
   },
   {
    "experiment": "practice",
@@ -469,7 +495,8 @@
    "false_after_k": 0,
    "found_k": 30,
    "cost_per_case": 0.00417,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": 28
   },
   {
    "experiment": "practice",
@@ -482,7 +509,8 @@
    "false_after_k": 4,
    "found_k": 10,
    "cost_per_case": 0.00417,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": 10
   },
   {
    "experiment": "practice",
@@ -495,7 +523,8 @@
    "false_after_k": 0,
    "found_k": null,
    "cost_per_case": 0.0745,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": null
   },
   {
    "experiment": "practice",
@@ -508,7 +537,8 @@
    "false_after_k": 0,
    "found_k": 29,
    "cost_per_case": 0.0745,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": 27
   },
   {
    "experiment": "practice",
@@ -521,7 +551,8 @@
    "false_after_k": 3,
    "found_k": 10,
    "cost_per_case": 0.0745,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": 10
   },
   {
    "experiment": "practice",
@@ -534,7 +565,8 @@
    "false_after_k": 0,
    "found_k": null,
    "cost_per_case": 0.06983,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": null
   },
   {
    "experiment": "practice",
@@ -547,7 +579,8 @@
    "false_after_k": 0,
    "found_k": 25,
    "cost_per_case": 0.06983,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": 23
   },
   {
    "experiment": "practice",
@@ -560,7 +593,8 @@
    "false_after_k": 3,
    "found_k": 9,
    "cost_per_case": 0.06983,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": 9
   },
   {
    "experiment": "practice",
@@ -573,7 +607,8 @@
    "false_after_k": 0,
    "found_k": null,
    "cost_per_case": 0.002,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": null
   },
   {
    "experiment": "practice",
@@ -586,7 +621,8 @@
    "false_after_k": 0,
    "found_k": 22,
    "cost_per_case": 0.002,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": 20
   },
   {
    "experiment": "practice",
@@ -599,7 +635,8 @@
    "false_after_k": 3,
    "found_k": 7,
    "cost_per_case": 0.002,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": 7
   },
   {
    "experiment": "practice",
@@ -612,7 +649,8 @@
    "false_after_k": 0,
    "found_k": null,
    "cost_per_case": 0.071,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": null
   },
   {
    "experiment": "practice",
@@ -625,7 +663,8 @@
    "false_after_k": 0,
    "found_k": 25,
    "cost_per_case": 0.071,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": 23
   },
   {
    "experiment": "practice",
@@ -638,7 +677,8 @@
    "false_after_k": 0,
    "found_k": 9,
    "cost_per_case": 0.071,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": 9
   },
   {
    "experiment": "practice",
@@ -651,7 +691,8 @@
    "false_after_k": 0,
    "found_k": null,
    "cost_per_case": 0.00217,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": null
   },
   {
    "experiment": "practice",
@@ -664,7 +705,8 @@
    "false_after_k": 0,
    "found_k": 23,
    "cost_per_case": 0.00217,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": 21
   },
   {
    "experiment": "practice",
@@ -677,7 +719,8 @@
    "false_after_k": 1,
    "found_k": 8,
    "cost_per_case": 0.00217,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": 8
   },
   {
    "experiment": "twin",
@@ -687,11 +730,12 @@
    "cases": 20,
    "valid": 20,
    "false_k": 2,
-   "false_after_k": null,
+   "false_after_k": 0,
    "found_k": 20,
    "found_one": 0,
    "cost_per_case": null,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": 20
   },
   {
    "experiment": "twin",
@@ -701,11 +745,12 @@
    "cases": 20,
    "valid": 20,
    "false_k": 5,
-   "false_after_k": null,
+   "false_after_k": 0,
    "found_k": 17,
    "found_one": 3,
    "cost_per_case": null,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": 17
   },
   {
    "experiment": "twin",
@@ -715,11 +760,12 @@
    "cases": 20,
    "valid": 20,
    "false_k": 0,
-   "false_after_k": null,
+   "false_after_k": 0,
    "found_k": 13,
    "found_one": 7,
    "cost_per_case": null,
-   "seconds_per_case": null
+   "seconds_per_case": null,
+   "found_after_k": 13
   }
  ],
  "comparisons": [
@@ -2146,6 +2192,7 @@
   "twin": "evidence/ms3/twin/twin_exploratory.json",
   "screen": "evidence/ms3/factorial/screen.json",
   "replay": "evidence/ms3/replay/flat_bar.json",
+  "retest": "evidence/ms3/replay/holdout_effect.json",
   "audit": "evidence/ms3/audit/free_agent_audit.json"
  }
 }

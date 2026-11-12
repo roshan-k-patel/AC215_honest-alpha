@@ -352,6 +352,25 @@ All 280 fresh cases, from the registered output. "Found" counts the 160 cases wi
 
 On Opus the frozen design avoids 6 cases with a false claim (p = 0.263, from the registered comparison over all cases) and loses 18 findings (p < 0.001): three findings given up for each false claim avoided. On Haiku it avoids 17 (p = 0.002) and loses 37: about two for one.
 
+### What the re-test on held-back months changes, both ways
+
+Computed at 18:49 ET with `scripts/holdout_effect.py` from the scored runs; summary in `evidence/ms3/replay/holdout_effect.json`. After a run ends, the scorer tests each claimed variable once on the held-back months (2011 to 2019, a bar of 1.65 in the claimed direction) and drops the ones that fail. No agent sees those months or knows about the re-test. The "before" columns and the false claims after the re-test match the registered output; the signals found after the re-test are new.
+
+| All 280 fresh cases | False-claim cases: own picks | After the re-test | Every signal found, of 160: own picks | After the re-test |
+|---|---|---|---|---|
+| Opus, free agent | 30 | 6 | 151 | 113 |
+| Opus, free agent with rules | 16 | 1 | 127 | 95 |
+| Opus, frozen design | 24 | 2 | 133 | 101 |
+| Haiku, free agent | 35 | 8 | 154 | 114 |
+| Haiku, free agent with rules | 14 | 1 | 116 | 88 |
+| Haiku, frozen design | 18 | 1 | 117 | 87 |
+
+- **The re-test removes most false claims and about a quarter of the real findings.** For the Opus free agent it removes 24 false-claim cases and 38 real findings.
+- **Part of that loss is built into the suite.** Planted signals are sized by their target statistic on the held-back months (2.9, 2.3, 1.9), so a single test against 1.65 is expected to pass about 89%, 74% and 60% of them. The loss on real data would depend on how strong real signals are out of sample.
+- **The re-test is an evaluation step today.** It is applied to every approach by the scorer. No run in research mode has it, so neither the pipeline nor a free agent gets credit for it as a product feature yet.
+
+The dashboard has a switch for it ("Our re-test on unseen data": off shows each approach's own picks, on shows what passes), a tile for its effect on the free agent, and a before-and-after table.
+
 ### Results dashboard in the application
 
 `/results.html` in the API (linked from the workspace sidebar) shows these results interactively: filter by experiment, model, kind of case and approach; combine models; see false claims before or after the holdout replay; a table with intervals and a CSV download; the registered paired tests; the screen, the flat-bar replay and the transcript audit. It reads one file of tier-level counts, `src/api/api/static/data/ms3_results.json`, built from the evidence files by `scripts/build_dashboard_data.py`. A test fails if that file is stale or holds a case id or a variable name. The page computes no test; it adds counts and shows a Wilson interval.

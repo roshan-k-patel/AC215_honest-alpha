@@ -24,7 +24,8 @@
       <label class="check"><input type="checkbox" id="ctl-combine"> Combine the selected models</label></div>
     <div class="control"><span class="control-label">Kind of case (tier) <button class="info" id="tiers-open" type="button" aria-haspopup="dialog">What are the tiers?</button></span><div class="seg" id="ctl-group" role="group" aria-label="Kind of case"></div></div>
     <div class="control"><span class="control-label">Approaches</span><div class="chips" id="ctl-arms" role="group" aria-label="Approaches"></div></div>
-    <div class="control"><span class="control-label">False claims counted</span><div class="seg" id="ctl-metric" role="group" aria-label="When false claims are counted"></div></div>
+    <div class="control"><span class="control-label">Our re-test on unseen data</span><div class="seg" id="ctl-check" role="group" aria-label="Our re-test on unseen data"></div>
+      <span class="hint">After the agent finishes, our software tests each of its picks once on 9 years of data it never saw, and drops the picks that fail.</span></div>
   </section>
 
   <p class="note" id="scope-note"></p>
@@ -34,11 +35,17 @@
 
   <section class="grid">
     <article class="panel"><h2 id="t-false">Cases with a false claim</h2><p class="sub" id="s-false"></p><div class="chart" id="chart-false"></div></article>
-    <article class="panel"><h2>Cases with every real signal found</h2><p class="sub" id="s-found"></p><div class="chart" id="chart-found"></div></article>
+    <article class="panel"><h2 id="t-found">Cases with every real signal found</h2><p class="sub" id="s-found"></p><div class="chart" id="chart-found"></div></article>
     <article class="panel"><h2>The trade: false claims against signals found</h2><p class="sub">Each point is one approach on one model. Up and to the left is better.</p><div class="chart" id="chart-trade"></div></article>
     <article class="panel"><h2>Cost per case</h2><p class="sub">Model cost in US dollars, averaged over the selected cases.</p><div class="chart" id="chart-cost"></div></article>
   </section>
   <div class="legend" id="legend" aria-label="Legend"></div>
+
+  <section class="panel wide">
+    <h2>What our re-test changes</h2>
+    <p class="sub">Each approach’s own picks, and what is left after our software re-tests every pick on unseen data. The re-test removes false claims and also some real signals, because a real but modest signal can fail a single test on fewer months.</p>
+    <div class="table-wrap"><table id="retest"></table></div>
+  </section>
 
   <section class="panel wide">
     <div class="panel-head"><h2>The numbers behind the charts</h2><button class="btn" id="csv" type="button">Download CSV</button></div>
