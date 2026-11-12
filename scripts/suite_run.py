@@ -95,6 +95,7 @@ def main(argv=None) -> int:
     ap.add_argument("--jobs", type=int, default=4, help="cases run at the same time")
     ap.add_argument("--limit", type=int, default=None, help="only the first N cases (sorted by id)")
     ap.add_argument("--case", action="append", default=None, help="only this case id (repeatable)")
+    ap.add_argument("--cases-file", type=Path, default=None, help="only the case ids listed in this file, one per line")
     ap.add_argument("--smoke", action="store_true", help="stub model, no key")
     ap.add_argument("--retry-failed", action="store_true", help="run again the cases whose earlier attempt did not finish")
     ap.add_argument("--runs-dir", type=Path, default=ROOT / "data" / "runs")
@@ -112,7 +113,12 @@ def main(argv=None) -> int:
     if a.print_prefix:
         print(run_id_for(suite, a.arm, a.tag, ""))
         return 0
-    cases = case_dirs(suite, a.limit, a.case)
+    only = list(a.case or [])
+    if a.cases_file:
+        only += [line.strip() for line in a.cases_file.read_text().splitlines() if line.strip()]
+        if not only:
+            raise SystemExit(f"{a.cases_file} lists no case")
+    cases = case_dirs(suite, a.limit, only or None)
     if not cases:
         raise SystemExit(f"no cases under {suite}/cases")
     prefix = run_id_for(suite, a.arm, a.tag, "")

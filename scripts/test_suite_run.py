@@ -119,3 +119,17 @@ def test_every_case_of_an_arm_gets_the_same_commit(tmp_path, monkeypatch):
     assert code == 0
     assert {json.loads((p / "run.json").read_text())["code_commit"] for p in runs.iterdir()} == {"aaa111"}
     assert "GIT_COMMIT={commit}" in suite_run.DEFAULT_LAUNCHER
+
+
+def test_a_cases_file_selects_the_listed_cases(tmp_path, monkeypatch):
+    import pytest
+
+    suite = _suite(tmp_path)
+    listed = tmp_path / "cases.txt"
+    listed.write_text("c-02\n\nc-00\n")
+    code, runs = _run(tmp_path, suite, "--cases-file", str(listed), monkeypatch=monkeypatch)
+    assert code == 0 and sorted(p.name for p in runs.iterdir()) == ["r-v9dev-baseline-t1-c-00", "r-v9dev-baseline-t1-c-02"]
+    empty = tmp_path / "empty.txt"
+    empty.write_text("\n")
+    with pytest.raises(SystemExit):
+        _run(tmp_path, suite, "--cases-file", str(empty), monkeypatch=monkeypatch)
