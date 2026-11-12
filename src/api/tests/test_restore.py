@@ -1,0 +1,105 @@
+"""Restore from disk (api/restore.py): the service without Postgres rebuilds its in-memory
+registry and search index from the files under data_dir, so a restart loses nothing on disk.
+No Docker, no network: the hash embedder stands in for the embedding model."""
+
+import dataclasses
+import json
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from api.app import create_app
+from api.config import Settings
+from api.db import MemoryRegistry
+
+REPO = Path(__file__).resolve().parents[3]
+SAMPLE = REPO / "src" / "generator" / "examples" / "user_upload"
+RECORDED = REPO / "evidence" / "v2"
+RECORDED_RUN_ID = json.loads((RECORDED / "run.json").read_text())["run_id"]
+
+
+@pytest.fixture
+def settings(tmp_path):
+    seed = tmp_path / "seed" / "evidence-v2"
+    seed.mkdir(parents=True)
+    for name in ("run.json", "claim.json", "outcome.json", "transcript.jsonl"):
+        (seed / name).write_bytes((RECORDED / name).read_bytes())
+    return Settings(data_dir=tmp_path / "data", specs_dir=REPO / "specs", schemas_dir=REPO / "schemas",
+                    database_url=None, team_id="team-t", restore_from_disk=True, seed_runs_dir=tmp_path / "seed",
+                    restore_refresh_seconds=0.0)
+
+
+def _start(s: Settings) -> TestClient:
+    """One service start: a new registry and a new index, as after a restart."""
+    return TestClient(create_app(s, MemoryRegistry()))
+
+
+def _upload(client: TestClient) -> str:
+    files = {"data": ("panel.csv", (SAMPLE / "panel.csv").read_bytes(), "text/csv"),
+             "dictionary": ("dictionary.csv", (SAMPLE / "dictionary.csv").read_bytes(), "text/csv"),
+             "hypotheses": ("hypotheses.yaml", (SAMPLE / "hypotheses.yaml").read_bytes(), "application/x-yaml")}
+    r = client.post("/datasets", files=files)
+    assert r.status_code == 201, r.text
+    return r.json()["dataset_hash"]
+
+
+def test_first_start_seeds_the_recorded_run_and_indexes_it(settings):
+    client = _start(settings)
+    runs = {r["run_id"]: r for r in client.get("/runs").json()}
+    assert RECORDED_RUN_ID in runs and runs[RECORDED_RUN_ID]["status"] == "done"
+    folder = settings.runs_dir / RECORDED_RUN_ID
+    assert (folder / "transcript.jsonl").read_bytes() == (RECORDED / "transcript.jsonl").read_bytes()
+    assert json.loads((folder / "run.json").read_text())["recorded_example"]["source"] == "evidence-v2"
+    hits = client.get("/ask", params={"q": "decile portfolios long short t-statistic"}).json()["hits"]
+    assert hits and all(h["run_id"] == RECORDED_RUN_ID for h in hits)
+
+
+def test_restart_keeps_the_uploaded_dataset_and_the_index(settings):
+    first = _start(settings)
+    digest = _upload(first)
+    assert [d["dataset_hash"] for d in first.get("/datasets").json()] == [digest]
+
+    second = _start(settings)                                  # nothing carried over in memory
+    listed = second.get("/datasets").json()
+    assert [d["dataset_hash"] for d in listed] == [digest]
+    assert listed[0]["prepare_manifest"]["dataset_id"] == listed[0]["case_id"]
+    assert [c["case_id"] for c in second.get("/cases").json()] == [listed[0]["case_id"]]
+    assert second.get("/ask", params={"q": "decile portfolios"}).json()["hits"]
+    # the same file again is recognised as already prepared
+    again = second.post("/datasets", files={"data": ("panel.csv", (SAMPLE / "panel.csv").read_bytes(), "text/csv")})
+    assert again.status_code == 200 and again.json()["existing"] is True
+
+
+def test_a_second_instance_sees_an_upload_taken_by_the_first(settings):
+    a, b = _start(settings), _start(settings)                  # two instances on one data folder
+    assert b.get("/datasets").json() == []
+    digest = _upload(a)
+    assert [d["dataset_hash"] for d in b.get("/datasets").json()] == [digest]
+
+
+def test_seed_is_copied_only_into_an_empty_runs_folder(settings):
+    mine = settings.runs_dir / "r-mine"
+    mine.mkdir(parents=True)
+    (mine / "run.json").write_text(json.dumps({"run_id": "r-mine", "case_id": "u-1", "status": "done"}))
+    client = _start(settings)
+    assert [r["run_id"] for r in client.get("/runs").json()] == ["r-mine"]
+    assert not (settings.runs_dir / RECORDED_RUN_ID).exists()
+
+
+def test_a_damaged_transcript_does_not_stop_the_start(settings):
+    bad = settings.runs_dir / "r-bad"
+    bad.mkdir(parents=True)
+    (bad / "run.json").write_text(json.dumps({"run_id": "r-bad", "case_id": "u-1", "status": "done"}))
+    (bad / "transcript.jsonl").write_text("{not json\n")
+    client = _start(settings)
+    assert client.get("/health").status_code == 200
+    assert client.app.state.restored["index"]["failed"] == 1
+
+
+def test_restore_is_off_by_default(settings):
+    _upload(_start(settings))
+    off = dataclasses.replace(settings, restore_from_disk=False)
+    client = _start(off)
+    assert client.get("/datasets").json() == []
+    assert not hasattr(client.app.state, "restored")
