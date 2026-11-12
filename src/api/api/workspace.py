@@ -13,6 +13,7 @@ from fastapi import HTTPException, Query
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from .experiments import comparisons, run_stages
 from .retrieval import event_text
 from .runs import get_run
 
@@ -88,6 +89,18 @@ def attach_workspace(app, settings, registry, launcher=None, sample_dir: Path | 
                         events.append({"index": index + 1, "time": entry.get("t"), "kind": kind, "text": text})
         return {"events": list(events), "total": total, "truncated": total > len(events),
                 "requested_event": event, "unreadable": unreadable, "unreadable_lines": unreadable_lines}
+
+    @app.get("/comparisons")
+    def comparisons_view():
+        """Paired comparisons: the scorer's ledger joined with any saved result file, one entry per pair."""
+        return comparisons(settings.runs_dir)
+
+    @app.get("/runs/{run_id}/stages")
+    def stages(run_id: str):
+        """The stage files a pipeline run wrote, by file name. Empty for a run with no stages folder."""
+        if get_run(settings.runs_dir, registry, run_id) is None:
+            raise HTTPException(404, "Investigation not found.")
+        return run_stages(settings.runs_dir, run_id)
 
     @app.get("/runs/{run_id}/export")
     def export(run_id: str):

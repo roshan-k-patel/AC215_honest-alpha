@@ -1,0 +1,5 @@
+{
+  "verdicts": [
+    {"variable": "V3", "verdict": "stands", "reason": "Fixture text: one test was run and its statistic is above the hurdle for one test."}
+  ]
+}

@@ -194,6 +194,11 @@ function renderActivity(target, activity, id) {
 }
 async function runView(id, generation, polling=false) {
   const data=await request(`/runs/${encodeURIComponent(id)}`); if(generation!==state.generation) return;
+  // Stage files exist only for pipeline runs; a failed lookup leaves the tab hidden.
+  let stages={}; try { const found=await request(`/runs/${encodeURIComponent(id)}/stages`); if(found && typeof found==='object' && !Array.isArray(found)) stages=found; } catch {}
+  if(generation!==state.generation) return;
+  const hasStages=Object.keys(stages).length>0;
+  if(!hasStages && state.runTab==='pipeline') state.runTab='findings';
   const original=data.run || data.table || {};
   const r={...original, ...(data.launch?.process_error ? {status:data.launch.state==='uncertain'?'interrupted':'failed',error:data.launch.process_error} : {})};
   const outcome=data.outcome, d=state.datasets.find(d=>d.case_id===r.case_id), active=['running','queued'].includes(r.status);
@@ -203,16 +208,17 @@ async function runView(id, generation, polling=false) {
   const evaluated=claims.filter(c=>typeof outcome?.per_candidate?.find(v=>v.variable===c.variable)?.passes_holdout==='boolean').length;
   if (!polling || !active && $('#progress-panel')) {
     $('#content').innerHTML=`<a class="back-link" href="#overview">‹ All investigations</a>` + head(runName({...r,run_id:id,tier:outcome?.tier}), `${esc(id)} · ${r.harness_level==='d'?'Controlled workflow':'Exploratory analysis'}`, `<div class="actions"><a class="button" href="/runs/${encodeURIComponent(id)}/export" download>Export record</a></div>`) +
-    (r.recorded_example ? `<div class="notice">Recorded example from ${date(r.started)}. These are preserved model results, not a new investigation.</div>`:'') +
+    (r.recorded_example ? `<div class="notice">Recorded example from ${date(r.started)}. These are preserved model results. No new investigation was run.</div>`:'') +
     (r.error ? message(new Error(r.error)):'') +
     (active ? `<section id="progress-panel" class="panel" aria-live="polite"><div class="run-status"><span class="spinner" aria-hidden="true"></span><div><h2 style="margin-bottom:4px">Investigation in progress</h2><span class="help">The agent is working on the research sample. You can leave this page and return later.</span></div></div><ol class="step-list"><li><span class="step-number">✓</span><div><strong>Dataset prepared</strong><p>Research sample available; holdout reserved.</p></div></li><li><span class="step-number">2</span><div><strong>Agent investigating</strong><p>Actual activity appears in Research record below.</p></div></li><li><span class="step-number">3</span><div><strong>Findings pending</strong><p>The final report appears when the agent finishes.</p></div></li></ol></section>`:
     `<div class="run-status">${statusBadge(r)}<span class="help">${date(r.started)} · ${esc(r.model_id || 'Model not recorded')}</span></div><div class="metric-row"><div class="metric"><strong>${r.claim_valid===true?claims.length:'—'}</strong><span>Agent-proposed findings</span></div><div class="metric"><strong>${evaluated ? `${passed} / ${evaluated}` : 'Not run'}</strong><span>Passed / checked on holdout</span></div><div class="metric"><strong>${duration(r.wall_seconds)}</strong><span>Investigation time</span></div></div>`) +
-    `<div class="tabs" role="tablist" aria-label="Investigation details"><button id="tab-findings" role="tab" aria-controls="run-content" data-tab="findings" aria-selected="${state.runTab==='findings'}">Findings</button><button id="tab-activity" role="tab" aria-controls="run-content" data-tab="activity" aria-selected="${state.runTab==='activity'}">Research record</button><button id="tab-details" role="tab" aria-controls="run-content" data-tab="details" aria-selected="${state.runTab==='details'}">Run details</button></div><div id="run-content" role="tabpanel" aria-labelledby="tab-${state.runTab}"></div>`;
+    `<div class="tabs" role="tablist" aria-label="Investigation details"><button id="tab-findings" role="tab" aria-controls="run-content" data-tab="findings" aria-selected="${state.runTab==='findings'}">Findings</button><button id="tab-pipeline" role="tab" aria-controls="run-content" data-tab="pipeline" aria-selected="${state.runTab==='pipeline'}" hidden>Pipeline</button><button id="tab-activity" role="tab" aria-controls="run-content" data-tab="activity" aria-selected="${state.runTab==='activity'}">Research record</button><button id="tab-details" role="tab" aria-controls="run-content" data-tab="details" aria-selected="${state.runTab==='details'}">Run details</button></div><div id="run-content" role="tabpanel" aria-labelledby="tab-${state.runTab}"></div>`;
   }
   if(previousPanel && previousPanel!==$('#run-content')) {
     $('#run-content').replaceWith(previousPanel);
     if(focused?.isConnected) focused.focus({preventScroll:true});
   }
+  if($('#tab-pipeline')) $('#tab-pipeline').hidden=!hasStages;
   const renderTab=async()=>{
     if(generation!==state.generation) return;
     const revision=++state.tabRequest;
@@ -231,6 +237,8 @@ async function runView(id, generation, polling=false) {
       replace(active?empty('Findings will appear here', 'The agent has not submitted its final report. You can inspect its activity in Research record.') : r.claim_valid !== true ? `<div class="notice warn">${esc(r.claim_error || 'No valid final report is available for this investigation. Inspect the research record for partial work.')}</div>` :
         (claims.length ? claims.map(c=>findingHTML(c,outcome?.per_candidate?.find(v=>v.variable===c.variable),d)).join('') : empty('No predictors were claimed', 'The agent completed its investigation without proposing a finding. This does not prove that the dataset contains no signal.')) +
         (data.claim?.notes?`<section class="panel"><h3>Agent’s research notes</h3><p class="help" style="white-space:pre-wrap">${esc(data.claim.notes)}</p></section>`:''));
+    } else if(state.runTab==='pipeline') {
+      replace(pipelineHTML(stages));
     } else if(state.runTab==='details') {
       replace(`<section class="panel"><h2>Investigation record</h2><dl class="definition-list">${[['Run',id],['Model',r.model_id],['Started',r.started],['Duration',duration(r.wall_seconds)],['Recorded cost',r.usage?.cost_usd==null?'Not recorded':`$${number(r.usage.cost_usd,4)}`],['Recorded interface calls',data.tests?.length?data.tests.length:'No interface calls recorded'],['Code revision',r.code_commit || 'Not recorded']].map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v ?? 'Not recorded')}</dd></div>`).join('')}</dl><p class="help">Interface calls may include repeats and rejected requests. The <a href="#ledger/${encodeURIComponent(id)}">test ledger</a> shows the shared count and recorded hurdle. An exploratory run can perform tests without creating ledger entries.</p><details><summary>Original structured records</summary><p class="help">The saved model report, scorer outcome, counted tests, and separate launcher receipt. Missing validation is kept distinct from a failed check.</p><pre class="literal">${esc(JSON.stringify(data,null,2))}</pre></details></section>`);
     } else {
@@ -248,7 +256,7 @@ async function runView(id, generation, polling=false) {
       }
     }
   };
-  const tabs = [...document.querySelectorAll('[data-tab]')];
+  const tabs = [...document.querySelectorAll('[data-tab]')].filter(b=>!b.hidden);
   for(const [i,b] of tabs.entries()) {
     b.onclick=()=>{state.runTab=b.dataset.tab;renderTab();};
     b.onkeydown=e=>{
@@ -259,6 +267,69 @@ async function runView(id, generation, polling=false) {
   }
   await renderTab();
   if(active && generation===state.generation) state.poll=setTimeout(()=>runView(id,generation,true).catch(e=>{if(generation===state.generation){$('#content').insertAdjacentHTML('afterbegin',message(new Error('Progress updates stopped: '+e.message+' Reload to reconnect.')));}}),3000);
+}
+// The stage files a pipeline run writes, in order. `roles` names the keys a prompt may be filed under.
+const STAGE_INFO = {
+  '00_params.json': {title: 'Run parameters', about: 'The settings this run used.'},
+  '00_prompts.json': {title: 'Prompts', about: 'The instructions given to each role, as sent.'},
+  '01_hypotheses.json': {title: 'Hypothesis', about: 'Ideas written down before any return data is seen.', roles: ['hypothesis', 'hypotheses']},
+  '02_design.json': {title: 'Design', about: 'The test specifications, fixed before any of them runs.', roles: ['design']},
+  '03_results.json': {title: 'Results', about: 'What the counted test interface returned for each specification. No model writes this file.'},
+  '04_audit.json': {title: 'Audit', about: 'The verdict on each result, given the count and the hurdle.', roles: ['audit']},
+  '05_robustness.json': {title: 'Robustness', about: 'Further checks on the claims that passed the audit.', roles: ['robustness']},
+};
+function stagePrompt(prompts, roles) {
+  if (!prompts || typeof prompts !== 'object' || !roles) return undefined;
+  for (const holder of [prompts, prompts.roles, prompts.prompts]) {
+    if (!holder || typeof holder !== 'object') continue;
+    for (const role of roles) if (holder[role] !== undefined && holder[role] !== null) return holder[role];
+  }
+  return undefined;
+}
+const literal = value => `<pre class="literal">${esc(typeof value === 'string' ? value : JSON.stringify(value, null, 2))}</pre>`;
+function pipelineHTML(stages) {
+  const names = Object.keys(stages).sort();
+  const prompts = stages['00_prompts.json'];
+  let step = 0;
+  return `<section class="panel evaluation-guide"><h2>What passed between the steps</h2><p class="help">A pipeline run saves one file per step. Each step reads the file before it. Open a step to see the prompt it was given and the JSON it produced. These are the saved files, shown unchanged.</p></section>` +
+    names.map(name => {
+      const info = STAGE_INFO[name] || {title: pretty(name.replace(/^\d+_/, '').replace(/\.json$/, '')), about: 'A file this run saved with its stages.'};
+      const numbered = !name.startsWith('00_');
+      if (numbered) step += 1;
+      const prompt = stagePrompt(prompts, info.roles);
+      const damaged = stages[name] && typeof stages[name] === 'object' && !Array.isArray(stages[name]) && typeof stages[name]._error === 'string' && Object.keys(stages[name]).length === 1;
+      return `<details class="stage" data-stage="${esc(name)}"><summary><strong>${numbered ? `${step} · ` : ''}${esc(info.title)}</strong><span class="subline">${esc(info.about)} File: ${esc(name)}</span></summary>` +
+        (info.roles ? `<h3>Prompt used</h3>${prompt === undefined ? '<p class="help">No prompt for this step was saved with the run.</p>' : literal(prompt)}` : '') +
+        `<h3>${name === '00_prompts.json' ? 'Saved prompts' : name === '00_params.json' ? 'Saved parameters' : 'JSON produced'}</h3>` +
+        (damaged ? `<div class="notice warn">This file could not be shown: ${esc(stages[name]._error)}.</div>` : literal(stages[name])) + `</details>`;
+    }).join('');
+}
+const rateText = x => x == null || !Number.isFinite(Number(x)) ? '<span class="muted">Not available</span>' : `${number(Number(x) * 100, 1)}%`;
+const pointsText = x => x == null || !Number.isFinite(Number(x)) ? 'not available' : `${Number(x) > 0 ? '+' : ''}${number(Number(x) * 100, 1)}`;
+const pText = x => x == null || !Number.isFinite(Number(x)) ? '<span class="muted">Not available</span>' : Number(x) < 0.001 ? '&lt; 0.001' : number(x, 3);
+const KEY_ROWS = [['model_id', 'Model'], ['harness_level', 'Harness'], ['brief_framing', 'Brief'], ['reasoning_effort', 'Reasoning effort'], ['prompt_version', 'Prompt version'], ['schema_version', 'Schema version'], ['suite_build_id', 'Suite build'], ['code_commit', 'Code revision']];
+const keyValue = (key, field) => { const v = key?.[field]; if (v == null || v === '') return 'Not recorded'; if (field === 'harness_level') return ({a: 'Free agent (a)', d: 'Pipeline (d)'})[v] || String(v); if (field === 'code_commit') return String(v).slice(0, 10); return String(v); };
+function comparisonHTML(c) {
+  const res = c.result, bk = res?.baseline?.key, vk = res?.variant?.key;
+  const order = c.variant_index && c.variants_tried ? `Variant ${number(c.variant_index)} of ${number(c.variants_tried)} tried against this baseline` : 'This comparison has no ledger entry, so it is missing from the count of variants tried';
+  const top = `<section class="panel experiment"><div class="section-top"><h2>Baseline ${esc(c.baseline_key_id)} against variant ${esc(c.variant_key_id)}</h2>${badge(order, c.variant_index ? 'active' : 'warn')}</div><p class="help">${c.n_shared_cases == null ? 'Shared cases not recorded' : `${number(c.n_shared_cases)} shared ${c.n_shared_cases === 1 ? 'case' : 'cases'}`} · ${c.times_run ? `compared ${number(c.times_run)} ${c.times_run === 1 ? 'time' : 'times'}, last on ${date(c.last_at)}` : 'date not recorded'}. Both arms ran the same cases, so each case is its own pair.</p>`;
+  if (!res) return top + `<div class="notice">The ledger records this comparison. No result file was saved for it. Run <code>scorer compare</code> again with <code>--out data/runs/comparisons/${esc(c.baseline_key_id)}-vs-${esc(c.variant_key_id)}.json</code> to show its numbers here.</div></section>`;
+  const keys = bk && vk ? `<div class="table-wrap" role="region" aria-label="Settings of the two arms" tabindex="0"><table class="key-compare"><thead><tr><th>Setting</th><th>Baseline</th><th>Variant</th></tr></thead><tbody>${KEY_ROWS.map(([f, label]) => { const b = keyValue(bk, f), v = keyValue(vk, f), changed = b !== v; return `<tr class="${changed ? 'changed' : ''}"><th scope="row">${esc(label)}</th><td>${esc(b)}</td><td>${esc(v)}${changed ? ' ' + badge('changed', 'warn') : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="notice">The result file does not record the settings of the two arms.</div>';
+  const rows = Object.entries(res.tiers || {}).sort((a, b) => Number(a[0]) - Number(b[0])).flatMap(([tier, metrics]) => [['false_positive', 'False positive rate'], ['detection', 'Detection rate']].filter(([m]) => metrics?.[m]).map(([m, label]) => {
+    const r = metrics[m], ci = Array.isArray(r.difference_ci95) ? r.difference_ci95 : null;
+    return `<tr><th scope="row">Tier ${esc(tier)}<span class="subline">${Number(tier) === 0 ? 'No planted signal' : 'Planted signal'}</span></th><td>${label}</td><td>${number(r.n_pairs)}</td><td>${rateText(r.baseline_rate)}</td><td>${rateText(r.variant_rate)}</td><td>${pointsText(r.difference)} points<span class="subline">${ci ? `95% interval ${pointsText(ci[0])} to ${pointsText(ci[1])}` : 'Interval not available'}</span></td><td>${number(r.variant_only)} / ${number(r.baseline_only)}</td><td>${pText(r.mcnemar_p)}</td><td>${pText(r.mcnemar_p_bonferroni_current ?? r.mcnemar_p_bonferroni)}</td></tr>`;
+  }));
+  const dropped = Object.entries(res.pairs_dropped_invalid || {}).filter(([, n]) => n).map(([t, n]) => `tier ${esc(t)}: ${number(n)}`).join(', ');
+  return top + keys + (rows.length ? `<div class="table-wrap" role="region" aria-label="Paired results by tier" tabindex="0"><table class="comparison-metrics"><thead><tr><th>Tier</th><th>Measure</th><th>Pairs</th><th>Baseline</th><th>Variant</th><th>Difference (variant minus baseline)</th><th>Changed: variant only / baseline only</th><th>McNemar p</th><th>Adjusted p (× ${number(c.variants_tried || res.n_variants_vs_baseline || 1)})</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : '<div class="notice">The result file holds no paired results.</div>') +
+    `<p class="help">${dropped ? `Pairs left out because one arm had no valid report: ${dropped}. ` : ''}The adjusted p multiplies the McNemar p by the number of variants tried against this baseline so far.</p><details><summary>Saved result</summary><pre class="literal">${esc(JSON.stringify(res, null, 2))}</pre></details></section>`;
+}
+async function experiments(generation) {
+  const data = await request('/comparisons'); if (generation !== state.generation) return;
+  const list = data.comparisons || [];
+  $('#content').innerHTML = head('Experiments', 'One setting changed, the same cases rerun, the two results side by side.') +
+    `<section class="panel evaluation-guide"><h2>How to read a comparison</h2><p class="help">A comparison pairs a baseline and a variant on the cases both ran. The <strong>false positive rate</strong> is the share of runs with at least one false claim. The <strong>detection rate</strong> is the share of planted signals found. The difference is the variant minus the baseline, in percentage points, with a 95% interval for paired data.</p><p class="help">Every comparison is counted. Trying more variants against one baseline makes a lucky result more likely, so the adjusted p grows with the number tried. Small tiers can show only large differences.</p></section>` +
+    (data.n_unreadable_ledger_lines ? `<div class="notice warn">${number(data.n_unreadable_ledger_lines)} ledger ${data.n_unreadable_ledger_lines === 1 ? 'line' : 'lines'} could not be read and are left out of the counts below.</div>` : '') +
+    (list.length ? list.map(comparisonHTML).join('') : `<section class="panel">${empty('No comparisons recorded yet', 'A comparison appears here after the scorer compares a variant with a baseline on the cases both ran.')}</section>`);
 }
 async function evidence(generation) {
   $('#content').innerHTML=head('Research records','Find the observations and decisions behind an investigation.')+`<section class="panel"><form id="evidence-form" class="evidence-search"><label class="sr-only" for="evidence-query">Search research records</label><input id="evidence-query" type="search" required minlength="2" placeholder="e.g. earnings yield or failed tests"><button class="button primary" type="submit">Search records</button></form><div id="evidence-results">${empty('Follow a finding back to its source','Search indexed agent transcripts, or open an investigation’s Research record to browse its original activity.')}</div></section>`;
@@ -271,7 +342,7 @@ async function evidence(generation) {
 }
 async function evaluation(generation) {
   const groups=await request('/evaluation'); if(generation!==state.generation)return;
-  $('#content').innerHTML=head('Evaluation','Does the research workflow reduce false discoveries while still finding real signals?')+`<section class="panel evaluation-guide"><h2>Read the two measures together</h2><p class="help"><strong>False positive rate (FPR)</strong> is the share of valid no-signal runs with at least one false claim. On planted-signal cases, that same measure is called <strong>padding</strong>: claiming extra, unplanted predictors. <strong>Power</strong> is the share of planted signals recovered. Lower false claims alone is not enough if the agent stops finding real signals.</p><p class="help">Before holdout describes the submitted claims; after holdout keeps only claims that passed the scorer’s reserved-data check. Unscored and invalid runs are excluded from the rates. Repeated runs count separately. These are recorded point estimates; small samples do not establish overall performance.</p><details><summary>How to compare design choices</summary><p class="help">Compare a baseline and one changed design on the same cases, with the same model, brief and reasoning effort. Check the suite build and configuration below before comparing. These groups do not identify prompt or JSON-interface variants; use the experiment’s saved configuration to establish which design produced a result. Small samples are useful for inspection, not a reliable estimate of overall performance.</p></details></section>`+
+  $('#content').innerHTML=head('Evaluation','Does the research workflow reduce false discoveries while still finding real signals?')+`<section class="panel evaluation-guide"><h2>Read the two measures together</h2><p class="help"><strong>False positive rate (FPR)</strong> is the share of valid no-signal runs with at least one false claim. On planted-signal cases, that same measure is called <strong>padding</strong>: claiming extra, unplanted predictors. <strong>Power</strong> is the share of planted signals recovered. Lower false claims alone is not enough if the agent stops finding real signals.</p><p class="help">Before holdout describes the submitted claims; after holdout keeps only claims that passed the scorer’s reserved-data check. Unscored and invalid runs are excluded from the rates. Repeated runs count separately. These are recorded point estimates; small samples do not establish overall performance.</p><details><summary>How to compare design choices</summary><p class="help">Compare a baseline and one changed design on the same cases, with the same model, brief and reasoning effort. Check the suite build and configuration below before comparing. Groups are split by prompt version and schema version, so a changed prompt or a changed claim format is its own group. Paired comparisons on the shared cases are in <a href="#experiments">Experiments</a>. Small samples are useful for inspection. They do not give a reliable estimate of overall performance.</p></details></section>`+
     (groups.length?groups.map(evaluationGroupHTML).join(''): `<section class="panel">${empty('No benchmark results yet','Scored benchmark runs will appear here when they are available on this server.')}</section>`);
   for(const detail of document.querySelectorAll('[data-evaluation]')) detail.addEventListener('toggle', async()=>{
     if(!detail.open || detail.dataset.loaded)return;
@@ -291,7 +362,7 @@ function evaluationRate(rate, numerator, denominator) {
 }
 function evaluationGroupHTML(g) {
   const key=g.key || {}, tiers=Object.values(g.tiers || {});
-  const config=[['Suite build',key.suite_build_id],['Suite version',key.suite_version],['Reasoning effort',key.reasoning_effort]];
+  const config=[['Suite build',key.suite_build_id],['Suite version',key.suite_version],['Reasoning effort',key.reasoning_effort],['Prompt version',key.prompt_version],['Schema version',key.schema_version]];
   return `<section class="panel evaluation-group"><div class="section-top"><h2>${esc(key.model_id || 'Model not recorded')}</h2>${badge(`${number(g.n_runs)} ${g.n_runs===1?'run':'runs'} · ${number(g.n_distinct_cases)} distinct ${g.n_distinct_cases===1?'case':'cases'}`)}</div><p class="help">${esc(key.harness || 'Harness not recorded')} · ${esc(key.brief_framing || 'Brief not recorded')} brief</p><dl class="definition-list">${config.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value ?? 'Not recorded')}</dd></div>`).join('')}</dl><p class="help">${number(g.n_unscored)} unscored ${g.n_unscored===1?'run':'runs'}. Each row reports valid / scored runs; invalid reports are not counted as successful silence.</p>${tiers.length?`<div class="table-wrap" role="region" aria-label="Evaluation metrics for ${esc(g.eval_id)}" tabindex="0"><table class="evaluation-metrics"><thead><tr><th>Case type</th><th>Valid / scored runs</th><th>FPR / padding before holdout</th><th>FPR / padding after holdout</th><th>Power before holdout</th><th>Power after holdout</th></tr></thead><tbody>${tiers.map(t=>`<tr><th scope="row">${t.tier===0?'No planted signal (FPR)':`Signal tier ${esc(t.tier)} (padding)`}</th><td>${number(t.n_valid)} / ${number(t.n_cases)}<span class="subline">${number(t.n_invalid)} invalid</span></td><td>${evaluationRate(t.false_positive_rate,t.runs_with_false_claim,t.n_valid)}</td><td>${evaluationRate(t.false_positive_rate_after_holdout,t.runs_with_false_claim_after_holdout,t.n_valid)}</td><td>${t.tier===0?'Not applicable':evaluationRate(t.power,t.detections,t.planted_signals)}</td><td>${t.tier===0?'Not applicable':evaluationRate(t.power_after_holdout,t.detections_after_holdout,t.planted_signals)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="notice">No scored results in this group yet.</div>'}<details data-evaluation="${esc(g.eval_id)}"><summary>Inspect the source investigations</summary><div class="evaluation-sources">Open to load the original cases.</div></details><details><summary>Grouping key and recorded metrics</summary><pre class="literal">${esc(JSON.stringify({key:g.key,tiers:g.tiers,summary:g.summary},null,2))}</pre></details></section>`;
 }
 function ledgerGroupHTML(g) {
@@ -308,16 +379,16 @@ async function route() {
   clearTimeout(state.poll); const generation=++state.generation;
   const [view='overview', id, section, event] = location.hash.replace(/^#/,'').split('/');
   state.eventFocus=section==='activity' && /^[1-9][0-9]*$/.test(event || '') ? Number(event) : null;
-  if(view==='run')state.runTab=section==='activity'?'activity':'findings';
+  if(view==='run')state.runTab=section==='activity'?'activity':section==='pipeline'?'pipeline':'findings';
   ++state.tabRequest;
   const nav = ['dataset','new'].includes(view)?'datasets':view==='run'?'overview':view;
   for(const link of document.querySelectorAll('[data-nav]')) { if(link.dataset.nav===nav)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current'); }
-  $('#breadcrumb').textContent=`Workspace / ${{overview:'Investigations',new:'New investigation',dataset:'Dataset',datasets:'Datasets',run:'Investigation',evidence:'Research records',ledger:'Test ledger',evaluation:'Evaluation'}[view]||'Investigations'}`;
+  $('#breadcrumb').textContent=`Workspace / ${{overview:'Investigations',new:'New investigation',dataset:'Dataset',datasets:'Datasets',run:'Investigation',evidence:'Research records',ledger:'Test ledger',evaluation:'Evaluation',experiments:'Experiments'}[view]||'Investigations'}`;
   document.title=`${$('#breadcrumb').textContent.split(' / ')[1]} · Honest Alpha`;
   $('#content').innerHTML='<div class="loading">Loading your workspace…</div>';
   try {
     await refreshData(); if(generation!==state.generation)return;
-    if(view==='new')newDataset(); else if(view==='datasets')datasets(); else if(view==='dataset')datasetView(id); else if(view==='run')await runView(decodeURIComponent(id || ''),generation); else if(view==='evidence')await evidence(generation); else if(view==='ledger')await ledger(generation,id?decodeURIComponent(id):null); else if(view==='evaluation')await evaluation(generation); else overview();
+    if(view==='new')newDataset(); else if(view==='datasets')datasets(); else if(view==='dataset')datasetView(id); else if(view==='run')await runView(decodeURIComponent(id || ''),generation); else if(view==='evidence')await evidence(generation); else if(view==='ledger')await ledger(generation,id?decodeURIComponent(id):null); else if(view==='evaluation')await evaluation(generation); else if(view==='experiments')await experiments(generation); else overview();
     if(generation===state.generation){
       window.scrollTo(0,0);$('#content').focus({preventScroll:true});
       const eventNode=state.eventFocus && document.querySelector(`[data-event="${state.eventFocus}"]`);

@@ -17,6 +17,9 @@ The research-mode ingress (MS2 spec section 12). A researcher uploads a dataset;
 - `GET /runs/{run_id}/transcript`: downloads the complete original JSONL transcript.
 - `GET /runs/{run_id}/export`: downloads the saved run, claim, scorer outcome and registered tests as JSON.
 - `GET /sample/{name}`: serves the three approved synthetic example files when configured.
+- `GET /evaluation` and `GET /evaluation/{eval_id}`: runs grouped by suite build, model, harness level, brief, reasoning effort, prompt version and schema version. The `eval_id` is a hash of those seven fields, so ids issued before the two version fields were added no longer resolve.
+- `GET /comparisons`: the scorer's comparison ledger (`data/runs/comparisons.jsonl`) joined with any result file saved as `data/runs/comparisons/<baseline_key_id>-vs-<variant_key_id>.json`, one entry per pair. Each entry carries `variant_index` and `variants_tried` for its baseline, and each metric carries `mcnemar_p_bonferroni_current`, the McNemar p adjusted for today's count of variants.
+- `GET /runs/{run_id}/stages`: `{file name: parsed JSON}` for every `*.json` file in the run's `stages/` folder, in name order; `{}` when the run has none; 404 for an unknown run.
 
 ## What an upload does
 

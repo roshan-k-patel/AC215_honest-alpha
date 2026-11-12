@@ -1,0 +1,5 @@
+{
+  "checks": [
+    {"variable": "V3", "check": "value_weighting", "signed_t": 1.12, "survives": false}
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "hypothesis": "You propose which candidates may predict next-month returns. You see the candidate definitions only. You do not see returns.",
+  "design": "You turn each hypothesis into one test specification. A specification cannot change once written.",
+  "audit": "You decide which results stand, given every test run so far and the hurdle that applies.",
+  "robustness": "You choose further checks for each claim that passed the audit."
+}
