@@ -14,14 +14,15 @@ import os
 from fastapi import Body, FastAPI, File, Form, Query, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from generator.stats import bonferroni_hurdle
 
 from . import API_VERSION
 from .config import Settings
-from .db import make_registry
+from .db import family_id_for, make_registry
 from .restore import keep_datasets_fresh, restore_from_disk
 from .retrieval import ask, ingest_run, make_chunk_store, make_embedder
 from .evaluation import case_tiers, evaluation, evaluation_run
-from .log import build_groups, summary_line
+from .log import build_groups, dataset_history, summary_line
 from .runs import get_run, list_runs
 from .uploads import Upload, UploadConflict, UploadError, UploadService
 from .workspace import attach_workspace
@@ -74,14 +75,17 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
         return FileResponse(STATIC_DIR / "log.html", media_type="text/html")
 
     @app.get("/log")
-    def log_view(groups: int = Query(50, ge=1, le=500)):
-        """Counting groups with their tests, running count and bar, plus the one-line inventory."""
+    def log_view(groups: int = Query(50, ge=1, le=500), kind: str = Query("all", pattern="^(all|research|eval)$")):
+        """Counting groups with their tests, running count and bar, plus the one-line inventory.
+        kind=research keeps the groups of uploaded data (one count per return panel and team, across
+        runs); kind=eval keeps the benchmark runs (one count per run and case). The filter is applied
+        before the limit, so the research groups are found however many benchmark runs came after."""
         try:
             counts = db.table_counts()
         except Exception as e:  # noqa: BLE001
             counts = {"error": f"{type(e).__name__}: {e}"}
-        gs = build_groups(db.tests_by_family(groups), s.runs_dir, s.prepared_dir)
-        return {"summary": summary_line(counts, gs), "counts": counts, "groups": gs}
+        gs = build_groups(db.tests_by_family(groups, None if kind == "all" else kind), s.runs_dir, s.prepared_dir)
+        return {"summary": summary_line(counts, gs), "counts": counts, "groups": gs, "kind": kind}
 
     @app.post("/datasets", status_code=201)
     async def post_dataset(data: UploadFile = File(...), dictionary: UploadFile | None = File(None),
@@ -109,6 +113,17 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
     @app.get("/datasets")
     def datasets():
         return db.list_datasets()
+
+    @app.get("/datasets/{dataset_hash}/history")
+    def dataset_looks(dataset_hash: str):
+        """Every counted look at this dataset's returns: the count, the bar, and the runs that tested
+        it. The count belongs to the return panel and the team, so a re-upload of the same returns
+        shows the same history."""
+        d = next((x for x in db.list_datasets() if x.get("dataset_hash") == dataset_hash), None)
+        if d is None or not d.get("return_panel_id"):
+            return JSONResponse({"detail": "Dataset not found."}, status_code=404)
+        fam = family_id_for(d["return_panel_id"], d.get("team_id") or s.team_id)
+        return dataset_history(d, fam, db.family_tests(fam), s.runs_dir, s.prepared_dir, bar_for=bonferroni_hurdle)
 
     @app.get("/cases")
     def cases():
