@@ -1,0 +1,154 @@
+# Milestone 3 experiment log
+
+Written on 12 November 2026. This file records every arm run for milestone 3, every comparison, what was observed, what was decided and why, and what is left. It exists so that nothing learned from these runs lives only in a terminal, a temporary folder or one laptop.
+
+## Where each thing is kept
+
+| What | Where | In git |
+|---|---|---|
+| This log, the README's milestone 3 section, the harness design and parameter reasoning | `docs/ms3-experiment-log.md`, `README.md`, `src/harness/README.md` | yes |
+| Per-arm results: tier-level counts and intervals | `evidence/ms3/results.json` | yes |
+| The evolution figure and the script that draws it | `evidence/ms3/evolution.png`, `docs/figures/ms3_results.py` | yes |
+| Every paired comparison and the ledger that counts them | `evidence/ms3/comparisons/*.json`, `evidence/ms3/comparisons.jsonl` | yes |
+| Scorecards and comparisons as tracked runs | W&B project `rpatel9/honest-alpha` (links in the tables below) | no |
+| Run folders: `run.json`, `claim.json`, `outcome.json`, `stages/*.json`, transcripts | `data/runs/r-v3dev-*` on the machine that ran them; archived to `gs://honest-alpha-dvc/backups/` (private bucket) | no |
+| Suite v3 development set | DVC, `gs://honest-alpha-dvc` | pointer only |
+
+Run folders are kept out of git and out of the public service on purpose: `outcome.json` says which variable was planted in each case. The committed files hold tier-level counts only.
+
+## Arms
+
+Every arm is one configuration run on all 60 cases of suite v3_dev (build `826db1e439a43c0e`), neutral brief, reasoning effort medium. "Kept design" is the harness with the two-sided direction rule and the conditional check.
+
+| Arm | Key id | Commit | Valid runs | No-signal false claims (of 20) | Padding false claims (of 10) | Planted found, tiers 1 / 2 / 3 / padding (of 10 each) | False claims left after holdout, all tiers | Cost | W&B |
+|---|---|---|---|---|---|---|---|---|---|
+| Free agent, Opus 5.5 | `19c62ced71a7` | `319a6b9` | 60 of 60 | 2 | 8 | 10 / 9 / 10 / 10 | 4 | $5.96 | [45mqmu37](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/45mqmu37), [k252yeso](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/k252yeso) |
+| Free agent, gpt-6.1-sol | `0e6f751396d8` | `20cc653` | 60 of 60 | 1 | 8 | 10 / 9 / 10 / 10 | 3 | $4.47 | [lp45vbfo](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/lp45vbfo) |
+| Free agent, Haiku 5.5 | `a2d3395a31a2` | `e2c089c` | 60 of 60 | 1 | 7 | 10 / 10 / 10 / 10 | 4 | $0.25 | [q0ubs8t9](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/q0ubs8t9) |
+| Harness, first configuration (before the audit prompt named the stated direction) | `32db6d26d0ea` | `2e46603` | 59 of 60 | 0 | 5 | 9 / 7 / 9 / 9 | 3 | $4.24 | [qrq3z1k4](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/qrq3z1k4) |
+| Harness baseline | `d9e298550e88` | `970c742` | 60 of 60 | 0 | 6 | 9 / 7 / 9 / 9 | 3 | $4.19 | [fzqh1q07](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/fzqh1q07), [ztni6fhh](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/ztni6fhh) |
+| Harness, two-sided direction rule | `754f79077fb8` | `970c742` | 60 of 60 | 0 | 5 | 9 / 7 / 9 / 10 | 3 | $4.25 | [9yhnk9dr](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/9yhnk9dr) |
+| Harness, conditional check | `36284acdee9c` | `970c742` | 59 of 60 | 0 | 1 | 8 / 7 / 9 / 9 | 0 | $4.09 | [zk5v6qqu](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/zk5v6qqu) |
+| Harness baseline, run again at the later commit | `ce9340f5055f` | `6723b8b` | 60 of 60 | 0 | 5 | 8 / 7 / 9 / 9 | 3 | $4.17 | [iaqyk24w](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/iaqyk24w) |
+| Harness, both changes (kept design) | `42a15d082f7e` | `6723b8b` | 60 of 60 | 0 | 1 | 9 / 7 / 9 / 9 | 0 | $4.26 | [uzholuf5](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/uzholuf5) |
+| Harness baseline, Haiku 5.5 | `3f1544d5ef70` | `e2c089c` | 60 of 60 | 0 | 6 | 8 / 7 / 7 / 7 | 3 | $0.12 | [jioq0e6y](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/jioq0e6y) |
+| Harness, kept design, Haiku 5.5 | `2c862a834395` | `e2c089c` | 60 of 60 | 0 | 1 | 9 / 7 / 7 / 8 | 1 | $0.13 | [wd12kr6i](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/wd12kr6i) |
+
+Two scorecards were logged to W&B twice by mistake (the two links in those rows are identical runs).
+
+## Comparisons
+
+Each row pairs two arms on the cases both ran. The table shows the padding tier, where the differences are; the files in `evidence/ms3/comparisons/` hold every tier. "Adjusted p" multiplies by the number of variants compared with that baseline so far.
+
+| Baseline | Variant | Padding false claims: baseline to variant | Difference, 95% interval | Cases that changed (variant only / baseline only) | McNemar p | Adjusted p | W&B |
+|---|---|---|---|---|---|---|---|
+| Free agent, Opus 5.5 | Free agent, gpt-6.1-sol | 80% to 80% | +0%, -24% to +24% | 0 / 0 | 1.000 | 1.000 | [bs1yxpy1](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/bs1yxpy1) |
+| Free agent, Opus 5.5 | Harness, first configuration (before the audit prompt named the stated direction) | 80% to 50% | -30%, -57% to +5% | 0 / 3 | 0.250 | 0.500 | [258uk4qt](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/258uk4qt) |
+| Free agent, Opus 5.5 | Harness baseline | 80% to 60% | -20%, -47% to +11% | 0 / 2 | 0.500 | 1.000 | [zr3d3yek](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/zr3d3yek) |
+| Harness baseline | Harness, two-sided direction rule | 60% to 50% | -10%, -32% to +14% | 0 / 1 | 1.000 | 1.000 | [gacsdyfl](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/gacsdyfl) |
+| Harness baseline | Harness, conditional check | 60% to 10% | -50%, -75% to -8% | 0 / 5 | 0.062 | 0.125 | [q87yc40a](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/q87yc40a) |
+| Harness baseline, run again at the later commit | Harness, both changes (kept design) | 50% to 10% | -40%, -70% to +6% | 1 / 5 | 0.219 | 0.219 | [hv8fkmee](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/hv8fkmee) |
+| Free agent, Opus 5.5 | Harness, both changes (kept design) | 80% to 10% | -70%, -87% to -27% | 0 / 7 | 0.016 | 0.062 | [i6on5m2x](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/i6on5m2x) |
+| Harness baseline | Harness baseline, run again at the later commit | 60% to 50% | -10%, -32% to +14% | 0 / 1 | 1.000 | 1.000 | [dv7ng3qx](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/dv7ng3qx) |
+| Free agent, Haiku 5.5 | Harness, kept design, Haiku 5.5 | 70% to 10% | -60%, -81% to -17% | 0 / 6 | 0.031 | 0.031 | [k5txbs8m](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/k5txbs8m) |
+| Harness baseline, Haiku 5.5 | Harness, kept design, Haiku 5.5 | 60% to 10% | -50%, -75% to -8% | 0 / 5 | 0.062 | 0.062 | [0w57630f](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/0w57630f) |
+
+## Observations
+
+1. **All three models behave alike as a free agent.** No-signal false claims on 2, 1 and 1 of 20 cases; padding false claims on 8, 8 and 7 of 10; 39, 39 and 40 of 40 planted signals found (Opus 5.5, gpt-6.1-sol, Haiku 5.5). The model matters less than the process.
+2. **Padding is where the free agent fails.** It finds the planted signal and also claims something false, in most cases the correlated copy. After the scorer's holdout replay, 3 of 10 padding cases still carry a false claim.
+3. **Counting looks does not remove a correlated copy.** The harness baseline still made a false claim on 6 and 5 of 10 padding cases (two runs of the same settings). The copy carries a real effect second-hand, clears the bar of 2.81 and passes both half-sample checks.
+4. **The conditional check removes it.** Testing each surviving claim net of the others brought padding false claims to 1 of 10 on Opus and 1 of 10 on Haiku. Against the free agent: 7 of 10 cases changed on Opus and 6 of 10 on Haiku, all in the same direction.
+5. **The harness made no false claim on a no-signal case in any of its eight arms** (0 of the 19 or 20 valid runs in each). Two or one cases out of 20 for the free agent cannot settle the difference; about 80 no-signal cases would.
+6. **Discipline costs power.** The kept design found 34 of 40 planted signals on Opus and 31 of 40 on Haiku, against 39 and 40 for the free agent. On Opus the six misses were: three effects above the bar whose sign was the opposite of the one predicted, rejected by the audit; and three effects below the bar (|t| of 2.16, 2.50 and 2.74 against 2.81).
+7. **What the audit is told changes what it does.** In the first configuration the audit rejected nothing in 59 runs. After its prompt named the stated direction and called a mismatch a reason for doubt, it rejected four opposite-sign results in the two-sided arm: two real signals and two false ones.
+8. **The two-sided rule alone recovered one signal.** The other opposite-sign signals were then rejected by the audit (observation 7). The effect of the rule and the effect of the audit wording are confounded in these arms.
+9. **Run-to-run noise is about one case per tier.** The harness baseline run twice disagreed on 2 of 60 cases: one detection in tier 1 and one false claim in the padding tier. A variant lost a tier 1 signal the baseline had found only because the model predicted a different sign on that run.
+10. **The harness is cheaper than the free agent on the same model:** $0.071 against $0.099 per case on Opus, and 26 against 32 seconds. On Haiku: $0.002 against $0.004.
+11. **Models follow the pipeline's rules with small exceptions.** One of 360 Opus harness runs stopped closed because the design role twice refused to plan a test for one hypothesis. In a single early trial Haiku proposed 7 of 10 hypotheses under the earlier, selective prompt and left out the planted variable.
+12. **The same false claim appeared on three models.** On the tier 0 case of the milestone 2 evidence (v2, `c-08eeedda59`), gpt-6.1-sol, Haiku 5.5 and Opus 5.5 each claimed V10.
+
+## Defects found and fixed
+
+Found by the first real runs:
+
+- The design role dropped one hypothesis per case, in one case the planted variable. The design step must now plan every hypothesis, in order.
+- `make harness` passed a relative case path that broke the Compose file. It now passes an absolute path.
+- The harness image lacked `tenacity`, which the model client needs to retry a failed call. After a network interruption four runs ended with an import error. Added, with a test.
+
+Found by the first independent review of the harness (five defects):
+
+- A test the interface refused was treated as harmless: a refused robustness check counted as passed, and a fully refused plan ended as a valid empty claim. A refusal now stops the run closed.
+- A relaunch into a used run folder reused the earlier evaluation family and could exhaust its look cap. Every launch now gets its own family.
+- A relaunch could leave an earlier `claim.json` and a `run.json` saying `done`. The folder is now cleared on entry and marked `running`.
+- A whole number written as a float (`10.0`) hashed as a different test. It is now cast before hashing.
+- The output token limit was not part of the comparability key. It is now a keyed parameter.
+
+Found by the second independent review (the conditional check):
+
+- With four or more surviving claims a copy could be claimed, because each claim was tested net of only the strongest other claim. The stage now tests each claim net of all the others and drops one claim per round.
+- Two near-identical variables each failed net of the other and both were dropped. Only the weaker is dropped now.
+- A claim already below the final bar could act as a control. Such claims are set aside first.
+- The net-of statistic was misleading for variables with few distinct values, for constant controls and for controls with poor coverage. The interface now refuses the first two and reports coverage for the third.
+- Parameters could ask for more looks than the interface's cap of 20. The parameters now refuse that.
+
+## Decisions and their reasons
+
+| Decision | Reason |
+|---|---|
+| Ten hypotheses, one fixed test per candidate, as the baseline | In the suite the signal is planted on a candidate chosen at random, so a shorter list caps detection near its share of the candidates. |
+| The design step cannot drop a hypothesis | A dropped hypothesis is never looked at and nothing records why. |
+| Keep the conditional check | The largest and most consistent effect measured: padding false claims from 60% to 10%, repeated on a second model. |
+| Keep the two-sided rule | The bar is two-sided already, so a result in either direction is paid for by the same look. Its measured gain is small while the audit rejects opposite-sign results. |
+| Keep "pre-registered direction" as the baseline for comparisons | It is the strictest reading of "ideas before evidence", so each relaxation is measured against it. |
+| Free agent and harness always compared on the same model and the same cases | So a difference is due to the process. |
+| One code commit recorded per arm | The commit is part of the comparability key; an arm split across commits would become two keys. |
+| No case-level results on the public service | They reveal which variable was planted. |
+| Starting a run is off in the cloud copy | An agent with a shell and a key in its environment reads uploaded text; a public endpoint that starts one could leak the key. |
+
+## Incidents
+
+- **A commit with one failing API test was pushed** and fixed within minutes. Two streams passed alone and conflicted when merged; the merge check read the wrong exit status. Merges are now gated on the real exit status of `make test`.
+- **The laptop slept with its lid closed** from about 10:15 to 10:48 ET, on battery. One arm was interrupted; its 14 partial runs were set aside under `data/dryrun/both-interrupted/` and the arm was rerun in full.
+- **Two W&B scorecards were logged twice.** They are identical; one of each pair can be deleted from the project page.
+
+## Cost
+
+| API | Model | Runs | Cost |
+|---|---|---|---|
+| Anthropic | Claude Opus 5.5 | 435 | $32.14 |
+| Anthropic | Claude Haiku 5.5 | 182 | $0.51 |
+| OpenAI | gpt-6.1-sol | 60 | $4.47 |
+
+Total $37.12, from the client library's price table; the providers' consoles hold the billed amounts. One arm of 60 cases costs about $6 (free agent) or $4.25 (harness) on Opus, and about 25 or 13 cents on Haiku. W&B tracking has no model cost. Search embeddings in the app (OpenAI) are cents and are not counted.
+
+## What these runs cannot show
+
+- **Differences smaller than about half a tier.** Tiers have 10 or 20 cases. Six cases changing one way are needed for p below 0.05; one case per tier is noise.
+- **The kept design's performance without selection.** It was chosen on these cases. The 120-case held-out suite (`specs/suite_v3_holdout.yaml`, still unbuilt) is for one confirmation run.
+- **What the conditional check costs when two real signals are correlated.** No tier plants two. On the ten padding cases the planted variable keeps a statistic of 2.30 or more net of its copy, against a rule of 1.96, so weaker real signals would be at risk.
+- **What the half-sample sign checks cost on a signal present in part of the sample.** No tier has one.
+- **Anything about open-weight models.** All three models are vendor models, and the harness has run only on Claude.
+
+## Next steps
+
+For milestone 4, in the order we would take them:
+
+1. **Confirm the kept design once on the held-out suite**, against the free agent, on Opus and on Haiku (about $21).
+2. **Run the harness on a non-Claude model and on an open-weight model.** The client takes any provider; an open-weight model needs a hosted endpoint and a key.
+3. **A tier with two real, correlated signals** (research core, Brandon), to measure the risk named above.
+4. **Robustness and the conditional check as their own container, run asynchronously.** Today they are steps inside the one harness container. As a separate worker fed by a queue they would hold no model key, and the hypothesis step could then be given no route to the test interface, so "the idea step sees no returns" would be enforced by the network. The data that motivates it: these two stages are where the measured gain came from, they make no model call (the conditional check) or one short one (robustness), and their inputs and outputs are already files (`05_robustness.json`, `06_conditional.json`). One constraint: every check is a counted look, so the final bar must be read after all of them have finished.
+5. **A holdout stage inside the harness with a lower first bar.** Three planted effects between 2.16 and 2.74 failed a bar of 2.81; a confirmation on untouched months is the designed way to recover such signals.
+6. **Design by code.** The design role's only freedom is the number of groups, which is itself a way to fish, and it caused the one run that failed closed.
+7. **An arm with neutral audit wording**, to separate the two-sided rule from the audit's reaction to it (observation 8).
+8. **Counting across runs, measured directly:** a code-only attacker that retests every candidate under a new specification each round, once with a fresh count per round and once with one shared count. It needs no model.
+9. **Replay of stored runs for rule changes.** The decision rules act after the model's ideas exist, so a rule or a threshold can be re-evaluated on saved hypotheses with no new model call. This also removes run-to-run noise, and it is where a W&B sweep over thresholds would fit.
+10. **More no-signal cases, a tier with a signal in part of the sample, and renamed variables across runs** (research core).
+
+## Regenerating the committed results
+
+```bash
+make score RUNS='data/runs/r-v3dev-*'
+uv run --project src/scorer --frozen --with matplotlib python docs/figures/ms3_results.py   # results.json and evolution.png
+make compare BASELINE=<key id> VARIANT=<key id> RUNS='data/runs/r-v3dev-*'                    # one comparison file and W&B run
+```

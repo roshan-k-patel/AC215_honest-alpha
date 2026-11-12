@@ -173,6 +173,8 @@ What the experiments showed:
 
 Limits. A tier has 10 or 20 cases, so only large differences can be told apart; an exact McNemar test needs six cases changing one way and none the other to reach p below 0.05. The comparison ledger (`data/runs/comparisons.jsonl`) counts every variant tried against a baseline and reports an adjusted p. Two arms with the same settings differ by chance alone: the harness baseline run twice disagreed on 2 of 60 cases, one detection and one false claim, so a one-case difference in a tier is noise.
 
+The full record of every arm, comparison, observation, defect, decision and next step is in [`docs/ms3-experiment-log.md`](docs/ms3-experiment-log.md); per-arm counts are in `evidence/ms3/results.json` and the figure is `evidence/ms3/evolution.png`.
+
 W&B project: https://forge.coreweave.com/wandb/rpatel9/honest-alpha. It holds one scorecard run per arm above and one run per comparison. Two scorecards were logged twice; the duplicates are identical.
 
 ### Reproducing it
