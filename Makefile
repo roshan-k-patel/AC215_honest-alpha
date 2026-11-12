@@ -174,7 +174,7 @@ test:             ## unit tests for every service (host, uv)
 	cd src/test_interface && uv run --frozen pytest -q
 	cd src/api && uv run --frozen pytest -q
 	cd src/scorer && uv run --frozen pytest -q
-	cd src/baseline && uv run --frozen pytest -q $(ROOT)/scripts/test_suite_run.py
+	cd src/baseline && uv run --frozen pytest -q $(ROOT)/scripts/test_suite_run.py $(ROOT)/scripts/test_factorial.py
 
 # ---- one arm over a whole suite (scripts/suite_run.py): several cases at a time, resumable
 SUITE  ?= data/suite/$(shell grep -s '^SUITE_VERSION=' .env | cut -d= -f2)
