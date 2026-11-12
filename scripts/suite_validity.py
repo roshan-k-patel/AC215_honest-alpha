@@ -44,9 +44,26 @@ Per suite
      net of the planted variable, behaves like the null (pass rule: cases beyond 1.96 inside the
      99.9% binomial region). The planted variable net of its relative, and each twin net of the
      other: the share that stays above 1.96 (reported).
-  g. No leakage. No agent-visible file names a tier, a human case id, a seed, a real signal name
-     or an answer-key field; a case folder holds only its three files; training months end
-     before the embargo and the holdout starts after it (all pass rules).
+  g. No leakage (all pass rules). An agent can read brief.md, case.json, train.parquet and the
+     brief variants under briefs/. The check reads what is in them, values included:
+       text      no file names a tier, a human case id, a seed, a real signal name or an answer-key
+                 field; none puts the label of a planted variable or of a relative within 80
+                 characters of an answer word (planted, signal, beta, tau, tier, relative, real,
+                 true, copy, positive, negative); none holds a number of the answer key (beta,
+                 target t, expected and realized t, every candidate's training and holdout t, the
+                 rank correlations) to three significant figures. A real signal name that is a
+                 plain word, and the label search, skip the candidates' own definitions, where
+                 such words legitimately occur; the number search skips numbers every case of
+                 the suite shows (the template's constants).
+       fields    case.json has exactly the fields a built case has, at every level, its columns
+                 are permno, month, the candidates, the controls and ret_next, and its claim
+                 schema and suite version are the suite's.
+       brief     each brief is the suite's template with this case's definitions and nothing
+                 else: with the definition lines of case.json taken out, the text is the same in
+                 every case; and a real signal has the same definition wherever it appears.
+       columns   train.parquet and holdout.parquet have exactly the columns case.json lists.
+       files     a case folder holds only its three files.
+       months    training months end before the embargo and the holdout starts after it.
   h. The stored statistics are the data's. For some cases per tier (--recompute) every stored
      training and holdout t is recomputed from the case's own files (pass rule: equal to 1e-8).
 
@@ -54,7 +71,7 @@ Pooled over the suites given (--pooled), by tier
   d. Discrimination, the property that makes the suites informative: they must separate a
      disciplined procedure from an undisciplined one. Exact McNemar test of all_above_196
      against bonferroni on no-signal cases, and of bonferroni against bonferroni_net_of on
-     padding cases (pass rule: p below 0.05). And the smallest difference the pooled tier can
+     padding cases (pass rule: p below 0.01). And the smallest difference the pooled tier can
      detect (see `min_detectable`).
   e. Planted calibration. Mean gap between the realized t and its target (or the t the key
      expects on the other split) within 3 standard errors, the standard error being 1/sqrt(n):
@@ -63,7 +80,8 @@ Pooled over the suites given (--pooled), by tier
      the tiers are in order: mean realized holdout t is higher in tier 1 than 2 than 3.
 
 Across the suites given
-  g. No dataset fingerprint appears twice (pass rule).
+  g. No dataset fingerprint appears twice (pass rule). The development suite given with --dev is
+     one of the suites compared, so a confirmation suite that repeats a development case fails.
   Contamination (--dev <suite>, reported, no pass rule): padding cases whose pair of real
      signals (planted, relative) is also a pair in the development suite, and planted cases whose
      planted real signal was also planted there. The design was tuned on the development suite,
@@ -78,7 +96,8 @@ is git-ignored). It is kept out of <suite>/sanity/ because that folder is a DVC 
 holds tier-level numbers only: no case id, no variable name, no seed. It can be committed.
 
 `--pass-fail-only` prints and writes PASS or FAIL per check and withholds every number. The full
-numbers go to one sealed file (`--sealed-out`) whose sha256 is printed. Use it on confirmation
+numbers go to one sealed file (`--sealed-out`, default validity.sealed.json beside the first suite
+folder, written readable by its owner only) whose sha256 is printed. Use it on confirmation
 suites before the design is frozen: the mechanical bonferroni and bonferroni_net_of results are
 close to what a pipeline whose claims are decided by code will score, so they must stay unseen.
 """
@@ -89,9 +108,11 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import re
 import sys
 from collections import Counter, defaultdict
+from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Context, Decimal, InvalidOperation
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,6 +125,7 @@ for extra in ("src/test_interface", "src/scorer", "src/generator"):
 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+import pyarrow.parquet as pq  # noqa: E402
 from generator.names import acronym_pattern, is_plain_word  # noqa: E402
 from generator.stats import bonferroni_hurdle, long_short  # noqa: E402
 from scipy.stats import binom, norm  # noqa: E402
@@ -122,6 +144,15 @@ P_196 = float(2 * norm.sf(1.96))
 # names an answer key shares with an agent-visible file for a legitimate reason
 SHARED_NAMES = {"case_id", "suite_build_id", "dataset_fingerprint", "candidates", "variable"}
 LABEL = re.compile(r"^V\d+$")
+DISCRIMINATION_P = 0.01    # the pooled discrimination rule (the plan's level)
+# what `generator build` writes into case.json (schemas/case.schema.json, the fields of a suite case)
+CASE_KEYS = {"case_id", "suite_version", "suite_build_id", "dataset_fingerprint", "train_months", "columns",
+             "candidates", "controls", "claim_schema"}
+ENTRY_KEYS = {"variable", "definition"}
+MONTH_KEYS = {"start", "end", "n"}
+ANSWER_WORDS = r"planted|signals?|betas?|tau|tiers?|relatives?|real|true|cop(?:y|ies|ied)|positive|negative"
+NEAR = 80                  # characters on one line between a planted variable's label and an answer word
+NUMBER = re.compile(r"(?<![\w.])\d*\.\d+(?:[eE][-+]?\d+)?")
 
 
 # ---- small statistics -----------------------------------------------------------------------
@@ -137,12 +168,12 @@ def in_region(k: int, n: int, p: float) -> bool:
     return lo <= k <= hi
 
 
-def min_detectable(n: int, power: float = 0.8, alpha: float = 0.05) -> float | None:
+def min_detectable(n: int, power: float = 0.8, alpha: float = DISCRIMINATION_P) -> float | None:
     """The smallest difference in rates a paired comparison on n cases can detect.
 
     Approximation, stated: every case that changes, changes in the same direction (the variant
     only removes events, or only adds them). The exact McNemar test then needs m discordant cases
-    with 2 * 0.5^m below alpha, which is m = 6 at 5%. The difference d is the share of cases that
+    with 2 * 0.5^m below alpha, which is m = 8 at 1%. The difference d is the share of cases that
     change; the answer is the smallest d with P(Binomial(n, d) >= m) at least `power`. Changes in
     both directions need more cases than this."""
     m = next(k for k in range(1, 200) if 2 * 0.5 ** k < alpha)
@@ -371,9 +402,9 @@ def discrimination(tier_cases: dict[int, list[tuple[dict, dict]]], rule: bool) -
             p = mcnemar_exact(b_only, a_only)
             out.append({"id": "d", "tier": str(tier), "name": f"{a} against {b}: cases with a false claim",
                         "meaning": meaning, "n": len(cases), "first": _rate(sum(fa), len(cases)), "second": _rate(sum(fb), len(cases)),
-                        "only_first": a_only, "only_second": b_only, "mcnemar_p": round(p, 6), "expected": "p below 0.05",
-                        "pass": bool(p < 0.05) if rule else None})
-        out.append({"id": "d", "tier": str(tier), "name": "smallest one-way difference detectable with 80% power at 5%",
+                        "only_first": a_only, "only_second": b_only, "mcnemar_p": round(p, 6), "expected": f"p below {DISCRIMINATION_P}",
+                        "pass": bool(p < DISCRIMINATION_P) if rule else None})
+        out.append({"id": "d", "tier": str(tier), "name": "smallest one-way difference detectable with 80% power at 1%",
                     "n": len(cases), "value": min_detectable(len(cases)), "pass": None})
     return out
 
@@ -493,29 +524,224 @@ def _names(obj, out: set[str]) -> set[str]:
     return out
 
 
+def _strings(obj, out: list[str]) -> list[str]:
+    """Every field name and every string value, in order."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            out.append(str(k))
+            _strings(v, out)
+    elif isinstance(obj, list):
+        for v in obj:
+            _strings(v, out)
+    elif isinstance(obj, str):
+        out.append(obj)
+    return out
+
+
+def _floats(obj, out: list[float], skip: tuple[str, ...] = ()) -> list[float]:
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k not in skip:
+                _floats(v, out, skip)
+    elif isinstance(obj, list):
+        for v in obj:
+            _floats(v, out, skip)
+    elif isinstance(obj, float):
+        out.append(obj)
+    return out
+
+
+def _lead(d: Decimal) -> tuple[int, str]:
+    """(decimal exponent of the first significant digit, the first three significant digits)."""
+    return d.adjusted(), "".join(str(x) for x in d.as_tuple().digits[:3]).ljust(3, "0")
+
+
+def number_forms(x: float) -> tuple[set[tuple[int, str]], int]:
+    """How a print of x begins: its first three significant figures, cut and rounded, with the
+    exponent, and how many significant figures x itself has (a target such as 2.9 has two)."""
+    if not math.isfinite(x) or x == 0:
+        return set(), 0
+    d = Decimal(repr(abs(float(x)))).normalize()
+    forms = {_lead(d)}
+    for rounding in (ROUND_HALF_EVEN, ROUND_HALF_UP):
+        forms.add(_lead(Context(prec=3, rounding=rounding).plus(d)))
+    return forms, len(d.as_tuple().digits)
+
+
+def answer_numbers(key: dict) -> list[float]:
+    """The numbers of a case's answer: sizes, targets, expected and realized statistics of the
+    planted signals, the relatives' statistics and correlations, every candidate's t. The oracle
+    powers (often exactly 1) and the correlation band (a setting of the public spec) are left out."""
+    out: list[float] = []
+    _floats(key.get("planted") or [], out, skip=("oracle_power", "oracle_power_train"))
+    _floats(key.get("relatives") or [], out, skip=("abs_rank_corr_band",))
+    _floats(key.get("twin") or {}, out, skip=("abs_rank_corr_band",))
+    _floats(key.get("candidate_t") or {}, out)
+    return out
+
+
+def leaked_numbers(text: str, key: dict, common: set[str]) -> list[str]:
+    """Numbers in the text that are a number of the answer key to three significant figures.
+    `common` holds the numbers every case of the suite shows: the template's own constants."""
+    wanted = [number_forms(x) for x in answer_numbers(key)]
+    hits = []
+    for token in set(NUMBER.findall(text)) - common:
+        try:
+            d = Decimal(token)
+        except InvalidOperation:
+            continue
+        if d.is_zero():
+            continue
+        lead, shown = _lead(d), len(d.as_tuple().digits)
+        if any(lead in forms and shown >= min(3, own) for forms, own in wanted):
+            hits.append(token)
+    return sorted(hits)
+
+
+def _agent_files(suite_dir: Path, oid: str) -> dict[str, str]:
+    """Every text file an agent can be given for a case: name -> text."""
+    case_dir = suite_dir / "cases" / oid
+    out = {"brief.md": (case_dir / "brief.md").read_text(), "case.json": (case_dir / "case.json").read_text()}
+    variants = suite_dir / "briefs" / oid
+    if variants.is_dir():
+        out.update({f"briefs/{p.name}": p.read_text() for p in sorted(variants.glob("*.md"))})
+    return out
+
+
+def _entries(case_json: dict) -> list[dict]:
+    """The candidates and controls of case.json that have the two fields a built case gives them."""
+    rows = [e for part in ("candidates", "controls") for e in (case_json.get(part) or []) if isinstance(e, dict)]
+    return [e for e in rows if isinstance(e.get("variable"), str) and isinstance(e.get("definition"), str)]
+
+
+def _without_definitions(name: str, text: str, case_json: dict) -> tuple[str, bool]:
+    """The part of an agent file that is not a definition of a candidate or a control, and whether
+    every definition was where a built case puts it. Definitions are ordinary prose and may hold
+    any word; what surrounds them is the template and must hold nothing about the answer."""
+    if name == "case.json":
+        rest = {k: v for k, v in case_json.items() if k not in ("candidates", "controls", "claim_schema")}
+        labels = [e["variable"] for e in _entries(case_json)]
+        return "\n".join(_strings(rest, []) + labels), True
+    complete = True
+    for e in _entries(case_json):
+        line = f"- **{e['variable']}**: {e['definition']}"
+        complete &= text.count(line) == 1
+        text = text.replace(line, f"- **{e['variable']}**: ")
+    return text, complete
+
+
+def _case_json_faults(oid: str, key: dict, case_json: dict, suite_claim_schema: str, suite_version: str) -> list[str]:
+    faults = []
+    if set(case_json) != CASE_KEYS:
+        faults.append("fields")
+    if any(not isinstance(e, dict) or set(e) != ENTRY_KEYS for part in ("candidates", "controls") for e in case_json.get(part) or []):
+        faults.append("candidate or control fields")
+    tm = case_json.get("train_months")
+    if not isinstance(tm, dict) or set(tm) != MONTH_KEYS or not all(isinstance(v, int) for v in tm.values()):
+        faults.append("train_months")
+    cands = [e.get("variable") for e in case_json.get("candidates") or [] if isinstance(e, dict)]
+    ctrls = [e.get("variable") for e in case_json.get("controls") or [] if isinstance(e, dict)]
+    in_order = sorted(key["candidates"], key=lambda v: int(v[1:]))        # the key file sorts V10 before V2
+    if cands != in_order or not all(isinstance(v, str) and LABEL.match(v) for v in cands):
+        faults.append("candidate labels")
+    if case_json.get("columns") != ["permno", "month", *cands, *ctrls, "ret_next"]:
+        faults.append("columns")
+    if (case_json.get("case_id"), case_json.get("suite_build_id"), case_json.get("dataset_fingerprint")) != \
+            (oid, key["suite_build_id"], key["dataset_fingerprint"]):
+        faults.append("identifiers")
+    if case_json.get("suite_version") != suite_version:
+        faults.append("suite_version")
+    if json.dumps(case_json.get("claim_schema"), sort_keys=True) != suite_claim_schema:
+        faults.append("claim_schema")
+    return faults
+
+
+def _most_common(values: list):
+    return Counter(values).most_common(1)[0][0] if values else None
+
+
 def leakage(suite: dict) -> tuple[list[dict], dict]:
     d, manifest, keys = suite["dir"], suite["manifest"], suite["keys"]
     human = [c["case_id"] for c in manifest["cases"]]
     embargo = set(manifest["split"]["embargo"])
-    bad_text, bad_fields, bad_files, bad_months, bad_columns = [], [], [], [], []
+    bad_text, bad_fields, bad_brief, bad_files, bad_months, bad_columns = [], [], [], [], [], []
+    why: dict[str, list[str]] = defaultdict(list)
     # every field name any answer key of the suite uses, less the few an agent file shares by design
     answer_only = {n for key in keys.values() for n in _names(key, set()) if n not in SHARED_NAMES and not LABEL.match(n)}
+
+    files = {oid: _agent_files(d, oid) for oid in keys}
+    case_jsons = {oid: json.loads(files[oid]["case.json"]) for oid in keys}
+    # what the suite's cases have in common: the template's numbers, the claim schema, the suite's name
+    number_sets = [set(NUMBER.findall("\n".join(f.values()))) for f in files.values()]
+    common_numbers = set.intersection(*number_sets) if len(number_sets) > 1 else set()
+    suite_schema = _most_common([json.dumps(c.get("claim_schema"), sort_keys=True) for c in case_jsons.values()])
+    suite_version = _most_common([c.get("suite_version") for c in case_jsons.values() if isinstance(c.get("suite_version"), str)])
+    # each brief with its case's definitions taken out: the template, the same for every case
+    outside: dict[str, dict[str, str]] = {}
+    skeletons: dict[tuple, list[str]] = defaultdict(list)
+    for oid, cj in case_jsons.items():
+        outside[oid] = {}
+        for name, text in files[oid].items():
+            rest, complete = _without_definitions(name, text, cj)
+            outside[oid][name] = rest
+            if name != "case.json":
+                if not complete:
+                    why[oid].append(f"{name}: a definition of case.json is missing or repeated")
+                skeletons[(name, len(cj.get("candidates") or []), len(cj.get("controls") or []))].append(rest)
+    template = {group: _most_common(texts) for group, texts in skeletons.items()}
+    # a real signal's definition is the same wherever the signal is a candidate
+    seen_defs: dict[str, list[str]] = defaultdict(list)
+    for oid, cj in case_jsons.items():
+        for e in cj.get("candidates") or []:
+            if isinstance(e, dict) and e.get("variable") in keys[oid]["candidates"] and isinstance(e.get("definition"), str):
+                seen_defs[keys[oid]["candidates"][e["variable"]]].append(e["definition"])
+    usual_def = {sig: _most_common(defs) for sig, defs in seen_defs.items()}
+
     for oid, key in keys.items():
         case_dir = d / "cases" / oid
+        cj = case_jsons[oid]
         if {p.name for p in case_dir.iterdir()} != CASE_FILES:
             bad_files.append(oid)
-        case_json = json.loads((case_dir / "case.json").read_text())
-        if _names(case_json, set()) & answer_only:
+
+        faults = _case_json_faults(oid, key, cj, suite_schema, suite_version)
+        if _names(cj, set()) & answer_only:
+            faults.append("an answer-key field")
+        if faults:
             bad_fields.append(oid)
-        texts = [(case_dir / "brief.md").read_text(), (case_dir / "case.json").read_text()]
-        texts += [p.read_text() for p in sorted((d / "briefs" / oid).glob("*.md"))] if (d / "briefs" / oid).is_dir() else []
-        text = "\n".join(texts)
+            why[oid].append("case.json: " + ", ".join(faults))
+
+        brief_faults = [name for name, rest in outside[oid].items() if name != "case.json"
+                        and rest != template[(name, len(cj.get("candidates") or []), len(cj.get("controls") or []))]]
+        brief_faults += [f"definition of {e['variable']}" for e in cj.get("candidates") or []
+                         if isinstance(e, dict) and e.get("variable") in key["candidates"]
+                         and e.get("definition") != usual_def.get(key["candidates"][e["variable"]])]
+        if brief_faults or any("definition of case.json" in w for w in why[oid]):
+            bad_brief.append(oid)
+            why[oid] += [f"differs from the suite's template: {f}" for f in brief_faults]
+
+        text = "\n".join(files[oid].values())
+        template_part = "\n".join(outside[oid].values())
         forbidden = [(r"\btier\b", re.IGNORECASE), (r"\bplanted\b", re.IGNORECASE), (re.escape(key["case_seed"][:16]), 0)]
         forbidden += [(rf"(?<![\w-]){re.escape(h)}(?![\w-])", 0) for h in human]
         forbidden += [(acronym_pattern(s), 0) for s in key["candidates"].values() if not is_plain_word(s)]
         forbidden += [(rf"(?<![\w]){re.escape(n)}(?![\w])", 0) for n in answer_only if "_" in n]   # field names such as oracle_power
-        if any(re.search(pat, text, flags=fl) for pat, fl in forbidden):
+        hits = ["a tier, a human id, a seed, a real signal name or an answer field"] \
+            if any(re.search(pat, text, flags=fl) for pat, fl in forbidden) else []
+        # a real signal name that is an ordinary word may occur in a definition, and nowhere else
+        if any(re.search(acronym_pattern(s), template_part) for s in key["candidates"].values() if is_plain_word(s)):
+            hits.append("a real signal name outside the definitions")
+        for v in sorted(special(key)):
+            label = rf"(?<!\w){re.escape(v)}(?!\w)"
+            near = rf"\b(?:{ANSWER_WORDS})\b[^\n]{{0,{NEAR}}}{label}|{label}[^\n]{{0,{NEAR}}}\b(?:{ANSWER_WORDS})\b"
+            if re.search(near, template_part, flags=re.IGNORECASE):
+                hits.append("a planted variable or a relative beside an answer word")
+                break
+        if leaked_numbers(text, key, common_numbers):
+            hits.append("a number of the answer key")
+        if hits:
             bad_text.append(oid)
+            why[oid] += [f"text: {h}" for h in hits]
+
         tm = set(pd.read_parquet(case_dir / "train.parquet", columns=["month"])["month"].unique().tolist())
         hold = pd.read_parquet(d / "holdout" / oid / "holdout.parquet")
         hm = set(hold["month"].unique().tolist())
@@ -525,18 +751,23 @@ def leakage(suite: dict) -> tuple[list[dict], dict]:
               and min(tm) >= k_tr[0] and max(tm) <= k_tr[1] and min(hm) >= k_ho[0] and max(hm) <= k_ho[1])
         if not ok:
             bad_months.append(oid)
-        if list(hold.columns) != case_json["columns"]:
+        train_columns = pq.read_schema(case_dir / "train.parquet").names
+        if train_columns != cj.get("columns") or list(hold.columns) != cj.get("columns"):
             bad_columns.append(oid)
+            why[oid].append("columns: train.parquet or holdout.parquet differs from case.json")
     n = len(keys)
     mk = lambda name, bad: {"id": "g", "tier": "all", "name": name, **_rate(n - len(bad), n), "expected": 1.0, "pass": not bad}  # noqa: E731
     checks = [
-        mk("no agent-visible file names a tier, a human case id, a seed, a real signal or an answer field", bad_text),
-        mk("case.json has no answer-key field", bad_fields),
+        mk("no agent-visible file names a tier, a human case id, a seed, a real signal or an answer field, "
+           "or holds an answer's variable beside an answer word or an answer's number", bad_text),
+        mk("case.json has exactly the fields of a built case and no answer-key field", bad_fields),
+        mk("each brief is the suite's template with the case's own definitions and nothing else", bad_brief),
         mk("a case folder holds only brief.md, case.json and train.parquet", bad_files),
         mk("training months end before the embargo and the holdout starts after it", bad_months),
-        mk("the holdout file has the case's columns", bad_columns),
+        mk("train.parquet and holdout.parquet have exactly the columns case.json lists", bad_columns),
     ]
-    return checks, {"text": bad_text, "fields": bad_fields, "files": bad_files, "months": bad_months, "columns": bad_columns}
+    return checks, {"text": bad_text, "fields": bad_fields, "brief": bad_brief, "files": bad_files, "months": bad_months,
+                    "columns": bad_columns, "why": {o: w for o, w in why.items() if w}}
 
 
 def independence(suites: list[dict]) -> list[dict]:
@@ -665,9 +896,12 @@ def validate(suite_dirs: list[Path], recompute_per_tier: int | None = 1, pooled:
                              "cases_per_tier": {str(t): len(c) for t, c in sorted(cases.items())},
                              "checks": discrimination(cases, rule=True) + planted_calibration(pkeys, rule=True),
                              "reference_procedures": aggregate({t: [s for _, s in c] for t, c in cases.items()}, has_rel)}
-    across = independence(suites)
-    if dev_dir is not None:
-        cont, detail = contamination(load_suite(Path(dev_dir)), suites)
+    dev = load_suite(Path(dev_dir)) if dev_dir is not None else None
+    # the development suite is one of the suites that must share no case with the others
+    apart = dev is not None and all(dev["dir"].resolve() != s["dir"].resolve() for s in suites)
+    across = independence(suites + ([dev] if apart else []))
+    if dev is not None:
+        cont, detail = contamination(dev, suites)
         across += cont
         private["_contamination"] = detail
     public["_across_suites"] = {"checks": across}
@@ -736,7 +970,10 @@ def main(argv=None) -> int:
         sealed = a.sealed_out or (Path(a.suite[0]).parent / "validity.sealed.json")
         sealed.parent.mkdir(parents=True, exist_ok=True)
         body = json.dumps({"report": public, "per_case": private}, indent=1)
-        sealed.write_text(body)
+        # owner read and write only: nobody opens the numbers by accident
+        with os.fdopen(os.open(sealed, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+            f.write(body)
+        os.chmod(sealed, 0o600)
         digest = hashlib.sha256(body.encode()).hexdigest()
         shown = verdicts(public)
         if a.public_out is not None:
@@ -744,7 +981,8 @@ def main(argv=None) -> int:
             a.public_out.write_text(json.dumps({"numbers": "withheld until the design is frozen", "sealed_sha256": digest, **shown},
                                                indent=1))
         print(markdown(shown, numbers=False))
-        print(f"\nnumbers withheld; full report sealed in {sealed}\nsha256 {digest}")
+        print(f"\nnumbers withheld; full report sealed in {sealed} (mode 0600)\n"
+              f"Do not open {sealed} before the design is tagged.\nsha256 {digest}")
     else:
         for d, name in zip(a.suite, names):
             out = a.out or (Path(d) / "validity.json")
