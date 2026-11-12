@@ -15,12 +15,26 @@ Since 0.2 (21 Oct) every claimed variable is also replayed on the sealed holdout
 
 `scorer scorecard --runs '/runs/r-*' --out /runs/scorecard.json` groups outcomes by comparability key (suite build, model, harness level, framing, reasoning effort, prompt and schema versions, code commit) and reports per tier: cases, valid, invalid, false positive rate with a Clopper-Pearson 95% interval, mean false claims, wrong-sign count, and on planted tiers power with its interval, the correct test's mean training-only oracle power and power relative to it. Tier 0 carries the reference line from the reshuffle null, the rate of "test everything once, report the best".
 
+Each key has a `key_id` (12 hex characters of the key's sha256), printed in brackets. The scorecard also counts **padded runs** per tier (a valid run that detects the planted signal and also makes a false claim) and, on the padding tier, **relative claims** (runs that claimed the planted signal's correlated relative), and gives relative power an interval (the power interval scaled by planted signals over the oracle sum).
+
+## Experiment tracking and paired comparisons (MS3)
+
+`scorer scorecard ... --wandb` (or `--wandb-offline`) logs one Weights & Biases run per comparability key: the key and `key_id` as config, the suite build id, per tier the false positive rate, power and relative power with their intervals, padded-run and relative-claim counts, and a per-case outcomes table keyed by **opaque case id only** (no tier column, no variable names). `tracking.assert_safe` checks every payload against the answer keys (real signal names, human case ids, case seeds, V-labels) and refuses to log on a match. Project, entity and mode come from `.env` (`WANDB_PROJECT`, `WANDB_ENTITY`, `WANDB_MODE`, `WANDB_DIR`); the API key only from `WANDB_API_KEY` in `../secrets/honest-alpha.env`. Offline mode needs no key; local files go to `data/wandb/` (git-ignored).
+
+`scorer compare --baseline <key_id> --variant <key_id>` pairs the two configurations on the cases both ran and reports, per tier, the false-positive and detection rates of each, the paired difference (variant minus baseline) with a Newcombe 95% interval, and the exact McNemar test on the discordant cases. Every comparison is appended to a ledger (`--ledger`, default `/runs/comparisons.jsonl`); the result carries `n_variants_vs_baseline`, the number of distinct variants compared against that baseline so far, and a Bonferroni-adjusted McNemar p, so our own tuning is counted. With `--wandb` the comparison is logged as its own W&B run.
+
 ## Running it
 
 ```bash
 make score RUNS='data/runs/r-pilot-*'        # in the container, rows into Postgres
 make scorecard RUNS='data/runs/r-pilot-*'    # data/runs/scorecard.json
-make -C src/scorer test                      # 8 unit tests with hand-written claims, no Docker
+make -C src/scorer test                      # unit tests with hand-written claims, W&B mocked, no Docker
+# W&B and compare run on the host (wandb is an optional extra, not in the image):
+cd src/scorer && uv sync --extra wandb
+uv run --frozen --extra wandb scorer scorecard --suite ../../data/suite/v3_dev --runs '../../data/runs/r-*' \
+    --schemas ../../schemas --out ../../data/runs/scorecard.json --wandb-offline
+uv run --frozen --extra wandb scorer compare --baseline 3f2a --variant 9c41 --suite ../../data/suite/v3_dev \
+    --runs '../../data/runs/r-*' --ledger ../../data/runs/comparisons.jsonl --wandb
 ```
 
 ## Data it reads and writes

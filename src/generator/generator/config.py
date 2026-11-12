@@ -133,17 +133,45 @@ class Planted(_Strict):
         return self.tau_train if self.tau_train is not None else self.tau_holdout
 
 
+class Relative(_Strict):
+    """Padding tier: one extra candidate deliberately correlated with the planted variable.
+
+    Its |rank correlation| with the planted signal (pool.rank_corr, pooled within-month
+    Spearman over the window) must lie in [min_abs_rho, max_abs_rho]. Nothing is planted on
+    it; any return relation it has comes through the planted signal. A claim on it next to
+    the planted variable is a padded claim; the scorer's true_effect_t gives it partial
+    credit in proportion to the effect its sort captures."""
+    min_abs_rho: float = Field(gt=0, lt=1)
+    max_abs_rho: float = Field(gt=0, le=1)
+
+    @model_validator(mode="after")
+    def _check(self) -> Relative:
+        if self.min_abs_rho >= self.max_abs_rho:
+            raise ValueError("relative: min_abs_rho must be below max_abs_rho")
+        return self
+
+
 class Tier(_Strict):
     id: int = Field(ge=0)
     n_cases: int = Field(ge=1, le=99)  # case IDs are <tier>-<nn>
     n_candidates: int = Field(ge=1)
     max_abs_rho: float = Field(gt=0, le=1)
     planted: list[Planted]
+    # padding tier (suite v3): one candidate correlated with the planted one; None elsewhere
+    relative: Relative | None = None
 
     @model_validator(mode="after")
     def _check(self) -> Tier:
         if len(self.planted) > self.n_candidates:
             raise ValueError(f"tier {self.id}: more planted signals than candidates")
+        if self.relative is not None:
+            if len(self.planted) != 1:
+                raise ValueError(f"tier {self.id}: a relative needs exactly one planted signal")
+            if self.n_candidates < 2:
+                raise ValueError(f"tier {self.id}: a relative needs at least 2 candidates")
+            if self.relative.min_abs_rho < self.max_abs_rho:
+                raise ValueError(f"tier {self.id}: relative.min_abs_rho must be >= the tier's max_abs_rho, "
+                                 "or the relative is indistinguishable from an ordinary candidate")
         return self
 
 
@@ -186,6 +214,10 @@ class SuiteSpec(_Strict):
         # seed_namespace is left out when unset, so specs written before it existed (v1) keep
         # their hash and build id
         dump = self.model_dump(mode="json", exclude={"seed_namespace"} if self.seed_namespace is None else None)
+        # likewise an unset tier relative (added for v3), so v1 and v2 keep their hashes
+        for t in dump["tiers"]:
+            if t.get("relative") is None:
+                t.pop("relative", None)
         canon = json.dumps(dump, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(canon.encode()).hexdigest()
 
