@@ -17,7 +17,7 @@ from generator.stats import long_short
 from generator.synthetic import month_range
 
 from harness.model import ModelReply, StubClient
-from harness.run_case import build_parser, run
+from harness.run_case import build_parser, interface_run_id, run
 from harness.ti import TestInterfaceClient
 from test_interface.app import create_app
 from test_interface.config import Settings
@@ -120,8 +120,14 @@ class Spy:
         return self.inner.complete(role, system, payload, schema, repair)
 
 
-def run_harness(env, case_id: str = "c-0000000001", run_id: str = "r-aaaa", model=None, ti=None, extra: tuple = (), name: str | None = None):
-    """Run the harness on a case as the container would. Returns (exit code, out dir, run.json)."""
+def run_harness(env, case_id: str = "c-0000000001", run_id: str = "r-aaaa", model=None, ti=None, extra: tuple = (), name: str | None = None,
+                pin: bool = True):
+    """Run the harness on a case as the container would. Returns (exit code, out dir, run.json).
+
+    `pin` sends a stable interface run id derived from the run id, so a test can seed history in the
+    run's evaluation family beforehand. With pin=False the launch gets its own id, as in normal use."""
+    if pin and "--interface-run-id" not in extra:
+        extra = (*extra, "--interface-run-id", interface_run_id(run_id))
     view = harness_view(env.root, case_id, env.tmp / "view" / (name or run_id) / case_id)
     out = env.tmp / "runs" / (name or run_id)
     args = build_parser().parse_args(["--case-dir", str(view), "--out-dir", str(out), "--run-id", run_id, *extra])

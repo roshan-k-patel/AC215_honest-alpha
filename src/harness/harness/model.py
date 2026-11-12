@@ -84,7 +84,7 @@ def extract_json(text: str):
 
 class LiteLLMClient:
     def __init__(self, model: str, api_key: str, base_url: str | None = None, reasoning_effort: str | None = None,
-                 max_output_tokens: int | None = None, timeout: int = 300, num_retries: int = 4, extra: dict | None = None):
+                 max_output_tokens: int | None = None, timeout: int = 180, num_retries: int = 2, extra: dict | None = None):
         self.extra = dict(extra or {})     # further completion arguments; the tests pass LiteLLM's mock_response
         self.model_id = model
         self.model = litellm_model(model)

@@ -34,6 +34,7 @@ class HarnessParams:
     max_tests: int = 10
     max_robustness: int = 4
     audit_view: str = "full"          # full: the audit sees every test of the run; count: only the survivors and the count
+    max_output_tokens: int | None = None   # per model call; None leaves the client's default for the provider
 
     def __post_init__(self) -> None:
         for name in ("max_hypotheses", "max_tests", "max_robustness"):
@@ -44,6 +45,9 @@ class HarnessParams:
             raise ValueError("max_hypotheses and max_tests must be at least 1")
         if self.audit_view not in AUDIT_VIEWS:
             raise ValueError(f"audit_view must be one of {AUDIT_VIEWS}")
+        m = self.max_output_tokens
+        if m is not None and (not isinstance(m, int) or isinstance(m, bool) or m < 1):
+            raise ValueError("max_output_tokens must be a positive integer or unset")
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -61,6 +65,8 @@ class HarnessParams:
             raw = env.get("HARNESS_" + name.upper())
             vals[name] = int(raw) if raw not in (None, "") else getattr(base, name)
         vals["audit_view"] = env.get("HARNESS_AUDIT_VIEW") or base.audit_view
+        raw = env.get("HARNESS_MAX_OUTPUT_TOKENS")
+        vals["max_output_tokens"] = int(raw) if raw not in (None, "") else base.max_output_tokens
         vals.update({k: v for k, v in overrides.items() if v is not None})
         return cls(**vals)
 

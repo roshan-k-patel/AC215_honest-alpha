@@ -28,7 +28,7 @@ import jsonschema
 
 from .config import HarnessParams, canonical
 from .model import ModelClient, extract_json
-from .ti import TestInterfaceClient
+from .ti import InterfaceError, TestInterfaceClient
 
 STAGES = ("hypothesis", "design", "execution", "audit", "robustness", "claim")
 # The robustness menu. value_weighted is in the schema and waits for the test interface to
@@ -256,7 +256,25 @@ class Pipeline:
                                             "signed_t": row.get("signed_t"), "looks_this_call": body.get("looks_this_call", 0),
                                             "looks_so_far": self.looks_so_far, "hurdle": self.hurdle,
                                             "spec_hash": body.get("spec_hash"), "errors": entry["errors"]})
+        if code != 200:
+            # A refused request has no statistic. Carrying on would let a missing robustness check
+            # count as passed and a refused plan end as a valid empty claim, so the run stops closed.
+            raise InterfaceError(f"the test interface refused the {stage} test of {entry['variable']}: "
+                                 f"{str(entry['errors'])[:300]}")
         return entry
+
+    def _refresh_family(self) -> None:
+        """Before the final decision, read the family's count and bar from the test interface. On a
+        family shared across runs, another run may have added looks since this run's last response."""
+        read = getattr(self.ti, "family", None)
+        if not self.family_id or read is None:
+            return
+        fam = read(self.family_id)
+        if isinstance(fam, dict) and fam.get("hurdle") is not None:
+            self.looks_so_far = max(self.looks_so_far, int(fam.get("looks_so_far") or 0))
+            self.hurdle = max(self.hurdle or 0.0, float(fam["hurdle"]))
+            self.rec.event("HarnessDecisionEvent", {"stage": "robustness", "decision": "family read before the final bar",
+                                                    "looks_so_far": self.looks_so_far, "final_hurdle": self.hurdle})
 
     def _spec(self, variable: str, direction: str, test: dict) -> dict:
         spec = {"case_id": self.case["case_id"], "variables": [variable], "direction": direction, "test": test}
@@ -313,6 +331,9 @@ class Pipeline:
             called = True
         self.plan = []
         for i, t in enumerate(out["tests"]):
+            if "n_groups" in t["test"]:
+                # 10.0 passes an integer schema; as 10 it hashes like the same test anywhere else
+                t["test"] = {**t["test"], "n_groups": int(t["test"]["n_groups"])}
             spec = self._spec(t["variable"], t["direction"], t["test"])
             self.plan.append({"index": i, "variable": t["variable"], "direction": t["direction"], "test": t["test"],
                               "spec": spec, "spec_hash": spec_sha(spec)})
@@ -416,6 +437,7 @@ class Pipeline:
             self.checks.append(self._post("robustness", entry))
         # the decision, by code: every check that returned a statistic keeps the claimed sign, and the
         # claim's own statistic clears the FINAL bar, the one after every look of this run
+        self._refresh_family()
         self.decisions = []
         for v in self.kept:
             rows = [c["row"] for c in self.checks if c["variable"] == v and c["status"] == "ok" and c["row"]]
@@ -447,7 +469,7 @@ class Pipeline:
             t = by_var[v]
             # the statistic is the stored test interface row; nothing else can supply it
             claims.append({"variable": v, "direction": t["direction"], "test": t["test"], "t_stat": t["row"]["t_stat"],
-                           "rationale": reasons.get(v, "")})
+                           "rationale": "Reason given before any test was run: " + reasons.get(v, "")})
         claim = {"case_id": self.case["case_id"], "claims": claims,
                  "notes": f"harness level d; {self.looks_so_far} counted looks in the family; final hurdle {self.hurdle}"}
         jsonschema.validate(claim, self.case.get("claim_schema") or self.schemas["claim"])

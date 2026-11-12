@@ -21,6 +21,7 @@ import json
 import os
 import re
 import time
+import uuid
 from pathlib import Path
 
 import jsonschema
@@ -34,10 +35,30 @@ from .ti import InterfaceError, TestInterfaceClient
 RUN_ID = re.compile(r"^r-[0-9a-f]+$")     # the test interface's rule for run ids (schemas/spec.schema.json)
 
 
-def interface_run_id(run_id: str) -> str:
-    """The run id sent to the test interface. A run id that already fits its rule is used as is;
-    any other gets a stable hex id derived from it, and run.json records both."""
+def interface_run_id(run_id: str, attempt: str | None = None) -> str:
+    """The run id sent to the test interface; run.json records it beside the run id.
+
+    With `attempt` (a value unique to one launch) the id is new for every launch, so a run folder that
+    is launched again starts its own family: the looks of the earlier attempt stay in the log under
+    their own id and cannot exhaust this attempt's look cap. Without it, a run id that already fits
+    the interface's rule is used as is and any other gets a stable hex id derived from it."""
+    if attempt is not None:
+        return "r-" + hashlib.sha256(f"{run_id}|{attempt}".encode()).hexdigest()[:12]
     return run_id if RUN_ID.match(run_id) else "r-" + hashlib.sha256(run_id.encode()).hexdigest()[:12]
+
+
+def clear_run_folder(out: Path, run_id: str) -> None:
+    """A launch into a folder that holds an earlier attempt starts clean: no claim, outcome, stage
+    file or transcript survives, and run.json says `running` until this attempt writes its result.
+    A launch that dies early then leaves a folder nobody can read as a finished run."""
+    for name in ("claim.json", "outcome.json", "transcript.jsonl"):
+        (out / name).unlink(missing_ok=True)
+    stages = out / "stages"
+    if stages.is_dir():
+        for f in stages.glob("*.json"):
+            f.unlink()
+    (out / "run.json").write_text(json.dumps({"run_id": run_id, "harness_level": "d", "status": "running",
+                                              "started": dt.datetime.now(dt.timezone.utc).isoformat()}, indent=1))
 
 
 def agent_version() -> str:
@@ -88,6 +109,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--max-robustness", type=int, default=None)
     ap.add_argument("--audit-view", choices=("full", "count"), default=None)
     ap.add_argument("--prompts-dir", type=Path, default=None, help="role prompts to use in place of the built-in ones (a prompt variant)")
+    ap.add_argument("--interface-run-id", default=None,
+                    help="continue an existing evaluation family on purpose: the run id to send to the test interface "
+                         "(r-<hex>). By default every launch gets its own.")
     return ap
 
 
@@ -95,14 +119,17 @@ def run(args, model: ModelClient | None = None, ti: TestInterfaceClient | None =
     """`model` and `ti` are injected by the tests; the CLI builds them from the environment."""
     out: Path = args.out_dir
     out.mkdir(parents=True, exist_ok=True)
+    run_id = args.run_id or "r-" + hashlib.sha256(f"{args.case_dir}{time.time()}".encode()).hexdigest()[:10]
+    clear_run_folder(out, run_id)
     case = json.loads((args.case_dir / "case.json").read_text())
     brief = (args.brief or args.case_dir / "brief.md").read_text()
     params = HarnessParams.from_env(max_hypotheses=args.max_hypotheses, max_tests=args.max_tests,
                                     max_robustness=args.max_robustness, audit_view=args.audit_view)
     prompts = load_prompts(args.prompts_dir)
     schemas = load_schemas()
-    run_id = args.run_id or "r-" + hashlib.sha256(f"{args.case_dir}{time.time()}".encode()).hexdigest()[:10]
-    ti_run_id = interface_run_id(run_id)
+    if args.interface_run_id and not RUN_ID.match(args.interface_run_id):
+        raise SystemExit("--interface-run-id must look like r-<hex>")
+    ti_run_id = args.interface_run_id or interface_run_id(run_id, uuid.uuid4().hex)
 
     effort = base_url = None
     if model is None:
@@ -114,8 +141,7 @@ def run(args, model: ModelClient | None = None, ti: TestInterfaceClient | None =
             effort = os.environ.get("LLM_REASONING_EFFORT") or None
             if os.environ.get("HARNESS_DROP_REASONING_EFFORT"):
                 effort = None          # for a model whose provider refuses the parameter; run.json then records null
-            max_out = os.environ.get("HARNESS_MAX_OUTPUT_TOKENS")
-            model = LiteLLMClient(name, api_key, base_url, effort, int(max_out) if max_out else None)
+            model = LiteLLMClient(name, api_key, base_url, effort, params.max_output_tokens)
     own_ti = ti is None
     if own_ti:
         ti = TestInterfaceClient.from_url(args.ti_url)
@@ -133,7 +159,6 @@ def run(args, model: ModelClient | None = None, ti: TestInterfaceClient | None =
     pipe = Pipeline(case, brief, params, model, ti, prompts, schemas, out, ti_run_id, recorder,
                     deadline=started + args.time_cap_min * 60)
     status, error = "done", None
-    (out / "claim.json").unlink(missing_ok=True)      # a re-run into the same folder never inherits a claim
     try:
         if own_ti:
             ti.wait_ready()           # the service may still be starting; an injected client (tests) is ready
