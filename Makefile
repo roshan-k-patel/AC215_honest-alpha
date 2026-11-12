@@ -16,7 +16,7 @@ export GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
 .PHONY: help env-check config db db-wait db-check db-psql db-reset up down logs \
-        image suite sanity verify prepare-demo baseline-image baseline ti-image ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard suite-run test check run pull push clean
+        image suite sanity verify prepare-demo baseline-image baseline ti-image ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard suite-run track compare test check run pull push clean
 
 help:             ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -162,6 +162,17 @@ JOBS   ?= 4
 suite-run: env-check ## one arm on every case: make suite-run SUITE=data/suite/v3_dev ARM=baseline TAG=gpt61 [JOBS=4] [FRAMING=neutral] [LIMIT=n] [SMOKE=1] [RETRY=1]
 	@test -n "$(TAG)" || { echo "usage: make suite-run SUITE=data/suite/v3_dev ARM=baseline TAG=<label> [JOBS=4] [LIMIT=n] [SMOKE=1]"; exit 1; }
 	python3 scripts/suite_run.py --suite $(SUITE) --arm $(ARM) --tag $(TAG) --jobs $(JOBS) --framing $(FRAMING) $(if $(LIMIT),--limit $(LIMIT),) $(if $(SMOKE),--smoke,) $(if $(RETRY),--retry-failed,)
+
+# ---- experiment tracking and paired comparison (host: wandb is an optional extra of the scorer)
+# Settings come from .env (WANDB_PROJECT, WANDB_ENTITY, WANDB_MODE); the scorer reads the key itself.
+SCORER_HOST = cd src/scorer && uv run --frozen --extra wandb scorer
+WANDB ?= --wandb
+track:            ## scorecards per comparability key, one W&B run each: make track RUNS='data/runs/r-v3dev-*' [WANDB=--wandb-offline]
+	$(SCORER_HOST) scorecard --suite $(ROOT)/$(SUITE) --runs '$(ROOT)/$(RUNS)' --schemas $(ROOT)/schemas --out $(ROOT)/data/runs/scorecard.json $(WANDB)
+compare:          ## variant against baseline on shared cases: make compare BASELINE=<key id> VARIANT=<key id> RUNS='data/runs/r-v3dev-*'
+	@test -n "$(BASELINE)" -a -n "$(VARIANT)" || { echo "usage: make compare BASELINE=<12-character key id> VARIANT=<12-character key id> RUNS='data/runs/r-v3dev-*' (ids are printed by make track)"; exit 1; }
+	@mkdir -p data/runs/comparisons
+	$(SCORER_HOST) compare --baseline $(BASELINE) --variant $(VARIANT) --suite $(ROOT)/$(SUITE) --runs '$(ROOT)/$(RUNS)' --ledger $(ROOT)/data/runs/comparisons.jsonl --out $(ROOT)/data/runs/comparisons/$(BASELINE)-vs-$(VARIANT).json $(WANDB)
 
 check: config test db-check ## what CI runs: compose resolves, tests pass, grants hold
 
