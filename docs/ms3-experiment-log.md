@@ -134,7 +134,16 @@ Recorded at 11:40 ET on 12 November, before the arm below was started.
 
 **Decision rule:** keep the neutral wording if, against the kept design on the same 60 cases, it finds at least two more planted signals, with no false claim on the no-signal tier and at most one on the padding tier. Otherwise keep the current wording. Whichever is kept is then confirmed once on the held-out suite and is not changed afterwards.
 
-**Result:** pending when this was committed.
+**Result (12:05 ET, arm `e8d6b1c34258`, commit `98a63b8`):** the rule is met, so the neutral wording is kept.
+
+| | Kept design before | Neutral audit wording |
+|---|---|---|
+| No-signal cases with a false claim, of 20 | 0 | 0 |
+| Padding cases with a false claim, of 10 | 1 | 1 |
+| Planted signals found, of 40 (tiers 1 / 2 / 3 / padding) | 34 (9 / 7 / 9 / 9) | 37 (10 / 8 / 9 / 10) |
+| Results the audit rejected | 4 | 0 |
+
+Three more planted signals found and no false claim added. The expectation of a false claim let back in did not happen. Against the free agent on the same cases the design now loses 2 of 39 planted signals and removes 12 of 13 false claims. W&B: [scorecard](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/gu25lhlp), [against the earlier kept design](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/mm6raiyh), [against the free agent](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/hbvgneod). Three cases changing is at the edge of the one-case noise measured above, so this is a decision made by a rule fixed in advance; the suite cannot prove the gain.
 
 ## What these runs cannot show
 
