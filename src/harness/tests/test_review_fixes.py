@@ -146,3 +146,11 @@ def test_the_design_step_cannot_drop_a_hypothesis(env):
     # more hypotheses than max_tests: the first max_tests are planned, and that is accepted
     code, out, run = run_harness(env, run_id="r-cccc", extra=("--max-tests", "2"))
     assert code == 0 and [s["spec"]["variables"][0] for s in stage(out, "02_design.json")["specs"]] == ["V1", "V2"]
+
+
+def test_the_retry_library_is_installed():
+    """LiteLLM imports tenacity only when a call fails and it retries. It was missing from the image:
+    after a network interruption four runs of one arm ended with an import error where a retry
+    was due."""
+    import tenacity  # noqa: F401
+    from litellm.utils import _get_wrapper_num_retries  # noqa: F401  the retry path is importable
