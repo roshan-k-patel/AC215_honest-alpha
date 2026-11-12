@@ -204,7 +204,7 @@ Figure: `evidence/ms3/confirm/confirmation.png`, drawn by `docs/figures/ms3_conf
 | Planted cases, tiers 1 to 3, with a false claim, of 120 | 12 | 5 | | 8 |
 | Planted cases, tiers 1 to 3, every signal found, of 120 | 111 | 89 | | 94 |
 | Padding cases, every signal found, of 40 | 40 | 38 | 38 | 39 |
-| Cases with a false claim left after the holdout replay, of 280 | 6 | 1 | | 1 |
+| Cases with a false claim left after the holdout replay, of 280 | 6 | 1 | | 2 |
 | Cost per case | $0.098 | $0.110 | $0.082 | $0.068 |
 
 Other registered results on Opus:
@@ -296,6 +296,29 @@ State of the suite, reported as it is:
 - **The tier's statistics have not been reviewed by the research-core owner.**
 - **The generator code changed with this tier, so the earlier suites' build ids no longer reproduce with the current code.** The build id hashes the generator's code by design. Checked directly: with the merged code, one case per tier of v3_dev rebuilds with every data file byte for byte identical (`train.parquet`, `holdout.parquet`, the briefs, the planted and simulation tables), and `case.json` and the answer key identical once the build id field is removed. The earlier suites verify with the generator at the tag `ms3-design-frozen`; their DVC stages are frozen.
 - **The scorer image was rebuilt for this tier** (`0dca43b70ffe`), after the confirmation was scored with the frozen image. Rerunning the registered analysis after the merge reproduces `evidence/ms3/confirm/results.json` exactly.
+
+### Replay with a flat bar: what the rising bar does
+
+Computed at 18:25 ET from the saved files of the frozen-design runs on the 280 fresh cases, with `scripts/flat_bar_replay.py`. No model call and no new test. Every pipeline run saves the statistic of each test it ran, so the claim can be recomputed under another rule. Two replays against the run's own result:
+
+- **Flat bar, nothing else:** every tested variable with a statistic of 1.96 or more is claimed.
+- **Flat bar, later steps kept:** the same, minus any variable that the run's own audit, stress checks or overlap check removed. Results between 1.96 and the run's bar never reached those steps, so they are admitted unchecked. This is an upper bound on false claims for a pipeline that kept its later steps.
+
+| Opus 5.5 | No-signal cases with a false claim, of 120 | Planted cases, tiers 1 to 3, signal found, of 120 | Decoy cases with a false claim, of 40 |
+|---|---|---|---|
+| The frozen design as run (rising bar) | 9 | 94 | 7 |
+| Flat bar, later steps kept | 47 | 113 | 27 |
+| Flat bar, nothing else | 47 | 114 | 33 |
+
+| Haiku 5.5 | No-signal, of 120 | Signal found, of 120 | Decoy, of 40 |
+|---|---|---|---|
+| The frozen design as run | 6 | 81 | 6 |
+| Flat bar, later steps kept | 45 | 101 | 27 |
+| Flat bar, nothing else | 46 | 113 | 33 |
+
+The replay reproduces the registered counts in its first row, which checks the script. With a flat bar the pipeline would have made a false claim on about 39% of cases with nothing to find, against 7.5%, and would have found 19 or 20 more of the 120 planted signals. The rising bar is what holds false claims down, and it is where the lost detection goes. 186 tested results on Opus lay between 1.96 and the run's bar.
+
+**Correction (18:25 ET).** The first version of this log and of the README gave the frozen design's count of cases with a false claim left after the holdout replay as 1 of 280. The registered output says 2 (one planted case and one decoy case). Both tables are corrected. The registered files were never wrong.
 
 ## What these runs cannot show
 

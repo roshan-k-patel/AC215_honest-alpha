@@ -159,7 +159,7 @@ The plan agreed with our TF: start from a reasoned baseline, change one thing at
 | Padding cases with a false claim, of 40 | 11 (27.5%) | 1 (2.5%) | 7 (17.5%) |
 | No-signal cases with a false claim, of 120 | 7 (5.8%) | 10 (8.3%) | 9 (7.5%) |
 | Planted cases, tiers 1 to 3, every signal found, of 120 | 111 | 89 | 94 |
-| Cases with a false claim left after the holdout replay, of 280 | 6 | 1 | 1 |
+| Cases with a false claim left after the holdout replay, of 280 | 6 | 1 | 2 |
 | Cost per case | $0.098 | $0.110 | $0.068 |
 
 ![The confirmation on fresh cases: false claims and detection for three arms on two models](evidence/ms3/confirm/confirmation.png)
