@@ -1,0 +1,5 @@
+{
+  "results": [
+    {"test_index": 1, "looks_so_far": 1, "hurdle": 1.96, "results": [{"variable": "V3", "signed_t": 2.41, "passes_hurdle": true}]}
+  ]
+}

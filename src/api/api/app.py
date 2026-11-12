@@ -1,5 +1,5 @@
 """FastAPI surface. POST /datasets, GET /datasets, GET /runs, GET /runs/{id}, GET /cases,
-GET /ask (retrieval over the run log), POST /ingest, GET /health, and the runs page at / (static/runs.html).
+GET /ask (retrieval over the run log), POST /ingest, GET /health, and the workspace at /.
 Run: api  (uvicorn with the create_app factory, port 8000)"""
 
 from __future__ import annotations
@@ -9,6 +9,7 @@ from pathlib import Path
 
 import glob
 import json
+import os
 
 from fastapi import Body, FastAPI, File, Form, Query, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
@@ -17,17 +18,19 @@ from fastapi.staticfiles import StaticFiles
 from . import API_VERSION
 from .config import Settings
 from .db import make_registry
+from .restore import keep_datasets_fresh, restore_from_disk
 from .retrieval import ask, ingest_run, make_chunk_store, make_embedder
 from .evaluation import case_tiers, evaluation, evaluation_run
 from .log import build_groups, summary_line
 from .runs import get_run, list_runs
-from .uploads import Upload, UploadError, UploadService
+from .uploads import Upload, UploadConflict, UploadError, UploadService
+from .workspace import attach_workspace
 
 log = logging.getLogger("api")
 STATIC_DIR = Path(__file__).parent / "static"
 
 
-def create_app(settings: Settings | None = None, registry=None, chunk_store=None, embedder=None) -> FastAPI:
+def create_app(settings: Settings | None = None, registry=None, chunk_store=None, embedder=None, launcher=None, sample_dir=None) -> FastAPI:
     s = settings or Settings.from_env()
     db = registry or make_registry(s.database_url)
     uploads = UploadService(s, db)
@@ -35,6 +38,10 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
     emb = embedder or make_embedder(s.llm_api_key, s.embed_model, s.llm_base_url)
     app = FastAPI(title="Honest Alpha API", version=API_VERSION)
     app.state.settings, app.state.db, app.state.uploads = s, db, uploads
+    if s.restore_from_disk and s.database_url is None:
+        # no Postgres (the Cloud Run deployment): the files under data_dir are the record
+        app.state.restored = restore_from_disk(s, uploads, store, emb)
+        keep_datasets_fresh(app, s, uploads)
 
     @app.get("/health")
     def health():
@@ -43,6 +50,9 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
                 "model": s.llm_model, "reasoning_effort": s.reasoning_effort}
 
     @app.get("/")
+    def workspace_page():
+        return FileResponse(STATIC_DIR / "workspace.html", media_type="text/html")
+
     @app.get("/static/runs.html")
     def home_page():
         return FileResponse(STATIC_DIR / "runs.html", media_type="text/html")
@@ -86,6 +96,9 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
             up.hypotheses = await hypotheses.read() or None
         try:
             out = uploads.ingest(up)
+        except UploadConflict as e:
+            return JSONResponse({"status": "conflict", "problems": e.problems,
+                                 "dataset_hash": e.dataset_hash}, status_code=409)
         except UploadError as e:
             return JSONResponse({"status": "rejected", "problems": e.problems}, status_code=422)
         except Exception as e:  # noqa: BLE001
@@ -181,6 +194,8 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
                 total["chunks"] += r["chunks"]
         return total
 
+    attach_workspace(app, s, db, launcher=launcher, sample_dir=sample_dir)
+
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
     return app
@@ -211,4 +226,5 @@ def main() -> None:
     import uvicorn
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    uvicorn.run("api.app:create_app", factory=True, host="0.0.0.0", port=8000)
+    # Cloud Run tells the container which port to listen on through PORT; 8000 everywhere else
+    uvicorn.run("api.app:create_app", factory=True, host="0.0.0.0", port=int(os.environ.get("PORT") or 8000))

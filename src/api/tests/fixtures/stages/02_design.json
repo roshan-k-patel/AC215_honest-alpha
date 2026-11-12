@@ -1,0 +1,5 @@
+{
+  "specs": [
+    {"variables": ["V3"], "direction": "positive", "test": {"kind": "decile_long_short", "n_groups": 10, "weighting": "equal"}}
+  ]
+}

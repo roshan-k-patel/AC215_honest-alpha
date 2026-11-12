@@ -1,0 +1,5 @@
+{
+  "hypotheses": [
+    {"variable": "V3", "expected_sign": "positive", "reason": "Fixture text: firms with higher values of V3 are expected to earn more next month."}
+  ]
+}

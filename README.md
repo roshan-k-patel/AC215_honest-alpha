@@ -6,6 +6,10 @@ A quant uploads a dataset (firm, month, predictors, next-month return) and gets 
 
 Design notes are in `docs/`. The state of the build is in "Status at milestone 2" below.
 
+**Front end:** [the research workspace guide](docs/frontend/README.md) covers the upload, preparation, investigation and findings flow, the local preview, and backend integration. The workspace is served at `/`. Its optional local adapter runs the existing exploratory baseline. The controlled pipeline and its holdout evaluation are separate backend work.
+
+**Milestone 3 review (10 November):** [course requirements and readiness gaps](docs/frontend/MILESTONE_REVIEW.md), with links to Canvas, the TF's feedback and course guidance.
+
 ## Branches
 
 | Branch | Purpose | How changes arrive |
@@ -29,9 +33,9 @@ Design notes are in `docs/`. The state of the build is in "Status at milestone 2
 
 | Who | Owns |
 |---|---|
-| Roshan | Platform: repository, compose and Makefile, environment files, Postgres schema and grants, orchestrator and queue, API (uploads, runs, memos, scorecards, ask-the-log), front end, CI/CD, deployment, retrieval index. |
+| Roshan | Platform: repository, compose and Makefile, environment files, Postgres schema and grants, orchestrator and queue, API (uploads, runs, memos, scorecards, ask-the-log), CI/CD, deployment, retrieval index. |
 | Brandon | Research core: suite specification and generator, test-interface statistics and the correction, holdout check, scorer and oracle power, auditor training data and the adapter. |
-| Saul | Harness: role prompts and tool schemas, model client, the free agent's sandbox (OpenHands), model endpoint configuration and serving. |
+| Saul | Front end (current assignment), plus harness: role prompts and tool schemas, model client, the free agent's sandbox (OpenHands), model endpoint configuration and serving. |
 
 ## Generator (evaluation suite and `prepare`)
 
@@ -117,7 +121,7 @@ MS3 adds what the experiment plan needs: start from a reasoned baseline, change 
 
 | Suite | Spec | Tier 0 | Tiers 1–3 | Padding (4) | Cases | Status |
 |---|---|---|---|---|---|---|
-| v3_dev | `specs/suite_v3_dev.yaml` | 20 | 10 each | 10 | 60 | built: build id `826db1e439a43c0e` (commit `78bf3e7`), 935 s, peak 6.0 GB, 4.1 GB on disk; sanity 6/6 and verify 7/7 PASS; not pushed |
+| v3_dev | `specs/suite_v3_dev.yaml` | 20 | 10 each | 10 | 60 | built: build id `826db1e439a43c0e` (commit `78bf3e7`), 935 s, peak 6.0 GB, 4.1 GB on disk; sanity 6/6 and verify 7/7 PASS; `dvc push` was pending when this row was written |
 | v3_holdout | `specs/suite_v3_holdout.yaml` | 40 | 20 each | 20 | 120 | not built (DVC stage frozen); estimated ~31 min, ~6 GB peak, ~8.8 GB |
 
 v3_dev realized oracle power (mean): tier 1 0.884, tier 2 0.727, tier 3 0.597, padding 0.896; tier 0 has 10 of 20 cases with some |t| > 1.96 (reshuffle null 41%). Padding relatives: mean |ρ| 0.604 (0.501–0.765), 9 of 10 with |train t| > 1.96. Build and sanity-check: `caffeinate -i dvc repro sanity_v3_dev`; verify: `make -C src/generator verify VERSION=v3_dev`. The holdout suite is built once, when the winner is confirmed: `dvc unfreeze build_suite_v3_holdout sanity_v3_holdout && dvc repro sanity_v3_holdout`. The v2 stages are now frozen like v1 (released; a generator code change would otherwise make `dvc repro` rebuild them under a new build id).

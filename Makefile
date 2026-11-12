@@ -16,7 +16,7 @@ export GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
 .PHONY: help env-check config db db-wait db-check db-psql db-reset up down logs \
-        image suite sanity verify prepare-demo baseline-image baseline ti-image ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard test check run pull push clean
+        image suite sanity verify prepare-demo baseline-image baseline ti-image ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard suite-run test check run pull push clean
 
 help:             ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -26,7 +26,7 @@ env-check:        ## .env and ../secrets/honest-alpha.env exist with the require
 	@test -f $(SECRETS) || { echo "no $(SECRETS): mkdir -p ../secrets && cp secrets.env.example $(SECRETS) and fill it in"; exit 1; }
 	@for v in POSTGRES_PASSWORD APP_DB_PASSWORD; do \
 	  grep -qE "^$$v=.+" $(SECRETS) || { echo "$$v is empty in $(SECRETS)"; exit 1; }; done
-	@grep -qE "^(POSTGRES_PASSWORD|APP_DB_PASSWORD|LLM_API_KEY|WRDS_PASSWORD)=.+" .env && { echo "a secret is set in .env; move it to $(SECRETS)"; exit 1; } || true
+	@grep -qE "^(POSTGRES_PASSWORD|APP_DB_PASSWORD|LLM_API_KEY|ANTHROPIC_API_KEY|WANDB_API_KEY|WRDS_PASSWORD)=.+" .env && { echo "a secret is set in .env; move it to $(SECRETS)"; exit 1; } || true
 	@echo "env ok"
 
 config: env-check ## resolved compose file (checks includes and variable substitution)
@@ -94,7 +94,8 @@ baseline: env-check ## free agent on one case: make baseline CASE=data/suite/$$S
 	@test -n "$(CASE)" || { echo "usage: make baseline CASE=data/suite/v1/cases/<id> [RUN_ID=r-...] [SMOKE=1]"; exit 1; }
 	@test -f "$(CASE)/case.json" || { echo "$(CASE)/case.json not found"; exit 1; }
 	@if [ -z "$(SMOKE)" ]; then grep -qE "^LLM_MODEL=.+" .env || { echo "LLM_MODEL is empty in .env"; exit 1; }; \
-	  grep -qE "^LLM_API_KEY=.+" $(SECRETS) || { echo "LLM_API_KEY is empty in $(SECRETS)"; exit 1; }; fi
+	  M=$${LLM_MODEL:-$$(sed -n 's/^LLM_MODEL=//p' .env)}; K=LLM_API_KEY; case "$$M" in anthropic/*) K=ANTHROPIC_API_KEY;; esac; \
+	  grep -qE "^$$K=.+" $(SECRETS) || { echo "$$K is empty in $(SECRETS)"; exit 1; }; fi
 	@mkdir -p data/runs/$(RUN_ID)
 	@if [ "$(FRAMING)" != neutral ]; then test -f "$(BRIEFS)/$(FRAMING).md" || { echo "no $(BRIEFS)/$(FRAMING).md"; exit 1; }; fi
 	CASE=$(abspath $(CASE)) BRIEFS=$(if $(wildcard $(BRIEFS)),$(BRIEFS),$(abspath src/baseline/examples)) RUN_DIR=$(abspath data/runs/$(RUN_ID)) $(COMPOSE) --profile jobs run --rm baseline --case-dir /case --out-dir /run --run-id $(RUN_ID) --framing $(FRAMING) $(if $(filter-out neutral,$(FRAMING)),--brief /briefs/$(FRAMING).md,) $(if $(SMOKE),--stub,)
@@ -152,6 +153,15 @@ test:             ## unit tests for every service (host, uv)
 	cd src/test_interface && uv run --frozen pytest -q
 	cd src/api && uv run --frozen pytest -q
 	cd src/scorer && uv run --frozen pytest -q
+	cd src/baseline && uv run --frozen pytest -q $(ROOT)/scripts/test_suite_run.py
+
+# ---- one arm over a whole suite (scripts/suite_run.py): several cases at a time, resumable
+SUITE  ?= data/suite/$(shell grep -s '^SUITE_VERSION=' .env | cut -d= -f2)
+ARM    ?= baseline
+JOBS   ?= 4
+suite-run: env-check ## one arm on every case: make suite-run SUITE=data/suite/v3_dev ARM=baseline TAG=gpt61 [JOBS=4] [FRAMING=neutral] [LIMIT=n] [SMOKE=1] [RETRY=1]
+	@test -n "$(TAG)" || { echo "usage: make suite-run SUITE=data/suite/v3_dev ARM=baseline TAG=<label> [JOBS=4] [LIMIT=n] [SMOKE=1]"; exit 1; }
+	python3 scripts/suite_run.py --suite $(SUITE) --arm $(ARM) --tag $(TAG) --jobs $(JOBS) --framing $(FRAMING) $(if $(LIMIT),--limit $(LIMIT),) $(if $(SMOKE),--smoke,) $(if $(RETRY),--retry-failed,)
 
 check: config test db-check ## what CI runs: compose resolves, tests pass, grants hold
 

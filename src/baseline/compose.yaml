@@ -19,6 +19,7 @@ services:
       LLM_MODEL: ${LLM_MODEL:-}          # make baseline checks these; compose must not, so db-only targets work
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       LLM_API_KEY: ${LLM_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}   # used only when LLM_MODEL is an anthropic/ model
       LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT:-medium}
       GIT_COMMIT: ${GIT_COMMIT:-}
       HOME: /tmp

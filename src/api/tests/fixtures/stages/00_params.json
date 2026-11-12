@@ -1,0 +1,7 @@
+{
+  "_note": "Hand-written test fixture. It shows the layout of a stages folder; it is not output from a model.",
+  "max_tests_per_run": 10,
+  "correction": "bonferroni",
+  "audit_sees": "full test history",
+  "robustness_checks": ["subperiod_split", "value_weighting"]
+}
