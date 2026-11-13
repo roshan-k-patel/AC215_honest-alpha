@@ -79,9 +79,10 @@ def restore_index(settings: Settings, store: ChunkStore, embedder: Embedder) -> 
     """Embed the transcripts of finished runs. A run that cannot be read or embedded is skipped
     and logged; the service still starts."""
     out = {"runs": 0, "chunks": 0, "failed": 0}
-    if not settings.runs_dir.is_dir():
+    source = settings.restore_index_dir or settings.runs_dir
+    if not source.is_dir():
         return out
-    for folder in sorted(settings.runs_dir.iterdir()):
+    for folder in sorted(source.iterdir()):
         if not (folder / "run.json").is_file():
             continue
         try:

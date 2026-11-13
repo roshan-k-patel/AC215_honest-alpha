@@ -103,7 +103,7 @@ function setCounts(c) {
   for (const [k, v] of Object.entries(memo.counts)) { const el = $(`[data-count="${k}"]`); if (el) el.textContent = v == null ? '' : n0(v); }
 }
 function leds(ok, s) {
-  $('#leds').innerHTML = `<span class="led ${ok ? 'ok' : 'bad'}"><i></i>${ok ? 'connected' : 'not connected'}</span>` + (s ? `<span class="led"><b>${n0(s.runs)}</b> runs</span><span class="led"><b>${n0(s.tests)}</b> tests counted</span><span class="led"><b>${n0(s.datasets)}</b> datasets</span>` : '');
+  $('#leds').innerHTML = `<span class="led ${ok ? 'ok' : 'bad'}"><i></i>${ok ? 'connected' : 'not connected'}</span>` + (s ? `<span class="led"><b>${n0(s.runs)}</b> runs</span>${s.tests ? `<span class="led"><b>${n0(s.tests)}</b> tests counted</span>` : ''}<span class="led"><b>${n0(s.datasets)}</b> datasets</span>` : '');
 }
 const view = () => $('#view');
 function say(text, cls = '') { const m = $('#cmd-msg'); m.textContent = text; m.className = `cmd-msg ${cls}`; }
@@ -186,7 +186,7 @@ async function home() {
     + `<div class="home-menu">${list('max-content 1fr', '', items.map(([go, t, d], i) => `<li class="row big" data-go="${go}"><span class="kn"><kbd>${i + 2}</kbd></span><span class="main">${esc(t)}<div class="desc">${esc(d)}</div></span></li>`).join(''))}</div>`;
   arm();
   const put = (id, v, n) => { if (token !== current.token) return; const a = $(`#st-${id}`), b = $(`#sn-${id}`); if (a) a.textContent = v; if (b && n != null) b.textContent = n; };
-  api('/log?groups=1').then((x) => { const m = x.summary; leds(true, m); setCounts({ runs: m.runs, data: m.datasets, ledger: m.tests }); put('runs', n0(m.runs)); put('tests', n0(m.tests)); put('data', n0(m.datasets)); })
+  api('/log?groups=1').then((x) => { const m = x.summary; leds(true, m); setCounts({ runs: m.runs, data: m.datasets, ledger: m.tests }); put('runs', n0(m.runs)); put('tests', m.tests ? n0(m.tests) : '—', m.tests ? null : 'the test ledger is not loaded on this server'); put('data', n0(m.datasets)); })
     .catch(() => { leds(false); put('runs', '—', 'the server did not answer'); put('tests', '—'); put('data', '—'); });
   api('/evaluation').then((e) => { setCounts({ groups: e.length }); put('runs', $('#st-runs') ? $('#st-runs').textContent : '', `in ${n0(e.length)} groups`); }).catch(() => {});
   api('/capabilities').then((c) => put('start', c.can_start_run ? 'on' : 'off', c.can_start_run ? 'start one from a dataset' : 'review and upload only')).catch(() => put('start', '—'));

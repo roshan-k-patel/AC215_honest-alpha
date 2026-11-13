@@ -97,6 +97,9 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
             counts = db.table_counts()
         except Exception as e:  # noqa: BLE001
             counts = {"error": f"{type(e).__name__}: {e}"}
+        if not counts.get("runs") and "error" not in counts and s.runs_dir.is_dir():
+            # no runs table (the service without Postgres): count the run folders, which is what /runs lists
+            counts = counts | {"runs": sum(1 for p in s.runs_dir.iterdir() if (p / "run.json").is_file()), "runs_counted_from": "files"}
         gs = build_groups(db.tests_by_family(groups, None if kind == "all" else kind), s.runs_dir, s.prepared_dir)
         return {"summary": summary_line(counts, gs), "counts": counts, "groups": gs, "kind": kind}
 

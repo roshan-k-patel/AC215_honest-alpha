@@ -109,3 +109,24 @@ def test_restore_is_off_by_default(settings):
     client = _start(off)
     assert client.get("/datasets").json() == []
     assert not hasattr(client.app.state, "restored")
+
+
+def test_runs_can_be_read_from_a_separate_folder_and_only_the_named_folder_is_indexed(settings, tmp_path):
+    """RUNS_DIR and RESTORE_INDEX_DIR: a read-only set of runs beside the data folder. Every run in it
+    is listed and counted; only the runs under the index folder are embedded at start."""
+    packed = tmp_path / "packed"
+    for i in range(3):
+        folder = packed / f"r-packed-{i}"
+        folder.mkdir(parents=True)
+        run = json.loads((RECORDED / "run.json").read_text()) | {"run_id": folder.name}
+        (folder / "run.json").write_text(json.dumps(run))
+        (folder / "transcript.jsonl").write_bytes((RECORDED / "transcript.jsonl").read_bytes())
+    s = dataclasses.replace(settings, runs_dir_override=packed, restore_index_dir=tmp_path / "seed")
+    client = _start(s)
+    assert s.runs_dir == packed
+    assert {r["run_id"] for r in client.get("/runs").json()} == {"r-packed-0", "r-packed-1", "r-packed-2"}
+    summary = client.get("/log", params={"groups": 1}).json()["summary"]
+    assert summary["runs"] == 3
+    hits = client.get("/ask", params={"q": "decile portfolios long short t-statistic"}).json()["hits"]
+    assert hits and all(h["run_id"] == RECORDED_RUN_ID for h in hits), "a run outside the index folder was embedded"
+    assert not (tmp_path / "data" / "runs" / RECORDED_RUN_ID).exists(), "the seed was copied although runs are read elsewhere"
