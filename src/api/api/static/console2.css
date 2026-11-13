@@ -1171,7 +1171,7 @@ svg.sweep { display: block; width: 100%; height: auto; }
    Ids start with "glassoutlinematte". Each keeps the layout, the cut-corner frame and its edge line. The surfaces are
    plain colours taken from one reference picture: a dark navy-plum field, raised surfaces a step lighter, quiet grey
    borders and one muted indigo for the main button. Nothing glows inside the frame. The entry screen is the one Iris
-   has, tinted per look (see the last rules of this block), and the highlighted line fades as it does in Iris.
+   has, tinted per look (see the last rules of this block), and the highlighted line blinks.
    AA Slate: the reference picture. AB Slate with the grid in the menu and mono labels. AC Graphite: neutral, unfilled
    panels and a light main button. AD Dusk: Iris with the brightness taken down.
    The token blocks repeat [data-look] so they outrank the shared block of the glass variants near the top of this file. */
@@ -1265,14 +1265,26 @@ svg.sweep { display: block; width: 100%; height: auto; }
 :root[data-look^="glassoutlinematte"] .menu-item:hover { background: var(--hover); }
 :root[data-look^="glassoutlinematte"] .menu-item[aria-current="page"] { background: var(--raise); border-color: var(--sel-line); color: var(--ink); }
 :root[data-look^="glassoutlinematte"] .menu-item[aria-current="page"] kbd { color: var(--ink); border-color: var(--sel-line); }
-:root[data-look^="glassoutlinematte"] .menu-item.sel { outline: 1px solid var(--sel-line); box-shadow: none; animation: none; }
-/* the highlighted line and the cursor take the fade of Iris: the frame line, the fill and the main button dip together
-   and come back, while the words stay steady. No glow. The fade runs only while the reader is active. */
-:root[data-look^="glassoutlinematte"] .v2 :is(.row.sel, details.step > summary.sel) { background: color-mix(in srgb, var(--raise) var(--frame), var(--screen)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sel-line) var(--frame), var(--line)); }
-:root[data-look^="glassoutlinematte"] .v2 .cur { outline-color: color-mix(in srgb, var(--sel-line) var(--frame), var(--line)); box-shadow: none; }
-:root[data-look^="glassoutlinematte"] body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2fade 1.6s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { :root[data-look^="glassoutlinematte"] body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: none; } }
+:root[data-look^="glassoutlinematte"] .menu-item.sel { outline: 1px solid color-mix(in srgb, var(--accent) var(--frame), var(--line-2)); box-shadow: none; animation: none; }
+/* the highlighted line and the cursor blink: on for half the time, then nearly off, then on again, once every 1.3
+   seconds. At full strength the frame line is the accent colour, so the line under the cursor is easy to find. The
+   fill and the main button dip with it, and the words stay steady. No glow. It runs only while the reader is active. */
+@keyframes v2blink { 0%, 46% { --frame: 100%; } 58%, 86% { --frame: 6%; } 98%, 100% { --frame: 100%; } }
+:root[data-look^="glassoutlinematte"] .v2 :is(.row.sel, details.step > summary.sel) { background: color-mix(in srgb, var(--raise) var(--frame), var(--screen)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) var(--frame), var(--line-2)); }
+:root[data-look^="glassoutlinematte"] .v2 .cur { outline-color: color-mix(in srgb, var(--accent) var(--frame), var(--line-2)); box-shadow: none; }
+:root[data-look^="glassoutlinematte"] body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur, .menu-item.sel) { animation: v2blink 1.3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { :root[data-look^="glassoutlinematte"] body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur, .menu-item.sel) { animation: none; } }
 :root[data-look^="glassoutlinematte"] .v2 .row.big.sel::after { opacity: var(--frame); }
+/* signs that the arrow keys move the cursor. A list line carries a pair of small up and down arrows at its start in
+   place of the block. The chosen start panel on Home carries a small left and right key in its corner. Both blink with
+   the frame. While the reader is active, the arrow keys in the strip at the foot are lit in the accent colour. */
+:root[data-look^="glassoutlinematte"] .v2 .row.sel:not(.card)::before { content: "\25B2\A\25BC"; white-space: pre; width: auto; height: auto; left: 0.7rem; background: none; color: var(--accent); font-family: var(--mono); font-size: 0.58em; line-height: 1.25; text-align: center; }
+:root[data-look^="glassoutlinematte"] .v2 .home-start .list.cards .row.card.sel::after { content: "\2190\00A0\00A0\2192"; position: absolute; top: 1.25rem; right: 1.3rem; padding: 0.1rem 0.5rem; border: 1px solid color-mix(in srgb, var(--accent) var(--frame), var(--line-2)); border-radius: var(--r-sm); font-family: var(--mono); font-size: var(--t-sm); line-height: 1.4; color: color-mix(in srgb, var(--accent) var(--frame), var(--faint)); }
+@media (max-width: 900px) { :root[data-look^="glassoutlinematte"] .v2 .home-start .list.cards .row.card.sel::after { content: "\2191\00A0\00A0\2193"; } }
+:root[data-look^="glassoutlinematte"] body.in-rail .home-start .list.cards .row.card.sel::after { display: none; }
+:root[data-look^="glassoutlinematte"] .keys > span:first-child kbd { transition: color 0.3s, border-color 0.3s; }
+:root[data-look^="glassoutlinematte"] body.caret-live .keys > span:first-child { color: var(--ink); }
+:root[data-look^="glassoutlinematte"] body.caret-live .keys > span:first-child kbd { color: var(--accent); border-color: var(--accent); }
 /* buttons inside the console: one flat colour */
 :root[data-look^="glassoutlinematte"] :is(.rig-body, .rig-bottom) .btn, :root[data-look^="glassoutlinematte"] .row.big.sel::after { background: var(--btn); color: var(--btn-ink); box-shadow: none; }
 :root[data-look^="glassoutlinematte"] :is(.rig-body, .rig-bottom) .btn:hover { background: var(--btn-hover); }
