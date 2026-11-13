@@ -56,7 +56,7 @@
   </header>
   <main class="grid" id="grid"></main>
   <script type="module">
-    import { LOOKS, LOOKS_V2, LOOK_KEY, DEFAULT_LOOK } from '/static/console-looks.js?v=23';
+    import { LOOKS, LOOKS_V2, LOOK_KEY, DEFAULT_LOOK } from '/static/console-looks.js?v=24';
     let saved = null;
     try { saved = localStorage.getItem(LOOK_KEY); } catch (e) { /* storage is blocked */ }
     const grid = document.getElementById('grid');
@@ -68,9 +68,9 @@
     // ?v=2&set=sharp shows the themes built from G and from I: G, its roomier twin R, I, then K to Q, each on the Home screen
     let sharpSet = version === '2' && params.get('set') === 'sharp';
     const SHARP = ['glasshud', 'glasshudroomy', 'glassoutline', 'glasshudgeist', 'glasshudplex', 'glasshudmono', 'glasshudgrotesk', 'glasshudsora', 'glassoutlineaurora', 'glassoutlinenight', 'glasscalmframe'];
-    // ?v=2&set=outline shows Outline Aurora (P) and its five background variants, U to Y, each on the Home screen
+    // ?v=2&set=outline shows Outline Aurora (P) and its background variants, U to Z, each on the Home screen
     let outlineSet = version === '2' && params.get('set') === 'outline';
-    const OUTLINE = ['glassoutlineaurora', 'glassoutlinegrid', 'glassoutlinesteel', 'glassoutlineiris', 'glassoutlinegraphite', 'glassoutlineplum'];
+    const OUTLINE = ['glassoutlineaurora', 'glassoutlinegrid', 'glassoutlinesteel', 'glassoutlineiris', 'glassoutlinegraphite', 'glassoutlineplum', 'glassoutlinerail'];
     const page = () => (version === '2' ? '/console.html' : '/console-v1.html');
     // the looks of the current console are as they always were; version 2 has the Neon Glass variants as well
     const offered = () => (version === '2' ? [...LOOKS, ...LOOKS_V2] : LOOKS);
@@ -89,10 +89,10 @@
       document.getElementById('back').href = page();
       document.querySelectorAll('.which button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === version));
       document.querySelector('.which').hidden = inSet;
-      document.getElementById('heading').textContent = glassSet ? 'Ten variants of Neon Glass' : sharpSet ? 'Console and Outline themes' : outlineSet ? 'Outline Aurora and five backgrounds' : 'Pick a look for the console';
+      document.getElementById('heading').textContent = glassSet ? 'Ten variants of Neon Glass' : sharpSet ? 'Console and Outline themes' : outlineSet ? 'Outline Aurora and six backgrounds' : 'Pick a look for the console';
       document.getElementById('intro').hidden = glassSet;
       if (sharpSet) document.getElementById('intro').textContent = 'Themes built from G (Console) and from I (Wireframe): G, its roomier twin R, I, then K to Q, and S, which is H inside the frame of G. Each has its own typefaces and its own page background. Every preview is the live Home screen of version 2.';
-      if (outlineSet) document.getElementById('intro').textContent = 'Outline Aurora (P), the look the console opens in, then five variants of it, U to Y. The type, the unfilled panels, the frame and the cursor effect are the same in all six. What varies is the background inside the frame and, in some, the tone of the outlines and the accent. Every preview is the live Home screen of version 2.';
+      if (outlineSet) document.getElementById('intro').textContent = 'Outline Aurora (P), the look the console opens in, then six variants of it, U to Z. The type, the unfilled panels, the frame and the cursor effect are the same in all six. What varies is the background inside the frame and, in some, the tone of the outlines and the accent. Every preview is the live Home screen of version 2.';
       document.getElementById('intro-glass').hidden = !glassSet;
       // the link to the variants shows for version 2 only, so the page for the current console is as it was
       const more = document.getElementById('variants');
