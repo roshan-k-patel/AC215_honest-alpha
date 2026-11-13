@@ -44,6 +44,18 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
         app.state.restored = restore_from_disk(s, uploads, store, emb)
         keep_datasets_fresh(app, s, uploads)
 
+    def suite_versions() -> dict:
+        """Suite build id -> suite name. From the registry; without one, from runs/suite_versions.json when a
+        packed set of runs carries it."""
+        names = db.list_suite_versions()
+        packed = s.runs_dir / "suite_versions.json"
+        if not names and packed.is_file():
+            try:
+                names = json.loads(packed.read_text())
+            except (OSError, ValueError):
+                names = {}
+        return names
+
     @app.get("/health")
     def health():
         return {"ok": True, "version": API_VERSION, "registry": type(db).__name__, "db": db.ping(),
@@ -172,11 +184,11 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
     @app.get("/evaluation")
     def evaluation_view():
         """Evaluation runs: runs grouped by comparability key, each with an eval_id, a scorecard per tier and a summary."""
-        return [{k: v for k, v in g.items() if k != "cases"} for g in evaluation(s.runs_dir, db.list_suite_versions())]
+        return [{k: v for k, v in g.items() if k != "cases"} for g in evaluation(s.runs_dir, suite_versions())]
 
     @app.get("/evaluation/{eval_id}")
     def evaluation_detail(eval_id: str):
-        g = evaluation_run(s.runs_dir, eval_id, db.list_suite_versions())
+        g = evaluation_run(s.runs_dir, eval_id, suite_versions())
         if g is None:
             return JSONResponse({"status": "not found", "eval_id": eval_id}, status_code=404)
         return g

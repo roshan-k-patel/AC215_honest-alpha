@@ -130,3 +130,16 @@ def test_runs_can_be_read_from_a_separate_folder_and_only_the_named_folder_is_in
     hits = client.get("/ask", params={"q": "decile portfolios long short t-statistic"}).json()["hits"]
     assert hits and all(h["run_id"] == RECORDED_RUN_ID for h in hits), "a run outside the index folder was embedded"
     assert not (tmp_path / "data" / "runs" / RECORDED_RUN_ID).exists(), "the seed was copied although runs are read elsewhere"
+
+
+def test_suite_names_come_from_a_file_beside_packed_runs_when_there_is_no_registry(settings, tmp_path):
+    packed = tmp_path / "packed"
+    folder = packed / "r-packed-0"
+    folder.mkdir(parents=True)
+    run = json.loads((RECORDED / "run.json").read_text()) | {"run_id": folder.name, "suite_build_id": "b-123"}
+    (folder / "run.json").write_text(json.dumps(run))
+    (folder / "outcome.json").write_bytes((RECORDED / "outcome.json").read_bytes())
+    (packed / "suite_versions.json").write_text(json.dumps({"b-123": "v9_named"}))
+    client = _start(dataclasses.replace(settings, runs_dir_override=packed, restore_index_dir=tmp_path / "seed"))
+    groups = client.get("/evaluation").json()
+    assert groups and groups[0]["key"]["suite_version"] == "v9_named"
