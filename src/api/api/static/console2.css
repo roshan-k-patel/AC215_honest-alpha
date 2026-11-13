@@ -689,13 +689,14 @@ svg.sweep { display: block; width: 100%; height: auto; }
 
 /* ---- P. glassoutlineaurora, "Outline Aurora": I's faces. Background: no pattern, a smooth dark field with two very large soft glows, violet at the top left and blue at the bottom right. The glows are dim, so text over an unfilled panel keeps its contrast. */
 :root[data-look="glassoutlineaurora"] {
-  --sans: "Sora", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* the same faces and sizes as Console Geist (K), so the two differ only in frame fill and background */
+  --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --ui: var(--mono); --display: var(--sans); --prose: var(--sans);
-  --scale: 1; --lh: 1.55; --t-xl: 1.45rem; --t-xs: 0.8rem; --label-track: 0.07em; --t-md: 0.93rem; --t-sm: 0.86rem;
-  --num-size: 0.89rem; --bar-text: 0.89rem; --rail-w: 17rem; --count-col: 10.15rem; --track: 0.07em; --faint: #9591b8;
+  --ui: var(--sans); --display: var(--sans); --prose: var(--sans);
+  --scale: 1; --t-xl: 1.5rem; --h1-track: -0.02em; --num-size: 0.97rem; --bar-text: 0.95rem; --row-pad: 0.46rem; --rail-w: 16rem; --count-col: 10.4rem; --count-col-min: 12.2rem;
+  --faint: #9591b8;
 }
-:root[data-look="glassoutlineaurora"] .subtitle, :root[data-look="glassoutlineaurora"] .note, :root[data-look="glassoutlineaurora"] .lead { font-size: 1rem; }
+:root[data-look="glassoutlineaurora"] :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title) { font-family: var(--mono); }
 :root[data-look="glassoutlineaurora"] .rig { background: radial-gradient(70rem 46rem at 0% 0%, rgba(124, 58, 237, 0.26), transparent 66%), radial-gradient(70rem 46rem at 100% 100%, rgba(37, 99, 235, 0.22), transparent 66%), #08071a; }
 :root[data-look="glassoutlineaurora"] .row.head { background: rgba(10, 9, 22, 0.86); }
 
@@ -756,3 +757,7 @@ svg.sweep { display: block; width: 100%; height: auto; }
 :root:is([data-look="glasshudgeist"], [data-look="glasshudsora"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2quick 1.3s ease-in-out infinite; }
 /* in 16, 17 and 18 the PRESS ENTER button moves with the frame */
 :root:is([data-look="glasshudroomy"], [data-look="glasshudgrotesk"], [data-look="glasshud"], [data-look="glasshudmono"], [data-look="glassoutlinenight"], [data-look="glasshudgeist"], [data-look="glasshudsora"]) .v2 .row.big.sel::after { opacity: var(--frame); }
+
+/* Console Geist and Outline Aurora take Glass Console's cursor effect: the quick fade with the button (card 17). */
+:root:is([data-look="glasshudgeist"], [data-look="glassoutlineaurora"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2fade 1.6s ease-in-out infinite; }
+:root[data-look="glassoutlineaurora"] .v2 .row.big.sel::after { opacity: var(--frame); }
