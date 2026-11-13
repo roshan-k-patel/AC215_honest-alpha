@@ -641,7 +641,7 @@ svg.sweep { display: block; width: 100%; height: auto; }
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --scale: 1; --t-xl: 1.5rem; --h1-track: -0.02em; --num-size: 0.97rem; --bar-text: 0.95rem; --row-pad: 0.46rem; --rail-w: 16rem; --count-col: 10.4rem; --count-col-min: 12.2rem;
 }
-:root[data-look="glasshudgeist"] :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title) { font-family: var(--mono); }
+:root[data-look="glasshudgeist"] :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title, .pipe-k, .scope-k, .ask-chip .k) { font-family: var(--mono); }
 :root[data-look="glasshudgeist"] body { background: #050409; }
 :root[data-look="glasshudgeist"] .rig { background: radial-gradient(ellipse at center, transparent 35%, #0d0c1b 88%), linear-gradient(rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(180deg, #14122b, #0b0a17); }
 
@@ -651,7 +651,7 @@ svg.sweep { display: block; width: 100%; height: auto; }
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --scale: 1; --t-xl: 1.45rem; --label-track: 0.06em; --num-size: 0.97rem; --bar-text: 0.95rem; --row-pad: 0.46rem; --rail-w: 16.5rem; --count-col: 10.6rem; --count-col-min: 12.3rem;
 }
-:root[data-look="glasshudplex"] :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title) { font-family: var(--mono); }
+:root[data-look="glasshudplex"] :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title, .pipe-k, .scope-k, .ask-chip .k) { font-family: var(--mono); }
 :root[data-look="glasshudplex"] body { background: #050409; }
 :root[data-look="glasshudplex"] .rig { background: repeating-linear-gradient(45deg, rgba(167, 139, 250, 0.08) 0 1px, transparent 1px 15px), linear-gradient(180deg, #14122b, #0b0a17); }
 
@@ -700,7 +700,7 @@ svg.sweep { display: block; width: 100%; height: auto; }
   --faint: #9591b8;
   --head-fill: rgba(10, 9, 22, 0.86);
 }
-:root:is([data-look="glassoutlineaurora"], [data-look="glassoutlinegrid"], [data-look="glassoutlinesteel"], [data-look="glassoutlineiris"], [data-look="glassoutlinegraphite"], [data-look="glassoutlineplum"], [data-look="glassoutlinerail"]) :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title) { font-family: var(--mono); }
+:root:is([data-look="glassoutlineaurora"], [data-look="glassoutlinegrid"], [data-look="glassoutlinesteel"], [data-look="glassoutlineiris"], [data-look="glassoutlinegraphite"], [data-look="glassoutlineplum"], [data-look="glassoutlinerail"]) :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title, .pipe-k, .scope-k, .ask-chip .k) { font-family: var(--mono); }
 :root:is([data-look="glassoutlineaurora"], [data-look="glassoutlinegrid"], [data-look="glassoutlinesteel"], [data-look="glassoutlineiris"], [data-look="glassoutlinegraphite"], [data-look="glassoutlineplum"], [data-look="glassoutlinerail"]) .row.head { background: var(--head-fill); }
 :root:is([data-look="glassoutlineaurora"], [data-look="glassoutlinerail"]) .rig { background: radial-gradient(70rem 46rem at 0% 0%, rgba(124, 58, 237, 0.26), transparent 66%), radial-gradient(70rem 46rem at 100% 100%, rgba(37, 99, 235, 0.22), transparent 66%), #08071a; }
 
@@ -758,7 +758,7 @@ svg.sweep { display: block; width: 100%; height: auto; }
   --num-size: 0.95rem; --bar-text: 0.93rem; --rail-w: 16rem; --count-col: 10.3rem; --track: 0.05em;
   --screen: #060510; --case-1: #060510; --case-2: #060510;
 }
-:root[data-look="glassoutlinenight"] :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title) { font-family: var(--mono); }
+:root[data-look="glassoutlinenight"] :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title, .pipe-k, .scope-k, .ask-chip .k) { font-family: var(--mono); }
 :root[data-look="glassoutlinenight"] body { background: #030208; }
 :root[data-look="glassoutlinenight"] .rig { background: linear-gradient(180deg, transparent calc(38% - 1px), rgba(167, 139, 250, 0.4) 38%, transparent calc(38% + 1px)), radial-gradient(90% 6rem at 50% 38%, rgba(139, 92, 246, 0.14), transparent 70%), radial-gradient(ellipse at center, #0c0b18 0%, #060510 58%, #020106 100%); }
 
@@ -860,8 +860,8 @@ svg.sweep { display: block; width: 100%; height: auto; }
 @media (max-width: 900px) { .gate-signin .g-cols { grid-template-columns: 1fr; gap: 1.6rem; } }
 @media (prefers-reduced-motion: reduce) { .gate, .gate-vault .g-ring { transition: none; } .gate-vault .g-ping { animation: none; opacity: 0.3; } .gate-vault .g-checks li { animation: none; opacity: 1; } }
 /* the dashboard Home: two start cards side by side, then tiles, then the latest suite runs */
-.list.cards { flex-direction: row; gap: 1rem; margin-bottom: 0.4rem; }
-.list.cards .row.card { flex: 1 1 0; display: block; padding: 1.3rem 1.4rem 1.35rem 2.4rem; border: 1px solid var(--line-2); background: var(--panel); }
+.list.cards { flex-direction: row; gap: 0.75rem; margin-bottom: 0.4rem; }
+.list.cards .row.card { flex: 1 1 0; display: block; padding: 1.3rem 1.4rem 1.35rem 2.4rem; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--panel); }
 .list.cards .row.card .main { white-space: normal; }
 .list.cards .row.card b { display: block; margin-bottom: 0.3rem; font-family: var(--display); font-size: var(--t-lg); letter-spacing: 0.04em; }
 .list.cards .row.card::before { top: 1.95rem; }
@@ -873,12 +873,12 @@ svg.sweep { display: block; width: 100%; height: auto; }
 #dash-recent .row:not(.head) .num { font-size: var(--t-sm); }
 #dash-recent .row:not(.head) .when { font-size: var(--t-xs); }
 /* a column head over figures is set like every other column head */
-.v2 .row.head .num { font-family: inherit; font-size: inherit; letter-spacing: inherit; }
+:root[data-look] .v2 .row.head .num { font-family: inherit; font-size: inherit; letter-spacing: inherit; }
 @media (max-width: 900px) { .list.cards { flex-direction: column; } }
 /* nothing on Home moves when its data arrives. The first tile always has room for four lines, and its label and note stay on
    one line. The recent runs are six lines from the first paint: a placeholder line has the cells of a real line, so the same height. */
-#dash-tiles .stat:first-child .v { min-height: calc(7 * var(--t-sm)); }
-#dash-tiles .stat:first-child :is(.k, .n) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#dash-tiles .stat:first-child .v { min-height: max(calc(7 * var(--t-sm)), calc(7 * var(--num-size, 0.9rem))); }
+#dash-tiles .stat .k, #dash-tiles .stat:first-child .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stat.ghost::before { display: none; }
 .row.ghost, .row.ghost:hover { cursor: default; background: none; }
 .recent-wait .row.ghost .main { background: linear-gradient(var(--line), var(--line)) left center / 58% 0.5em no-repeat; }
@@ -917,14 +917,14 @@ svg.sweep { display: block; width: 100%; height: auto; }
 
 /* Search transcripts. "The index" is a strip of four linked steps with this server's numbers. Under the question box sit
    the scope switch and, when one run is chosen, a chip in the box that removes the limit. */
-.pipe { list-style: none; margin: 0 0 0.55rem; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem 1.7rem; }
+.pipe { list-style: none; max-width: 70rem; margin: 0 0 0.55rem; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem 1.7rem; }
 .pipe-step { position: relative; display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; padding: 0.6rem 0.85rem 0.7rem; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--panel); }
 .pipe-step + .pipe-step::before { content: "→"; position: absolute; left: -1.7rem; top: 50%; width: 1.7rem; transform: translateY(-50%); text-align: center; color: var(--accent); font-family: var(--mono); }
 .pipe-k { display: flex; align-items: baseline; gap: 0.5rem; color: var(--faint); font-size: var(--t-xs); letter-spacing: var(--label-track, 0.1em); text-transform: uppercase; }
 .pipe-k i { font-style: normal; font-family: var(--mono); color: var(--accent); }
 .pipe-v { font-family: var(--mono); font-size: var(--num-size, 0.92rem); font-weight: 600; line-height: 1.4; color: var(--ink); }
-.pipe-d { color: var(--dim); font-family: var(--prose); font-size: var(--t-sm); line-height: 1.4; }
-.pipe-d code { padding: 0; background: none; border: 0; font-family: var(--mono); font-size: 0.9em; color: var(--ink); overflow-wrap: anywhere; }
+.pipe-d { min-height: 4.2em; color: var(--dim); font-family: var(--prose); font-size: var(--t-sm); line-height: 1.4; }
+.pipe-d code { padding: 0; background: none; border: 0; font-family: var(--mono); font-size: 0.9em; color: var(--ink); white-space: nowrap; }
 #pipe .note { margin-bottom: 0.2rem; }
 #pipe .callout { margin-top: 0.6rem; }
 @media (max-width: 1150px) { .pipe { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pipe-step:nth-child(odd)::before { display: none; } }
@@ -943,6 +943,17 @@ svg.sweep { display: block; width: 100%; height: auto; }
 .ask-scope { margin: 0.6rem 0 0.4rem; flex-wrap: wrap; }
 .scope-k { color: var(--faint); font-size: var(--t-xs); letter-spacing: var(--label-track, 0.1em); text-transform: uppercase; }
 .hit-run .only { color: var(--accent); font-size: var(--t-sm); text-decoration: none; white-space: nowrap; }
+.v2 .hit-run { padding: 0 0.9rem 0.4rem 2.1rem; }
+/* a text link that takes the cursor gets room around its letters, so the ring does not touch them */
+.v2 :is(.ask-run a, .hit-run .rid, .hit-run .only) { padding: 0.1rem 0.45rem; margin: 0 -0.45rem; border-radius: var(--r-sm); }
+/* the question box lights as a whole, so the field inside it draws no ring of its own */
+:root[data-look]:not([data-look="glasshudplex"]) .v2 .ask input.cur { outline: 0; box-shadow: none; animation: none; }
+.v2 .ask:has(input.cur) { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+/* once a question is asked the strip shrinks to one line per step, so the passages start higher */
+#pipe.brief :is(.pipe-d, .note) { display: none; }
+#pipe.brief .pipe-step { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.7rem; padding: 0.4rem 0.85rem; }
+#pipe.brief .pipe { margin-bottom: 0; }
+.v2 .view { scrollbar-gutter: stable; }
 .hit-run .only:hover { text-decoration: underline; }
 /* on a case run's Transcript tab: the line that opens the search limited to that run */
 .ask-run { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.9rem; margin: 0 0 0.7rem; font-size: var(--t-sm); }

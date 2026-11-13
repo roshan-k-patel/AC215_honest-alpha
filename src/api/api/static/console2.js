@@ -804,7 +804,7 @@ async function showGate(name) {
 
 // ----- Home. Every Home ends on the same block of recent suite runs. The block has the height of six lines from the
 // first paint: placeholder lines stand in until the runs arrive, so nothing on the page moves when they do.
-const RECENT_COLS = 'minmax(220px,1.6fr) minmax(150px,1fr) minmax(190px,1.2fr) 90px 120px';
+const RECENT_COLS = 'minmax(220px,1.6fr) minmax(190px,1.2fr) minmax(170px,1fr) 90px 120px';
 const RECENT_HEAD = '<span>Approach and model</span><span>Set of cases</span><span>Measure</span><span class="num">Count</span><span class="num hide-s">Started</span>';
 // a placeholder line: the cells of a real line with nothing in them, so it has the same height. `say` puts a message in the first cell.
 const ghostRow = (say = '') => `<li class="row ghost${say ? ' said' : ''}" aria-hidden="${say ? 'false' : 'true'}"><span class="main">${say ? esc(say) : '&nbsp;'}</span><span class="main">&nbsp;</span><span class="main">&nbsp;</span><span class="num">&nbsp;</span><span class="num hide-s when">&nbsp;</span></li>`;
@@ -825,7 +825,7 @@ function recentRuns(b) {
 async function homeDash() {
   const token = current.token;
   setShell({ menu: 'home', title: 'Home', subtitle: 'Two ways in: benchmark the system on cases with a known answer, or look for predictors in your own data.' });
-  const ghostTile = (lines) => `<div class="stat ghost" aria-hidden="true"><div class="k">&nbsp;</div><div class="v sm">${lines ? '<div class="dash-line">&nbsp;</div>'.repeat(lines) : '&nbsp;'}</div><div class="n">&nbsp;</div></div>`;
+  const ghostTile = (lines) => `<div class="stat ghost" aria-hidden="true"><div class="k">&nbsp;</div><div class="v sm">${lines ? '<div class="dash-line"><span>&nbsp;</span><b>&nbsp;</b></div>'.repeat(lines) : '&nbsp;'}</div><div class="n">&nbsp;</div></div>`;
   view().innerHTML = '<div class="section">Start</div><p class="note">Two things this console is for. Move to one with the arrow keys and press Enter.</p>'
     + '<ul class="list cards"><li class="row card" data-go="#/benchmark"><span class="main"><b>Benchmark the system</b><div class="desc">How each approach and each model did on test cases with a known answer.</div></span></li>'
     + '<li class="row card" data-go="#/data"><span class="main"><b>Find predictors in your data</b><div class="desc">Upload a table of firms by month. Every test is counted, and the bar rises with the count.</div></span></li></ul>'
@@ -1862,13 +1862,13 @@ const STOP = new Set(['the', 'and', 'that', 'this', 'with', 'which', 'what', 'wh
 // closeness is the similarity between the question and a passage. The scale is fixed, so a bar means the same for every question.
 // The cut points were read off questions asked of the index with the text-embedding-3-small model.
 const CLOSE = { lo: 0.15, hi: 0.70, loose: 0.35, close: 0.50 };
-const closeWord = (s) => (s >= CLOSE.close ? 'close' : s >= CLOSE.loose ? 'loose' : 'far');
+const closeWord = (score) => { const s = Math.round(score * 100) / 100; return s >= CLOSE.close ? 'close' : s >= CLOSE.loose ? 'loose' : 'far'; };
 // mark the question's own words in a passage, so the eye finds why it matched
 function markWords(text, q) {
   const words = [...new Set(q.toLowerCase().match(/[a-z0-9_.-]{2,}/g) || [])].filter((w) => !STOP.has(w) && (w.length > 2 || /\d/.test(w)));
   const safe = esc(text);
   if (!words.length) return safe;
-  const re = new RegExp(`\\b(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+  const re = new RegExp(`\\b((?:${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})[a-z0-9]*)`, 'gi');
   return safe.replace(re, '<mark>$1</mark>');
 }
 const kindName = (k) => String(k || '').replace(/^Harness/, '').replace(/Event$/, '') || 'Event';
@@ -1892,6 +1892,13 @@ function passage(text) {
     try { const o = JSON.parse(body); body = typeof o.message === 'string' ? o.message : typeof o.command === 'string' ? o.command : flat(o); } catch (e) { body = loose(body); }
   }
   return { tool: m[2], body };
+}
+// a passage can be a piece cut from a long event: mark the ends that were cut with an ellipsis
+function cutEnds(text, body) {
+  const raw = String(text || '').trim();
+  const lead = /^([A-Za-z]+Event|action [\w.-]+|output of [\w.-]+):/i.test(raw) ? '' : '… ';
+  const tail = body.length > 420 || /[A-Za-z,:]$/.test(raw) || (raw.includes('{') && !raw.endsWith('}')) ? ' …' : '';
+  return [lead, tail];
 }
 // the same sentence often appears twice in a run, once as the action and once as its output: keep the first
 const sameText = (body) => body.replace(/[^a-z0-9]/gi, '').slice(0, 90).toLowerCase();
@@ -1927,7 +1934,7 @@ function storeWords(ix) {
 function indexStrip(ix, total) {
   if (indexDown(ix)) return `<div class="callout bad"><h3>The index did not answer</h3><p class="dim">${ix && ix.store === 'postgres' ? 'The server could not read the index in Postgres. Check that the database is running, then try again.' : 'The server could not read the search index. Try again in a moment.'}</p></div>`;
   const step = (n, label, value, text) => `<li class="pipe-step"><span class="pipe-k"><i>${n}</i>${esc(label)}</span><b class="pipe-v">${value}</b><span class="pipe-d">${text}</span></li>`;
-  if (!ix) return `<ol class="pipe" aria-label="How the search index is built">${['Run transcripts', 'Cut into passages', 'Stored with an embedding', 'Searched by meaning'].map((l, i) => step(i + 1, l, '…', '&nbsp;')).join('')}</ol><p class="note">Reading the index<span class="cursor" aria-hidden="true"></span></p>`;
+  if (!ix) return `<ol class="pipe" aria-label="How the search index is built">${['Run transcripts', 'Cut into passages', 'Stored as vectors', 'Searched by meaning'].map((l, i) => step(i + 1, l, '…', '&nbsp;')).join('')}</ol><p class="note">Reading the index<span class="cursor" aria-hidden="true"></span></p>`;
   const store = storeWords(ix), model = ix.embed_model ? `<code>${esc(ix.embed_model)}</code>` : 'a model the server did not name';
   // without an embedding key the server falls back to word counts: say so, since that is a search by shared words
   const words = ix.embed_model === 'hash-bow-v1';
@@ -1936,7 +1943,7 @@ function indexStrip(ix, total) {
   return `<ol class="pipe" aria-label="How the search index is built">`
     + step(1, 'Run transcripts', `${n0(ix.runs)}${total != null ? ` of ${n0(total)}` : ''} ${ix.runs === 1 && total == null ? 'run' : 'runs'}`, total != null ? 'on this server have their transcript in the index.' : 'have their transcript in the index.')
     + step(2, 'Cut into passages', plural(ix.passages, 'passage'), 'One per event of a run. A long event is split into overlapping pieces.')
-    + step(3, 'Stored with an embedding', esc(store.name), `${esc(store.what)} ${words ? `The vector is a count of the words in the passage (${model}), because this server has no embedding key.` : `The vector comes from the embedding model ${model}.`}`)
+    + step(3, 'Stored as vectors', esc(store.name), `${esc(store.what)} ${words ? `The vector is a count of the words in the passage (${model}), because this server has no embedding key.` : `The vector comes from the embedding model ${model}.`}`)
     + step(4, words ? 'Searched by shared words' : 'Searched by meaning', 'Nearest passages first', words ? 'The passages that share the most words with the question come back.' : 'The words do not have to match. Closeness is the cosine similarity of the two vectors.')
     + `</ol><p class="note">A question is turned into the same kind of vector, and the nearest passages come back. Each one is tied to its run and its event.</p>`
     + (mixed ? `<div class="callout bad"><h3>Questions and passages use different models</h3><p class="dim">The passages were embedded with ${esc(stored.join(', '))}. Questions are embedded with ${esc(ix.embed_model)}. The closeness figures will not mean much until the two match.</p></div>` : '');
@@ -1946,7 +1953,7 @@ async function search(query, token) {
   const runId = (query.get('run') || '').trim(), picking = !runId && query.get('scope') === 'run';
   setShell({ menu: 'search', title: 'Search transcripts', subtitle: 'Ask in plain words what past runs did. The answer is a set of passages from the run transcripts in the index.', crumbs: runId ? [['Search transcripts', '#/search'], [`Run ${runId}`]] : [['Search transcripts']] });
   const chip = runId ? `<button type="button" class="ask-chip" id="ask-run" title="${esc(runId)}. Press to search every indexed run again." aria-label="Only run ${esc(runId)} is searched. Press to search every indexed run again."><span class="k">Run</span><span class="id">${esc(runId)}</span><span class="x" aria-hidden="true">×</span></button>` : '';
-  view().innerHTML = `<div class="section first">The index</div><div id="pipe">${indexStrip(null, null)}</div><div class="section">Ask</div>`
+  view().innerHTML = `<div class="section first">The index</div><div id="pipe"${q ? ' class="brief"' : ''}>${indexStrip(null, null)}</div><div class="section">Ask</div>`
     + `<form class="ask${runId ? ' scoped' : ''}" id="ask" role="search"><span class="glyph" aria-hidden="true">?</span>${chip}<input id="q" type="text" value="${esc(typed)}" placeholder="${runId ? 'Ask a question about this run' : 'Ask a question about past runs'}" aria-label="Your question" autocomplete="off" spellcheck="false"><button class="btn" type="submit">Search</button></form>`
     + `<div class="filter ask-scope"><span class="scope-k">Search in</span>${seg([['all', 'All indexed runs'], ['run', 'One run']], runId || picking ? 'run' : 'all', 'Which runs are searched', 'askScope')}</div>`
     + '<p class="ask-meta" id="cover">&nbsp;</p><div id="hits"></div>';
@@ -1971,6 +1978,7 @@ async function search(query, token) {
     $('#pipe').innerHTML = indexStrip(ix, total);
     const el = $('#cover');
     if (indexDown(ix)) el.textContent = 'Nothing can be searched until the index answers.';
+    else if (runId && ix && Array.isArray(ix.run_ids) && !ix.run_ids_capped && !ix.run_ids.includes(runId)) el.textContent = 'This run is not in the index. Press the chip in the question box to search every indexed run.';
     else if (runId) { const info = ix && ix.run_info ? ix.run_info[runId] : null, w = info ? who(info, info.case_id) : ''; el.textContent = `Only the passages of this run are searched${w ? `: ${w}` : ''}. Press the chip in the question box to search every indexed run again.`; }
     else if (picking) el.textContent = 'Choose the run to search from the list below.';
     else el.textContent = ix && ix.runs != null ? `Every indexed run is searched: ${plural(ix.runs, 'run')}, ${plural(ix.passages, 'passage')}. A run that is not indexed cannot be found here.` : 'Every indexed run is searched.';
@@ -2069,7 +2077,7 @@ async function search(query, token) {
       if (seen.has(key)) { const first = seen.get(key); first.also.push(h.seq); first.score = Math.max(first.score, h.score); } else seen.set(key, { ...h, ...p, also: [] });
     }
     nShown += seen.size;
-    const rowsHtml = [...seen.values()].map((h) => `<li class="row hit" data-go="#/run/${esc(rid)}/transcript?event=${esc(h.seq)}"><span class="step">event ${esc(h.seq)}<br>${tag(`${kindName(h.kind)}${h.tool ? ` · ${h.tool}` : ''}`, /Action|Role/.test(h.kind) ? 'warn' : /Observation|Decision/.test(h.kind) ? 'info' : '')}</span><span><span class="passage">${markWords(h.body.slice(0, 420), q)}</span>${h.also.length ? `<span class="also">Said again at event ${h.also.map(esc).join(', ')}</span>` : ''}</span><span class="sim" title="Similarity between the question and this passage, on a fixed scale from ${CLOSE.lo} to ${CLOSE.hi}"><span class="meter"><i style="width:${width(h.score)}%"></i></span>${Number(h.score).toFixed(2)}${words ? ` ${closeWord(h.score)}` : ''}</span></li>`).join('');
+    const rowsHtml = [...seen.values()].map((h) => `<li class="row hit" data-go="#/run/${esc(rid)}/transcript?event=${esc(h.seq)}"><span class="step">event ${esc(h.seq)}<br>${tag(`${kindName(h.kind)}${h.tool ? ` · ${h.tool}` : ''}`, /Action|Role/.test(h.kind) ? 'warn' : /Observation|Decision/.test(h.kind) ? 'info' : '')}</span><span><span class="passage">${cutEnds(h.text, h.body)[0]}${markWords(h.body.slice(0, 420), q)}${cutEnds(h.text, h.body)[1]}</span>${h.also.length ? `<span class="also">Said again at event ${h.also.map(esc).join(', ')}</span>` : ''}</span><span class="sim" title="Similarity between the question and this passage, on a fixed scale from ${CLOSE.lo} to ${CLOSE.hi}"><span class="meter"><i style="width:${width(h.score)}%"></i></span>${Number(h.score).toFixed(2)}${words ? ` ${closeWord(h.score)}` : ''}</span></li>`).join('');
     // the head of a group says which run its passages are rows of, and offers the same question for that run alone
     return `<div class="hit-run"><a class="rid" href="#/run/${esc(rid)}">${esc(rid)}</a><span class="who">${esc(who(hits[0].run, hits[0].case_id))}</span><span class="n">${seen.size === 1 ? '1 passage' : `${n0(seen.size)} passages`} from this run</span>${runId ? '' : `<a class="only" href="${esc(searchHash({ q, run: rid }))}">Ask only this run</a>`}</div>${list('9rem minmax(0,1fr) 7rem', '', rowsHtml)}`;
   }).join('');
