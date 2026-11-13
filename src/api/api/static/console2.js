@@ -3,7 +3,7 @@
 // Routes live in the URL hash, so Back, Forward and shared links work.
 // Version 1 (console.js) stays as it is. This file started as a copy of it.
 
-import { LOOKS, LOOKS_V2, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=21';
+import { LOOKS, LOOKS_V2, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=22';
 
 // the looks version 2 can wear: the shared ones, and the Neon Glass variants that only version 2 has
 const ALL_LOOKS = [...LOOKS, ...LOOKS_V2];
@@ -1943,7 +1943,7 @@ window.addEventListener('hashchange', route);
 const params = new URLSearchParams(location.search);
 const EMBED = params.has('embed'); // a small preview inside the gallery: never take the keyboard focus
 if (EMBED) HTMLElement.prototype.focus = () => {};
-const V2_LOOK = 'glasshud';   // the look version 2 opens in; version 1 keeps DEFAULT_LOOK
+const V2_LOOK = 'glassoutlineaurora';   // the look version 2 opens in; version 1 keeps DEFAULT_LOOK
 function setLook(id, keep) {
   const look = ALL_LOOKS.find((l) => l.id === id) || ALL_LOOKS.find((l) => l.id === V2_LOOK) || ALL_LOOKS.find((l) => l.id === DEFAULT_LOOK);
   document.documentElement.dataset.look = look.id;
