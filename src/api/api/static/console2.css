@@ -1194,8 +1194,8 @@ svg.sweep { display: block; width: 100%; height: auto; }
   --ink: #f1f1fa; --dim: #b3b2bd; --faint: #85858f; --brand-ink: #b9bad6;
   --accent: #948ae6; --accent-soft: rgba(148, 138, 230, 0.1); --link: #a59ced; --info: #a59ced; --ok: #85c1bb;
   --btn: #302e4c; --btn-hover: #3a3760; --btn-ink: #efefff;
-  --g-field: #0b0b15; --g-grid: rgba(168, 170, 210, 0.075); --g-glow: rgba(86, 80, 170, 0.26); --g-accent: #a9a2ee; --g-edge: #9d96e0;
-  --g-btn: linear-gradient(90deg, #5f56b4, #4a5aa6); --g-btn-ink: #fff;
+  --g-field: #0b0a17; --g-grid: rgba(167, 139, 250, 0.09); --g-glow: rgba(88, 60, 190, 0.3); --g-accent: #b79cff; --g-edge: #b79cff;
+  --g-btn: linear-gradient(90deg, #8b6cf6, #5b8def); --g-btn-ink: #fff;
 }
 /* ---- AB. glassoutlinemattegrid, "Slate, grid in the menu": Geist and Geist Mono, labels in capitals in the mono face,
    a fine grid behind the menu, and both start panels raised. */
@@ -1239,7 +1239,7 @@ svg.sweep { display: block; width: 100%; height: auto; }
   --accent: #a694f6; --accent-soft: rgba(166, 148, 246, 0.11); --link: #b3a4f8; --info: #b3a4f8; --ok: #6fd0c2;
   --btn: #493c93; --btn-hover: #5648a8; --btn-ink: #f4f1ff;
   --g-field: #0b0a17; --g-grid: rgba(167, 139, 250, 0.09); --g-glow: rgba(88, 60, 190, 0.3); --g-accent: #b79cff; --g-edge: #b79cff;
-  --g-btn: linear-gradient(90deg, #7d63e0, #5580d6); --g-btn-ink: #fff;
+  --g-btn: linear-gradient(90deg, #8b6cf6, #5b8def); --g-btn-ink: #fff;
 }
 :root[data-look="glassoutlinemattedusk"] .rig { background: radial-gradient(64rem 24rem at 50% 0%, rgba(109, 70, 217, 0.13), transparent 70%), var(--screen); }
 /* AB and AD: labels in the mono face, as in Iris */
@@ -1299,7 +1299,8 @@ svg.sweep { display: block; width: 100%; height: auto; }
 /* numbers and keys in the mono face, with figures of one width */
 :root[data-look^="glassoutlinematte"] :is(.row .num, td.num, .row .mono, .card-facts .fv, kbd, .clock, .led b) { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 /* ---- the entry screen is the one Iris has: the same parts, grid, glow at the top, bright edge line and animation.
-   Each look tints it with its own --g- colours, so the entry screen leads into that look's dashboard. */
+   Slate (AA) and Dusk (AD) show it exactly as Iris does, in its violet and in Geist, so the three colour schemes of the
+   switch in the top bar share one entry screen. AB and AC tint it with their own --g- colours. */
 :root[data-look^="glassoutlinematte"] .gate {
   --panel: transparent; --kbd: transparent; --hover: rgba(255, 255, 255, 0.045);
   --ink: #f0ecff; --dim: #a8a4c6; --faint: #9591b8;
@@ -1337,3 +1338,20 @@ svg.sweep { display: block; width: 100%; height: auto; }
   --ui: var(--sans); --display: var(--sans); --prose: var(--sans);
   font-family: var(--ui);
 }
+/* Slate's entry screen is in Geist, as in Iris */
+:root[data-look="glassoutlinematte"] .gate {
+  --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ui: var(--sans); --display: var(--sans); --prose: var(--sans);
+  font-family: var(--ui);
+}
+
+/* ---- the colour scheme switch in the top bar: three small joined buttons, drawn with the tokens of the look in use */
+.scheme { flex: none; display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r-sm); overflow: hidden; }
+.scheme button { background: transparent; border: 0; border-left: 1px solid var(--line-2); padding: 0.22rem 0.7rem; font-family: var(--ui); font-size: var(--t-xs); letter-spacing: 0.03em; color: var(--dim); cursor: pointer; white-space: nowrap; transition: background 0.12s, color 0.12s; }
+.scheme button:first-child { border-left: 0; }
+.scheme button:hover { background: var(--hover); color: var(--ink); }
+.scheme button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.scheme button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* on a narrow window the switch and the status light take a second line of the top bar */
+@media (max-width: 700px) { .v2 .rig-top { flex-wrap: wrap; row-gap: 0.45rem; } .v2 .rig-right { width: 100%; justify-content: space-between; } .scheme button { padding: 0.2rem 0.55rem; } }

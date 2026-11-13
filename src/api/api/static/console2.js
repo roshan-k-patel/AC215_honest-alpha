@@ -2308,6 +2308,26 @@ let savedLook = null;
 try { savedLook = localStorage.getItem(LOOK_KEY); } catch (e) { /* storage is blocked: use the default look */ }
 setLook(params.get('look') || savedLook);
 
+// ---------- the colour scheme switch in the top bar: three looks under plain names. A choice is kept in this browser.
+const SCHEMES = [['glassoutlineiris', 'Chroma'], ['glassoutlinemattedusk', 'Original'], ['glassoutlinematte', 'Dark Mode']];
+function drawSchemes() {
+  const now = document.documentElement.dataset.look;
+  $('#scheme').innerHTML = SCHEMES.map(([id, name]) => `<button type="button" data-scheme="${id}" aria-pressed="${id === now}">${name}</button>`).join('');
+}
+if (!EMBED) {
+  $('#scheme').hidden = false;
+  drawSchemes();
+  $('#scheme').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-scheme]');
+    if (!b) return;
+    setLook(b.dataset.scheme, true);
+    // a ?look= in the address would bring the old look back on a reload, so it follows the choice
+    if (params.has('look')) { const u = new URL(location.href); u.searchParams.set('look', b.dataset.scheme); history.replaceState(null, '', u); }
+    drawSchemes();
+    b.blur();
+  });
+}
+
 // ---------- the caret: the small block at the start of the highlighted line fades gently, and only while the reader is active.
 // The class caret-live on the body runs the fade (see console2.css). A key press, a click or a move of the pointer puts
 // it on, and a timer takes it off after five idle seconds, so no animation runs on an idle screen.
