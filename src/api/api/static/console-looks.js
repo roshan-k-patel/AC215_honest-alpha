@@ -1,5 +1,5 @@
 // The looks the console can wear. DEFAULT_LOOK is the one a new visitor gets. Each id matches a :root[data-look] block in console.css.
-export const LOOK_KEY = 'ha-console-look-4';   // changed when the default changes, so every browser starts on the new default
+export const LOOK_KEY = 'ha-console-look-5';   // changed when the default changes, so every browser starts on the new default
 export const DEFAULT_LOOK = 'deck';
 export const LOOKS = [
   { id: 'instrument', name: 'Instrument', line: 'Matte graphite shell a step lighter than the screen, flat keys, one amber accent. The frame recedes.' },
