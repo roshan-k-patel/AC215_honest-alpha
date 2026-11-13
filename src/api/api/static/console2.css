@@ -1126,3 +1126,19 @@ svg.sweep { display: block; width: 100%; height: auto; }
 .gate .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
 .gate .g-honest.warned { color: #ff8fab; }
 @media (prefers-reduced-motion: reduce) { .gate .btn.nope { animation: none; } }
+
+/* ---- Vault sign-in, then the count: ?gate=vaultreveal. The first state is the two columns of Vault sign-in with no status
+   line. On the guest choice the script swaps in the Centred card and plays one move, then the count-up reveal above runs.
+   "vr-set" on the cover: each moving part sits at its old place, held by a transform, with no transition.
+   "vr-go" on the cover: the transforms are released. The emblem, the name and the card's panel travel for --vr-ms, which
+   the script sets (0.6s). The old sign-in card fades in 0.2s. The lower part of the new card fades in over 0.3s.
+   The panel is a layer of its own during the move, so the card's contents are never stretched. The script takes both
+   classes off when the move ends. With reduced motion the script adds neither class. */
+.gate:is(.vr-set, .vr-go) .g-card.big { z-index: 0; overflow: visible; background: none; border-color: transparent; }
+.gate .g-panel { position: absolute; inset: -1px; z-index: -1; pointer-events: none; background: var(--panel); border: 1px solid var(--line-2); border-radius: inherit; }
+.gate .g-old { position: absolute; z-index: 1; margin: 0; pointer-events: none; background: none; border-color: transparent; }
+.gate.vr-set :is(.g-ring, .g-ring img, .g-name, .g-sub, .g-panel, .g-old, .g-stage, .g-honest) { transition: none; }
+.gate.vr-set .g-card.big :is(.g-stage, .g-honest) { opacity: 0; }
+.gate.vr-go :is(.g-ring, .g-ring img, .g-name, .g-sub, .g-panel) { transition: transform var(--vr-ms, 0.6s) cubic-bezier(0.2, 0.8, 0.2, 1); }
+.gate.vr-go .g-old { opacity: 0; transition: opacity 0.2s ease-out, transform var(--vr-ms, 0.6s) cubic-bezier(0.2, 0.8, 0.2, 1); }
+.gate.vr-go .g-card.big :is(.g-stage, .g-honest) { transition: opacity 0.3s ease-out 0.15s; }

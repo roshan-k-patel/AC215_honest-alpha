@@ -505,12 +505,13 @@ async function home() {
 // ---------- mockups, shown only when the address asks for them. Without these parameters the console is as it was.
 //   ?gate=vault | signin | boot | vaultsignin | card | preview | prompt   an entry screen over the whole frame, before Home
 //   ?gate=card&reveal=count | unfold | scan   the Centred card with a sign-in reveal, which opens the dashboard Home
+//   ?gate=vaultreveal             Vault sign-in with no numbers, which turns into the Centred card and its count-up reveal
 //   ?home=dash                    a dashboard Home in place of the list of lines
 // The entry screen is where a user would sign in. There is no sign-in in this build: it has no field, it sends nothing,
 // and it says so. It is built by this script only, so if the script fails nothing covers the console.
 // When it shows: whenever the address has ?gate=<name>. Opening it takes the parameter out of the address, so a reload
 // inside the console does not show it again, and a link with the parameter always does.
-const GATES = ['vault', 'signin', 'boot', 'vaultsignin', 'card', 'preview', 'prompt'];
+const GATES = ['vault', 'signin', 'boot', 'vaultsignin', 'card', 'preview', 'prompt', 'vaultreveal'];
 const HONEST = 'Single sign-on is not available yet.';
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 // the choices on an entry screen, and the one that is highlighted. It wears the console's own cursor frame:
@@ -570,7 +571,7 @@ function gateChoose(how) {
     if (guest) gateMark(guest);
     return;
   }
-  if (reveal) startReveal(how); else openGate(how);
+  if (reveal) startReveal(how); else if (vaultCard) vaultReveal(how); else openGate(how);
 }
 function startReveal(how) {
   const g = $('#gate'), strip = $('#g-strip'), word = $('#g-word');
@@ -638,6 +639,76 @@ function startReveal(how) {
   if (known) begin();
   else Promise.race([gateValsPromise, new Promise((r) => setTimeout(r, 6000))]).then(begin, begin);
 }
+// ----- Vault sign-in, then the count: ?gate=vaultreveal
+// The first state is the Vault sign-in screen with no number on it. Choosing guest turns it into the Centred card and
+// runs the count-up reveal in that card, in one move. The move is a FLIP transition: the places of the emblem, the name
+// and the card are measured before and after the markup changes, each part is set back to its old place with a
+// transform, and the transforms are then released. VR_MOVE_MS is the length of the move. The easing and the two fades
+// are in console2.css, under "vr-set" and "vr-go". The reveal starts together with the move, so its own skip covers
+// both. With reduced motion there is no move: the reveal shows the card with its numbers at once.
+const VR_MOVE_MS = 600;
+let vaultCard = '';                     // the markup of the Centred card, kept until the choice is made
+// the box of the letters inside a block, so a centred name is measured by its text
+const inkBox = (el) => { try { const r = document.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect(); if (b.width && b.height) return b; } catch (e) { /* measured by its block */ } return el.getBoundingClientRect(); };
+// put an element back where its content was. "from" and "to" are the old and the new box of the same content, and
+// "box" is the element's own new box.
+function flipBack(el, from, to, box) {
+  const sx = to.width ? from.width / to.width : 1, sy = to.height ? from.height / to.height : 1;
+  el.style.transformOrigin = '0 0';
+  el.style.transform = `translate(${from.left - box.left - sx * (to.left - box.left)}px, ${from.top - box.top - sy * (to.top - box.top)}px) scale(${sx}, ${sy})`;
+}
+function vaultReveal(how) {
+  const g = $('#gate'), cols = $('#gate .g-cols');
+  if (!g || !cols || !vaultCard || revealing) return;
+  const move = !calm();
+  const parts = (root) => ({ ring: $('.g-ring', root), img: $('.g-ring img', root), ping: $('.g-ping', root), name: $('.g-name', root), sub: $('.g-sub', root), card: $('.g-card', root) });
+  const measure = (p) => ({ ring: p.ring.getBoundingClientRect(), img: p.img.getBoundingClientRect(), name: inkBox(p.name), nameBox: p.name.getBoundingClientRect(), sub: inkBox(p.sub), subBox: p.sub.getBoundingClientRect(), card: p.card.getBoundingClientRect() });
+  const a = parts(cols), from = move ? measure(a) : null, cover = g.getBoundingClientRect();
+  const corner = from ? [from.card.left - cover.left + g.scrollLeft, from.card.top - cover.top + g.scrollTop] : [0, 0];
+  let pingAt = null;
+  try { pingAt = a.ping.getAnimations()[0].currentTime; } catch (e) { /* the ping starts again */ }
+  // the screen becomes the Centred card, and the count-up reveal starts in it
+  reveal = 'count';
+  g.classList.add('gate-rv-count');
+  if (move) g.classList.add('vr-set');
+  cols.remove();
+  g.insertAdjacentHTML('beforeend', vaultCard);
+  vaultCard = '';
+  startReveal(how);
+  if (!move || !g.isConnected) return;
+  const b = parts(g);
+  // the card's panel is a layer of its own during the move, so the card's contents are never stretched
+  b.card.insertAdjacentHTML('afterbegin', '<i class="g-panel" aria-hidden="true"></i>');
+  const panel = $('.g-panel', b.card);
+  // the old sign-in card is laid over the cover where it was. It fades while it follows the panel.
+  const old = a.card;
+  old.classList.add('g-old'); old.setAttribute('aria-hidden', 'true'); old.inert = true;
+  $$('[data-open]', old).forEach((x) => { x.removeAttribute('data-open'); x.tabIndex = -1; });
+  Object.assign(old.style, { left: `${corner[0]}px`, top: `${corner[1]}px`, width: `${from.card.width}px`, height: `${from.card.height}px` });
+  g.appendChild(old);
+  const to = measure(b);
+  flipBack(b.ring, from.ring, to.ring, to.ring);
+  // the logo fills a little less of the old emblem than of the new one, so it has a scale of its own inside the ring
+  const logo = to.img.width && to.ring.width && from.ring.width ? (from.img.width / to.img.width) / (from.ring.width / to.ring.width) : 1;
+  b.img.style.transform = `scale(${logo})`;
+  flipBack(b.name, from.name, to.name, to.nameBox);
+  flipBack(b.sub, from.sub, to.sub, to.subBox);
+  flipBack(panel, from.card, to.card, to.card);
+  try { if (pingAt != null) b.ping.getAnimations()[0].currentTime = pingAt; } catch (e) { /* the ping starts again */ }
+  void g.offsetWidth;                                            // the old places are in effect before they are released
+  g.style.setProperty('--vr-ms', `${VR_MOVE_MS}ms`);
+  g.classList.replace('vr-set', 'vr-go');
+  const moved = [b.ring, b.img, b.name, b.sub, panel];
+  moved.forEach((el) => { el.style.transform = ''; });
+  old.style.transform = `translate(${to.card.left + to.card.width / 2 - from.card.left - from.card.width / 2}px, ${to.card.top + to.card.height / 2 - from.card.top - from.card.height / 2}px)`;
+  setTimeout(() => {
+    if (!g.isConnected) return;
+    old.remove(); panel.remove();
+    g.classList.remove('vr-go');
+    g.style.removeProperty('--vr-ms');
+    moved.forEach((el) => { el.style.transformOrigin = ''; });
+  }, VR_MOVE_MS + 40);
+}
 
 async function showGate(name) {
   reveal = name === 'card' && REVEALS.includes(params.get('reveal')) ? params.get('reveal') : null;
@@ -651,6 +722,16 @@ async function showGate(name) {
   const buttons = '<button type="button" class="btn" data-open="sso">Continue with single sign-on</button><button type="button" class="btn ghost" data-open="guest">Continue as guest</button>';
   const honest = `<p class="g-honest">${HONEST} Continue as guest to open the console.</p>`;
   const status = '<p class="g-status" id="g-status" aria-live="polite">Reading the server</p>';
+  // the Centred card with a sign-in reveal. In Unfold the numbers sit under the buttons' place and the card grows to
+  // hold them; in the other two they take the buttons' place. The numbers are written in only when the reveal starts.
+  const revealCard = (kind) => {
+    const arc = kind === 'scan' ? '<svg class="g-arc" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49.4" pathLength="1"/></svg><svg class="g-check" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 25l6.5 6.5L34 18" pathLength="1"/></svg>' : '';
+    const numbers = '<div class="g-strip" id="g-strip" aria-live="polite"></div>';
+    return `${kind === 'scan' ? '<i class="g-door l" aria-hidden="true"></i><i class="g-door r" aria-hidden="true"></i>' : ''}<div class="g-card solo big"><div class="g-ring"><i class="g-ping" aria-hidden="true"></i><img src="/static/logo.svg" alt="" width="56" height="56">${arc}</div>${brand}${kind === 'count' ? '<div class="g-line" aria-hidden="true"></div>' : ''}`
+      + `<div class="g-stage"><div class="g-buttons">${buttons}</div><div class="g-after"><p class="g-word" id="g-word" aria-live="polite"></p>${kind === 'unfold' ? '' : numbers}</div></div>`
+      + `${kind === 'unfold' ? `<div class="g-more"><div class="g-line" aria-hidden="true"></div>${numbers}</div>` : ''}${kind === 'scan' ? '<i class="g-band" aria-hidden="true"></i>' : ''}${honest}</div>`;
+  };
+  vaultCard = '';
   if (name === 'vault') {
     g.innerHTML = `<div class="g-box">${emblem()}${brand}`
       + '<ul class="g-checks" aria-live="polite"><li id="g-c1">Reaching the server</li><li id="g-c2">Counting the case runs</li><li id="g-c3">Reading the test counts</li></ul>'
@@ -663,15 +744,13 @@ async function showGate(name) {
   } else if (name === 'vaultsignin') {
     // the Vault emblem on the left, the sign-in card on the right, one quiet line of status under the card
     g.innerHTML = `<div class="g-cols"><div class="g-left centre">${emblem()}${brand}</div><div><div class="g-card"><h2>Sign in</h2>${buttons}${honest}</div>${status}</div></div>`;
+  } else if (name === 'vaultreveal') {
+    // Vault sign-in with no status line and no number. The Centred card is kept for the moment a choice is made.
+    g.innerHTML = `<div class="g-cols"><div class="g-left centre">${emblem()}${brand}</div><div><div class="g-card"><h2>Sign in</h2>${buttons}${honest}</div></div></div>`;
+    vaultCard = revealCard('count');
   } else if (name === 'card' && reveal) {
-    // the Centred card with a sign-in reveal. In Unfold the numbers sit under the buttons' place and the card grows to
-    // hold them; in the other two they take the buttons' place. The numbers are written in only when the reveal starts.
-    const arc = reveal === 'scan' ? '<svg class="g-arc" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49.4" pathLength="1"/></svg><svg class="g-check" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 25l6.5 6.5L34 18" pathLength="1"/></svg>' : '';
-    const numbers = '<div class="g-strip" id="g-strip" aria-live="polite"></div>';
     g.classList.add(`gate-rv-${reveal}`);
-    g.innerHTML = `${reveal === 'scan' ? '<i class="g-door l" aria-hidden="true"></i><i class="g-door r" aria-hidden="true"></i>' : ''}<div class="g-card solo big"><div class="g-ring"><i class="g-ping" aria-hidden="true"></i><img src="/static/logo.svg" alt="" width="56" height="56">${arc}</div>${brand}${reveal === 'count' ? '<div class="g-line" aria-hidden="true"></div>' : ''}`
-      + `<div class="g-stage"><div class="g-buttons">${buttons}</div><div class="g-after"><p class="g-word" id="g-word" aria-live="polite"></p>${reveal === 'unfold' ? '' : numbers}</div></div>`
-      + `${reveal === 'unfold' ? `<div class="g-more"><div class="g-line" aria-hidden="true"></div>${numbers}</div>` : ''}${reveal === 'scan' ? '<i class="g-band" aria-hidden="true"></i>' : ''}${honest}</div>`;
+    g.innerHTML = revealCard(reveal);
   } else if (name === 'card') {
     // one card in the middle of the frame: a small emblem, the name, the two buttons, three numbers
     g.innerHTML = `<div class="g-card solo">${emblem(true)}${brand}<div class="g-gap"></div>${buttons}<div class="g-strip" id="g-strip" aria-live="polite"><div><b>…</b><span>case runs</span></div><div><b>…</b><span>suite runs</span></div><div><b>…</b><span>tests counted</span></div></div>${honest}</div>`;
