@@ -1265,14 +1265,17 @@ svg.sweep { display: block; width: 100%; height: auto; }
 :root[data-look^="glassoutlinematte"] .menu-item:hover { background: var(--hover); }
 :root[data-look^="glassoutlinematte"] .menu-item[aria-current="page"] { background: var(--raise); border-color: var(--sel-line); color: var(--ink); }
 :root[data-look^="glassoutlinematte"] .menu-item[aria-current="page"] kbd { color: var(--ink); border-color: var(--sel-line); }
-:root[data-look^="glassoutlinematte"] .menu-item.sel { outline: 1px solid color-mix(in srgb, var(--accent) var(--frame), var(--line-2)); box-shadow: none; animation: none; }
-/* the highlighted line and the cursor blink: on for half the time, then nearly off, then on again, once every 1.3
-   seconds. At full strength the frame line is the accent colour, so the line under the cursor is easy to find. The
-   fill and the main button dip with it, and the words stay steady. No glow. It runs only while the reader is active. */
-@keyframes v2beat { 0%, 46% { --frame: 100%; } 58%, 86% { --frame: 6%; } 98%, 100% { --frame: 100%; } }
+:root[data-look^="glassoutlinematte"] .menu-item.sel { outline: 0; border-color: color-mix(in srgb, var(--accent) var(--frame), var(--line-2)); background: color-mix(in srgb, var(--raise) var(--frame), transparent); color: var(--ink); box-shadow: none; animation: none; }
+:root[data-look^="glassoutlinematte"] .menu-item.sel kbd { color: color-mix(in srgb, var(--accent) var(--frame), var(--dim)); border-color: color-mix(in srgb, var(--accent) var(--frame), var(--line-2)); }
+:root[data-look^="glassoutlinematte"] .menu-item.sel::after { color: color-mix(in srgb, var(--accent) var(--frame), var(--faint)); }
+/* the highlighted line and the cursor fade out and back in, once every 1.7 seconds: a short hold at full strength, a
+   smooth fade to nearly nothing, and a smooth return. At full strength the frame line is the accent colour, so the
+   line under the cursor is easy to find. The fill and the main button fade with it, and the words stay steady. No
+   glow. It runs only while the reader is active. */
+@keyframes v2beat { 0%, 16% { --frame: 100%; } 58% { --frame: 8%; } 100% { --frame: 100%; } }
 :root[data-look^="glassoutlinematte"] .v2 :is(.row.sel, details.step > summary.sel) { background: color-mix(in srgb, var(--raise) var(--frame), var(--screen)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) var(--frame), var(--line-2)); }
 :root[data-look^="glassoutlinematte"] .v2 .cur { outline-color: color-mix(in srgb, var(--accent) var(--frame), var(--line-2)); box-shadow: none; }
-:root[data-look^="glassoutlinematte"] body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur, .menu-item.sel) { animation: v2beat 1.3s ease-in-out infinite; }
+:root[data-look^="glassoutlinematte"] body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur, .menu-item.sel) { animation: v2beat 1.7s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { :root[data-look^="glassoutlinematte"] body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur, .menu-item.sel) { animation: none; } }
 :root[data-look^="glassoutlinematte"] .v2 .row.big.sel::after { opacity: var(--frame); }
 /* signs that the arrow keys move the cursor. A list line carries a pair of small up and down arrows at its start in
@@ -1282,6 +1285,11 @@ svg.sweep { display: block; width: 100%; height: auto; }
 :root[data-look^="glassoutlinematte"] .v2 .home-start .list.cards .row.card.sel::after { content: "\2190\00A0\00A0\2192"; position: absolute; top: 1.25rem; right: 1.3rem; padding: 0.1rem 0.5rem; border: 1px solid color-mix(in srgb, var(--accent) var(--frame), var(--line-2)); border-radius: var(--r-sm); font-family: var(--mono); font-size: var(--t-sm); line-height: 1.4; color: color-mix(in srgb, var(--accent) var(--frame), var(--faint)); }
 @media (max-width: 900px) { :root[data-look^="glassoutlinematte"] .v2 .home-start .list.cards .row.card.sel::after { content: "\2191\00A0\00A0\2193"; } }
 :root[data-look^="glassoutlinematte"] body.in-rail .home-start .list.cards .row.card.sel::after { display: none; }
+/* the keyboard is in the menu: the menu line under the cursor fades in and out, as above, and the screen's own
+   highlight rests as a plain outline with no fill, no accent and no main button */
+:root[data-look^="glassoutlinematte"] body.v2.in-rail :is(.row.sel, details.step > summary.sel, .cur) { animation: none; background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); }
+:root[data-look^="glassoutlinematte"] body.in-rail .home-start .list.cards .row.card.sel { background: var(--card-idle); }
+:root[data-look^="glassoutlinematte"] body.in-rail .home-start .list.cards .row.card.sel .card-go { background: transparent; border-color: var(--line-2); color: var(--dim); }
 :root[data-look^="glassoutlinematte"] .keys > span:first-child kbd { transition: color 0.3s, border-color 0.3s; }
 :root[data-look^="glassoutlinematte"] body.caret-live .keys > span:first-child { color: var(--ink); }
 :root[data-look^="glassoutlinematte"] body.caret-live .keys > span:first-child kbd { color: var(--accent); border-color: var(--accent); }
@@ -1355,3 +1363,12 @@ svg.sweep { display: block; width: 100%; height: auto; }
 .scheme button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 /* on a narrow window the switch and the status light take a second line of the top bar */
 @media (max-width: 700px) { .v2 .rig-top { flex-wrap: wrap; row-gap: 0.45rem; } .v2 .rig-right { width: 100%; justify-content: space-between; } .scheme button { padding: 0.2rem 0.55rem; } }
+
+/* Iris, with the keyboard in the menu: the menu line under the cursor takes the fade, and the screen's own highlight
+   rests as a plain outline, as in the muted looks */
+:root[data-look="glassoutlineiris"] .menu-item.sel { outline-color: color-mix(in srgb, var(--accent) var(--frame), transparent); box-shadow: 0 0 1.1rem color-mix(in srgb, var(--accent-glow) var(--frame), transparent); animation: none; }
+:root[data-look="glassoutlineiris"] body.v2.caret-live .menu-item.sel { animation: v2fade 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { :root[data-look="glassoutlineiris"] body.v2.caret-live .menu-item.sel { animation: none; } }
+:root[data-look="glassoutlineiris"] body.v2.in-rail :is(.row.sel, details.step > summary.sel, .cur) { animation: none; background: transparent; box-shadow: inset 0 0 0 var(--bw) var(--line-2); }
+:root[data-look="glassoutlineiris"] body.in-rail .home-start .list.cards .row.card.sel { background: transparent; border-color: var(--line-2); }
+:root[data-look="glassoutlineiris"] body.in-rail .home-start .list.cards .row.card.sel .card-go { background: transparent; border-color: var(--accent-line); color: var(--accent); }
