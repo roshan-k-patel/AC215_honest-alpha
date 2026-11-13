@@ -335,7 +335,7 @@ function stopKey(el) {
 }
 function cursorTo(el, { scroll = true, focus = true } = {}) {
   if (!el) return;
-  $$('#view .sel, .cur').forEach((x) => { if (x === el || x.closest('#menu')) return; x.classList.remove('sel', 'cur'); if (x.matches('.row')) { x.setAttribute('aria-selected', 'false'); x.tabIndex = -1; } });
+  $$('#view .sel, .cur').forEach((x) => { if (x === el || x.closest('#menu') || x.closest('#gate')) return; x.classList.remove('sel', 'cur'); if (x.matches('.row')) { x.setAttribute('aria-selected', 'false'); x.tabIndex = -1; } });
   const line = el.matches(`${ROW}, #view details.step > summary`);
   el.classList.add(line ? 'sel' : 'cur');
   if (el.matches('.row')) { el.setAttribute('aria-selected', 'true'); el.tabIndex = 0; }
@@ -501,16 +501,26 @@ async function home() {
 }
 
 // ---------- mockups, shown only when the address asks for them. Without these parameters the console is as it was.
-//   ?gate=vault | signin | boot   an entry screen over the whole frame, before Home
+//   ?gate=vault | signin | boot | vaultsignin | card | preview | prompt   an entry screen over the whole frame, before Home
 //   ?home=dash                    a dashboard Home in place of the list of lines
 // The entry screen is where a user would sign in. There is no sign-in in this build: it has no field, it sends nothing,
 // and it says so. It is built by this script only, so if the script fails nothing covers the console.
 // When it shows: whenever the address has ?gate=<name>. Opening it takes the parameter out of the address, so a reload
 // inside the console does not show it again, and a link with the parameter always does.
-const GATES = ['vault', 'signin', 'boot'];
+const GATES = ['vault', 'signin', 'boot', 'vaultsignin', 'card', 'preview', 'prompt'];
 const HONEST = 'Sign-in is not connected in this build.';
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
-function openGate() {
+// the choices on an entry screen, and the one that is highlighted. It wears the console's own cursor frame:
+// the class "cur" on a button, the class "sel" on a list line.
+const gateChoices = () => $$('#gate [data-open]').filter((x) => !x.hidden);
+const gateMarked = () => gateChoices().find((x) => x.classList.contains('cur') || x.classList.contains('sel')) || gateChoices()[0] || null;
+function gateMark(el) {
+  if (!el) return;
+  gateChoices().forEach((x) => { const on = x === el, line = x.matches('.row'); x.classList.toggle(line ? 'sel' : 'cur', on); if (line) { x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; } });
+  if (gateOpen && document.activeElement !== el) el.focus({ preventScroll: true });
+}
+// how: "sso" for the single sign-on choice, anything else for a guest. Both open the console: nothing is checked or sent.
+function openGate(how) {
   const g = $('#gate');
   if (!g || g.dataset.leaving) return;
   g.dataset.leaving = '1';
@@ -520,17 +530,19 @@ function openGate() {
   const s = q.toString(), wasHome = !current.parts.length;
   history.replaceState(null, '', `${location.pathname}${s ? `?${s}` : ''}#/`);
   if (!wasHome) route();
-  const done = () => { g.remove(); $('.rig').classList.remove('has-gate'); const c = cursor(); if (c) cursorTo(c, { scroll: false }); };
+  const done = () => { g.remove(); $('.rig').classList.remove('has-gate'); const c = cursor(); if (c) cursorTo(c, { scroll: false }); say(how === 'sso' ? 'Single sign-on is not connected in this build. The console is open.' : 'Opened as a guest.'); };
   if (calm()) return done();
   g.classList.add('leaving');
   setTimeout(done, 520);
 }
-// while the entry screen is up, Enter and Esc open the console, and no other key reaches the console behind it
+// while the entry screen is up: the arrow keys move between its choices, Enter takes the highlighted one, Esc opens as a
+// guest, and no other key reaches the console behind it
 function gateKeys(e) {
   if (!gateOpen) return;
-  if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); openGate(); return; }
-  const btns = $$('#gate button'), at = btns.indexOf(document.activeElement);
-  if (btns.length > 1 && ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); btns[(Math.max(0, at) + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : btns.length - 1)) % btns.length].focus(); }
+  if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); const c = gateMarked(); openGate(c ? c.dataset.open : 'guest'); return; }
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); openGate('guest'); return; }
+  const cs = gateChoices(), at = cs.indexOf(gateMarked());
+  if (cs.length > 1 && ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); gateMark(cs[(Math.max(0, at) + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : cs.length - 1)) % cs.length]); }
   if (e.key !== 'Tab') e.stopPropagation();
 }
 async function showGate(name) {
@@ -540,26 +552,49 @@ async function showGate(name) {
   g.id = 'gate'; g.className = `gate gate-${name}`;
   g.setAttribute('role', 'dialog'); g.setAttribute('aria-label', 'Entry screen. Press Enter to open the console.');
   const brand = '<div class="g-name">Honest Alpha</div><div class="g-sub">Research console</div>';
+  const emblem = (small) => `<div class="g-ring${small ? ' small' : ''}"><i class="g-ping" aria-hidden="true"></i><img src="/static/logo.svg" alt="" width="56" height="56"></div>`;
+  const buttons = '<button type="button" class="btn" data-open="sso">Continue with single sign-on</button><button type="button" class="btn ghost" data-open="guest">Continue as guest</button>';
+  const honest = `<p class="g-honest">${HONEST} Both choices open the console.</p>`;
+  const status = '<p class="g-status" id="g-status" aria-live="polite">Reading the server</p>';
   if (name === 'vault') {
-    g.innerHTML = `<div class="g-box"><div class="g-ring"><i class="g-ping" aria-hidden="true"></i><img src="/static/logo.svg" alt="" width="56" height="56"></div>${brand}`
+    g.innerHTML = `<div class="g-box">${emblem()}${brand}`
       + '<ul class="g-checks" aria-live="polite"><li id="g-c1">Reaching the server</li><li id="g-c2">Counting the case runs</li><li id="g-c3">Reading the test counts</li></ul>'
-      + `<button type="button" class="g-open" data-open>Press Enter to open</button><p class="g-honest">${HONEST}</p></div>`;
+      + `<button type="button" class="g-open" data-open="guest">Press Enter to open</button><p class="g-honest">${HONEST}</p></div>`;
   } else if (name === 'signin') {
     g.innerHTML = `<div class="g-cols"><div class="g-left">${brand}<p class="g-what">Honest Alpha tests whether an AI agent that searches data for return predictors reports false discoveries, and whether counting every test reduces them.</p><div class="g-nums" id="g-nums" aria-live="polite"></div></div>`
-      + `<div class="g-card"><h2>Sign in</h2><button type="button" class="btn g-open" data-open>Continue with single sign-on</button><button type="button" class="btn ghost" data-open>Continue as guest</button><p class="g-honest">${HONEST} Both buttons open the console.</p></div></div>`;
+      + `<div class="g-card"><h2>Sign in</h2>${buttons}${honest}</div></div>`;
+  } else if (name === 'boot') {
+    g.innerHTML = `<div class="g-term"><pre id="g-lines" aria-live="polite"></pre><button type="button" class="g-open g-prompt" data-open="guest" hidden>press Enter to open the console<span class="cursor" aria-hidden="true"></span></button><p class="g-honest">${HONEST}</p></div>`;
+  } else if (name === 'vaultsignin') {
+    // the Vault emblem on the left, the sign-in card on the right, one quiet line of status under the card
+    g.innerHTML = `<div class="g-cols"><div class="g-left centre">${emblem()}${brand}</div><div><div class="g-card"><h2>Sign in</h2>${buttons}${honest}</div>${status}</div></div>`;
+  } else if (name === 'card') {
+    // one card in the middle of the frame: a small emblem, the name, the two buttons, three numbers
+    g.innerHTML = `<div class="g-card solo">${emblem(true)}${brand}<div class="g-gap"></div>${buttons}<div class="g-strip" id="g-strip" aria-live="polite"><div><b>…</b><span>case runs</span></div><div><b>…</b><span>suite runs</span></div><div><b>…</b><span>tests counted</span></div></div>${honest}</div>`;
+  } else if (name === 'preview') {
+    // glass over the console: Home shows behind the cover, dimmed and blurred, and a narrow panel sits in the middle
+    g.innerHTML = `<div class="g-card solo narrow">${emblem(true)}${brand}<div class="g-gap"></div>${buttons}${honest}</div>`;
   } else {
-    g.innerHTML = `<div class="g-term"><pre id="g-lines" aria-live="polite"></pre><button type="button" class="g-open g-prompt" data-open hidden>press Enter to open the console<span class="cursor" aria-hidden="true"></span></button><p class="g-honest">${HONEST}</p></div>`;
+    // a command prompt: the console's own command line and list lines, so the entry screen teaches the keys
+    g.innerHTML = '<div class="g-promptbox"><div class="cmd g-cmd" aria-hidden="true"><span class="prompt"><span class="who">ha</span> <span class="mark">❯</span></span><span>sign in</span></div>'
+      + '<ul class="list" role="listbox" aria-label="How to enter"><li class="row" role="option" data-open="sso"><span class="main">Single sign-on</span></li><li class="row" role="option" data-open="guest"><span class="main">Continue as guest</span></li></ul>'
+      + `<p class="g-keys" aria-hidden="true"><kbd>↑</kbd> <kbd>↓</kbd> move <kbd>Enter</kbd> choose <kbd>Esc</kbd> guest</p>${status}${honest}</div>`;
   }
   rig.appendChild(g);
   gateOpen = true;
-  g.addEventListener('click', (e) => { if (e.target.closest('[data-open]')) openGate(); });
-  const main = $('#gate .g-open');
-  if (main && !main.hidden) main.focus({ preventScroll: true });
+  g.addEventListener('click', (e) => { const c = e.target.closest('[data-open]'); if (c) openGate(c.dataset.open); });
+  g.addEventListener('focusin', (e) => { const c = e.target.closest ? e.target.closest('[data-open]') : null; if (c && c !== gateMarked()) gateMark(c); });
+  gateMark(gateChoices()[0]);
   // real values, where they are cheap: none of them is needed to open the console
   const [h, b, lg] = await Promise.all([api('/health').catch(() => null), bench().catch(() => null), api('/log?groups=1').catch(() => null)]);
   if (!$('#gate')) return;
+  const nTests = lg && lg.summary && lg.summary.tests != null ? lg.summary.tests : null;
   const runs = b ? `${n0(b.totals.run_folders)} case runs on record` : 'The case runs did not load';
-  const tests = lg && lg.summary && lg.summary.tests != null ? `${n0(lg.summary.tests)} tests counted` : 'The test counts did not load';
+  const tests = nTests != null ? `${n0(nTests)} tests counted` : 'The test counts did not load';
+  const line = $('#g-status');
+  if (line) line.textContent = [h ? 'Connected' : 'The server did not answer', b ? `${n0(b.totals.run_folders)} case runs` : null, nTests != null ? `${n0(nTests)} tests counted` : null].filter(Boolean).join(' · ');
+  const strip = $('#g-strip');
+  if (strip) strip.innerHTML = [[b ? n0(b.totals.run_folders) : '—', 'case runs'], [b ? n0(b.totals.groups) : '—', 'suite runs'], [nTests != null ? n0(nTests) : '—', 'tests counted']].map(([v, k]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
   if (name === 'vault') {
     $('#g-c1').textContent = h ? 'Connected to the server' : 'The server did not answer';
     $('#g-c2').textContent = runs; $('#g-c3').textContent = tests;
@@ -569,10 +604,10 @@ async function showGate(name) {
     const set = b ? b.sets.find((s) => s.id === 'new' && s.rows.length) || b.sets.find((s) => s.rows.length) : null;
     const rowsIn = set ? set.rows.filter((r) => r.model_id === set.models[0] && !isVariant(r) && r.kinds.decoy && r.kinds.decoy.valid).slice(0, 3) : [];
     $('#g-nums').innerHTML = rowsIn.length ? `<p class="g-cap">${esc(set.name)}, ${esc(modelName(set.models[0]))}: decoy cases with a false claim</p>${rowsIn.map((r) => `<div class="g-num"><b>${n0(r.kinds.decoy.false_before)} of ${n0(r.kinds.decoy.valid)}</b><span>${esc(r.approach.name)}</span></div>`).join('')}` : '<p class="g-cap">The benchmark numbers did not load.</p>';
-  } else {
-    const lines = [`honest-alpha console · build ${h && h.git_commit ? String(h.git_commit).slice(0, 7) : 'local'}`, `connecting to the server ........ ${h ? 'ok' : 'no answer'}`, `${b ? `${n0(b.totals.run_folders)} case runs found` : 'case runs'} ........ ${b ? 'ok' : 'not loaded'}`, `test ledger: ${lg && lg.summary && lg.summary.tests != null ? `${n0(lg.summary.tests)} tests counted` : 'no count'} ........ ${lg ? 'ok' : 'not loaded'}`];
+  } else if (name === 'boot') {
+    const lines = [`honest-alpha console · build ${h && h.git_commit ? String(h.git_commit).slice(0, 7) : 'local'}`, `connecting to the server ........ ${h ? 'ok' : 'no answer'}`, `${b ? `${n0(b.totals.run_folders)} case runs found` : 'case runs'} ........ ${b ? 'ok' : 'not loaded'}`, `test ledger: ${nTests != null ? `${n0(nTests)} tests counted` : 'no count'} ........ ${lg ? 'ok' : 'not loaded'}`];
     const out = $('#g-lines'), prompt = $('#gate .g-prompt');
-    const finish = () => { prompt.hidden = false; if (gateOpen) prompt.focus({ preventScroll: true }); };
+    const finish = () => { prompt.hidden = false; gateMark(prompt); };
     if (calm()) { out.textContent = lines.join('\n'); finish(); } else {
       let i = 0;
       const next = () => { if (!$('#gate')) return; if (i < lines.length) { out.textContent += `${i ? '\n' : ''}${lines[i]}`; i += 1; setTimeout(next, 260); } else finish(); };

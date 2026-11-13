@@ -18,37 +18,38 @@
     h2.group { max-width: 1200px; margin: 30px auto 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; max-width: 1200px; margin: 0 auto; }
     .card { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 20px; }
-    .card h3 { font-size: 16px; margin: 0; }
+    .card h3 { font-size: 16px; margin: 0; display: flex; gap: 10px; align-items: baseline; }
+    .card h3 span { color: var(--accent); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 700; }
     .card p { margin: 0; color: var(--dim); font-size: 14px; flex: 1; }
     .card code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; color: var(--faint); overflow-wrap: anywhere; }
     .card a { align-self: flex-start; margin-top: 6px; color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; background: linear-gradient(90deg, #8b6cf6, #5b8def); padding: 7px 14px; border-radius: 8px; box-shadow: 0 0 14px var(--glow); }
     .card a:hover { filter: brightness(1.08); }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .acts a.alt { background: transparent; color: var(--accent, #a78bfa); border: 1px solid currentColor; box-shadow: none; }
   </style>
 </head>
 <body>
   <header>
     <h1>Entry screen and dashboard mockups</h1>
-    <p>Local mockups to get a feel. Each link opens the console with a parameter in the address. Without a parameter the console is the production one, unchanged. The entry screens are where a user would sign in. There is no sign-in in this build: they have no field and send nothing, and they say so. Enter, Esc or the main control opens the console.</p>
+    <p>Local mockups to get a feel. Each link opens the console with a parameter in the address. Without a parameter the console is the production one, unchanged. The entry screens are where a user would sign in. There is no sign-in in this build: they have no field and send nothing, and they say so. On each one the arrow keys move between the choices, Enter takes the highlighted one, and Esc opens the console as a guest. The seven are numbered, so one can be named by its number.</p>
   </header>
 
-  <h2 class="group">Entry screens</h2>
+  <h2 class="group">Entry screens, 1 to 7</h2>
   <div class="grid">
-    <div class="card"><h3>Vault</h3><p>The mark in a ring that pings slowly, three status lines from the server, and one control. Calm, like an instrument waking up.</p><code>/console.html?gate=vault</code><a href="/console.html?gate=vault">Open Vault</a></div>
-    <div class="card"><h3>Sign in</h3><p>Two columns: the brand and three benchmark numbers on the left, a card with two buttons on the right. Both buttons open the console.</p><code>/console.html?gate=signin</code><a href="/console.html?gate=signin">Open Sign in</a></div>
-    <div class="card"><h3>Boot</h3><p>A terminal start-up that prints line by line, then a prompt. With reduced motion the finished text shows at once.</p><code>/console.html?gate=boot</code><a href="/console.html?gate=boot">Open Boot</a></div>
+    <div class="card"><h3><span>1</span>Vault</h3><p>The mark in a ring that pings slowly, three status lines from the server, and one control. Calm, like an instrument waking up.</p><code>/console.html?gate=vault</code><span class="acts"><a href="/console.html?gate=vault">Open 1. Vault</a><a class="alt" href="/console.html?gate=vault&amp;home=dash">Open with the dashboard Home</a></span></div>
+    <div class="card"><h3><span>2</span>Sign in</h3><p>Two columns: the brand and three benchmark numbers on the left, a card with two buttons on the right.</p><code>/console.html?gate=signin</code><span class="acts"><a href="/console.html?gate=signin">Open 2. Sign in</a><a class="alt" href="/console.html?gate=signin&amp;home=dash">Open with the dashboard Home</a></span></div>
+    <div class="card"><h3><span>3</span>Boot</h3><p>A terminal start-up that prints line by line, then a prompt. With reduced motion the finished text shows at once.</p><code>/console.html?gate=boot</code><span class="acts"><a href="/console.html?gate=boot">Open 3. Boot</a><a class="alt" href="/console.html?gate=boot&amp;home=dash">Open with the dashboard Home</a></span></div>
+    <div class="card"><h3><span>4</span>Vault sign-in</h3><p>Two columns: the Vault emblem and the name on the left, the sign-in card on the right, and one quiet line of live status under the card.</p><code>/console.html?gate=vaultsignin</code><span class="acts"><a href="/console.html?gate=vaultsignin">Open 4. Vault sign-in</a><a class="alt" href="/console.html?gate=vaultsignin&amp;home=dash">Open with the dashboard Home</a></span></div>
+    <div class="card"><h3><span>5</span>Centred card</h3><p>One card in the middle of the frame: a small emblem, the name, the two buttons, and a strip with three live numbers. The grid shows around it.</p><code>/console.html?gate=card</code><span class="acts"><a href="/console.html?gate=card">Open 5. Centred card</a><a class="alt" href="/console.html?gate=card&amp;home=dash">Open with the dashboard Home</a></span></div>
+    <div class="card"><h3><span>6</span>Glass over the console</h3><p>Home is visible behind the entry screen, dimmed and blurred, with a narrow sign-in panel in the middle. Opening fades the blur away.</p><code>/console.html?gate=preview</code><span class="acts"><a href="/console.html?gate=preview">Open 6. Glass over the console</a><a class="alt" href="/console.html?gate=preview&amp;home=dash">Open with the dashboard Home</a></span></div>
+    <div class="card"><h3><span>7</span>Command prompt</h3><p>The console's own command line showing "ha ❯ sign in", and two list lines under it. The arrow keys move and Enter chooses, as in the console.</p><code>/console.html?gate=prompt</code><span class="acts"><a href="/console.html?gate=prompt">Open 7. Command prompt</a><a class="alt" href="/console.html?gate=prompt&amp;home=dash">Open with the dashboard Home</a></span></div>
   </div>
 
   <h2 class="group">Dashboard Home</h2>
   <div class="grid">
     <div class="card"><h3>Dashboard Home</h3><p>Home as a dashboard: two large start cards, a few real numbers, and the six latest suite runs. The menu and the cursor are the same.</p><code>/console.html?home=dash</code><a href="/console.html?home=dash">Open the dashboard Home</a></div>
-  </div>
-
-  <h2 class="group">Entry screen, then the dashboard Home</h2>
-  <div class="grid">
-    <div class="card"><h3>Vault, then dashboard</h3><p>The Vault entry screen opens onto the dashboard Home.</p><code>/console.html?gate=vault&amp;home=dash</code><a href="/console.html?gate=vault&amp;home=dash">Open</a></div>
-    <div class="card"><h3>Sign in, then dashboard</h3><p>The Sign in entry screen opens onto the dashboard Home.</p><code>/console.html?gate=signin&amp;home=dash</code><a href="/console.html?gate=signin&amp;home=dash">Open</a></div>
-    <div class="card"><h3>Boot, then dashboard</h3><p>The Boot entry screen opens onto the dashboard Home.</p><code>/console.html?gate=boot&amp;home=dash</code><a href="/console.html?gate=boot&amp;home=dash">Open</a></div>
+    <div class="card"><h3>An entry screen, then the dashboard</h3><p>Both parameters together: entry screen 4 opens onto the dashboard Home. Any gate name works in its place.</p><code>/console.html?gate=vaultsignin&amp;home=dash</code><a href="/console.html?gate=vaultsignin&amp;home=dash">Open 4, then the dashboard</a></div>
   </div>
 
   <h2 class="group">For comparison</h2>

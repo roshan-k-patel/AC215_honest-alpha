@@ -767,7 +767,7 @@ svg.sweep { display: block; width: 100%; height: auto; }
 :root:is([data-look="glasshud"], [data-look="glasshudmanrope"]) .rig { background: radial-gradient(60rem 20rem at 50% 0%, rgba(88, 60, 190, 0.3), transparent 62%), radial-gradient(ellipse at center, transparent 35%, #0d0c1b 88%), linear-gradient(rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(180deg, #14122b, #0b0a17); }
 
 /* ============================== mockups: the entry screen and the dashboard Home ==============================
-   Nothing here shows unless the address asks for it: ?gate=vault | signin | boot puts an entry screen over the frame, and
+   Nothing here shows unless the address asks for it: ?gate=<name> (vault, signin, boot, vaultsignin, card, preview, prompt) puts an entry screen over the frame, and
    ?home=dash swaps Home for a dashboard. The script adds the classes below only then, so the console is otherwise as it was.
    The entry screen sits over the whole frame, under the frame's edge line. It has no field and sends nothing. */
 .rig.has-gate { position: relative; }
@@ -820,3 +820,43 @@ svg.sweep { display: block; width: 100%; height: auto; }
 
 /* T. glasshudmanrope, "Console Manrope": Glass Console in every size, frame and effect, with the typeface of Calm. */
 :root[data-look="glasshudmanrope"] { --sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+
+/* ---- four more entry screens: vaultsignin, card, preview, prompt. The emblem and the sign-in card of the first three are
+   shared here, so every screen draws them the same way. */
+.gate .g-ring { position: relative; width: 9.5rem; height: 9.5rem; margin: 0 auto 1.8rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--accent-line); box-shadow: 0 0 2.4rem var(--accent-soft), inset 0 0 2rem var(--accent-soft); transition: transform 0.5s ease, opacity 0.5s ease; }
+.gate .g-ring img { width: 3.6rem; height: 3.6rem; border-radius: 0.6rem; }
+.gate .g-ring.small { width: 5rem; height: 5rem; margin-bottom: 1.1rem; }
+.gate .g-ring.small img { width: 2rem; height: 2rem; border-radius: 0.4rem; }
+.gate .g-ping { position: absolute; inset: -1px; border-radius: 50%; border: 1px solid var(--accent); animation: gping 3.4s ease-out infinite; }
+.gate .g-cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(17rem, 23rem); gap: 3.2rem; align-items: center; width: min(66rem, 100%); text-align: left; }
+.gate .g-left.centre { text-align: center; }
+.gate .g-card { display: grid; gap: 0.8rem; padding: 1.7rem; background: var(--panel); border: 1px solid var(--line-2); text-align: left; }
+.gate .g-card h2 { margin: 0 0 0.3rem; font-family: var(--display); font-size: var(--t-lg); letter-spacing: 0.08em; text-transform: uppercase; }
+.gate .g-card .btn { width: 100%; text-align: center; }
+.gate .g-card .g-honest { margin-top: 0.4rem; }
+.gate .g-status { margin: 0.9rem 0 0; color: var(--dim); font-family: var(--mono); font-size: var(--t-xs); letter-spacing: 0.02em; }
+/* Centred card, and the panel of Glass over the console: one card, the emblem and the name centred in it */
+.gate .g-card.solo { width: min(25rem, 100%); padding: 2rem 1.9rem 1.6rem; text-align: center; }
+.gate .g-card.solo .g-name { font-size: 1.35rem; letter-spacing: 0.26em; }
+.gate .g-card.solo .g-gap { height: 0.5rem; }
+.gate .g-card.narrow { width: min(21rem, 100%); }
+.gate .g-strip { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 0.6rem; border-top: 1px solid var(--line-2); padding-top: 0.9rem; }
+.gate .g-strip div + div { border-left: 1px solid var(--line); }
+.gate .g-strip b { display: block; font-family: var(--mono); font-size: var(--t-md); font-weight: 600; }
+.gate .g-strip span { color: var(--dim); font-size: var(--t-xs); }
+/* Glass over the console: Home shows behind the cover, dimmed and blurred. Where the blur is not supported the cover is darker. */
+.gate-preview { background: rgba(8, 7, 16, 0.9); }
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) { .gate-preview { background: rgba(8, 7, 16, 0.5); -webkit-backdrop-filter: blur(9px) saturate(0.9); backdrop-filter: blur(9px) saturate(0.9); } }
+.gate-preview .g-card { background: rgba(21, 19, 36, 0.92); box-shadow: 0 1.6rem 4rem rgba(0, 0, 0, 0.55); }
+/* Command prompt: the console's command line and two of its list lines */
+.gate-prompt .g-promptbox { width: min(34rem, 100%); text-align: left; }
+.gate-prompt .g-cmd { margin-bottom: 0.9rem; padding: 0.7rem 1.05rem; color: var(--ink); }
+.gate-prompt .list { border-top: 1px solid var(--line); }
+.gate-prompt .list .row { font-size: var(--t-lg); padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.gate-prompt .g-keys { margin: 0.9rem 0 0; color: var(--dim); font-size: var(--t-sm); }
+.gate-prompt .g-keys kbd { margin: 0 0.15rem 0 0.5rem; }
+.gate-prompt .g-keys kbd:first-child { margin-left: 0; }
+@media (max-width: 900px) { .gate .g-cols { grid-template-columns: 1fr; gap: 1.6rem; } }
+@media (prefers-reduced-motion: reduce) { .gate .g-ring { transition: none; } .gate .g-ping { animation: none; opacity: 0.3; } }
+.gate.leaving .g-ring { transform: scale(1.5); opacity: 0; }
+.gate-vault.leaving .g-ring { transform: scale(2.6); opacity: 0; }
