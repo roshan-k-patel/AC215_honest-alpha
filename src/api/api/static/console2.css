@@ -743,3 +743,16 @@ svg.sweep { display: block; width: 100%; height: auto; }
 :root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2frame 2.2s ease-in-out infinite; }
 :root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) body.v2.caret-live .row.sel::before { animation: none; }
 @media (prefers-reduced-motion: reduce) { :root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: none; } }
+
+/* ---- five cursor effects spread over the eleven themes of the sharp set, so they can be compared in use. The numbers
+   are the cards on /static/caret-demo.html. All of them drive the one --frame strength defined above.
+   13 frame fade, button steady: glassoutline, glasscalmframe. 14 frame soft blink, button steady: glasshudplex,
+   glassoutlineaurora. 16 slow fade with the button: glasshudroomy, glasshudgrotesk. 17 quick fade with the button:
+   glasshud, glasshudmono, glassoutlinenight. 18 blink with the button: glasshudgeist, glasshudsora. */
+@keyframes v2fade { 0%, 100% { --frame: 100%; } 50% { --frame: 32%; } }
+@keyframes v2quick { 0%, 50% { --frame: 100%; } 60%, 82% { --frame: 30%; } 92%, 100% { --frame: 100%; } }
+:root:is([data-look="glassoutline"], [data-look="glasscalmframe"], [data-look="glasshudroomy"], [data-look="glasshudgrotesk"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2fade 2.8s ease-in-out infinite; }
+:root:is([data-look="glasshud"], [data-look="glasshudmono"], [data-look="glassoutlinenight"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2fade 1.6s ease-in-out infinite; }
+:root:is([data-look="glasshudgeist"], [data-look="glasshudsora"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2quick 1.3s ease-in-out infinite; }
+/* in 16, 17 and 18 the PRESS ENTER button moves with the frame */
+:root:is([data-look="glasshudroomy"], [data-look="glasshudgrotesk"], [data-look="glasshud"], [data-look="glasshudmono"], [data-look="glassoutlinenight"], [data-look="glasshudgeist"], [data-look="glasshudsora"]) .v2 .row.big.sel::after { opacity: var(--frame); }
