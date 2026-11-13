@@ -554,7 +554,10 @@ function gateKeys(e) {
 const REVEALS = ['count', 'unfold', 'scan'];
 let reveal = null;                      // the reveal asked for, when the entry screen is the Centred card
 let revealing = null;                   // { skip } while a reveal runs
-let gateVals = ['—', '—', '—'];         // case runs, suite runs, tests counted: fetched when the entry screen appears
+const GATE_VALS_KEY = 'ha-console-gate-vals';
+const lastGateVals = () => { try { const v = JSON.parse(localStorage.getItem(GATE_VALS_KEY) || 'null'); return Array.isArray(v) && v.length === 3 ? v.map(String) : null; } catch (e) { return null; } };
+let gateValsFresh = false, gateValsPromise = null;   // whether this visit's numbers have arrived, and the request for them
+let gateVals = lastGateVals() || ['—', '—', '—'];         // case runs, suite runs, tests counted: fetched when the entry screen appears
 const REVEAL_LABELS = ['case runs', 'suite runs', 'tests counted'];
 const SSO_NOTE = 'Single sign-on is not available yet. Continue as guest.';
 function gateChoose(how) {
@@ -575,13 +578,13 @@ function startReveal(how) {
   { const qs = q.toString(); history.replaceState(null, '', `${location.pathname}${qs ? `?${qs}` : ''}#/`); }
   route();
   const words = how === 'sso' ? ['Signing in', 'Signed in'] : ['Opening as guest', 'Ready'];
-  const vals = gateVals.slice();
+  let vals = gateVals.slice();
   strip.innerHTML = vals.map((v, i) => `<div><b>&nbsp;</b><span>${esc(REVEAL_LABELS[i])}</span></div>`).join('');
   const cells = $$('b', strip), boxes = $$('#g-strip > div');
   word.textContent = words[0];
   const timers = []; let raf = 0, ended = false;
   const at = (ms, fn) => timers.push(setTimeout(fn, ms));
-  const setFinal = () => { cells.forEach((c, i) => { c.textContent = vals[i]; }); boxes.forEach((x) => x.classList.add('in')); word.textContent = words[1]; g.classList.add('rv-nums'); };
+  const setFinal = () => { vals = gateVals.slice(); cells.forEach((c, i) => { c.textContent = vals[i]; }); boxes.forEach((x) => x.classList.add('in')); word.textContent = words[1]; g.classList.add('rv-nums'); };
   const close = (fast, outMs = 450) => {
     if (ended) return;
     ended = true;
@@ -605,24 +608,33 @@ function startReveal(how) {
   };
   // a number appearing digit by digit: the digits to come keep their place, so nothing shifts
   const readout = (el, target, ms) => { const s = String(target); for (let k = 1; k <= s.length; k += 1) at((ms * k) / s.length, () => { if (!ended) el.innerHTML = `${esc(s.slice(0, k))}<span class="hid">${esc(s.slice(k))}</span>`; }); };
-  if (reveal === 'count') {
-    at(200, () => g.classList.add('rv-line'));                   // an accent line draws under the name (0.5s)
-    at(700, () => { g.classList.add('rv-nums'); const t0 = performance.now(); cells.forEach((c, i) => at(80 * i, () => countUp(c, vals[i], t0 + 80 * i, 900))); });
-    at(1780, () => { cells.forEach((c, i) => { c.textContent = vals[i]; }); word.textContent = words[1]; });
-    at(2580, () => close(false, 700));                           // hold for 0.8s, then the card fades and lifts (0.7s)
-  } else if (reveal === 'unfold') {
-    at(200, () => g.classList.add('rv-grow'));                   // the card grows and a divider draws from its centre
-    cells.forEach((c, i) => { c.textContent = vals[i]; });
-    boxes.forEach((x, i) => at(560 + 120 * i, () => x.classList.add('in')));   // each number rises into place
-    at(1150, () => { word.textContent = words[1]; });
-    at(1950, () => close(false, 750));                           // hold for 0.8s, then the card scales up a little and dissolves (0.75s)
-  } else {
-    at(200, () => g.classList.add('rv-band'));                   // one band of light passes down the card (0.7s)
-    at(470, () => g.classList.add('rv-check'));                  // the ring closes and a check mark draws
-    at(900, () => { g.classList.add('rv-nums'); cells.forEach((c, i) => at(200 * i, () => readout(c, vals[i], 200))); });
-    at(1520, () => { cells.forEach((c, i) => { c.textContent = vals[i]; }); word.textContent = words[1]; });
-    at(2320, () => close(false, 850));                           // hold for 0.8s, then the cover opens like doors (0.85s)
-  }
+  // the steps of the reveal start once the numbers are known. On a server that is still waking, the last known
+  // numbers are used after a short wait, or dashes on a first visit.
+  const begin = () => {
+    if (ended) return;
+    vals = gateVals.slice();
+    if (reveal === 'count') {
+      at(200, () => g.classList.add('rv-line'));                   // an accent line draws under the name (0.5s)
+      at(700, () => { g.classList.add('rv-nums'); const t0 = performance.now(); cells.forEach((c, i) => at(80 * i, () => countUp(c, vals[i], t0 + 80 * i, 900))); });
+      at(1780, () => { cells.forEach((c, i) => { c.textContent = vals[i]; }); word.textContent = words[1]; });
+      at(2580, () => close(false, 700));                           // hold for 0.8s, then the card fades and lifts (0.7s)
+    } else if (reveal === 'unfold') {
+      at(200, () => g.classList.add('rv-grow'));                   // the card grows and a divider draws from its centre
+      cells.forEach((c, i) => { c.textContent = vals[i]; });
+      boxes.forEach((x, i) => at(560 + 120 * i, () => x.classList.add('in')));   // each number rises into place
+      at(1150, () => { word.textContent = words[1]; });
+      at(1950, () => close(false, 750));                           // hold for 0.8s, then the card scales up a little and dissolves (0.75s)
+    } else {
+      at(200, () => g.classList.add('rv-band'));                   // one band of light passes down the card (0.7s)
+      at(470, () => g.classList.add('rv-check'));                  // the ring closes and a check mark draws
+      at(900, () => { g.classList.add('rv-nums'); cells.forEach((c, i) => at(200 * i, () => readout(c, vals[i], 200))); });
+      at(1520, () => { cells.forEach((c, i) => { c.textContent = vals[i]; }); word.textContent = words[1]; });
+      at(2320, () => close(false, 850));                           // hold for 0.8s, then the cover opens like doors (0.85s)
+    }
+  };
+  const known = gateValsFresh || !gateValsPromise || vals.every((v) => v !== '—');
+  if (known) begin();
+  else Promise.race([gateValsPromise, new Promise((r) => setTimeout(r, 6000))]).then(begin, begin);
 }
 
 async function showGate(name) {
@@ -676,14 +688,16 @@ async function showGate(name) {
   g.addEventListener('focusin', (e) => { const c = e.target.closest ? e.target.closest('[data-open]') : null; if (c && c !== gateMarked()) gateMark(c); });
   gateMark($('#gate [data-open="guest"]') || gateChoices()[0]);
   // real values, where they are cheap: none of them is needed to open the console
-  const [h, b, lg] = await Promise.all([api('/health').catch(() => null), bench().catch(() => null), api('/log?groups=1').catch(() => null)]);
+  gateValsPromise = Promise.all([api('/health').catch(() => null), bench().catch(() => null), api('/log?groups=1').catch(() => null)]);
+  const [h, b, lg] = await gateValsPromise;
+  if (b && lg && lg.summary && lg.summary.tests != null) { gateVals = [n0(b.totals.run_folders), n0(b.totals.groups), n0(lg.summary.tests)]; gateValsFresh = true; try { localStorage.setItem(GATE_VALS_KEY, JSON.stringify(gateVals)); } catch (e) { /* not kept */ } }
   if (!$('#gate')) return;
   const nTests = lg && lg.summary && lg.summary.tests != null ? lg.summary.tests : null;
   const runs = b ? `${n0(b.totals.run_folders)} case runs on record` : 'The case runs did not load';
   const tests = nTests != null ? `${n0(nTests)} tests counted` : 'The test counts did not load';
   const line = $('#g-status');
   if (line) line.textContent = [h ? 'Connected' : 'The server did not answer', b ? `${n0(b.totals.run_folders)} case runs` : null, nTests != null ? `${n0(nTests)} tests counted` : null].filter(Boolean).join(' · ');
-  gateVals = [b ? n0(b.totals.run_folders) : '—', b ? n0(b.totals.groups) : '—', nTests != null ? n0(nTests) : '—'];
+  if (!gateValsFresh && (b || nTests != null)) gateVals = [b ? n0(b.totals.run_folders) : gateVals[0], b ? n0(b.totals.groups) : gateVals[1], nTests != null ? n0(nTests) : gateVals[2]];
   const strip = $('#g-strip');
   if (strip && !reveal) strip.innerHTML = [[b ? n0(b.totals.run_folders) : '—', 'case runs'], [b ? n0(b.totals.groups) : '—', 'suite runs'], [nTests != null ? n0(nTests) : '—', 'tests counted']].map(([v, k]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
   if (name === 'vault') {
