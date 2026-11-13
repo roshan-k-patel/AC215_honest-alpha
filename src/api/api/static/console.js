@@ -1,5 +1,5 @@
 // Honest Alpha console: one screen inside a device frame, driven by the keyboard or the mouse.
-// It reads the same API as the classic workspace and changes nothing except through the upload form.
+// It reads the API and changes nothing except through the upload form.
 // Routes live in the URL hash, so Back, Forward and shared links work.
 
 import { LOOKS, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=16';
@@ -560,9 +560,9 @@ function help() {
   const t = (rowsArr) => `<table><tbody>${rowsArr.map(([a, b]) => `<tr><td style="white-space:nowrap">${a}</td><td class="dim">${esc(b)}</td></tr>`).join('')}</tbody></table>`;
   const k = (...keys) => keys.map((x) => `<kbd>${esc(x)}</kbd>`).join(' ');
   view().innerHTML = `<div class="section">Keys</div>${t([[k('↑', '↓'), 'Move the highlight (j and k also work)'], [k('Enter'), 'Open the highlighted line'], [k('Esc'), 'Go back one level'], [k('←'), 'Go to the left menu. There, ↑ ↓ move, Enter opens, → returns to the screen'], [k('←', '→'), 'On a run: switch tab'], [k('1') + ' to ' + k('8'), 'Jump to a menu item'], [k('/'), 'Go to the command line'], [k('?'), 'This page'], [k('Home', 'End'), 'First and last line']])}
-    <div class="section">Commands</div>${t([['<b>home</b>, <b>groups</b>, <b>runs</b>, <b>data</b>, <b>upload</b>, <b>ledger</b>', 'Go to that screen'], ['<b>open</b> r-…', 'Open a run by its id. Pasting a run id alone also works'], ['<b>search</b> your question', 'Search the log'], ['<b>filter</b> words', 'Filter the list on the screen'], ['<b>results</b>', 'Open the results dashboard'], ['<b>classic</b>', 'Open the classic workspace'], ['<b>looks</b>', 'See the looks side by side and pick one'], ['<b>look</b> name', 'Switch look, for example: look arcade'], ['<b>back</b>', 'Go back one level']])}
+    <div class="section">Commands</div>${t([['<b>home</b>, <b>groups</b>, <b>runs</b>, <b>data</b>, <b>upload</b>, <b>ledger</b>', 'Go to that screen'], ['<b>open</b> r-…', 'Open a run by its id. Pasting a run id alone also works'], ['<b>search</b> your question', 'Search the log'], ['<b>filter</b> words', 'Filter the list on the screen'], ['<b>results</b>', 'Open the results dashboard'], ['<b>looks</b>', 'See the looks side by side and pick one'], ['<b>look</b> name', 'Switch look, for example: look arcade'], ['<b>back</b>', 'Go back one level']])}
     <div class="section">Words</div>${t([['<b>Test</b>', 'One check of whether a variable predicts next-month returns. Every test is counted.'], ['<b>Bar</b>', 'The t-statistic a result must clear. It starts at 1.96 and rises with every counted test (2.81 at ten).'], ['<b>False claim</b>', 'A variable reported as a predictor when the suite knows it is not one.'], ['<b>Tier</b>', 'What was planted in a test-suite case: nothing (0), one real signal (1 to 3), a real signal plus a decoy (4), two real signals (5 and 6).'], ['<b>Re-test</b>', 'Our scorer tests each claim once on months the run never saw, and drops claims that fail.'], ['<b>Free agent</b>', 'A model with a shell and the data, deciding for itself what to test.'], ['<b>Pipeline</b>', 'Fixed steps: the model proposes ideas, software runs and counts every test.']])}
-    <div class="section">Go</div>` + list('1fr', '', '<li class="row" data-go="#/"><span class="main">Home</span></li><li class="row" data-href="/results.html"><span class="main">Results dashboard ↗</span></li><li class="row" data-href="/"><span class="main">Classic workspace ↗</span></li>');
+    <div class="section">Go</div>` + list('1fr', '', '<li class="row" data-go="#/"><span class="main">Home</span></li><li class="row" data-href="/results.html"><span class="main">Results dashboard ↗</span></li>');
   arm();
 }
 
@@ -615,7 +615,6 @@ function command(textIn) {
   if (go[w]) { location.hash = go[w]; return say(`→ ${w}`, 'ok'); }
   if (w === 'back') { location.hash = parent(); return say('→ back', 'ok'); }
   if (w === 'results') { window.open('/results.html', '_blank', 'noopener'); return say('Opened the results dashboard in a new tab', 'ok'); }
-  if (w === 'classic') { window.open('/', '_blank', 'noopener'); return say('Opened the classic workspace in a new tab', 'ok'); }
   if (w === 'looks' || (w === 'look' && !arg)) { location.href = '/console-looks.html'; return say('Opening the looks'); }
   if (w === 'look') { const l = LOOKS.find((x) => x.id === arg.toLowerCase() || x.name.toLowerCase() === arg.toLowerCase()); if (!l) return say(`No look called “${arg}”. Type looks to see them.`, 'bad'); setLook(l.id, true); return say(`Look: ${l.name}`, 'ok'); }
   if (w === 'search' || w === 'ask') { if (arg.length < 2) return say('Add a question: search which runs claimed V10', 'bad'); location.hash = `#/search?q=${encodeURIComponent(arg)}`; return say('Searching…'); }

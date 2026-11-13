@@ -44,6 +44,7 @@ def test_console_page_is_served_and_the_classic_workspace_is_unchanged(tmp_path)
     c = client(tmp_path)
     page = c.get("/console.html")
     assert page.status_code == 200 and "research console" in page.text.lower()
+    assert "classic" not in page.text.lower() and "classic" not in c.get("/static/console.js").text.lower(), "the console still offers the classic workspace"
     for asset in ("/static/console.js", "/static/console.css", "/static/logo.svg"):
         assert c.get(asset).status_code == 200
     looks = c.get("/console-looks.html")
