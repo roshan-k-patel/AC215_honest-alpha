@@ -2337,13 +2337,13 @@ tick(); setInterval(tick, 1000);
 renderMenu();
 if (!location.hash) history.replaceState(null, '', '#/');
 // an entry screen, only when the address asks for one and never in a gallery preview
-// The entry screen. With no parameter the console opens on the Centred card with the count-up reveal, once per browser
-// tab session. ?gate=<name> shows that entry screen every time, and ?gate=none skips it.
+// The entry screen. With no parameter the console opens on Vault sign-in, which turns into the Centred card and its
+// count-up reveal, once per browser tab session. ?gate=<name> shows that entry screen every time, and ?gate=none skips it.
 const ENTERED_KEY = 'ha-console-entered';
 let entered = false;
 try { entered = sessionStorage.getItem(ENTERED_KEY) === '1'; } catch (e) { /* storage is blocked: show the entry screen each time */ }
 let gateName = GATES.includes(params.get('gate')) ? params.get('gate') : null;
-if (!gateName && !params.has('gate') && !entered) { gateName = 'card'; params.set('reveal', 'count'); }
+if (!gateName && !params.has('gate') && !entered) gateName = 'vaultreveal';
 if (!EMBED && gateName) { document.addEventListener('keydown', gateKeys, true); showGate(gateName); }
 route();
 // the counts on the keys and in the header: case runs, suite runs and datasets
