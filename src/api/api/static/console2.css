@@ -1166,3 +1166,60 @@ svg.sweep { display: block; width: 100%; height: auto; }
 :root[data-inset] body { padding: var(--inset-y) var(--inset-x); }
 :root[data-inset] .rig { height: calc(100vh - 2 * var(--inset-y)); min-height: 0; }
 @media (max-width: 900px) { :root[data-inset] body { padding: 0; } :root[data-inset] .rig { height: 100vh; } }
+
+/* ============================== AA. glassoutlinematte, "Matte" ==============================
+   The layout of Iris with a muted, flat palette. Every surface is one plain colour: no glow, no gradient, no drop shadow
+   and no cut corners. Inter for text and JetBrains Mono for numbers and keys. The block stands alone, so it sets its
+   own faces and sizes and joins none of the Aurora lists above. */
+:root[data-look="glassoutlinematte"] {
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ui: var(--sans); --display: var(--sans); --prose: var(--sans);
+  --scale: 1; --t-xl: 1.5rem; --h1-track: -0.015em; --num-size: 0.93rem; --bar-text: 0.93rem; --row-pad: 0.48rem; --rail-w: 16.5rem; --count-col: 10.9rem; --count-col-min: 12.8rem;
+  --bg: #0b0a0f; --screen: #111017; --case-1: #111017; --case-2: #111017; --panel: #181621; --kbd: #111017; --code: #0b0a0f;
+  --hover: #1f1d2b; --head-fill: #14131b;
+  --line: #262333; --line-2: #262333; --edge: #262333;
+  --ink: #eae8f2; --dim: #9893ab; --faint: #68637a;
+  --accent: #7c69ef; --accent-soft: #181621; --accent-line: #3d3754; --accent-glow: transparent;
+  --link: #9a8cf2; --info: #9a8cf2; --ok: #38a89d;
+  --btn: #433878; --btn-hover: #4e428a; --btn-ink: #eae8f2;
+  --r-rig: 6px; --r-lg: 6px; --r-md: 6px; --r-sm: 4px;
+}
+/* surfaces: one flat colour each */
+:root[data-look="glassoutlinematte"] body { background: #0b0a0f; }
+:root[data-look="glassoutlinematte"] .rig { clip-path: none; background: #111017; border: 1px solid #262333; border-radius: var(--r-rig); box-shadow: none; }
+:root[data-look="glassoutlinematte"] .rig::before, :root[data-look="glassoutlinematte"] .rig::after { content: none; }
+:root[data-look="glassoutlinematte"] .screen { background: #111017; border-color: #262333; }
+:root[data-look="glassoutlinematte"] .row.head { background: var(--head-fill); }
+:root[data-look="glassoutlinematte"] :is(.stat, .box, .callout, details.step, .sweep-card) { background: #181621; border-color: #262333; }
+:root[data-look="glassoutlinematte"] .gate { background: #111017; }
+/* brand and status */
+:root[data-look="glassoutlinematte"] .brand-name { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #e4e2ec; }
+:root[data-look="glassoutlinematte"] .brand-mark { box-shadow: 0 0 0 1px #262238; filter: saturate(0.3) brightness(0.85); }
+:root[data-look="glassoutlinematte"] .brand-sub { color: var(--dim); border-color: var(--accent-line); }
+:root[data-look="glassoutlinematte"] .led i { box-shadow: none; animation: none; }
+/* the menu: the current row is a raised surface with a quiet border */
+:root[data-look="glassoutlinematte"] .menu-item { border-color: #262333; color: var(--dim); }
+:root[data-look="glassoutlinematte"] .menu-item:hover { background: var(--hover); }
+:root[data-look="glassoutlinematte"] .menu-item[aria-current="page"] { background: #181621; border-color: #3d3754; color: var(--ink); }
+:root[data-look="glassoutlinematte"] .menu-item[aria-current="page"] kbd { color: var(--ink); border-color: #3d3754; }
+:root[data-look="glassoutlinematte"] .menu-item.sel { outline: 1px solid #3d3754; box-shadow: none; animation: none; }
+/* the highlighted line and the cursor: a steady fill and a 1px line, with no glow and no fade */
+:root[data-look="glassoutlinematte"] .v2 :is(.row.sel, details.step > summary.sel) { background: #181621; box-shadow: inset 0 0 0 1px #3d3754; }
+:root[data-look="glassoutlinematte"] .v2 .cur { outline-color: #3d3754; box-shadow: none; }
+:root[data-look="glassoutlinematte"] body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: none; }
+/* buttons: one flat indigo */
+:root[data-look="glassoutlinematte"] .btn, :root[data-look="glassoutlinematte"] .row.big.sel::after { background: var(--btn); color: var(--btn-ink); box-shadow: none; }
+:root[data-look="glassoutlinematte"] .btn:hover { background: var(--btn-hover); }
+/* Home: the two start panels are raised cards, and the chosen one has the stronger border */
+:root[data-look="glassoutlinematte"] .home-start .list.cards .row.card { background: #181621; border-color: #262333; }
+:root[data-look="glassoutlinematte"] .home-start .list.cards .row.card:hover { border-color: #3d3754; }
+:root[data-look="glassoutlinematte"] .home-start .list.cards .row.card.sel { background: #181621; border-color: #3d3754; box-shadow: none; }
+:root[data-look="glassoutlinematte"] .card-title { letter-spacing: 0; }
+:root[data-look="glassoutlinematte"] .card-go { border-color: #262333; color: var(--dim); letter-spacing: 0; }
+:root[data-look="glassoutlinematte"] .home-start .list.cards .row.card:hover .card-go { border-color: #3d3754; background: var(--hover); }
+:root[data-look="glassoutlinematte"] .home-start .list.cards .row.card.sel .card-go { background: var(--btn); border-color: var(--btn); color: var(--btn-ink); }
+:root[data-look="glassoutlinematte"] .home-start .list.cards .row.card.sel:hover .card-go { background: var(--btn-hover); border-color: var(--btn-hover); }
+/* numbers and keys in the mono face, with figures of one width */
+:root[data-look="glassoutlinematte"] :is(.row .num, td.num, .row .mono, .card-facts .fv, kbd, .clock, .led b) { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+:root[data-look="glassoutlinematte"] .section { color: var(--dim); }

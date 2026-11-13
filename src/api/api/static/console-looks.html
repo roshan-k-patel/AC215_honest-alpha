@@ -56,7 +56,7 @@
   </header>
   <main class="grid" id="grid"></main>
   <script type="module">
-    import { LOOKS, LOOKS_V2, LOOK_KEY, DEFAULT_LOOK } from '/static/console-looks.js?v=24';
+    import { LOOKS, LOOKS_V2, LOOK_KEY, DEFAULT_LOOK } from '/static/console-looks.js?v=25';
     let saved = null;
     try { saved = localStorage.getItem(LOOK_KEY); } catch (e) { /* storage is blocked */ }
     const grid = document.getElementById('grid');
@@ -75,7 +75,7 @@
     // the looks of the current console are as they always were; version 2 has the Neon Glass variants as well
     const offered = () => (version === '2' ? [...LOOKS, ...LOOKS_V2] : LOOKS);
     const pick = (ids) => ids.map((id) => LOOKS_V2.find((l) => l.id === id)).filter(Boolean);
-    const shown = () => (glassSet ? [LOOKS.find((l) => l.id === 'glass'), ...LOOKS_V2.filter((l) => l.letter <= 'J')] : sharpSet ? pick(SHARP) : outlineSet ? pick(OUTLINE) : offered());
+    const shown = () => (glassSet ? [LOOKS.find((l) => l.id === 'glass'), ...LOOKS_V2.filter((l) => l.letter.length === 1 && l.letter <= 'J')] : sharpSet ? pick(SHARP) : outlineSet ? pick(OUTLINE) : offered());
     const current = () => (offered().some((l) => l.id === saved) ? saved : version === '2' ? 'glass' : DEFAULT_LOOK);
     const fit = () => document.querySelectorAll('.shot').forEach((s) => s.style.setProperty('--s', s.clientWidth / 1360));
     function draw() {

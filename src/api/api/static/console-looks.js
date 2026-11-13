@@ -50,4 +50,6 @@ export const LOOKS_V2 = [
   { id: 'glassoutlinegraphite', v2: true, letter: 'X', name: 'Graphite', fonts: 'Geist, Geist Mono', line: 'Outline Aurora with the least purple. Background, inside the frame: a near-neutral charcoal field with a trace of violet. Outlines in neutral grey. Violet stays on the accent, the cursor and the edge line of the frame.' },
   { id: 'glassoutlineplum', v2: true, letter: 'Y', name: 'Plum', fonts: 'Geist, Geist Mono', line: 'Outline Aurora in a warm tone. Background, inside the frame: a dark plum field with one soft magenta-violet glow at the lower left. Outlines in a rose-violet tint. The accent is the brand violet.' },
   { id: 'glassoutlinerail', v2: true, letter: 'Z', name: 'Aurora, grid in the menu', fonts: 'Geist, Geist Mono', line: 'Outline Aurora with the fine square line grid behind the menu pane only. The main window keeps the plain dark field and the two glows.' },
+  // AA is the layout of Iris in a muted, flat palette, with other faces.
+  { id: 'glassoutlinematte', v2: true, letter: 'AA', name: 'Matte', fonts: 'Inter, JetBrains Mono', line: 'A muted plum-charcoal palette with flat surfaces. No glow, no gradient and no cut corners. The frame is a plain box with slightly rounded corners, and the buttons are one quiet indigo.' },
 ];
