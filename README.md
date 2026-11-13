@@ -29,14 +29,6 @@ Design notes are in `docs/`. The current state of the build, the experiments and
 7. `make check` is the gate: the compose file resolves, every service's unit tests pass, and the log grants hold (proven by trying to update and delete as the application role). A commit that fails it does not go in. The formatter, the linter, a coverage floor, the config lint and the CI workflow that runs the same command arrive at milestone 4 (lecture 9).
 8. Every member can explain every component. Code that only its author understands is rewritten or documented before it is merged.
 
-## Ownership
-
-| Who | Owns |
-|---|---|
-| Roshan | Platform: repository, compose and Makefile, environment files, Postgres schema and grants, orchestrator and queue, API (uploads, runs, memos, scorecards, ask-the-log), CI/CD, deployment, retrieval index. |
-| Brandon | Research core: suite specification and generator, test-interface statistics and the correction, holdout check, scorer and oracle power, auditor training data and the adapter. |
-| Saul | Front end (current assignment), plus harness: role prompts and tool schemas, model client, the free agent's sandbox (OpenHands), model endpoint configuration and serving. |
-
 ## Generator (evaluation suite and `prepare`)
 
 Builds the planted-signal evaluation suites (v1: tiers 0 and 1, five cases each; v2: tiers 0 to 3, ten each) from the public Chen–Zimmermann predictors, and prepares user uploads (`data/uploads/<hash>/`) in the same layout. Details, commands and data versions: [`src/generator/README.md`](src/generator/README.md).
