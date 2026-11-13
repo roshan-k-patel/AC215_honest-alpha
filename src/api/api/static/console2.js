@@ -3,7 +3,10 @@
 // Routes live in the URL hash, so Back, Forward and shared links work.
 // Version 1 (console.js) stays as it is. This file started as a copy of it.
 
-import { LOOKS, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=16';
+import { LOOKS, LOOKS_V2, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=17';
+
+// the looks version 2 can wear: the shared ones, and the Neon Glass variants that only version 2 has
+const ALL_LOOKS = [...LOOKS, ...LOOKS_V2];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -13,7 +16,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const MENU = [
   { key: 'home', hash: '#/', label: 'Home', cmd: 'home', hint: 'Start here', desc: '' },
   { key: 'benchmark', hash: '#/benchmark', label: 'Benchmark', cmd: 'benchmark', hint: 'How each approach and model did', desc: 'How each approach and each model did on the test cases, as bars with the count on each.' },
-  { key: 'runs', hash: '#/runs', label: 'Runs', cmd: 'runs', hint: 'Benchmark runs and your runs', desc: 'Benchmark runs, by suite run or case by case, and the runs on your own data.' },
+  { key: 'runs', hash: '#/runs', label: 'Runs', cmd: 'runs', hint: 'Benchmark runs and your runs', desc: 'Benchmark runs, by suite run or case by case, the settings sweep, and the runs on your own data.' },
   { key: 'data', hash: '#/data', label: 'Your data', cmd: 'data', hint: 'Uploaded datasets, their test count and bar', desc: 'Datasets you uploaded: how many tests each has had and the bar it now faces. Upload a dataset from there.' },
   { key: 'ledger', hash: '#/ledger', label: 'Test counts', cmd: 'counts', hint: 'Every counted test and the bar', desc: 'Every test that touched returns, counted, with the bar after each one.' },
   { key: 'search', hash: '#/search', label: 'Search transcripts', cmd: 'search', hint: 'Ask what past runs did', desc: 'Ask a question about what past runs did, in plain words.' },
@@ -370,8 +373,8 @@ function moveAlong(by) {
 function activate(el) {
   if (!el) return;
   if (el.matches(`${ROW}, #view details.step > summary`)) { if (el.dataset.go && /^#\/suite\//.test(el.dataset.go)) noteSuiteBack(el.dataset.go); return openRow(el); }
-  // a sweep chart: its lines are read through the table under the charts
-  if (el.matches('svg.sweep')) { const f = $('#sweep .row.fold'); if (f) { if (!memo.open.has(f.dataset.fold)) act('fold', f); cursorTo(f); } return; }
+  // a sweep chart: its lines are read through the table under the charts, so Enter goes there
+  if (el.matches('svg.sweep')) { const f = $('#sweep .row[data-arm]'); if (f) cursorTo(f); return; }
   if (el.matches('input:not([type="file"])')) return el.focus();
   el.click();
 }
@@ -530,7 +533,8 @@ async function benchmarkScreen() {
     figure = benchToggles() + leadTable(set, shown)
       + `<div class="section">${esc(set.name)}, by approach</div>`
       + `<p class="note">Each bar is one approach with one model, counted over the first run of every case in ${esc(set.suites_present.join(', '))}. The count is printed at the end of the bar. A shorter bar is better for false claims. A longer bar is better for signals found. Enter on a line opens its suite runs.${variants ? ` ${plural(variants, 'settings variant')} of the pipeline are listed under Runs.` : ''}</p>`
-      + setBars(set, shown);
+      + setBars(set, shown)
+      + list('1fr', '', '<li class="row" data-go="#/runs?view=sweep"><span class="main">Settings sweep: how seven settings moved power and false claims</span></li>');
   }
   const ran = b.sets.filter((s) => s.rows.length).map((s) => `<li class="row" data-go="#/runs?view=suite&set=${esc(s.id)}"><span class="main">${esc(s.name)}<div class="sub">${esc(s.suites_present.join(', ') || 'suite not named')}</div></span><span class="num">${n0(s.groups)}</span><span class="num">${n0(s.runs)}${s.repeat_runs ? `<div class="sub">${n0(s.repeat_runs)} repeat</div>` : ''}</span><span class="main dim">${esc(s.models.map(modelName).join(', '))}</span><span class="num">${usd(s.cost_usd)}</span></li>`).join('');
   view().innerHTML = figure
@@ -597,7 +601,7 @@ function setBlock(set, only, withTitle, filterHtml = '') {
     + `<div class="section">Scoreboard · ${esc(set.name)}</div>`
     + `<p class="note">One line per approach, counted over every case of ${esc(set.name)}. Each cell is a count and its share. False claims are counted over cases with a valid answer. Signals found are counted over the signals planted in those cases.</p>`
     + list(sbCols(measures.length), head, board, 'board')
-    + (set.id === 'practice' && !only && !withTitle ? '<div id="sweep"></div>' : '')
+    + (set.id === 'practice' && !only ? list('1fr', '', '<li class="row" data-go="#/runs?view=sweep"><span class="main">Settings sweep: how seven settings moved power and false claims<div class="sub">The pipeline’s settings variants on these cases, as three charts and a table.</div></span></li>') : '')
     + `<div class="section">${plural(nSuite, 'suite run')} · ${esc(set.name)}</div>`
     + '<p class="note">One line per suite run: one approach and one model, run over every case of one suite. Enter opens it.</p>'
     + filterHtml
@@ -606,12 +610,13 @@ function setBlock(set, only, withTitle, filterHtml = '') {
 const RUNS_WHAT = {
   suite: 'Benchmark runs are a development view: they test the system on cases with a known answer. A suite run is one approach and one model, run over every case of one suite. This view shows the results per approach and one line per suite run.',
   cases: 'Benchmark runs are a development view: they test the system on cases with a known answer. A case run is one run on one case. This view lists every case run. Pick a value on any line to narrow the list.',
+  sweep: 'A settings sweep runs the pipeline on the practice cases under many combinations of its seven settings, to see which settings move the results. These runs are exploratory. They did not change the registered design.',
   yours: 'The runs on datasets you uploaded. Uploaded data has no known answer, so these runs are not scored.',
 };
 // the two-level switch at the top of Runs, and one sentence saying what the view shows
 function runsHead(viewName) {
   const top = viewName === 'yours' ? 'yours' : 'benchmark';
-  return `<div class="filter">${seg([['benchmark', 'Benchmark runs'], ['yours', 'Your runs']], top, 'Which runs', 'top')}${top === 'benchmark' ? seg([['suite', 'By suite run'], ['cases', 'Every case run']], viewName, 'How the benchmark runs are listed', 'bench') : ''}</div><p class="note what">${esc(RUNS_WHAT[viewName])}</p>`;
+  return `<div class="filter">${seg([['benchmark', 'Benchmark runs'], ['yours', 'Your runs']], top, 'Which runs', 'top')}${top === 'benchmark' ? seg([['suite', 'By suite run'], ['cases', 'Every case run'], ['sweep', 'Settings sweep']], viewName, 'How the benchmark runs are shown', 'bench') : ''}</div><p class="note what">${esc(RUNS_WHAT[viewName])}</p>`;
 }
 async function runsScreen(query) {
   const token = current.token;
@@ -625,6 +630,7 @@ async function runsScreen(query) {
   view().innerHTML = `${runsHead(viewName)}<p class="dim">Loading the runs<span class="cursor" aria-hidden="true"></span></p>`;
   if (viewName === 'suite') return suiteView(query, token);
   if (viewName === 'cases') return casesView(query, token);
+  if (viewName === 'sweep') return sweepView(token);
   return yoursView(token);
 }
 async function suiteView(query, token) {
@@ -647,17 +653,35 @@ async function suiteView(query, token) {
     + shown.map((s, i) => setBlock(s, only, setId === 'all', i === 0 ? `<div class="filter"><input id="filter" type="text" value="${esc(memo.filter.get('groups') || '')}" placeholder="Filter the suite runs: model, approach, suite, id" aria-label="Filter the suite runs" data-key="groups"><span class="dim" id="filter-count"></span></div>` : '')).join('');
   $$('#view [data-folded="1"]').forEach((x) => x.classList.add('folded'));
   armFilter(); arm();
-  if ($('#sweep')) await loadSweep(token);
 }
 
 // ----- settings sweep: one parallel-coordinates chart per result, for the pipeline's settings variants on the practice cases
-// These charts are the one place with fixed colours. A curve is coloured by its result on the plasma scale, and the dark
-// end of that scale cannot be seen on a dark screen. So each chart sits on its own white card with dark ink, in every look.
-const PLASMA = ['#0d0887', '#5c01a6', '#9c179e', '#cc4778', '#ed7953', '#fdb42f', '#f0f921'];
-function plasma(t) {
-  const x = Math.max(0, Math.min(1, t)) * (PLASMA.length - 1), i = Math.min(PLASMA.length - 2, Math.floor(x)), f = x - i;
+// The layout constants of a sweep chart, in the units of its viewBox. Line widths, opacities and colours are in console2.css
+// (.sweep-card and .sweep), and the colour scale is the CSS variable --sweep-scale, which each look can set.
+const SWEEP = {
+  W: 1200, H: 430,                           // viewBox
+  top: 58, bottom: 26, left: 78, right: 104, // margins around the plot
+  bandLow: 0.73, bandHigh: 0.27,             // centre of the first and of the last level's band, as a share of the plot height
+  bandFull: 0.30, bandSample: 0.12,          // height of a level's band when every variant is drawn, and in the sample
+  nullAt: 0.5, nullBand: 0.06,               // the thin band for "not recorded"
+  titleUp: 26,                               // the axis title sits this far above the plot
+  labelLeft: 10,                             // a level's label ends this far left of its axis
+  barGap: 12, barWidth: 10, barRadius: 3,    // the colour bar beside the result axis
+  tickGap: 8,                                // the result's tick labels start this far right of the colour bar
+  sample: 7,                                 // lines drawn in the sample; a model with one more than this or fewer is drawn whole
+};
+const SWEEP_SCALE_FALLBACK = ['#6d5cf5', '#a855f7', '#d946ef', '#f472b6', '#fb923c', '#fde047'];
+// the colour scale of the look, low to high: the stops in --sweep-scale
+function sweepStops() {
+  let raw = '';
+  try { raw = getComputedStyle(document.body).getPropertyValue('--sweep-scale') || ''; } catch (e) { /* no styles: use the fallback */ }
+  const stops = raw.split(',').map((x) => x.trim()).filter((x) => /^#[0-9a-f]{6}$/i.test(x));
+  return stops.length >= 2 ? stops : SWEEP_SCALE_FALLBACK;
+}
+function scaleColour(stops, t) {
+  const x = Math.max(0, Math.min(1, t)) * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(x)), f = x - i;
   const ch = (hex, k) => parseInt(hex.slice(1 + 2 * k, 3 + 2 * k), 16);
-  return `rgb(${[0, 1, 2].map((k) => Math.round(ch(PLASMA[i], k) + (ch(PLASMA[i + 1], k) - ch(PLASMA[i], k)) * f)).join(',')})`;
+  return `rgb(${[0, 1, 2].map((k) => Math.round(ch(stops[i], k) + (ch(stops[i + 1], k) - ch(stops[i], k)) * f)).join(',')})`;
 }
 // result key in the file, the count and the total it rests on, and the unit of that total
 const SWEEP_METRICS = [
@@ -672,104 +696,138 @@ function sweepReadout(sw, a, m) {
   const k = a.counts[m.k], n = a.counts[m.n];
   return `${a.arm}: ${sweepSettings(sw, a)}. ${m.word[0].toUpperCase()}${m.word.slice(1)} ${kof(k, n)}${n ? ` (${pct(k / n)}, 95% interval ${pct(wilson(k, n)[0])} to ${pct(wilson(k, n)[1])})` : ''}.`;
 }
-function sweepChart(sw, arms, m) {
-  const W = 1180, H = 336, L = 104, R = 124, T = 48, Bm = 22, h = H - T - Bm;
-  const S = sw.settings, n = S.length, gap = (W - L - R) / n, X = (i) => L + i * gap;
+// the variants of one model ranked by one result, lowest first; ties go by the variant's name, so the order is fixed
+const sweepRanked = (arms, m) => arms.map((a, j) => j).filter((j) => sweepRate(arms[j], m) != null).sort((p, q) => sweepRate(arms[p], m) - sweepRate(arms[q], m) || String(arms[p].arm).localeCompare(String(arms[q].arm)));
+// the sample a chart draws: the lowest result, the highest, and the rest at even steps of rank between them
+function sweepSample(arms, m) {
+  const ranked = sweepRanked(arms, m);
+  if (ranked.length <= SWEEP.sample + 1) return new Set(ranked);
+  const out = new Set();
+  for (let i = 0; i < SWEEP.sample; i += 1) out.add(ranked[Math.round((i * (ranked.length - 1)) / (SWEEP.sample - 1))]);
+  return out;
+}
+function sweepChart(sw, arms, m, drawn, full) {
+  const C = SWEEP, h = C.H - C.top - C.bottom, S = sw.settings, n = S.length, gap = (C.W - C.left - C.right) / n, X = (i) => C.left + i * gap;
+  const stops = sweepStops();
   const vals = arms.map((a) => sweepRate(a, m));
-  const top = Math.max(0.1, Math.ceil(Math.max(0, ...vals.filter((v) => v != null)) * 10 - 1e-9) / 10);
-  const step = top <= 0.1 ? 0.02 : top <= 0.3 ? 0.05 : 0.1;
-  const yv = (v) => T + h * (1 - v / top);
-  // a setting axis: its first level low on the axis, its last level high, and "not recorded" in the middle
-  const levelY = (s, value) => { const i = s.levels.findIndex((x) => x.value === value); return i < 0 ? T + 0.5 * h : T + h * (0.8 - (0.6 * i) / Math.max(1, s.levels.length - 1)); };
-  // many variants share a level: spread them a few pixels around the tick, ordered by the result, so the bundle reads as lines
-  const spread = S.map((s) => {
-    const at = new Map(), out = new Array(arms.length).fill(0);
-    arms.forEach((a, j) => { const v = a.settings[s.key] ?? null; if (!at.has(v)) at.set(v, []); at.get(v).push(j); });
-    for (const js of at.values()) {
-      js.sort((p, q) => (vals[p] ?? -1) - (vals[q] ?? -1) || String(arms[p].arm).localeCompare(String(arms[q].arm)));
-      const px = Math.min(3, 44 / js.length);
-      js.forEach((j, r) => { out[j] = -(r - (js.length - 1) / 2) * px; });
-    }
+  // the result axis covers every variant of the model, so it is the same in the sample and in the full view
+  const peak = Math.max(0, ...vals.filter((v) => v != null)), top = peak <= 0.1 ? 0.1 : Math.ceil(peak * 10 - 1e-9) / 10, step = top <= 0.1 ? 0.02 : 0.1;
+  const yv = (v) => C.top + h * (1 - v / top);
+  // a setting axis: one band per level, the first level low and the last level high, and a thin band for "not recorded"
+  const bandH = full ? C.bandFull : C.bandSample;
+  const bandOf = (s, value) => {
+    const i = s.levels.findIndex((x) => x.value === value);
+    if (i < 0) return { key: 'none', mid: C.top + h * C.nullAt, tall: h * C.nullBand, label: 'not recorded' };
+    return { key: String(i), mid: C.top + h * (C.bandLow + ((C.bandHigh - C.bandLow) * i) / Math.max(1, s.levels.length - 1)), tall: h * bandH, label: s.levels[i].label };
+  };
+  const order = sweepRanked(arms, m).filter((j) => drawn.has(j));          // lowest result first
+  // within a band the lines are spread evenly from its top to its bottom in the order of the result, highest at the top.
+  // The order is worked out for each axis and band from the variants that sit in it, so a bundle becomes one ordered ribbon.
+  const yAt = S.map((s) => {
+    const inBand = new Map(), out = new Map();
+    for (const j of order) { const b = bandOf(s, arms[j].settings[s.key] ?? null); if (!inBand.has(b.key)) inBand.set(b.key, { b, js: [] }); inBand.get(b.key).js.push(j); }
+    for (const { b, js } of inBand.values()) js.slice().reverse().forEach((j, r) => out.set(j, b.mid - b.tall / 2 + (b.tall * (r + 0.5)) / js.length));
     return out;
   });
   const f1 = (v) => v.toFixed(1);
-  const curve = (a, j) => {
-    const pts = S.map((s, i) => [X(i), levelY(s, a.settings[s.key]) + spread[i][j]]).concat([[X(n), yv(vals[j])]]);
-    return pts.map(([x, y], i) => (i === 0 ? `M${f1(x)},${f1(y)}` : `C${f1(pts[i - 1][0] + gap / 2)},${f1(pts[i - 1][1])} ${f1(x - gap / 2)},${f1(y)} ${f1(x)},${f1(y)}`)).join(' ');
+  const path = (j) => {
+    const pts = S.map((s, i) => [X(i), yAt[i].get(j)]).concat([[X(n), yv(vals[j])]]);
+    // a cubic curve between neighbouring axes, with both control points at the horizontal midpoint, so it leaves and arrives level
+    return pts.map(([x, y], i) => (i === 0 ? `M${f1(x)},${f1(y)}` : `C${f1((pts[i - 1][0] + x) / 2)},${f1(pts[i - 1][1])} ${f1((pts[i - 1][0] + x) / 2)},${f1(y)} ${f1(x)},${f1(y)}`)).join(' ');
   };
-  const order = arms.map((a, j) => j).filter((j) => vals[j] != null).sort((p, q) => vals[p] - vals[q] || String(arms[p].arm).localeCompare(String(arms[q].arm)));
-  const lines = order.map((j) => { const a = arms[j], d = curve(a, j), tip = `${a.arm}: ${m.word} ${kof(a.counts[m.k], a.counts[m.n])} (${pct(vals[j])})`; return `<g class="sw-v" data-arm="${esc(a.arm)}" role="img" aria-label="${esc(tip)}"><title>${esc(tip)}</title><path class="sw-hit" d="${d}"/><path class="sw-line" d="${d}" stroke="${plasma(vals[j] / top)}"/></g>`; }).join('');
-  const axes = S.map((s, i) => {
-    const hasNull = arms.some((a) => (a.settings[s.key] ?? null) === null || !s.levels.some((l) => l.value === a.settings[s.key]));
-    const ticks = s.levels.map((l) => [levelY(s, l.value), l.label]).concat(hasNull ? [[T + 0.5 * h, 'not recorded']] : []);
-    return `<line class="sw-axis" x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${T + h}"/><text class="sw-title" x="${X(i)}" y="${T - 20}" text-anchor="middle">${esc(s.label)}</text>`
-      + ticks.map(([y, label]) => `<line class="sw-axis" x1="${X(i) - 5}" x2="${X(i)}" y1="${y}" y2="${y}"/><text class="sw-tick" x="${X(i) - 9}" y="${y + 4}" text-anchor="end">${esc(label)}</text>`).join('');
+  const curves = order.map((j) => {
+    const a = arms[j], d = path(j), tip = `${a.arm}: ${m.word} ${kof(a.counts[m.k], a.counts[m.n])} (${pct(vals[j])})`;
+    return `<g class="sw-v" data-arm="${esc(a.arm)}" style="color:${scaleColour(stops, vals[j] / top)}"><title>${esc(tip)}</title><path class="sw-hit" d="${d}"/><path class="sw-line" d="${d}"/></g>`;
   }).join('');
-  const rticks = []; for (let v = 0; v <= top + 1e-9; v += step) rticks.push(Math.round(v * 100) / 100);
-  const gid = `sw-grad-${m.key}`;
-  const result = `<defs><linearGradient id="${gid}" x1="0" y1="1" x2="0" y2="0">${PLASMA.map((c, i) => `<stop offset="${(100 * i / (PLASMA.length - 1)).toFixed(1)}%" stop-color="${c}"/>`).join('')}</linearGradient></defs>`
-    + `<line class="sw-axis" x1="${X(n)}" x2="${X(n)}" y1="${T}" y2="${T + h}"/><text class="sw-title" x="${X(n)}" y="${T - 20}" text-anchor="middle">${esc(sw.metrics[m.key].label)}</text>`
-    + `<rect x="${X(n) + 12}" y="${T}" width="12" height="${h}" fill="url(#${gid})"/>`
-    + rticks.map((v) => `<line class="sw-axis" x1="${X(n)}" x2="${X(n) + 12}" y1="${yv(v)}" y2="${yv(v)}"/><text class="sw-tick" x="${X(n) + 31}" y="${yv(v) + 4}" text-anchor="start">${pct(v)}</text>`).join('');
-  return `<svg class="sweep" tabindex="0" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(`${sw.metrics[m.key].label} of each settings variant, drawn as one line across the seven settings`)}">${axes}${lines}${(axes.match(/<text[^>]*>[^<]*<\/text>/g) || []).join('')}${result}</svg>`;
+  let lines = '', labels = '';
+  S.forEach((s, i) => {
+    const x = X(i), bands = s.levels.map((l) => bandOf(s, l.value));
+    if (arms.some((a) => bandOf(s, a.settings[s.key] ?? null).key === 'none')) bands.push(bandOf(s, null));
+    lines += `<line class="sw-axis" x1="${x}" x2="${x}" y1="${C.top}" y2="${C.top + h}"/>` + bands.map((b) => `<line class="sw-band" x1="${x}" x2="${x}" y1="${f1(b.mid - b.tall / 2)}" y2="${f1(b.mid + b.tall / 2)}"/>`).join('');
+    labels += `<text class="sw-title" x="${x}" y="${C.top - C.titleUp}" text-anchor="middle">${esc(s.label)}</text>` + bands.map((b) => `<text class="sw-tick" x="${x - 6}" y="${f1(b.mid < C.top + h / 2 - 1 ? b.mid - b.tall / 2 - 9 : b.mid + b.tall / 2 + 18)}" text-anchor="end">${esc(b.label)}</text>`).join('');
+  });
+  const xr = X(n), gid = `sw-grad-${m.key}`, ticks = [];
+  for (let v = 0; v <= top + 1e-9; v += step) ticks.push(Math.round(v * 100) / 100);
+  lines += `<line class="sw-axis" x1="${xr}" x2="${xr}" y1="${C.top}" y2="${C.top + h}"/>` + ticks.map((v) => `<line class="sw-axis" x1="${xr}" x2="${xr + C.barGap}" y1="${f1(yv(v))}" y2="${f1(yv(v))}"/>`).join('');
+  const bar = `<defs><linearGradient id="${gid}" x1="0" y1="1" x2="0" y2="0">${stops.map((c, i) => `<stop offset="${(100 * i / (stops.length - 1)).toFixed(1)}%" stop-color="${c}"/>`).join('')}</linearGradient></defs><rect class="sw-bar" x="${xr + C.barGap}" y="${C.top}" width="${C.barWidth}" height="${h}" rx="${C.barRadius}" fill="url(#${gid})"/>`;
+  labels += `<text class="sw-title" x="${xr}" y="${C.top - C.titleUp}" text-anchor="middle">${esc(sw.metrics[m.key].label)}</text>` + ticks.map((v) => `<text class="sw-tick sw-num" x="${xr + C.barGap + C.barWidth + C.tickGap}" y="${f1(yv(v) + 4)}" text-anchor="start">${pct(v)}</text>`).join('');
+  // axes first, then the curves, then every label on top with a halo in the card's colour, so no curve crosses a word
+  return `<svg class="sweep ${full ? 'full' : 'sample'}" tabindex="0" viewBox="0 0 ${C.W} ${C.H}" role="group" aria-label="${esc(`${sw.metrics[m.key].label}: ${plural(order.length, 'settings variant')}, each drawn as one line across the seven settings to its result`)}">${lines}${bar}${curves}${labels}</svg>`;
 }
+// light one variant in every chart that draws it, and fill the readout under each chart
 function sweepHot(arm) {
   const box = $('#sweep'), st = memo.sweep;
   if (!box || !st || !st.sw) return;
   const arms = st.sw.models[st.model].arms, a = arm ? arms.find((x) => x.arm === arm) : null;
-  $$('.sweep', box).forEach((svg) => svg.classList.toggle('dim', !!a));
-  $$('.sw-v', box).forEach((g) => g.classList.toggle('hot', !!a && g.dataset.arm === arm));
+  $$('svg.sweep', box).forEach((svg) => {
+    let hit = false;
+    $$('.sw-v', svg).forEach((g) => { const on = !!a && g.dataset.arm === arm; g.classList.toggle('hot', on); hit = hit || on; });
+    svg.classList.toggle('dim', hit);
+  });
   SWEEP_METRICS.forEach((m) => { const el = $(`#sweep-read-${m.key}`); if (el) el.textContent = a ? sweepReadout(st.sw, a, m) : 'Point at a line, or move to a line of the table below, to read its settings and its count.'; });
 }
+const NUMBER_WORD = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 function drawSweep() {
   const box = $('#sweep'), st = memo.sweep;
   if (!box || !st) return;
-  if (!st.sw) { box.innerHTML = `<div class="section">Settings sweep</div><p class="note">${esc(st.error || 'Loading the settings sweep.')}</p>`; return; }
+  if (!st.sw) { box.innerHTML = `<p class="note">${esc(st.error || 'Loading the settings sweep.')}</p>`; return; }
   const sw = st.sw, ids = Object.keys(sw.models).sort((a, b) => (/haiku/.test(b) - /haiku/.test(a)) || a.localeCompare(b));
   if (!ids.includes(st.model)) st.model = ids[0];
   const model = sw.models[st.model], arms = model.arms, N = arms.length;
+  const small = N <= SWEEP.sample + 1, full = small || st.all;
   const hand = arms.filter((a) => !a.in_screen).length;
   const missing = sw.settings.map((s) => [s, arms.filter((a) => (a.settings[s.key] ?? null) === null).length]).filter(([, c]) => c);
-  const what = hand === N ? `These are ${plural(N, 'variant')} run by hand.` : `${plural(N, 'variant')}: ${n0(N - hand)} from the screen and ${n0(hand)} run by hand.`;
+  const what = hand === N ? `These are ${plural(N, 'variant')} run by hand.` : `${n0(N - hand)} of the ${n0(N)} variants are from the screen and ${n0(hand)} were run by hand.`;
   const gaps = missing.map(([s, c]) => `The ${s.label.toLowerCase()} was not recorded for ${n0(c)} of ${n0(N)}.`).join(' ');
+  const chosen = small ? `All ${n0(N)} variants are drawn.` : full ? `All ${n0(N)} variants. The sample of ${SWEEP.sample} is one press away.` : `${NUMBER_WORD[SWEEP.sample] || SWEEP.sample} of ${n0(N)} variants, taken at even steps from the lowest result to the highest. The full set is one press away.`;
   const per = (m) => { const ns = [...new Set(arms.map((a) => a.counts[m.n]))]; return ns.length === 1 ? `${n0(ns[0])} ${m.unit}` : `${n0(Math.min(...ns))} to ${n0(Math.max(...ns))} ${m.unit}`; };
+  // each chart draws its own sample: the variants are ranked by that chart's result
+  const samples = new Map(SWEEP_METRICS.map((m) => [m.key, sweepSample(arms, m)]));
+  const everyone = new Set(arms.map((a, j) => j));
   const charts = SWEEP_METRICS.map((m) => {
     const zero = arms.filter((a) => a.counts[m.k] === 0).length, ns = [...new Set(arms.map((a) => a.counts[m.n]))], of = ns.length === 1 ? ` 0 of ${n0(ns[0])}` : ' a count of 0';
     const flat = m.key === 'false_positive_rate' && zero >= N - 2 ? ` ${zero === N ? 'Every variant has' : `${n0(zero)} of ${n0(N)} variants have`}${of}, so this chart is ${zero === N ? 'flat' : 'nearly flat'}.` : '';
-    return `<figure class="sweep-card"><figcaption><b>${esc(sw.metrics[m.key].label)}</b> ${esc(sw.metrics[m.key].about)} · ${esc(model.name)}</figcaption>${sweepChart(sw, arms, m)}<p class="sweep-read" id="sweep-read-${m.key}" aria-live="polite"></p></figure>`
-      + `<p class="fig-key">Each line is one settings variant of the pipeline, drawn across its seven settings to its result. The colour is the result, from dark blue at the low end to yellow at the high end. Each rate rests on ${esc(per(m))} per variant.${esc(flat)}</p>`;
+    return `<figure class="sweep-card"><figcaption><span class="sw-name">${esc(sw.metrics[m.key].label)}</span><span class="sw-about">${esc(sw.metrics[m.key].about)}</span></figcaption>${sweepChart(sw, arms, m, full ? everyone : samples.get(m.key), full)}<p class="sweep-read" id="sweep-read-${m.key}" aria-live="polite"></p></figure>`
+      + `<p class="fig-key">Each line is one settings variant, drawn across its seven settings to its result. Within a level the lines are stacked in the order of the result. The colour is the result, on the scale at the right. Each rate rests on ${esc(per(m))} per variant.${esc(flat)}</p>`;
   }).join('');
-  // the same variants as a table, so the keyboard can reach each line: moving over a row lights its curve in the three charts
+  // every variant as a table, so the keyboard can reach each one: moving over a row lights its curve where it is drawn
   const sort = SWEEP_METRICS.find((m) => m.key === st.sort) || SWEEP_METRICS[0], better = sw.metrics[sort.key].better === 'lower' ? 1 : -1;
-  const sorted = [...arms].sort((a, b) => better * ((sweepRate(a, sort) ?? 9) - (sweepRate(b, sort) ?? 9)) || String(a.arm).localeCompare(String(b.arm)));
-  const fid = `sweep:${st.model}`;
-  const cell = (a, m) => `<span class="num" title="${esc(rateTitle(sw.metrics[m.key].label, a.counts[m.k], a.counts[m.n], null))}">${esc(kof(a.counts[m.k], a.counts[m.n]))}</span>`;
-  const tableRows = sorted.map((a) => `<li class="row" data-arm="${esc(a.arm)}" ${foldAttr(fid)}><span class="main mono">${esc(a.arm)}</span><span class="main dim">${esc(sw.settings.map((s) => sweepLevel(s, a.settings[s.key])).join(' · '))}</span>${SWEEP_METRICS.map((m) => cell(a, m)).join('')}<span class="num">${usd(a.cost_per_run)}</span></li>`).join('');
-  box.innerHTML = '<div class="section">Settings sweep</div>'
-    + `<div class="filter">${seg(ids.map((id) => [id, sw.models[id].name, sw.models[id].arms.length]), st.model, 'Which model', 'sweepModel')}<span class="dim">${esc(what)} ${esc(gaps)}</span></div>`
-    + '<p class="note">Each chart shows one result. Each line is one combination of the pipeline’s seven settings, drawn from its settings on the left to its result on the right.</p>'
+  const sorted = arms.map((a, j) => [a, j]).sort(([a], [b]) => better * ((sweepRate(a, sort) ?? 9) - (sweepRate(b, sort) ?? 9)) || String(a.arm).localeCompare(String(b.arm)));
+  const cell = (a, j, m) => `<span class="num" title="${esc(rateTitle(sw.metrics[m.key].label, a.counts[m.k], a.counts[m.n], null))}${!small && samples.get(m.key).has(j) ? ' Drawn in the sample of this chart.' : ''}">${!small && samples.get(m.key).has(j) ? '<i class="in-sample" aria-label="drawn in the sample">●</i>' : ''}${esc(kof(a.counts[m.k], a.counts[m.n]))}</span>`;
+  const tableRows = sorted.map(([a, j]) => `<li class="row" data-arm="${esc(a.arm)}"><span class="main mono">${esc(a.arm)}</span><span class="main dim">${esc(sw.settings.map((s) => sweepLevel(s, a.settings[s.key])).join(' · '))}</span>${SWEEP_METRICS.map((m) => cell(a, j, m)).join('')}<span class="num">${usd(a.cost_per_run)}</span></li>`).join('');
+  box.innerHTML = `<div class="filter">${seg(ids.map((id) => [id, sw.models[id].name, sw.models[id].arms.length]), st.model, 'Which model', 'sweepModel')}${small ? '' : seg([['sample', `Sample of ${SWEEP.sample}`], ['all', `All ${n0(N)}`]], full ? 'all' : 'sample', 'How many variants are drawn', 'sweepShow')}</div>`
+    + `<p class="note">${esc(chosen)} ${esc(what)} ${esc(gaps)}</p>`
+    + `<div class="section">Three results · ${esc(model.name)}</div>`
+    + '<p class="note">One chart per result. A line runs from a variant’s seven settings on the left to its result on the right. Enter on a chart goes to the table.</p>'
     + charts
-    + `<div class="filter">${seg(SWEEP_METRICS.map((m) => [m.key, `Sort by ${m.word}`]), sort.key, 'How the table is sorted', 'sweepSort')}<span class="dim">The same variants as a table. Moving over a line lights its curve in the three charts.</span></div>`
-    + list('minmax(120px,0.8fr) minmax(300px,3fr) 96px 96px 96px 90px', `<span>Variant</span><span>${esc(sw.settings.map((s) => s.label).join(' · '))}</span><span class="num">Power</span><span class="num">False pos.</span><span class="num">Decoy false</span><span class="num">Cost per run</span>`,
-      foldLine(fid, `${plural(N, 'variant')} as a table, sorted by ${sort.word}`) + tableRows, 'sweep-table')
+    + `<div class="section">${plural(N, 'variant')} · ${esc(model.name)}</div>`
+    + `<p class="note">Every variant, one per line. Moving over a line lights its curve in each chart that draws it.${small ? '' : ' A dot beside a count marks a variant drawn in the sample of that chart.'}</p>`
+    + `<div class="filter">${seg(SWEEP_METRICS.map((m) => [m.key, `Sort by ${m.word}`]), sort.key, 'How the table is sorted', 'sweepSort')}</div>`
+    + list('minmax(120px,0.8fr) minmax(300px,3fr) 104px 104px 104px 90px', `<span>Variant</span><span>${esc(sw.settings.map((s) => s.label).join(' · '))}</span><span class="num">Power</span><span class="num">False pos.</span><span class="num">Decoy false</span><span class="num">Cost per run</span>`, tableRows, 'sweep-table')
     + `<p class="note">${esc(sw.about || '')}</p>`;
-  $$('[data-folded="1"]', box).forEach((x) => x.classList.add('folded'));
   sweepHot(null);
 }
 async function loadSweep(token) {
-  memo.sweep = memo.sweep || { model: null, sort: 'power', sw: null, error: null };
+  if (!memo.sweep) { memo.sweep = { model: null, sort: 'power', sw: null, error: null, all: false }; try { memo.sweep.all = sessionStorage.getItem('ha-console2-sweep-all') === '1'; } catch (e) { /* storage is blocked: start on the sample */ } }
   const st = memo.sweep;
-  drawSweep();
+  // the cursor starts on the model switch, the first control of the view itself
+  const start = () => $('#sweep .seg[data-name="sweepModel"] button[aria-pressed="true"]');
+  drawSweep(); arm(start());
   if (!st.sw) {
     try { st.sw = await api('/static/data/sweep.json'); st.error = null; } catch (e) { st.error = 'The settings sweep file is not on this server.'; }
     if (token !== current.token || !$('#sweep')) return;
-    drawSweep(); arm();
+    drawSweep(); arm(start());
   }
   const box = $('#sweep');
-  // pointing at a curve, or focusing it, lights the same variant in the three charts
+  // pointing at a curve lights the same variant in every chart that draws it
   const on = (e) => { const g = e.target.closest ? e.target.closest('.sw-v') : null; if (g) sweepHot(g.dataset.arm); };
   const offNow = (e) => { if (e.target.closest && e.target.closest('.sw-v')) { const r = cursor(); sweepHot(r && r.dataset.arm ? r.dataset.arm : null); } };
   if (!box.dataset.armed) { box.dataset.armed = '1'; box.addEventListener('mouseover', on); box.addEventListener('mouseout', offNow); }
+}
+// the Settings sweep view of Runs: the model switch, the three charts and the table
+async function sweepView(token) {
+  view().innerHTML = `${runsHead('sweep')}<div id="sweep"></div>`;
+  await loadSweep(token);
 }
 
 // the result of one suite run in plain sentences, for the state the switches show
@@ -1437,8 +1495,8 @@ function help() {
   const row = menuIsRow();
   view().innerHTML = `<div class="section">Where to look</div>${t(MENU.slice(1, 6).map((m, i) => [`${k(String(i + 2))} <b>${esc(m.label)}</b>`, m.desc]))}
     <div class="section">Keys</div>${t([[k('↑', '↓'), 'Move the glowing cursor from line to line. It stops on every line, switch, filter, tab, link and button.'], [k('←', '→'), 'Move along a row of controls, such as a switch or a row of filters.'], [k('Enter'), 'Open or press what the cursor is on.'], [k('Esc'), 'Go back one level, to the list and line you came from.'], [`${k('←')} at the start of a line`, row ? 'Go to the menu keys under the screen. There, ← → move, Enter opens, ↑ returns to the screen.' : 'Go to the menu. There, ↑ ↓ move, Enter opens, → returns to the screen.'], [`${k('↑')} from the first line`, 'Reach the two controls in the top bar: version 1 and the looks.'], [`${k('1')} to ${k(String(MENU.length))}`, 'Jump to a menu item.'], [k('/'), 'Go to the command line.'], [k('?'), 'This page.'], [k('Home', 'End'), 'First and last line.']])}
-    <div class="section">Commands</div>${t([[MENU.filter((m) => m.key !== 'search').map((m) => `<b>${esc(m.cmd)}</b>`).join(', '), 'Go to that screen'], ['<b>suites</b>, <b>cases</b>, <b>yours</b>', 'Open Runs on suite runs, on case runs, or on your runs'], ['<b>upload</b>', 'Upload a dataset (inside Your data)'], ['<b>open</b> r-…', 'Open a case run by its id. Pasting a run id or a suite run id alone also works'], ['<b>search</b> your question', 'Search transcripts'], ['<b>filter</b> words', 'Filter the list on the screen'], ['<b>results</b>', 'Open the registered results page'], ['<b>v1</b>', 'Open version 1 of the console'], ['<b>looks</b>', 'See the looks side by side and pick one'], ['<b>look</b> name', 'Switch look, for example: look ledger'], ['<b>back</b>', 'Go back one level']])}
-    <div class="section">Words</div>${t([['<b>Case</b>', 'One test dataset with a known answer: the suite knows which variables predict returns in it.'], ['<b>Case run</b>', 'One run of one approach on one case.'], ['<b>Suite</b>', 'A set of cases built together, such as v3_holdout.'], ['<b>Suite run</b>', 'One approach and one model, run over every case of one suite.'], ['<b>Benchmark runs</b>', 'Runs on cases with a known answer. They test the system. They are a development view.'], ['<b>Your runs</b>', 'Runs on datasets you uploaded. They have no known answer.'], ['<b>Test</b>', 'One check of whether a variable predicts next-month returns. Every test is counted.'], ['<b>Bar</b>', 'The t-statistic a result must clear. It starts at 1.96 and rises with every counted test (2.81 at ten).'], ['<b>False claim</b>', 'A variable reported as a predictor when the suite knows it is not one.'], ['<b>Tier</b>', 'What was planted in a case: nothing (0), one real signal (1 to 3, strong to weak), a real signal plus a decoy (4), two real signals (5 and 6).'], ['<b>Decoy</b>', 'A variable that moves with the real signal and does not predict returns.'], ['<b>Re-test</b>', 'Our software tests each claim once on months the run never saw, and drops the claims that fail. The switch "After re-test" shows the counts after it.'], ['<b>Show uncertainty</b>', 'Adds the 95% interval: the range of rates that fit a count of this size (Wilson interval). On 40 cases one case is 2.5 points.'], ['<b>First run per case</b>', 'Counts use the earliest scored run of each case. Later runs of the same case are repeat runs and are left out.'], ['<b>Free agent</b>', 'A model with a shell and the data, deciding for itself what to test.'], ['<b>Free agent with rules</b>', 'The same, with the counting rules written into its brief.'], ['<b>Pipeline, full</b>', 'Fixed steps: the model proposes ideas, software runs and counts every test, a result counts in either direction, and the overlap check is on.'], ['<b>Pipeline, counting only</b>', 'The same steps with the overlap check off and results counted only in the direction stated beforehand.'], ['<b>Pipeline, settings variant</b>', 'Another combination of the pipeline’s settings, tried on the practice cases.'], ['<b>New cases, Practice cases, Two-signal cases, Pilots</b>', 'Sets of suites: v3_holdout, v3_null and v3_signal; v3_dev; v3_twin; v1 and v2.'], ['<b>Counter</b>', 'The running count of tests on one dataset, or of one case run.'], ['<b>Settings sweep</b>', 'The pipeline run on the practice cases under many combinations of its seven settings. Each line of a sweep chart is one combination.']])}
+    <div class="section">Commands</div>${t([[MENU.filter((m) => m.key !== 'search').map((m) => `<b>${esc(m.cmd)}</b>`).join(', '), 'Go to that screen'], ['<b>suites</b>, <b>cases</b>, <b>sweep</b>, <b>yours</b>', 'Open Runs on suite runs, on case runs, on the settings sweep, or on your runs'], ['<b>upload</b>', 'Upload a dataset (inside Your data)'], ['<b>open</b> r-…', 'Open a case run by its id. Pasting a run id or a suite run id alone also works'], ['<b>search</b> your question', 'Search transcripts'], ['<b>filter</b> words', 'Filter the list on the screen'], ['<b>results</b>', 'Open the registered results page'], ['<b>v1</b>', 'Open version 1 of the console'], ['<b>looks</b>', 'See the looks side by side and pick one'], ['<b>look</b> name', 'Switch look, for example: look ledger'], ['<b>back</b>', 'Go back one level']])}
+    <div class="section">Words</div>${t([['<b>Case</b>', 'One test dataset with a known answer: the suite knows which variables predict returns in it.'], ['<b>Case run</b>', 'One run of one approach on one case.'], ['<b>Suite</b>', 'A set of cases built together, such as v3_holdout.'], ['<b>Suite run</b>', 'One approach and one model, run over every case of one suite.'], ['<b>Benchmark runs</b>', 'Runs on cases with a known answer. They test the system. They are a development view.'], ['<b>Your runs</b>', 'Runs on datasets you uploaded. They have no known answer.'], ['<b>Test</b>', 'One check of whether a variable predicts next-month returns. Every test is counted.'], ['<b>Bar</b>', 'The t-statistic a result must clear. It starts at 1.96 and rises with every counted test (2.81 at ten).'], ['<b>False claim</b>', 'A variable reported as a predictor when the suite knows it is not one.'], ['<b>Tier</b>', 'What was planted in a case: nothing (0), one real signal (1 to 3, strong to weak), a real signal plus a decoy (4), two real signals (5 and 6).'], ['<b>Decoy</b>', 'A variable that moves with the real signal and does not predict returns.'], ['<b>Re-test</b>', 'Our software tests each claim once on months the run never saw, and drops the claims that fail. The switch "After re-test" shows the counts after it.'], ['<b>Show uncertainty</b>', 'Adds the 95% interval: the range of rates that fit a count of this size (Wilson interval). On 40 cases one case is 2.5 points.'], ['<b>First run per case</b>', 'Counts use the earliest scored run of each case. Later runs of the same case are repeat runs and are left out.'], ['<b>Free agent</b>', 'A model with a shell and the data, deciding for itself what to test.'], ['<b>Free agent with rules</b>', 'The same, with the counting rules written into its brief.'], ['<b>Pipeline, full</b>', 'Fixed steps: the model proposes ideas, software runs and counts every test, a result counts in either direction, and the overlap check is on.'], ['<b>Pipeline, counting only</b>', 'The same steps with the overlap check off and results counted only in the direction stated beforehand.'], ['<b>Pipeline, settings variant</b>', 'Another combination of the pipeline’s settings, tried on the practice cases.'], ['<b>New cases, Practice cases, Two-signal cases, Pilots</b>', 'Sets of suites: v3_holdout, v3_null and v3_signal; v3_dev; v3_twin; v1 and v2.'], ['<b>Counter</b>', 'The running count of tests on one dataset, or of one case run.'], ['<b>Settings sweep</b>', 'The pipeline run on the practice cases under many combinations of its seven settings. Each line of a sweep chart is one combination. It is under Runs, Benchmark runs, Settings sweep.']])}
     <div class="section">Go</div>` + list('1fr', '', '<li class="row" data-go="#/"><span class="main">Home</span></li><li class="row" data-href="/results.html"><span class="main">Registered results ↗</span></li><li class="row" data-href="/console.html"><span class="main">Console version 1 ↗</span></li>');
   arm();
 }
@@ -1466,6 +1524,7 @@ async function route() {
   const { parts, query } = parse();
   if (parts[0] === 'groups') { const q = new URLSearchParams(query); q.set('view', 'suite'); return redirect(`#/runs?${q.toString()}`); }
   if (parts[0] === 'group' && parts[1]) return redirect(`#/suite/${encodeURIComponent(parts[1])}`);
+  if (parts[0] === 'sweep') return redirect('#/runs?view=sweep');
   const token = ++current.token;
   current = { name: parts[0] || 'home', parts, query, token };
   if (rail >= 0) setRail(-1);
@@ -1495,14 +1554,14 @@ function command(textIn) {
   if (!text) return;
   const [word, ...rest] = text.split(/\s+/), arg = rest.join(' '), w = word.toLowerCase();
   // each screen answers to the command on its menu key; the names of earlier versions still work
-  const go = { ...Object.fromEntries(MENU.map((m) => [m.cmd, m.hash])), upload: '#/upload', ledger: '#/ledger', tests: '#/ledger', suites: '#/runs?view=suite', groups: '#/runs?view=suite', cases: '#/runs?view=cases', yours: '#/runs?view=yours' };
+  const go = { ...Object.fromEntries(MENU.map((m) => [m.cmd, m.hash])), upload: '#/upload', ledger: '#/ledger', tests: '#/ledger', suites: '#/runs?view=suite', groups: '#/runs?view=suite', cases: '#/runs?view=cases', sweep: '#/runs?view=sweep', yours: '#/runs?view=yours' };
   if (w === 'search' || w === 'ask') { if (arg.length < 2) { location.hash = '#/search'; return say('→ Search transcripts', 'ok'); } location.hash = `#/search?q=${encodeURIComponent(arg)}`; return say('Searching…'); }
   if (go[w]) { location.hash = go[w]; const m = MENU.find((x) => x.hash === go[w]); return say(`→ ${m ? m.label : w}`, 'ok'); }
   if (w === 'back') { location.hash = parent(); return say('→ back', 'ok'); }
   if (w === 'results') { window.open('/results.html', '_blank', 'noopener'); return say('Opened the registered results in a new tab', 'ok'); }
   if (w === 'v1') { location.href = '/console.html'; return say('Opening version 1'); }
   if (w === 'looks' || (w === 'look' && !arg)) { location.href = '/console-looks.html?v=2'; return say('Opening the looks'); }
-  if (w === 'look') { const l = LOOKS.find((x) => x.id === arg.toLowerCase() || x.name.toLowerCase() === arg.toLowerCase()); if (!l) return say(`No look called “${arg}”. Type looks to see them.`, 'bad'); setLook(l.id, true); return say(`Look: ${l.name}`, 'ok'); }
+  if (w === 'look') { const l = ALL_LOOKS.find((x) => x.id === arg.toLowerCase() || x.name.toLowerCase() === arg.toLowerCase()); if (!l) return say(`No look called “${arg}”. Type looks to see them.`, 'bad'); setLook(l.id, true); if ($('#sweep')) { drawSweep(); arm(); } return say(`Look: ${l.name}`, 'ok'); }
   if (w === 'filter') { const f = $('#filter'); if (!f) return say('This screen has no list to filter', 'bad'); f.value = arg; f.dispatchEvent(new Event('input')); return say(arg ? `Filtered by “${arg}”` : 'Filter cleared', 'ok'); }
   const id = w === 'open' ? arg : text;
   if (/^r-[\w.-]+$/.test(id)) { location.hash = `#/run/${id}`; return say(`Opening ${id}`); }
@@ -1531,6 +1590,7 @@ const SWITCHES = {
   ledger: (v) => { memo.ledgerKind = v; location.hash = `#/ledger?kind=${v}`; },
   sweepModel: (v) => { memo.sweep.model = v; drawSweep(); arm(); },
   sweepSort: (v) => { memo.sweep.sort = v; drawSweep(); arm(); },
+  sweepShow: (v) => { memo.sweep.all = v === 'all'; try { sessionStorage.setItem('ha-console2-sweep-all', memo.sweep.all ? '1' : '0'); } catch (e) { /* kept for this page only */ } drawSweep(); arm(); },
 };
 // Esc from a suite run returns to the screen it was first reached from, also after stepping between approaches
 function noteSuiteBack(go) {
@@ -1624,8 +1684,9 @@ window.addEventListener('hashchange', route);
 const params = new URLSearchParams(location.search);
 const EMBED = params.has('embed'); // a small preview inside the gallery: never take the keyboard focus
 if (EMBED) HTMLElement.prototype.focus = () => {};
+const V2_LOOK = 'glass';   // the look version 2 opens in; version 1 keeps DEFAULT_LOOK
 function setLook(id, keep) {
-  const look = LOOKS.find((l) => l.id === id) || LOOKS.find((l) => l.id === DEFAULT_LOOK);
+  const look = ALL_LOOKS.find((l) => l.id === id) || ALL_LOOKS.find((l) => l.id === V2_LOOK) || ALL_LOOKS.find((l) => l.id === DEFAULT_LOOK);
   document.documentElement.dataset.look = look.id;
   $('#looks').textContent = `Look: ${look.name}`;
   if (keep) { try { localStorage.setItem(LOOK_KEY, look.id); } catch (e) { /* not kept */ } }

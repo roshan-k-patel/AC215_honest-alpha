@@ -49,8 +49,13 @@ def test_console_page_is_served_and_the_classic_workspace_is_unchanged(tmp_path)
         assert c.get(asset).status_code == 200
     looks = c.get("/console-looks.html")
     assert looks.status_code == 200 and "Pick a look" in looks.text
-    listed = re.findall(r"id: '([a-z]+)'", c.get("/static/console-looks.js").text)
+    lines = [ln for ln in c.get("/static/console-looks.js").text.splitlines() if re.search(r"id: '[a-z]+'", ln)]
+    listed = [re.search(r"id: '([a-z]+)'", ln).group(1) for ln in lines if "v2: true" not in ln]
+    v2_only = [re.search(r"id: '([a-z]+)'", ln).group(1) for ln in lines if "v2: true" in ln]
     css = c.get("/static/console.css").text
     assert len(listed) >= 10 and all(f'[data-look="{i}"]' in css for i in listed if i != "amber"), "a look has no styles"
+    # a look for version 2 only has its styles in console2.css, and the first console's stylesheet does not know it
+    css2 = c.get("/static/console2.css").text
+    assert len(v2_only) == 10 and all(f'[data-look="{i}"]' in css2 and f'[data-look="{i}"]' not in css for i in v2_only), "a v2 look has no styles"
     home = c.get("/")
     assert home.status_code == 200 and "Research workspace" in home.text and 'href="/console.html"' in home.text

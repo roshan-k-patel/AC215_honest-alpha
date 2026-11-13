@@ -62,9 +62,9 @@
 .v2 svg.bars svg { overflow: visible; }
 .v2 svg.bars .b { fill: var(--ap); }
 .v2 svg.bars .wh { stroke: var(--ink); stroke-width: 1.5; }
-.v2 svg.bars text { fill: var(--ink); font-family: var(--mono); font-size: var(--t-md); font-variant-numeric: tabular-nums; }
+.v2 svg.bars text { fill: var(--ink); font-family: var(--mono); font-size: var(--bar-text, var(--t-md)); font-variant-numeric: tabular-nums; }
 .v2 svg.bars .n { font-weight: 700; }
-.v2 svg.bars .p { fill: var(--dim); font-size: var(--t-sm); }
+.v2 svg.bars .p { fill: var(--dim); font-size: 0.88em; }
 .bc.muted svg.bars .b { opacity: 0.3; }
 .bc.muted svg.bars text { fill: var(--dim); }
 .bc.muted svg.bars .n { font-weight: 500; }
@@ -86,27 +86,44 @@
 .note.what { font-size: var(--t-md); color: var(--ink); max-width: 110ch; margin: 0.1rem 0 1rem; }
 .filter { flex-wrap: wrap; }
 
-/* ---- the cursor. Version 2 pulses the highlighted line again in every look: console.css switches the pulse off for the
-   instrument family, and the reader uses it to see where the keys are. The same glow marks every other control. */
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .v2 :is(.row.sel, details.step > summary.sel) { animation: selpulse 1.5s ease-in-out infinite; }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .v2 .row.sel::before { animation: beacon 1.1s ease-in-out infinite; }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .v2 .menu-item.sel { animation: railblink 1.1s ease-in-out infinite; }
+/* ---- the cursor blinks like a terminal cursor, in every look of version 2: on for 0.6s, off for 0.45s, with a hard
+   switch and no fade. One keyframes rule drives it. It runs once, on the body, and steps the number --blink between 1 and
+   0. Every cursor reads that number, so they all blink in step. What blinks is the frame of the cursor: its outline, its
+   glow and its marker. The text stays fully visible, and the line keeps a steady faint tint, so the place is never lost.
+   With prefers-reduced-motion nothing blinks: --blink stays 1 and the frame is steady. Version 1 is as it was. */
+@property --blink { syntax: "<number>"; inherits: true; initial-value: 1; }
+@keyframes v2blink { 0%, 57.14% { --blink: 1; } 57.15%, 100% { --blink: 0; } }
+body.v2 { animation: v2blink 1.05s steps(1, end) infinite; }
+@media (prefers-reduced-motion: reduce) { body.v2 { animation: none; } }
+/* the frame and the glow of a cursor: the accent while --blink is 1, nothing while it is 0. They are worked out on the
+   cursor itself, because some looks give the screen its own accent */
+.v2 :is(.row.sel, summary.sel, .cur, .menu-item.sel) { --frame: color-mix(in srgb, var(--accent) calc(var(--blink) * 100%), transparent); --frame-glow: color-mix(in srgb, var(--accent-glow) calc(var(--blink) * 100%), transparent); }
 /* the instrument family sets a faint glow; version 2 gives it the strength the other looks have */
 :root:is([data-look="instrument"], [data-look="deck"]) .v2 { --accent-glow: rgba(255, 154, 46, 0.45); }
 :root[data-look="deckgraphite"] .v2 { --accent-glow: rgba(91, 157, 255, 0.45); }
 :root[data-look="alloy"] .v2 .screen { --accent-glow: rgba(255, 122, 26, 0.45); }
-.v2 .cur { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); animation: curpulse 1.5s ease-in-out infinite; }
+/* a list line: a steady tint, a blinking frame and glow, and a blinking block at its start, like a terminal's block cursor */
+.v2 .row.sel, .v2 details.step > summary.sel { animation: none; box-shadow: inset 0 0 0 var(--bw) var(--frame), 0 0 1.1rem var(--frame-glow); }
+.v2 .row.sel::before { content: ""; left: 0.8rem; width: 0.5em; height: 1.15em; border-radius: 1px; background: var(--accent); opacity: var(--blink); animation: none; text-shadow: none; }
+/* the PRESS ENTER button on the highlighted Home line blinks in the same rhythm */
+.v2 .row.big.sel::after { animation: none; opacity: var(--blink); }
+/* a switch, a chip, a tab, a button, a link, a field, a chart: a thin steady ring, and a blinking frame and glow over it */
+.v2 .cur { outline: 2px solid var(--frame); outline-offset: 2px; border-radius: var(--r-sm); animation: none; box-shadow: 0 0 0 1px var(--accent-line), 0 0 1.1rem 0.1rem var(--frame-glow); }
+/* a menu key, while the keyboard is on the menu keys */
+.v2 .menu-item.sel { animation: none; outline: 2px solid var(--frame); box-shadow: 0 0 0 1px var(--accent-line), 0 0 1.1rem var(--frame-glow); }
 /* a switch lets the glow of its button show: console.css clips it at the switch's edge */
 .v2 .filter .seg { overflow: visible; }
 .v2 .filter .seg button:first-child { border-radius: var(--r-sm) 0 0 var(--r-sm); }
 .v2 .filter .seg button:last-child { border-radius: 0 var(--r-sm) var(--r-sm) 0; }
 .v2 .seg button.cur { outline-offset: -2px; position: relative; z-index: 1; }
 .v2 svg.sweep.cur { outline-offset: 4px; }
-@keyframes curpulse { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 1.1rem 0.15rem var(--accent-glow), 0 0 0 1px var(--accent); } }
-.v2 .row:focus, .v2 .row:focus-visible, .v2 .cur:focus-visible, .v2 summary:focus-visible { outline-color: var(--accent); }
-.v2 .row.sel:focus-visible { outline: none; }
-body.in-rail .cur { animation: none; outline-color: var(--line-2); }
-@media (prefers-reduced-motion: reduce) { .v2 .cur, .v2 .row.sel { animation: none !important; } }
+/* the two other blinking marks, the block beside a "Loading" line and the prompt of the command line, keep the same rhythm */
+.v2 .cursor { animation: none; opacity: var(--blink); }
+.v2 .cmd:not(:focus-within) .prompt .mark { animation: none; opacity: var(--blink); }
+/* the keyboard focus sits on the cursor, so the browser's own focus ring is not drawn over it */
+.v2 .row.sel:focus-visible, .v2 summary.sel:focus-visible { outline: none; }
+/* while the keyboard is on the menu keys, the cursor on the screen goes quiet */
+body.in-rail .cur { outline-color: var(--line-2); box-shadow: none; }
 .list.board .row.sb .main, .list.groups .row .main { white-space: normal; }
 
 /* ---- x-y figures: one y-axis, text in the look's ink */
@@ -151,24 +168,33 @@ body.in-rail .cur { animation: none; outline-color: var(--line-2); }
 .lead-table tbody th { color: var(--dim); font-size: var(--t-md); font-weight: 600; text-transform: none; letter-spacing: 0; }
 .lead-table td b { font-family: var(--mono); font-weight: 700; }
 
-/* ---- settings sweep. The one place with fixed colours: a line is coloured by its result on the plasma scale, and the
-   dark end of that scale cannot be seen on a dark screen. Each chart sits on its own white card with dark ink, in every look. */
-.sweep-card { margin: 0.4rem 0 0.2rem; padding: 0.7rem 0.9rem 0.5rem; background: #ffffff; color: #1f2328; border: 1px solid #c9ced6; border-radius: var(--r-md); }
-.sweep-card figcaption { font-family: var(--prose); font-size: var(--t-sm); color: #57606a; margin-bottom: 0.2rem; }
-.sweep-card figcaption b { color: #1f2328; font-size: var(--t-md); margin-right: 0.4rem; }
+/* ---- settings sweep: parallel-coordinates charts that wear the look. The card, the axes and the labels use the look's
+   tokens. A line is coloured by its result on --sweep-scale, a list of stops from low to high that each look can set.
+   The default stops are tuned for the dark looks; the paper look, the one light screen, uses the plasma stops.
+   The layout constants (viewBox, margins, band heights, the colour bar) are in console2.js, in the SWEEP object. */
+.v2 { --sweep-scale: #6d5cf5, #a855f7, #d946ef, #f472b6, #fb923c, #fde047; --sweep-blend: screen; }
+:root[data-look="ledger"] .v2 { --sweep-scale: #0d0887, #5c01a6, #9c179e, #cc4778, #ed7953, #fdb42f, #f0f921; --sweep-blend: normal; }
+.sweep-card { margin: 0 0 0.3rem; padding: 1.2rem 1.4rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); }
+.sweep-card figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.9rem; margin-bottom: 0.4rem; }
+.sweep-card .sw-name { font-family: var(--display); font-size: var(--t-lg); font-weight: 650; color: var(--ink); }
+.sweep-card .sw-about { font-family: var(--prose); font-size: var(--t-sm); color: var(--dim); }
 svg.sweep { display: block; width: 100%; height: auto; }
-.sweep .sw-axis { stroke: #8c959f; stroke-width: 1; }
-.sweep text { font-family: var(--sans); fill: #1f2328; }
-.sweep .sw-title { font-size: 12.5px; font-weight: 650; }
-.sweep .sw-tick { font-size: 11.5px; font-weight: 600; fill: #1f2328; paint-order: stroke; stroke: #ffffff; stroke-width: 4.5px; stroke-linejoin: round; pointer-events: none; }
-.sweep .sw-title { pointer-events: none; }
-.sweep .sw-line { fill: none; stroke-width: 1.6; opacity: 0.85; stroke-linecap: round; transition: opacity 0.1s; }
-.sweep .sw-hit { fill: none; stroke: transparent; stroke-width: 9; pointer-events: stroke; }
-.sweep .sw-v { cursor: pointer; outline: none; }
+.sweep .sw-axis { stroke: var(--line-2); stroke-width: 1; }
+.sweep .sw-band { stroke: var(--faint); stroke-width: 2; stroke-linecap: round; }
+.sweep text { font-family: var(--sans); pointer-events: none; paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+.sweep .sw-title { font-size: 12.5px; font-weight: 600; fill: var(--ink); }
+.sweep .sw-tick { font-size: 11.5px; fill: var(--dim); }
+.sweep .sw-num { font-variant-numeric: tabular-nums; }
+/* every variant drawn: thin lines. The sample of seven: fewer, heavier lines */
+.sweep .sw-line { fill: none; stroke: currentColor; stroke-width: 1.25; opacity: 0.72; stroke-linecap: round; mix-blend-mode: var(--sweep-blend); transition: opacity 0.12s, stroke-width 0.12s; }
+.sweep.sample .sw-line { stroke-width: 1.8; opacity: 0.9; }
+.sweep .sw-hit { fill: none; stroke: transparent; stroke-width: 10; pointer-events: stroke; }
+.sweep .sw-v { cursor: pointer; }
+/* the pointed-at variant: heavier, fully opaque, with a soft glow in its own colour; the others fall back */
 .sweep.dim .sw-v:not(.hot) .sw-line { opacity: 0.1; }
-.sweep .sw-v.hot .sw-line { stroke-width: 3.6; opacity: 1; }
-.sweep .sw-v:focus-visible .sw-line { stroke-width: 3.6; opacity: 1; }
-.sweep-read { margin: 0.2rem 0 0; min-height: 1.5em; font-family: var(--prose); font-size: var(--t-sm); color: #1f2328; }
+.sweep .sw-v.hot .sw-line { stroke-width: 2.6; opacity: 1; filter: drop-shadow(0 0 5px currentColor); }
+.sweep-read { margin: 0.5rem 0 0; min-height: 1.5em; font-family: var(--prose); font-size: var(--t-sm); color: var(--dim); }
+.in-sample { font-style: normal; color: var(--accent); font-size: 0.6em; margin-right: 0.4rem; vertical-align: 0.15em; }
 .list.sweep-table .row .main { white-space: normal; }
 
 @media (max-width: 900px) {
@@ -178,3 +204,218 @@ svg.sweep { display: block; width: 100%; height: auto; }
   .list.figure .row.head .axis { display: none; }
   .facet-name { width: 100%; }
 }
+
+/* ============================== Neon Glass and its ten variants ==============================
+   Version 2 only: version 1 never loads this file. Every variant's id starts with "glass", so the family block below gives
+   each one the Neon Glass tokens and rules (the same values console.css sets for the "glass" look). After it comes one
+   block per variant, in the order of the letters A to J in the gallery. The violet (#a78bfa family) stays in every variant,
+   and so do the cursor glow and the keyboard model. What varies is the type, the sizes, the density and the shapes.
+   The web fonts are linked in console2.html; every stack ends in system fonts, so a variant still reads well without them.
+   --bar-text is the size of the count printed at the end of a bar: a variant with a wide or a large face sets it lower. */
+:root[data-look^="glass"] {
+  --bg: #06050c; --bg-glow: #2a1c5e; --case-1: #16132a; --case-2: #0e0c1b; --edge: #2d2947;
+  --screen: #0c0b15; --panel: #151324; --line: #211f35; --line-2: #353152;
+  --ink: #f0ecff; --dim: #a8a4c6; --faint: #777398;
+  --accent: #a78bfa; --accent-soft: rgba(167, 139, 250, 0.11); --accent-line: rgba(167, 139, 250, 0.5); --accent-glow: rgba(167, 139, 250, 0.45);
+  --link: #7cc4ff; --ok: #5eead4; --bad: #fb7185; --warn: #fbbf24; --info: #7cc4ff;
+  --btn: #8b6cf6; --btn-ink: #fff; --code: #08070f; --kbd: #1a1830; --hover: rgba(255, 255, 255, 0.045); --scan: transparent;
+  --r-rig: 1.5rem; --r-lg: 1.1rem; --r-md: 0.85rem; --r-sm: 0.6rem; --corner: 0; --track: 0.06em;
+  --ui: var(--sans); --display: var(--sans);
+  --bar-text: var(--t-md);
+}
+/* in the ten variants the faintest text is a step lighter than in Neon Glass itself, so small labels clear 4.5:1 on every surface */
+:root[data-look^="glass"]:not([data-look="glass"]) { --faint: #8782ab; }
+:root[data-look^="glass"] body { background: radial-gradient(50rem 32rem at 12% -5%, #3b2a86 0%, transparent 60%), radial-gradient(46rem 30rem at 95% 105%, #123a7a 0%, transparent 60%), var(--bg); }
+:root[data-look^="glass"] .rig { background: linear-gradient(180deg, rgba(30, 26, 56, 0.86), rgba(14, 12, 27, 0.92)); backdrop-filter: blur(20px); }
+:root[data-look^="glass"] .brand-name { letter-spacing: 0.06em; background: linear-gradient(90deg, #c4b5fd, #7cc4ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-look^="glass"] .row.sel { background: linear-gradient(90deg, rgba(167, 139, 250, 0.2), rgba(124, 196, 255, 0.08)); }
+:root[data-look^="glass"] .section::before { display: none; }
+:root[data-look^="glass"] .crumbs { text-transform: none; }
+:root[data-look^="glass"] .row .num, :root[data-look^="glass"] td.num, :root[data-look^="glass"] .row .mono { font-family: var(--mono); }
+:root[data-look^="glass"] h1 { letter-spacing: -0.01em; }
+:root[data-look^="glass"] .btn, :root[data-look^="glass"] .row.big.sel::after { background: linear-gradient(90deg, #8b6cf6, #5b8def); }
+
+/* ---- A. glassmono, "Terminal": one monospace face, 13px, dense rows, small corners, hairlines. The only glow is the cursor. */
+:root[data-look="glassmono"] {
+  font-size: 13px;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: var(--mono); --ui: var(--mono); --display: var(--mono); --prose: var(--mono);
+  --r-rig: 10px; --r-lg: 6px; --r-md: 6px; --r-sm: 4px; --track: 0.1em;
+  --line: #1d1b30; --line-2: #2c2945; --faint: #8782ab; --accent-soft: rgba(167, 139, 250, 0.09);
+  --t-xl: 1.35rem; --t-stat: 1.45rem; --t-lg: 1.05rem; --bar-text: 0.95rem;
+}
+:root[data-look="glassmono"] body { background: var(--bg); }
+:root[data-look="glassmono"] .rig { background: linear-gradient(180deg, var(--case-1), var(--case-2)); backdrop-filter: none; box-shadow: none; }
+:root[data-look="glassmono"] .brand-name { background: none; color: var(--accent); letter-spacing: 0.14em; }
+:root[data-look="glassmono"] .row { padding-top: 0.34rem; padding-bottom: 0.34rem; }
+:root[data-look="glassmono"] .row.sel { background: var(--accent-soft); }
+:root[data-look="glassmono"] :is(.section, .stat .k, th, .facet-name, .rail-title) { text-transform: uppercase; letter-spacing: 0.12em; font-size: var(--t-xs); }
+:root[data-look="glassmono"] .tab[aria-selected="true"]::after { box-shadow: none; }
+:root[data-look="glassmono"] .led.ok i { box-shadow: none; animation: none; }
+:root[data-look="glassmono"] .btn, :root[data-look="glassmono"] .row.big.sel::after { background: var(--btn); box-shadow: none; }
+:root[data-look="glassmono"] .stat { padding: 0.4rem 0.8rem 0.45rem; }
+
+/* ---- B. glassgrotesk, "Product": Geist and Geist Mono, 14px, medium density, 12px corners, soft panels with faint borders. */
+:root[data-look="glassgrotesk"] {
+  font-size: 14px;
+  --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r-rig: 18px; --r-lg: 14px; --r-md: 12px; --r-sm: 8px; --track: 0.02em;
+  --panel: #161430; --line: rgba(255, 255, 255, 0.07); --line-2: rgba(255, 255, 255, 0.12);
+}
+:root[data-look="glassgrotesk"] :is(.stat, .box, .sweep-card, details.step) { background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015)), var(--panel); border-color: var(--line); }
+:root[data-look="glassgrotesk"] .stat::before { display: none; }
+:root[data-look="glassgrotesk"] .section { text-transform: none; letter-spacing: 0; font-size: var(--t-md); font-weight: 600; color: var(--ink); }
+:root[data-look="glassgrotesk"] h1 { letter-spacing: -0.02em; font-weight: 600; }
+:root[data-look="glassgrotesk"] .stat .v { font-weight: 600; }
+
+/* ---- C. glassplex, "Engineering": IBM Plex Sans, labels and numbers in IBM Plex Mono capitals, 8px corners, a thin rule above every block. */
+:root[data-look="glassplex"] {
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r-rig: 10px; --r-lg: 8px; --r-md: 8px; --r-sm: 5px; --track: 0.08em; --faint: #8782ab;
+}
+:root[data-look="glassplex"] :is(.section, .stat .k, th, .facet-name, .rail-title, .tab, .brand-sub, .fig-key .key-item) { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; }
+:root[data-look="glassplex"] .view .section { border-top: 1px solid var(--line-2); padding-top: 1rem; margin-top: 1.5rem; }
+:root[data-look="glassplex"] .section::after { display: none; }
+:root[data-look="glassplex"] :is(.stat, .box, .sweep-card) { border-color: var(--line-2); }
+:root[data-look="glassplex"] :is(.rc b, .stat .v, .lead-table td b) { font-family: var(--mono); }
+:root[data-look="glassplex"] body { background: radial-gradient(50rem 32rem at 12% -5%, #2a1f66 0%, transparent 60%), var(--bg); }
+
+/* ---- D. glassdisplay, "Editorial": Space Grotesk titles at about twice the body, Inter body, large numbers, airy spacing, 16px corners. */
+:root[data-look="glassdisplay"] {
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r-rig: 22px; --r-lg: 18px; --r-md: 16px; --r-sm: 10px; --track: 0.02em;
+  --t-xl: 2.1rem; --t-stat: 2.3rem; --t-lg: 1.3rem; --bar-text: 1.05rem;
+}
+:root[data-look="glassdisplay"] h1 { font-weight: 600; letter-spacing: -0.03em; }
+:root[data-look="glassdisplay"] .view { padding: 1.8rem 2.6rem 1.4rem; }
+:root[data-look="glassdisplay"] .screen-head { padding: 1.6rem 2.6rem 1.1rem; }
+:root[data-look="glassdisplay"] .row { padding-top: 0.8rem; padding-bottom: 0.8rem; }
+:root[data-look="glassdisplay"] .section { margin: 2.4rem 0 1rem; font-family: var(--display); font-size: var(--t-lg); font-weight: 600; text-transform: none; letter-spacing: -0.01em; color: var(--ink); }
+:root[data-look="glassdisplay"] .stat { padding: 1rem 1.3rem 1.05rem; }
+:root[data-look="glassdisplay"] :is(.stat .v, .rc b, .lead-table td b, .sweep-card .sw-name) { font-family: var(--display); }
+:root[data-look="glassdisplay"] .rc b { font-size: 1.25rem; }
+:root[data-look="glassdisplay"] .lead-table { font-size: 1.5rem; }
+
+/* ---- E. glassserif, "Research house": Instrument Serif titles and large numbers, Inter body, IBM Plex Mono data, thin borders, wide margins. */
+:root[data-look="glassserif"] {
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r-rig: 14px; --r-lg: 10px; --r-md: 8px; --r-sm: 6px; --track: 0.04em; --line: #1d1b30;
+  --t-xl: 2.3rem; --t-stat: 2.4rem; --t-lg: 1.3rem;
+}
+:root[data-look="glassserif"] h1 { font-weight: 400; letter-spacing: 0; }
+:root[data-look="glassserif"] .view { padding: 2rem 3.2rem 1.6rem; }
+:root[data-look="glassserif"] .screen-head { padding: 1.7rem 3.2rem 1.1rem; }
+:root[data-look="glassserif"] .section { font-family: var(--display); font-size: 1.4rem; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ink); margin-top: 2.2rem; }
+:root[data-look="glassserif"] :is(.stat .v, .rc b, .lead-table td b, .sweep-card .sw-name, .lead) { font-family: var(--display); font-weight: 400; }
+:root[data-look="glassserif"] .rc b { font-size: 1.35rem; }
+:root[data-look="glassserif"] .lead-table { font-size: 1.6rem; }
+:root[data-look="glassserif"] .lead { font-size: 1.45rem; }
+:root[data-look="glassserif"] :is(.stat, .box, .sweep-card) { background: transparent; border-color: var(--line-2); }
+:root[data-look="glassserif"] .stat::before { display: none; }
+:root[data-look="glassserif"] .sweep text { stroke: var(--screen); }
+
+/* ---- F. glasscompact, "Desk": DM Sans and DM Mono at 92% scale, tight rows, 2px corners, table gridlines. Violet only on the cursor and the selected key. */
+:root[data-look="glasscompact"] {
+  --scale: 0.92;
+  --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r-rig: 4px; --r-lg: 2px; --r-md: 2px; --r-sm: 2px; --track: 0.06em;
+  --link: var(--ink); --faint: #8782ab; --bar-text: 0.95rem;
+}
+:root[data-look="glasscompact"] body { background: var(--bg); padding: 0.4rem; }
+:root[data-look="glasscompact"] .rig { height: calc(100vh - 0.8rem); background: linear-gradient(180deg, var(--case-1), var(--case-2)); backdrop-filter: none; }
+:root[data-look="glasscompact"] .brand-name { background: none; color: var(--ink); }
+:root[data-look="glasscompact"] .row { padding-top: 0.26rem; padding-bottom: 0.26rem; border-bottom-color: var(--line-2); }
+:root[data-look="glasscompact"] .list .row > span + span { border-left: 1px solid var(--line-2); padding-left: 0.6rem; }
+:root[data-look="glasscompact"] :is(th, td) { border: 1px solid var(--line-2); padding: 0.3rem 0.55rem; }
+:root[data-look="glasscompact"] .stats { gap: 0.4rem; margin-bottom: 0.6rem; }
+:root[data-look="glasscompact"] .stat { padding: 0.35rem 0.7rem 0.4rem; }
+:root[data-look="glasscompact"] .section { margin: 1rem 0 0.45rem; }
+:root[data-look="glasscompact"] .view { padding: 0.8rem 1.1rem 0.7rem; }
+:root[data-look="glasscompact"] .screen-head { padding: 0.7rem 1.1rem 0.6rem; }
+:root[data-look="glasscompact"] .tab[aria-selected="true"] { color: var(--ink); }
+:root[data-look="glasscompact"] .tab[aria-selected="true"]::after { background: var(--ink); box-shadow: none; }
+:root[data-look="glasscompact"] :is(.filter .seg button, .tog, .chip)[aria-pressed="true"] { background: rgba(255, 255, 255, 0.09); color: var(--ink); border-color: var(--faint); }
+:root[data-look="glasscompact"] .btn { background: var(--ink); color: #0c0b15; border-color: var(--ink); }
+:root[data-look="glasscompact"] .in-sample { color: var(--ink); }
+
+/* ---- G. glasshud, "Console": Chakra Petch capitals with wide tracking, Martian Mono data, cut corners on panels, a thin neon line on the cursor. */
+:root[data-look="glasshud"] {
+  --sans: "Chakra Petch", "Eurostile", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r-rig: 0px; --r-lg: 0px; --r-md: 0px; --r-sm: 0px; --track: 0.2em; --faint: #8782ab;
+  --bar-text: 0.78rem;
+}
+:root[data-look="glasshud"] :is(h1, .section, .stat .k, th, .tab, .menu-item, .brand-sub, .rail-title, .facet-name, .seg button, .tog, .sweep-card .sw-name) { text-transform: uppercase; letter-spacing: 0.14em; }
+:root[data-look="glasshud"] h1 { font-weight: 600; letter-spacing: 0.1em; }
+:root[data-look="glasshud"] :is(.row .num, td.num, .row .mono, .rc b, .lead-table td b) { font-family: var(--mono); font-size: 0.84em; }
+:root[data-look="glasshud"] .stat .v { font-family: var(--mono); font-size: 1.25rem; }
+:root[data-look="glasshud"] .rig { clip-path: polygon(1.4rem 0, 100% 0, 100% calc(100% - 1.4rem), calc(100% - 1.4rem) 100%, 0 100%, 0 1.4rem); backdrop-filter: none; }
+/* the menu keys and the lines are not cut, so the cursor's outline and glow are never clipped */
+:root[data-look="glasshud"] :is(.screen, .stat, .box, .sweep-card, .callout) { clip-path: polygon(0 0, calc(100% - 0.75rem) 0, 100% 0.75rem, 100% 100%, 0.75rem 100%, 0 calc(100% - 0.75rem)); }
+:root[data-look="glasshud"] .row.sel { background: var(--accent-soft); }
+:root[data-look="glasshud"] .cur { outline-width: 1px; }
+
+/* ---- H. glasssoft, "Calm": Manrope at 15px, pill-shaped switches and keys, 18px corners, soft borders, a slightly muted violet. */
+:root[data-look="glasssoft"] {
+  font-size: 15px;
+  --sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --r-rig: 26px; --r-lg: 20px; --r-md: 18px; --r-sm: 12px; --track: 0.02em;
+  --accent: #9f8fee; --accent-soft: rgba(159, 143, 238, 0.12); --accent-line: rgba(159, 143, 238, 0.45); --accent-glow: rgba(159, 143, 238, 0.4); --btn: #8573e6;
+  --line: #1b1930; --line-2: #2a2742; --bar-text: 0.95rem;
+}
+:root[data-look="glasssoft"] :is(.tog, .chip, .tab, kbd, .btn, .tag, .menu-item) { border-radius: 999px; }
+:root[data-look="glasssoft"] .filter .seg { border-radius: 999px; }
+:root[data-look="glasssoft"] .filter .seg button:first-child { border-radius: 999px 0 0 999px; }
+:root[data-look="glasssoft"] .filter .seg button:last-child { border-radius: 0 999px 999px 0; }
+:root[data-look="glasssoft"] .menu-item { padding-left: 1rem; padding-right: 1rem; }
+:root[data-look="glasssoft"] .section { text-transform: none; letter-spacing: 0; font-size: var(--t-md); font-weight: 600; color: var(--dim); }
+:root[data-look="glasssoft"] .btn, :root[data-look="glasssoft"] .row.big.sel::after { background: linear-gradient(90deg, #8573e6, #6f8ee0); border-radius: 999px; }
+:root[data-look="glasssoft"] .brand-name { background: linear-gradient(90deg, #bdb2f5, #8fc4f0); -webkit-background-clip: text; background-clip: text; }
+
+/* ---- I. glassoutline, "Wireframe": panels have no fill, only a 1px violet-tinted outline. Sora titles, Geist Mono labels and numbers, wide margins. */
+:root[data-look="glassoutline"] {
+  --sans: "Sora", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ui: var(--mono); --display: var(--sans); --prose: var(--sans);
+  --screen: #0a0913; --case-1: #0a0913; --case-2: #0a0913; --panel: transparent; --kbd: transparent;
+  --line: rgba(167, 139, 250, 0.16); --line-2: rgba(167, 139, 250, 0.34); --edge: rgba(167, 139, 250, 0.34);
+  --r-rig: 16px; --r-lg: 12px; --r-md: 10px; --r-sm: 8px; --track: 0.08em;
+}
+:root[data-look="glassoutline"] body { background: var(--bg); }
+:root[data-look="glassoutline"] .rig { background: var(--screen); backdrop-filter: none; box-shadow: none; }
+:root[data-look="glassoutline"] .screen { box-shadow: none; }
+:root[data-look="glassoutline"] :is(.stat, .box, .callout, details.step, .sweep-card, .menu-item) { background: transparent; border: 1px solid var(--line-2); }
+:root[data-look="glassoutline"] .stat::before { display: none; }
+:root[data-look="glassoutline"] .view { padding: 2rem 3rem 1.6rem; }
+:root[data-look="glassoutline"] .screen-head { padding: 1.7rem 3rem 1.1rem; }
+:root[data-look="glassoutline"] .section { margin: 2.6rem 0 1rem; }
+:root[data-look="glassoutline"] .row { padding-top: 0.7rem; padding-bottom: 0.7rem; }
+:root[data-look="glassoutline"] .row.sel { background: rgba(167, 139, 250, 0.07); }
+:root[data-look="glassoutline"] h1 { font-weight: 600; }
+/* with no fill behind them, the halo of a chart label and the ring of a dot take the screen's colour */
+:root[data-look="glassoutline"] .sweep text { stroke: var(--screen); }
+:root[data-look="glassoutline"] svg .dot { stroke: var(--screen); }
+:root[data-look="glassoutline"] svg .dot.hollow { fill: var(--screen); }
+
+/* ---- J. glassbold, "Statement": Outfit 700 titles, stat numbers at 2.4rem, a violet-to-blue gradient on titles and the selected line, 2px borders, 106% scale. */
+:root[data-look="glassbold"] {
+  --scale: 1.06;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: "Outfit", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bw: 2px; --t-stat: 2.4rem; --t-xl: 1.9rem; --t-lg: 1.25rem;
+  --r-rig: 20px; --r-lg: 16px; --r-md: 12px; --r-sm: 8px;
+}
+:root[data-look="glassbold"] h1 { font-weight: 700; width: fit-content; background: linear-gradient(90deg, #c4b5fd, #7cc4ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-look="glassbold"] .section { font-family: var(--display); font-weight: 700; font-size: var(--t-lg); text-transform: none; letter-spacing: 0; color: var(--ink); }
+:root[data-look="glassbold"] :is(.stat .v, .sweep-card .sw-name, .lead-table td b, .rc b) { font-family: var(--display); font-weight: 700; }
+:root[data-look="glassbold"] .rc b { font-size: 1.2rem; }
+:root[data-look="glassbold"] :is(.stat, .box, .sweep-card, .callout, details.step) { border-width: 2px; }
+:root[data-look="glassbold"] .sweep-card { border-style: solid; border-color: var(--line-2); }
+:root[data-look="glassbold"] .row.sel { background: linear-gradient(90deg, rgba(167, 139, 250, 0.36), rgba(124, 196, 255, 0.18)); }
+:root[data-look="glassbold"] :is(th, .row.head) { border-bottom-width: 2px; }

@@ -204,4 +204,26 @@ def test_second_console_has_home_one_runs_key_and_the_old_addresses(client):
     assert "parts[0] === 'groups'" in js and "parts[0] === 'group'" in js and "#/suite/" in js
     assert "Run groups" not in js and "run group" not in js
     css = client.get("/static/console2.css").text
-    assert "--ap-free" in css and "selpulse" in css
+    assert "--ap-free" in css
+    # the cursor blinks in steps, driven by one keyframes rule, and stays steady for a reader who asked for less motion
+    assert css.count("@keyframes v2blink") == 1 and "steps(1, end)" in css and "prefers-reduced-motion" in css
+    assert "#/runs?view=sweep" in js and "--sweep-scale" in css
+
+
+def test_neon_glass_variants_are_for_the_second_console_only(client):
+    import re
+    looks = client.get("/static/console-looks.js").text
+    v1_part, v2_part = looks.split("export const LOOKS_V2")
+    ids = re.findall(r"id: '([a-z]+)', v2: true, letter: '([A-J])'", v2_part)
+    assert [letter for _, letter in ids] == list("ABCDEFGHIJ") and all(i.startswith("glass") for i, _ in ids)
+    # the list the first console reads is as it was: fourteen looks, none of them a variant
+    v1_ids = re.findall(r"\{ id: '([a-z]+)'", v1_part)
+    assert len(v1_ids) == 14 and "glass" in v1_ids and not any(i.startswith("glass") and i != "glass" for i in v1_ids)
+    assert "LOOKS_V2" not in client.get("/static/console.js").text and "console-looks.js?v=16" in client.get("/static/console.js").text
+    css2, css1 = client.get("/static/console2.css").text, client.get("/static/console.css").text
+    assert ':root[data-look^="glass"]' in css2 and all(f':root[data-look="{i}"]' in css2 and i not in css1 for i, _ in ids)
+    # the web fonts are linked on the second console's page only
+    assert "fonts.googleapis.com/css2?" in client.get("/console2.html").text and "display=swap" in client.get("/console2.html").text
+    assert "fonts.googleapis.com" not in client.get("/console.html").text
+    gallery = client.get("/console-looks.html").text
+    assert "set=glass" in gallery and "LOOKS_V2" in gallery and "Ten Neon Glass variants" in gallery
