@@ -2288,6 +2288,8 @@ window.addEventListener('hashchange', route);
 
 // ---------- look: the colour and type set. ?look=name previews one; "Use this look" on the gallery keeps one in this browser
 const params = new URLSearchParams(location.search);
+// ?inset=1 or 2 pulls the frame in from the window edges, so the darker page shows around it at any window size
+if (['1', '2'].includes(params.get('inset'))) document.documentElement.dataset.inset = params.get('inset');
 const EMBED = params.has('embed'); // a small preview inside the gallery: never take the keyboard focus
 if (EMBED) HTMLElement.prototype.focus = () => {};
 const V2_LOOK = 'glassoutlinerail';   // the look version 2 opens in; version 1 keeps DEFAULT_LOOK
