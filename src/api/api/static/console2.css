@@ -1269,10 +1269,10 @@ svg.sweep { display: block; width: 100%; height: auto; }
 /* the highlighted line and the cursor blink: on for half the time, then nearly off, then on again, once every 1.3
    seconds. At full strength the frame line is the accent colour, so the line under the cursor is easy to find. The
    fill and the main button dip with it, and the words stay steady. No glow. It runs only while the reader is active. */
-@keyframes v2blink { 0%, 46% { --frame: 100%; } 58%, 86% { --frame: 6%; } 98%, 100% { --frame: 100%; } }
+@keyframes v2beat { 0%, 46% { --frame: 100%; } 58%, 86% { --frame: 6%; } 98%, 100% { --frame: 100%; } }
 :root[data-look^="glassoutlinematte"] .v2 :is(.row.sel, details.step > summary.sel) { background: color-mix(in srgb, var(--raise) var(--frame), var(--screen)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) var(--frame), var(--line-2)); }
 :root[data-look^="glassoutlinematte"] .v2 .cur { outline-color: color-mix(in srgb, var(--accent) var(--frame), var(--line-2)); box-shadow: none; }
-:root[data-look^="glassoutlinematte"] body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur, .menu-item.sel) { animation: v2blink 1.3s ease-in-out infinite; }
+:root[data-look^="glassoutlinematte"] body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur, .menu-item.sel) { animation: v2beat 1.3s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { :root[data-look^="glassoutlinematte"] body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur, .menu-item.sel) { animation: none; } }
 :root[data-look^="glassoutlinematte"] .v2 .row.big.sel::after { opacity: var(--frame); }
 /* signs that the arrow keys move the cursor. A list line carries a pair of small up and down arrows at its start in
