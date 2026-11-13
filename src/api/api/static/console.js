@@ -2,7 +2,7 @@
 // It reads the same API as the classic workspace and changes nothing except through the upload form.
 // Routes live in the URL hash, so Back, Forward and shared links work.
 
-import { LOOKS, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=14';
+import { LOOKS, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=15';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

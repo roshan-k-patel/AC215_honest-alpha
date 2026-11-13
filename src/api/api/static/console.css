@@ -394,12 +394,12 @@ body.in-rail .row.sel::before, body.in-rail .row.big.sel::after { display: none;
    The frame recedes and the data is the subject. One material, one accent that only marks where you are and
    what to press, one depth cue on the keys, small nested corners, sans-serif with monospace for figures.
    The only thing that blinks is the "press Enter" button. */
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) {
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) {
   --ui: var(--sans); --display: var(--sans); --prose: var(--sans);
   --scan: transparent; --corner: 0.4; --track: 0.08em; --text-glow: none;
   --r-rig: 0.9rem; --r-lg: 0.55rem; --r-md: 0.45rem; --r-sm: 0.3rem;
 }
-:root:is([data-look="instrument"], [data-look="deck"]) {
+:root:is([data-look="instrument"], [data-look="deck"], [data-look="deckgraphite"]) {
   --bg: #08090b; --bg-glow: #121418; --case-1: #1e2126; --case-2: #181a1e; --edge: #2d3138;
   --screen: #0c0d10; --panel: #131519; --line: #1e2126; --line-2: #2e323a;
   --ink: #e9ebee; --dim: #9ca2ac; --faint: #6f7581;
@@ -430,45 +430,56 @@ body.in-rail .row.sel::before, body.in-rail .row.big.sel::after { display: none;
 :root[data-look="alloy"] .brand-mark { box-shadow: none; }
 :root[data-look="alloy"] .menu-item[aria-current="page"] kbd, :root[data-look="alloy"] .menu-item[aria-current="page"] .count { color: #fff; border-color: rgba(255, 255, 255, 0.45); background: transparent; }
 
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .brand-name { letter-spacing: 0.16em; font-weight: 650; font-size: var(--t-md); }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .brand-sub { border: 0; border-left: 1px solid var(--line-2); border-radius: 0; padding: 0 0 0 0.85rem; color: var(--dim); letter-spacing: 0.06em; }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) h1 { letter-spacing: -0.012em; font-weight: 650; }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .crumbs { text-transform: none; }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .crumbs::before { color: var(--faint); }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .screen { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4); }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .screen-head { background: none; }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .section { color: var(--dim); letter-spacing: 0.12em; }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .section::before { content: ""; width: 0.4rem; height: 0.4rem; background: var(--accent); }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .stat::before { background: var(--line-2); }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .field label { color: var(--dim); }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .callout:not(.ok):not(.bad) { border-left-color: var(--line-2); }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .tab[aria-selected="true"] { color: var(--ink); background: transparent; border-color: transparent; }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .row.big .main { letter-spacing: 0.1em; }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) :is(.row .num, td.num, .row .mono, .stat .v) { font-family: var(--mono); }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .btn { box-shadow: none; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .brand-name { letter-spacing: 0.16em; font-weight: 650; font-size: var(--t-md); }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .brand-sub { border: 0; border-left: 1px solid var(--line-2); border-radius: 0; padding: 0 0 0 0.85rem; color: var(--dim); letter-spacing: 0.06em; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) h1 { letter-spacing: -0.012em; font-weight: 650; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .crumbs { text-transform: none; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .crumbs::before { color: var(--faint); }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .screen { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4); }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .screen-head { background: none; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .section { color: var(--dim); letter-spacing: 0.12em; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .section::before { content: ""; width: 0.4rem; height: 0.4rem; background: var(--accent); }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .stat::before { background: var(--line-2); }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .field label { color: var(--dim); }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .callout:not(.ok):not(.bad) { border-left-color: var(--line-2); }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .tab[aria-selected="true"] { color: var(--ink); background: transparent; border-color: transparent; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .row.big .main { letter-spacing: 0.1em; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) :is(.row .num, td.num, .row .mono, .stat .v) { font-family: var(--mono); }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .btn { box-shadow: none; }
 /* nothing blinks except the press-Enter button */
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) :is(.row.sel, details.step > summary.sel, .menu-item.sel, .led.ok i) { animation: none; }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .row.sel::before { animation: none; text-shadow: none; }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .led.ok i { box-shadow: none; }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .cmd:not(:focus-within) .prompt .mark { animation: none; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) :is(.row.sel, details.step > summary.sel, .menu-item.sel, .led.ok i) { animation: none; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .row.sel::before { animation: none; text-shadow: none; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .led.ok i { box-shadow: none; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .cmd:not(:focus-within) .prompt .mark { animation: none; }
 /* flat keys: one top highlight is the only depth cue */
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .menu-item { background: var(--key); border-color: var(--key-edge); box-shadow: inset 0 1px 0 var(--key-hi); font-weight: 500; }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .menu-item:hover { border-color: var(--faint); }
-:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .menu-item[aria-current="page"] { background: var(--key-on); color: var(--key-on-ink); border-color: var(--key-on-edge); font-weight: 600; }
-:root:is([data-look="instrument"], [data-look="deck"]) .menu-item[aria-current="page"] { box-shadow: inset 2px 0 0 var(--accent), inset 0 1px 0 var(--key-hi); }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .menu-item { background: var(--key); border-color: var(--key-edge); box-shadow: inset 0 1px 0 var(--key-hi); font-weight: 500; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .menu-item:hover { border-color: var(--faint); }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"], [data-look="deckgraphite"]) .menu-item[aria-current="page"] { background: var(--key-on); color: var(--key-on-ink); border-color: var(--key-on-edge); font-weight: 600; }
+:root:is([data-look="instrument"], [data-look="deck"], [data-look="deckgraphite"]) .menu-item[aria-current="page"] { box-shadow: inset 2px 0 0 var(--accent), inset 0 1px 0 var(--key-hi); }
 
 /* Deck: the screen takes the full width; the eight menu keys sit in a row under it, in the order of the number keys */
-:root[data-look="deck"] .rig-body { flex-direction: column-reverse; gap: 0.75rem; padding-bottom: 0.35rem; }
-:root[data-look="deck"] .rail { width: auto; flex-direction: row; align-items: stretch; gap: 0.9rem; }
-:root[data-look="deck"] .rail-title { display: none; }
-:root[data-look="deck"] #menu { flex: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.45rem; }
-:root[data-look="deck"] .menu-item { flex-direction: column; align-items: flex-start; gap: 0.35rem; padding: 0.55rem 0.7rem 0.6rem; position: relative; font-size: var(--t-sm); line-height: 1.25; }
-:root[data-look="deck"] .menu-item .count { position: absolute; top: 0.65rem; right: 0.7rem; margin: 0; }
-:root[data-look="deck"] .menu-item[aria-current="page"] { box-shadow: inset 0 2px 0 var(--accent), inset 0 1px 0 var(--key-hi); }
-:root[data-look="deck"] .menu-item.sel::after { position: absolute; right: 0.7rem; bottom: 0.5rem; margin: 0; }
-:root[data-look="deck"] .rail-foot { margin: 0; border-top: 0; border-left: 1px solid var(--edge); padding: 0 0 0 0.9rem; justify-content: center; white-space: nowrap; }
-:root[data-look="deck"] .rig-bottom { border-top: 0; padding-top: 0.2rem; }
+:root:is([data-look="deck"], [data-look="deckgraphite"]) .rig-body { flex-direction: column-reverse; gap: 0.75rem; padding-bottom: 0.35rem; }
+:root:is([data-look="deck"], [data-look="deckgraphite"]) .rail { width: auto; flex-direction: row; align-items: stretch; gap: 0.9rem; }
+:root:is([data-look="deck"], [data-look="deckgraphite"]) .rail-title { display: none; }
+:root:is([data-look="deck"], [data-look="deckgraphite"]) #menu { flex: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.45rem; }
+:root:is([data-look="deck"], [data-look="deckgraphite"]) .menu-item { flex-direction: column; align-items: flex-start; gap: 0.35rem; padding: 0.55rem 0.7rem 0.6rem; position: relative; font-size: var(--t-sm); line-height: 1.25; }
+:root:is([data-look="deck"], [data-look="deckgraphite"]) .menu-item .count { position: absolute; top: 0.65rem; right: 0.7rem; margin: 0; }
+:root:is([data-look="deck"], [data-look="deckgraphite"]) .menu-item[aria-current="page"] { box-shadow: inset 0 2px 0 var(--accent), inset 0 1px 0 var(--key-hi); }
+:root:is([data-look="deck"], [data-look="deckgraphite"]) .menu-item.sel::after { position: absolute; right: 0.7rem; bottom: 0.5rem; margin: 0; }
+:root:is([data-look="deck"], [data-look="deckgraphite"]) .rail-foot { margin: 0; border-top: 0; border-left: 1px solid var(--edge); padding: 0 0 0 0.9rem; justify-content: center; white-space: nowrap; }
+:root:is([data-look="deck"], [data-look="deckgraphite"]) .rig-bottom { border-top: 0; padding-top: 0.2rem; }
 @media (max-width: 900px) {
-  :root[data-look="deck"] .rig-body { flex-direction: column; }
-  :root[data-look="deck"] #menu { display: flex; } :root[data-look="deck"] .menu-item { flex-direction: row; align-items: center; } :root[data-look="deck"] .menu-item .count { display: none; }
+  :root:is([data-look="deck"], [data-look="deckgraphite"]) .rig-body { flex-direction: column; }
+  :root:is([data-look="deck"], [data-look="deckgraphite"]) #menu { display: flex; } :root:is([data-look="deck"], [data-look="deckgraphite"]) .menu-item { flex-direction: row; align-items: center; } :root:is([data-look="deck"], [data-look="deckgraphite"]) .menu-item .count { display: none; }
+}
+
+/* Deck in graphite: the same layout with neutral greys and one blue accent */
+:root[data-look="deckgraphite"] {
+  --bg: #0b0c0e; --bg-glow: #15161a; --case-1: #1c1e22; --case-2: #16171a; --edge: #2d3036;
+  --screen: #101114; --panel: #17181c; --line: #23252a; --line-2: #34373e;
+  --ink: #ededf0; --dim: #a3a6ad; --faint: #777a82;
+  --accent: #5b9dff; --accent-soft: rgba(91, 157, 255, 0.10); --accent-line: rgba(91, 157, 255, 0.5); --accent-glow: rgba(91, 157, 255, 0.22);
+  --link: #8fb8f0; --ok: #4cc38a; --bad: #f2766b; --warn: #e5b454; --info: #8fb8f0;
+  --btn: #3b7de0; --btn-ink: #ffffff; --code: #0b0c0e; --kbd: #1c1e22; --hover: rgba(255, 255, 255, 0.04);
+  --key: #202226; --key-edge: #32353b; --key-hi: rgba(255, 255, 255, 0.05); --key-on: #2a2d33; --key-on-ink: #ffffff; --key-on-edge: #3c4048;
 }

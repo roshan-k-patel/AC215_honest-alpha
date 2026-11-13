@@ -44,7 +44,7 @@
   </header>
   <main class="grid" id="grid"></main>
   <script type="module">
-    import { LOOKS, LOOK_KEY, DEFAULT_LOOK } from '/static/console-looks.js?v=14';
+    import { LOOKS, LOOK_KEY, DEFAULT_LOOK } from '/static/console-looks.js?v=15';
     let saved = null;
     try { saved = localStorage.getItem(LOOK_KEY); } catch (e) { /* storage is blocked */ }
     const current = LOOKS.some((l) => l.id === saved) ? saved : DEFAULT_LOOK;
