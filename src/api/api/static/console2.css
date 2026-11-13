@@ -761,3 +761,7 @@ svg.sweep { display: block; width: 100%; height: auto; }
 /* Console Geist and Outline Aurora take Glass Console's cursor effect: the quick fade with the button (card 17). */
 :root:is([data-look="glasshudgeist"], [data-look="glassoutlineaurora"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2fade 1.6s ease-in-out infinite; }
 :root[data-look="glassoutlineaurora"] .v2 .row.big.sel::after { opacity: var(--frame); }
+
+/* Glass Console takes the fine line grid of Console Geist inside its frame, most visible behind the menu. Its own glow
+   at the top stays, and nothing else about it changes. */
+:root[data-look="glasshud"] .rig { background: radial-gradient(60rem 20rem at 50% 0%, rgba(88, 60, 190, 0.3), transparent 62%), radial-gradient(ellipse at center, transparent 35%, #0d0c1b 88%), linear-gradient(rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(180deg, #14122b, #0b0a17); }
