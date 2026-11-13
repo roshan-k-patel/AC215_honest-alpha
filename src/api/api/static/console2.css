@@ -632,6 +632,7 @@ svg.sweep { display: block; width: 100%; height: auto; }
 /* ============================== K to Q: seven more themes, built from G and from I ==============================
    K to O are in the Console family (ids start with "glasshud"): G's bezel, with other faces and other page backgrounds.
    P and Q are in the Outline family (ids start with "glassoutline"): I's unfilled panels, with other page backgrounds.
+   U to Y, after P, are P with another background inside the frame.
    Each block sets the faces, a base scale and the background. The sizes are first estimates. They are yet to be fitted per face. */
 
 /* ---- K. glasshudgeist, "Console Geist": Geist text, Geist Mono labels and numbers. Background: a fine square line grid that fades towards the edges. */
@@ -688,17 +689,62 @@ svg.sweep { display: block; width: 100%; height: auto; }
 :root[data-look="glasshudsora"] .rig { background: linear-gradient(180deg, #13112a 0%, transparent 28%, transparent 72%, #0b0a17 100%), repeating-linear-gradient(90deg, rgba(167, 139, 250, 0.11) 0 1px, transparent 1px 7.3rem), repeating-linear-gradient(90deg, rgba(167, 139, 250, 0.08) 0 1px, transparent 1px 11.9rem), repeating-linear-gradient(90deg, rgba(124, 196, 255, 0.07) 0 1px, transparent 1px 17.3rem), linear-gradient(180deg, #14122b, #0b0a17); }
 
 /* ---- P. glassoutlineaurora, "Outline Aurora": I's faces. Background: no pattern, a smooth dark field with two very large soft glows, violet at the top left and blue at the bottom right. The glows are dim, so text over an unfilled panel keeps its contrast. */
-:root[data-look="glassoutlineaurora"] {
+/* P shares its type and its mono labels with its five background variants, U to Y, which follow it. --head-fill is the
+   fill behind the head line of a list. Each variant sets its own to match its background. */
+:root:is([data-look="glassoutlineaurora"], [data-look="glassoutlinegrid"], [data-look="glassoutlinesteel"], [data-look="glassoutlineiris"], [data-look="glassoutlinegraphite"], [data-look="glassoutlineplum"]) {
   /* the same faces and sizes as Console Geist (K), so the two differ only in frame fill and background */
   --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --ui: var(--sans); --display: var(--sans); --prose: var(--sans);
   --scale: 1; --t-xl: 1.5rem; --h1-track: -0.02em; --num-size: 0.97rem; --bar-text: 0.95rem; --row-pad: 0.46rem; --rail-w: 16rem; --count-col: 10.4rem; --count-col-min: 12.2rem;
   --faint: #9591b8;
+  --head-fill: rgba(10, 9, 22, 0.86);
 }
-:root[data-look="glassoutlineaurora"] :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title) { font-family: var(--mono); }
+:root:is([data-look="glassoutlineaurora"], [data-look="glassoutlinegrid"], [data-look="glassoutlinesteel"], [data-look="glassoutlineiris"], [data-look="glassoutlinegraphite"], [data-look="glassoutlineplum"]) :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title) { font-family: var(--mono); }
+:root:is([data-look="glassoutlineaurora"], [data-look="glassoutlinegrid"], [data-look="glassoutlinesteel"], [data-look="glassoutlineiris"], [data-look="glassoutlinegraphite"], [data-look="glassoutlineplum"]) .row.head { background: var(--head-fill); }
 :root[data-look="glassoutlineaurora"] .rig { background: radial-gradient(70rem 46rem at 0% 0%, rgba(124, 58, 237, 0.26), transparent 66%), radial-gradient(70rem 46rem at 100% 100%, rgba(37, 99, 235, 0.22), transparent 66%), #08071a; }
-:root[data-look="glassoutlineaurora"] .row.head { background: rgba(10, 9, 22, 0.86); }
+
+/* ============================== U to Y: five background variants of Outline Aurora (P) ==============================
+   Each keeps P's faces, sizes, unfilled panels, cut-corner frame, plain page and cursor effect. What changes is the
+   background inside the frame and, where a block says so, the outline and accent tones. The contrast figures are for
+   the dim text colour (#a8a4c6) over the brightest point of each background. The main text colour is higher in each. */
+
+/* ---- U. glassoutlinegrid, "Aurora with grid": P's field and both glows, with the square line grid of Console Geist (K)
+   under the glows. The grid fades towards the edges into P's field colour, so the corners are P's. Contrast: 5.9 to 1 on a grid line. */
+:root[data-look="glassoutlinegrid"] .rig { background: radial-gradient(70rem 46rem at 0% 0%, rgba(124, 58, 237, 0.26), transparent 66%), radial-gradient(70rem 46rem at 100% 100%, rgba(37, 99, 235, 0.22), transparent 66%), radial-gradient(ellipse at center, transparent 35%, #08071a 88%), linear-gradient(rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, #08071a; }
+
+/* ---- V. glassoutlinesteel, "Steel": a gunmetal field with a violet cast, lighter at the top left, and two wide soft
+   diagonal bands of brushed sheen. Outlines in a cool grey-violet. The accent is the brand violet. Contrast: 6.5 to 1. */
+:root[data-look="glassoutlinesteel"] {
+  --screen: #16151f; --case-1: #16151f; --case-2: #16151f; --head-fill: rgba(22, 21, 31, 0.86);
+  --line: rgba(196, 192, 220, 0.13); --line-2: rgba(196, 192, 220, 0.28); --edge: rgba(196, 192, 220, 0.28);
+}
+:root[data-look="glassoutlinesteel"] .rig { background: linear-gradient(118deg, transparent 8%, rgba(214, 210, 240, 0.045) 24%, transparent 40%, transparent 54%, rgba(214, 210, 240, 0.03) 68%, transparent 82%), linear-gradient(135deg, #1c1b26, #0f0f17); }
+
+/* ---- W. glassoutlineiris, "Iris": a deep indigo-violet field with one violet glow at the top centre and no blue.
+   Stronger outlines and a slightly brighter accent. Contrast: 5.7 to 1 at the heart of the glow. */
+:root[data-look="glassoutlineiris"] {
+  --screen: #100926; --case-1: #100926; --case-2: #100926; --head-fill: rgba(16, 9, 38, 0.86);
+  --accent: #b79cff; --accent-soft: rgba(183, 156, 255, 0.12); --accent-line: rgba(183, 156, 255, 0.55); --accent-glow: rgba(183, 156, 255, 0.45);
+  --line: rgba(183, 156, 255, 0.18); --line-2: rgba(183, 156, 255, 0.42); --edge: rgba(183, 156, 255, 0.42);
+}
+:root[data-look="glassoutlineiris"] .rig { background: radial-gradient(64rem 30rem at 50% 0%, rgba(109, 40, 217, 0.4), transparent 68%), linear-gradient(180deg, #150b30, #0a061c); }
+
+/* ---- X. glassoutlinegraphite, "Graphite": a near-neutral charcoal field with a trace of violet at the top left.
+   Outlines in neutral grey. Violet stays on the accent, the cursor and the frame's edge line. Contrast: 7.4 to 1. */
+:root[data-look="glassoutlinegraphite"] {
+  --screen: #0f0f13; --case-1: #0f0f13; --case-2: #0f0f13; --head-fill: rgba(15, 15, 19, 0.86);
+  --line: rgba(208, 208, 216, 0.12); --line-2: rgba(208, 208, 216, 0.26); --edge: rgba(208, 208, 216, 0.26);
+}
+:root[data-look="glassoutlinegraphite"] .rig { background: radial-gradient(60rem 36rem at 0% 0%, rgba(139, 92, 246, 0.05), transparent 70%), linear-gradient(150deg, #131318, #0b0b0e); }
+
+/* ---- Y. glassoutlineplum, "Plum": a warm dark plum field with one soft magenta-violet glow at the lower left.
+   Outlines in a rose-violet tint. The accent is the brand violet. Contrast: 6.5 to 1 at the heart of the glow. */
+:root[data-look="glassoutlineplum"] {
+  --screen: #140c19; --case-1: #140c19; --case-2: #140c19; --head-fill: rgba(20, 12, 25, 0.86);
+  --line: rgba(226, 160, 214, 0.15); --line-2: rgba(226, 160, 214, 0.32); --edge: rgba(226, 160, 214, 0.32);
+}
+:root[data-look="glassoutlineplum"] .rig { background: radial-gradient(64rem 42rem at 0% 100%, rgba(162, 28, 175, 0.24), transparent 66%), linear-gradient(160deg, #1b0f20, #0d0812); }
 
 /* ---- Q. glassoutlinenight, "Outline Night": Geist titles and text, Geist Mono labels and numbers. Background: a deep near-black with a soft vignette and one thin horizontal hairline of violet light behind the frame. */
 :root[data-look="glassoutlinenight"] {
@@ -758,9 +804,10 @@ svg.sweep { display: block; width: 100%; height: auto; }
 /* in 16, 17 and 18 the PRESS ENTER button moves with the frame */
 :root:is([data-look="glasshudroomy"], [data-look="glasshudgrotesk"], [data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudmono"], [data-look="glassoutlinenight"], [data-look="glasshudgeist"], [data-look="glasshudsora"]) .v2 .row.big.sel::after { opacity: var(--frame); }
 
-/* Console Geist and Outline Aurora take Glass Console's cursor effect: the quick fade with the button (card 17). */
-:root:is([data-look="glasshudgeist"], [data-look="glassoutlineaurora"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2fade 1.6s ease-in-out infinite; }
-:root[data-look="glassoutlineaurora"] .v2 .row.big.sel::after { opacity: var(--frame); }
+/* Console Geist and Outline Aurora take Glass Console's cursor effect: the quick fade with the button (card 17).
+   The five background variants of Outline Aurora (U to Y) take it as well. */
+:root:is([data-look="glasshudgeist"], [data-look="glassoutlineaurora"], [data-look="glassoutlinegrid"], [data-look="glassoutlinesteel"], [data-look="glassoutlineiris"], [data-look="glassoutlinegraphite"], [data-look="glassoutlineplum"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2fade 1.6s ease-in-out infinite; }
+:root:is([data-look="glassoutlineaurora"], [data-look="glassoutlinegrid"], [data-look="glassoutlinesteel"], [data-look="glassoutlineiris"], [data-look="glassoutlinegraphite"], [data-look="glassoutlineplum"]) .v2 .row.big.sel::after { opacity: var(--frame); }
 
 /* Glass Console takes the fine line grid of Console Geist inside its frame, most visible behind the menu. Its own glow
    at the top stays, and nothing else about it changes. */
