@@ -26,7 +26,7 @@ const RUN_TABS = [['overview', 'Overview'], ['steps', 'Steps'], ['transcript', '
 const OLD_TABS = { activity: 'transcript', score: 'overview' };   // tab names of version 1, so its links still open
 const TIER = { 0: 'nothing to find', 1: 'one real signal, strong', 2: 'one real signal, medium', 3: 'one real signal, weak', 4: 'real signal plus decoy', 5: 'two real signals, strong', 6: 'two real signals, medium' };
 const STEP_NAMES = { '00_params.json': ['0', 'Settings'], '00_prompts.json': ['0', 'Prompts'], '01_hypotheses.json': ['1', 'Ideas'], '02_design.json': ['2', 'Test plan'], '03_results.json': ['3', 'Run tests'], '04_audit.json': ['4', 'Audit'], '05_robustness.json': ['5', 'Stress checks'], '06_conditional.json': ['6', 'Overlap check'] };
-const ROW = '#view .row:not(.head):not(.band)';
+const ROW = '#view .row:not(.head):not(.band):not(.ghost)';
 
 // ---------- state
 const cache = new Map();
@@ -304,11 +304,11 @@ function fail(err, what) {
 // A stop is anything that can be opened or pressed: a list line, a switch, a chip, a tab, a fold line, a link, a button,
 // a field, a sweep chart, and the two controls in the top bar. Up and down move between lines. Left and right move along a
 // row of controls. Enter activates the stop. The keyboard focus follows the cursor, so Tab moves in the same order.
-const CONTROL_ROWS = '.seg, .togs, .facet, #tabs, .rig-right, .actions, .cards';
+const CONTROL_ROWS = '.seg, .togs, .facet, #tabs, .rig-right, .actions, .cards, .hit-run';
 const isSvg = (el) => el.namespaceURI === 'http://www.w3.org/2000/svg';
 const visible = (el) => (isSvg(el) ? !!el.parentElement && visible(el.parentElement) : el.offsetParent !== null);
 function stops() {
-  return $$(`.rig-right a.theme-btn, #tabs .tab, #view :is(button, a[href], input, summary, svg.sweep, .row:not(.head):not(.band))`).filter((el) => {
+  return $$(`.rig-right a.theme-btn, #tabs .tab, #view :is(button, a[href], input, summary, svg.sweep, .row:not(.head):not(.band):not(.ghost))`).filter((el) => {
     if (el.disabled || el.type === 'hidden' || !visible(el)) return false;
     if (!el.matches('.row') && el.closest('.row')) return false;        // a link inside a line belongs to the line
     return true;
@@ -405,6 +405,8 @@ function act(name, r) {
     const body = r.querySelector('.ev-text');
     if (body) { body.hidden = !body.hidden; r.classList.toggle('open', !body.hidden); r.setAttribute('aria-expanded', !body.hidden); }
   }
+  // a line of the indexed runs on Search transcripts: limit the search to that run
+  if (name === 'pick') location.hash = searchHash({ q: typedQuestion(), run: r.dataset.run });
   // a folded line: show or hide the rows that belong to it
   if (name === 'fold') {
     const id = r.dataset.fold, open = !memo.open.has(id);
@@ -721,19 +723,38 @@ async function showGate(name) {
   }
 }
 
-// ----- the dashboard Home (?home=dash): two ways in, a few numbers, and the latest suite runs
+// ----- Home. Every Home ends on the same block of recent suite runs. The block has the height of six lines from the
+// first paint: placeholder lines stand in until the runs arrive, so nothing on the page moves when they do.
+const RECENT_COLS = 'minmax(220px,1.6fr) minmax(150px,1fr) minmax(190px,1.2fr) 90px 120px';
+const RECENT_HEAD = '<span>Approach and model</span><span>Set of cases</span><span>Measure</span><span class="num">Count</span><span class="num hide-s">Started</span>';
+// a placeholder line: the cells of a real line with nothing in them, so it has the same height. `say` puts a message in the first cell.
+const ghostRow = (say = '') => `<li class="row ghost${say ? ' said' : ''}" aria-hidden="${say ? 'false' : 'true'}"><span class="main">${say ? esc(say) : '&nbsp;'}</span><span class="main">&nbsp;</span><span class="main">&nbsp;</span><span class="num">&nbsp;</span><span class="num hide-s when">&nbsp;</span></li>`;
+const recentList = (lines) => list(RECENT_COLS, RECENT_HEAD, [...lines, ...Array.from({ length: Math.max(0, 6 - lines.length) }, () => ghostRow())].join(''), 'recent');
+const recentGhost = () => `<div class="recent-wait">${recentList([])}</div>`;
+// the six suite runs started most recently, always as six lines
+function recentRuns(b) {
+  if (!b) return recentList([ghostRow('The suite runs did not load. Press 3 for the list of runs, or reload the page.')]);
+  const all = b.sets.flatMap((s) => s.rows.flatMap((r) => r.groups.map((g) => ({ s, r, g })))).filter((x) => x.g.started).sort((x, y) => String(y.g.started).localeCompare(String(x.g.started))).slice(0, 6);
+  if (!all.length) return recentList([ghostRow('No suite run is on this server yet.')]);
+  // the headline of a suite run: its first count among decoy false claims, nothing-to-find false claims, signals found
+  const head = (g) => { for (const id of ['decoy', 'nothing', 'two_false', 'one_signal']) { const m = MEASURES[id], v = val(m, g.kinds); if (v && v.n) return [`${m.head[0]}: ${m.head[1]}`, kof(v.k, v.n)]; } return ['Not scored', '—']; };
+  return recentList(all.map(({ s, r, g }) => `<li class="row" data-go="#/suite/${esc(g.eval_id)}"><span class="main">${esc(r.approach.name)} · ${esc(modelName(r.model_id))}</span><span class="main dim">${esc(s.name)} · ${esc(g.suite_version || 'suite not named')}</span><span class="main dim">${esc(head(g)[0])}</span><span class="num">${esc(head(g)[1])}</span><span class="num dim hide-s when">${esc(when(g.started))}</span></li>`));
+}
+
+// ----- the dashboard Home, the default: two ways in, a few numbers, and the latest suite runs.
+// The two start cards hold fixed text only. The tiles and the runs keep their final height while they load.
 async function homeDash() {
   const token = current.token;
   setShell({ menu: 'home', title: 'Home', subtitle: 'Two ways in: benchmark the system on cases with a known answer, or look for predictors in your own data.' });
+  const ghostTile = (lines) => `<div class="stat ghost" aria-hidden="true"><div class="k">&nbsp;</div><div class="v sm">${lines ? '<div class="dash-line">&nbsp;</div>'.repeat(lines) : '&nbsp;'}</div><div class="n">&nbsp;</div></div>`;
   view().innerHTML = '<div class="section">Start</div><p class="note">Two things this console is for. Move to one with the arrow keys and press Enter.</p>'
     + '<ul class="list cards"><li class="row card" data-go="#/benchmark"><span class="main"><b>Benchmark the system</b><div class="desc">How each approach and each model did on test cases with a known answer.</div></span></li>'
-    + '<li class="row card" data-go="#/data"><span class="main"><b>Find predictors in your data</b><div class="desc">Upload a table of firms by month. Every test is counted, and the bar rises with the count.</div><div class="desc" id="dash-start">Checking whether runs can be started on this server.</div></span></li></ul>'
-    + '<div class="section">At a glance</div><p class="note">A few numbers from this server: the benchmark, your data, and how much has been run.</p><div class="stats" id="dash-tiles"><div class="stat"><div class="k">Loading</div><div class="v sm">…</div></div></div>'
-    + '<div class="section">Recent suite runs</div><p class="note">The six suite runs started most recently. A suite run is one approach and one model over every case of one suite. Enter opens it.</p><div id="dash-recent"><p class="dim">Loading the suite runs<span class="cursor" aria-hidden="true"></span></p></div>';
+    + '<li class="row card" data-go="#/data"><span class="main"><b>Find predictors in your data</b><div class="desc">Upload a table of firms by month. Every test is counted, and the bar rises with the count.</div></span></li></ul>'
+    + `<div class="section">At a glance</div><p class="note">A few numbers from this server: the benchmark, your data, and how much has been run.</p><div class="stats" id="dash-tiles">${ghostTile(4)}${ghostTile(0).repeat(3)}</div>`
+    + `<div class="section">Recent suite runs</div><p class="note">The six suite runs started most recently. A suite run is one approach and one model over every case of one suite. Enter opens it.</p><div id="dash-recent">${recentGhost()}</div>`;
   arm();
-  const [b, ds, caps] = await Promise.all([bench().catch(() => null), api('/datasets').catch(() => null), api('/capabilities').catch(() => null)]);
+  const [b, ds] = await Promise.all([bench().catch(() => null), api('/datasets').catch(() => null)]);
   if (token !== current.token || !$('#dash-tiles')) return;
-  $('#dash-start').textContent = !caps ? 'Whether runs can be started did not load.' : caps.can_start_run ? 'Starting a run is on, on this server.' : 'Starting a run is off on this server. You can upload data and review results.';
   const tile = (k, v, n) => `<div class="stat"><div class="k">${esc(k)}</div><div class="v sm">${v}</div><div class="n">${esc(n)}</div></div>`;
   let tiles = '';
   if (b) {
@@ -747,14 +768,42 @@ async function homeDash() {
     tiles += tile(`Your dataset · ${ds[0].case_id || short(ds[0].dataset_hash)}`, h ? `${plural(h.count_now, 'test')} counted` : '—', h ? (h.count_now ? `bar now ${fix2(h.bar_now)}; a new test would face ${fix2(h.bar_next)}` : `the first test faces ${fix2(h.bar_first_look)}`) : 'its count did not load');
   } else if (ds) tiles += tile('Your data', 'none yet', 'upload a dataset to get a test count and a bar');
   if (b) tiles += tile('Case runs', n0(b.totals.run_folders), `${n0(b.totals.suite_runs)} of them benchmark runs`) + tile('Suite runs', n0(b.totals.groups), `${n0(b.totals.repeat_runs)} repeat runs left out of the counts`);
-  $('#dash-tiles').innerHTML = tiles || '<p class="note">The numbers did not load.</p>';
-  if (b) {
-    const all = b.sets.flatMap((s) => s.rows.flatMap((r) => r.groups.map((g) => ({ s, r, g })))).filter((x) => x.g.started).sort((x, y) => String(y.g.started).localeCompare(String(x.g.started))).slice(0, 6);
-    // the headline of a suite run: its first count among decoy false claims, nothing-to-find false claims, signals found
-    const head = (g) => { for (const id of ['decoy', 'nothing', 'two_false', 'one_signal']) { const m = MEASURES[id], v = val(m, g.kinds); if (v && v.n) return [`${m.head[0]}: ${m.head[1]}`, kof(v.k, v.n)]; } return ['Not scored', '—']; };
-    $('#dash-recent').innerHTML = all.length ? list('minmax(220px,1.6fr) minmax(150px,1fr) minmax(190px,1.2fr) 90px 120px', '<span>Approach and model</span><span>Set of cases</span><span>Measure</span><span class="num">Count</span><span class="num hide-s">Started</span>',
-      all.map(({ s, r, g }) => `<li class="row" data-go="#/suite/${esc(g.eval_id)}"><span class="main">${esc(r.approach.name)} · ${esc(modelName(r.model_id))}</span><span class="main dim">${esc(s.name)} · ${esc(g.suite_version || 'suite not named')}</span><span class="main dim">${esc(head(g)[0])}</span><span class="num">${esc(head(g)[1])}</span><span class="num dim hide-s when">${esc(when(g.started))}</span></li>`).join('')) : '<p class="note">No suite run is on this server yet.</p>';
-  } else $('#dash-recent').innerHTML = '<p class="note">The suite runs did not load.</p>';
+  $('#dash-tiles').innerHTML = tiles || `<div class="stat"><div class="k">At a glance</div><div class="v sm">—</div><div class="n">The numbers did not load.</div></div>`;
+  $('#dash-recent').innerHTML = recentRuns(b);
+  arm();
+}
+
+// ----- the Start Home (?home=start): the two things the console is for as two large cards, and the latest suite runs under them.
+// The cards are one line of the cursor: left and right move between them, Enter opens, down goes to the recent runs.
+async function homeStart() {
+  const token = current.token;
+  setShell({ menu: 'home', title: 'Home', subtitle: 'Two things you can do here, and what ran lately.' });
+  const card = (go, id, title, lines, action) => `<li class="row card" data-go="${go}"><span class="card-title">${title}</span>${lines.map((l) => `<p class="card-line">${l}</p>`).join('')}`
+    + `<div class="card-foot"><div class="card-facts" id="${id}"><span class="fact">&nbsp;</span></div><span class="card-go">${action}<span class="arrow" aria-hidden="true">→</span></span></div></li>`;
+  view().innerHTML = '<div class="home-start"><ul class="list cards" aria-label="Start">'
+    + card('#/benchmark', 'start-bench', 'Benchmark the system', ['Test cases where the right answer is known.', 'See how often each approach and each model made a false claim, and how many real signals it found.'], 'Open the benchmark')
+    + card('#/data', 'start-data', 'Find predictors in your data', ['Upload a table of firms by month.', 'Every test on it is counted. The bar a result must clear rises with the count.'], 'Open your data')
+    + `</ul><div class="home-recent"><div class="section">Recent suite runs</div><p class="note">The six started most recently. A suite run is one approach and one model over every case of one suite.</p><div id="dash-recent">${recentGhost()}</div></div></div>`;
+  arm();
+  const [b, ds, caps] = await Promise.all([bench().catch(() => null), api('/datasets').catch(() => null), api('/capabilities').catch(() => null)]);
+  if (token !== current.token || !$('#start-bench')) return;
+  const fact = (n, word) => `<span class="fact"><span class="fv">${esc(n)}</span> ${esc(word)}</span>`;
+  $('#start-bench').innerHTML = b ? fact(n0(b.totals.groups), b.totals.groups === 1 ? 'suite run' : 'suite runs') + fact(n0(b.totals.suite_runs), b.totals.suite_runs === 1 ? 'case run' : 'case runs') : '<span class="fact">The run counts did not load.</span>';
+  // the dataset uploaded last stands for "your data": its count of tests and the bar a result faces now
+  let facts = '<span class="fact">The datasets did not load.</span>';
+  if (ds && !ds.length) facts = '<span class="fact">No dataset yet. Upload one to get a test count and a bar.</span>';
+  if (ds && ds.length) {
+    const last = [...ds].sort((x, y) => String(y.uploaded_at || '').localeCompare(String(x.uploaded_at || '')))[0];
+    const h = await api(`/datasets/${last.dataset_hash}/history`).catch(() => null);
+    if (token !== current.token || !$('#start-data')) return;
+    facts = fact(n0(ds.length), ds.length === 1 ? 'dataset' : 'datasets');
+    if (!h) facts += '<span class="fact">Its test count did not load.</span>';
+    else if (!h.count_now) facts += `<span class="fact">${ds.length === 1 ? 'no test counted yet' : 'the latest has no test counted yet'}</span>${fact(fix2(h.bar_first_look), 'is the bar for the first test')}`;
+    else facts += `${ds.length === 1 ? '' : '<span class="fact">the latest has</span>'}${fact(n0(h.count_now), h.count_now === 1 ? 'test counted' : 'tests counted')}<span class="fact">bar now <span class="fv">${esc(fix2(h.bar_now))}</span></span>`;
+  }
+  const canRun = !caps ? 'Whether a run can be started did not load.' : caps.can_start_run ? 'Runs can be started on this server.' : 'Starting a run is off on this server.';
+  $('#start-data').innerHTML = `${facts}<span class="fact wide">${esc(canRun)}</span>`;
+  $('#dash-recent').innerHTML = recentRuns(b);
   arm();
 }
 
@@ -1407,6 +1456,8 @@ function stepsTab(d, st) {
 }
 async function transcriptTab(id, query) {
   const ev = query.get('event');
+  // asked beside the transcript, and not waited for long: the line below is an extra
+  const indexed = Promise.race([runIndexed(id), new Promise((done) => { setTimeout(() => done(null), 1500); })]);
   let a;
   try { a = await api(`/runs/${encodeURIComponent(id)}/activity${ev ? `?event=${encodeURIComponent(ev)}` : ''}`); } catch (e) { return `<div class="callout"><h3>No transcript for this run</h3><p class="dim">${esc(e.message)}</p></div>`; }
   if (!a.events.length) return '<div class="callout"><h3>No events recorded</h3></div>';
@@ -1414,7 +1465,8 @@ async function transcriptTab(id, query) {
     const t = eventText(e), open = ev && String(e.index) === String(ev);
     return `<li class="row event${open ? ' open' : ''}" data-act="toggle" data-event="${esc(e.index)}" aria-expanded="${open}"><span class="num dim">${esc(e.index)}</span><span class="dim hide-s">${esc(clock(e.time))}</span><span>${tag(String(e.kind || '').replace(/^Harness/, '').replace(/Event$/, ''), /Action|Role/.test(e.kind) ? 'warn' : /Observation|Decision/.test(e.kind) ? 'info' : '')}</span><span class="main"><span class="ev-line">${esc(t.line)}</span><div class="ev-text"${open ? '' : ' hidden'}>${esc(t.full)}</div></span></li>`;
   }).join('');
-  return `<p class="note">${n0(a.total)} events, in order${a.truncated ? ' (the list is cut short)' : ''}. Press Enter on a line to read it in full.</p>` + list('44px 80px 150px 1fr', '<span class="num">#</span><span class="hide-s">Time</span><span>Kind</span><span>What happened</span>', rowsHtml);
+  const askLine = (await indexed) === true ? `<p class="ask-run"><a href="${esc(searchHash({ run: id }))}">Ask a question about this run</a><span class="dim">Its transcript is in the search index.</span></p>` : '';
+  return `${askLine}<p class="note">${n0(a.total)} events, in order${a.truncated ? ' (the list is cut short)' : ''}. Press Enter on a line to read it in full.</p>` + list('44px 80px 150px 1fr', '<span class="num">#</span><span class="hide-s">Time</span><span>Kind</span><span>What happened</span>', rowsHtml);
 }
 function filesTab(id, d) {
   const f = d.run ? [['Everything about this run, as one file', `/runs/${id}/export`], ['The full transcript, line by line', `/runs/${id}/transcript`], ['The step files', `/runs/${id}/stages`], ['The run record', `/runs/${id}`]] : [['The record', `/runs/${id}`]];
@@ -1697,39 +1749,165 @@ function passage(text) {
 }
 // the same sentence often appears twice in a run, once as the action and once as its output: keep the first
 const sameText = (body) => body.replace(/[^a-z0-9]/gi, '').slice(0, 90).toLowerCase();
+// the question in the box on Search transcripts, when it is long enough to ask
+const typedQuestion = () => { const v = $('#q') ? $('#q').value.trim() : ''; return v.length >= 2 ? v : ''; };
+// questions that make sense when one run is searched
+const RUN_EXAMPLES = ['what did it test first', 'why did it drop a variable', 'what did it claim', 'which checks did it run before the claim', 'how did it adjust for the number of tests'];
+// the address of a search: the question, and either the run it is limited to or the open list of runs to choose from
+function searchHash({ q = '', run = '', scope = '' } = {}) {
+  const p = [];
+  if (q) p.push(`q=${encodeURIComponent(q)}`);
+  if (run) p.push(`run=${encodeURIComponent(run)}`); else if (scope) p.push(`scope=${encodeURIComponent(scope)}`);
+  return `#/search${p.length ? `?${p.join('&')}` : ''}`;
+}
+// whether the transcript of a run is in the search index: true, false, or null when the server cannot say
+async function runIndexed(id) {
+  const ix = await api('/ask/index').catch(() => null);
+  if (!ix || !Array.isArray(ix.run_ids)) return null;
+  if (ix.run_ids.includes(id)) return true;
+  if (!ix.run_ids_capped) return false;
+  // the listed ids are cut short on a large index: ask about this one run
+  const one = await api(`/ask/index?run=${encodeURIComponent(id)}`).catch(() => null);
+  return one && typeof one.run_indexed === 'boolean' ? one.run_indexed : null;
+}
+const indexDown = (ix) => ix === false || (!!ix && ix.reachable === false);
+// where the index is kept, as the API names it. Postgres is claimed only when the API says "postgres".
+function storeWords(ix) {
+  if (ix.store === 'postgres') return { name: 'Postgres with pgvector', what: 'Each passage is a row in the database, with its vector beside it.', from: 'Rows from the index in Postgres' };
+  if (ix.store === 'memory') return { name: 'In-memory vector index', what: ix.rebuilt_at_start ? 'Held in the memory of this server. It is rebuilt from the run files when the server starts.' : 'Held in the memory of this server. It is empty after a restart until transcripts are added again.', from: 'From the in-memory index' };
+  return { name: 'Store not named', what: 'This server did not say where the index is kept.', from: 'From the index' };
+}
+// "The index": how a transcript becomes something a question can be matched to, as linked steps with this server's numbers
+function indexStrip(ix, total) {
+  if (indexDown(ix)) return `<div class="callout bad"><h3>The index did not answer</h3><p class="dim">${ix && ix.store === 'postgres' ? 'The server could not read the index in Postgres. Check that the database is running, then try again.' : 'The server could not read the search index. Try again in a moment.'}</p></div>`;
+  const step = (n, label, value, text) => `<li class="pipe-step"><span class="pipe-k"><i>${n}</i>${esc(label)}</span><b class="pipe-v">${value}</b><span class="pipe-d">${text}</span></li>`;
+  if (!ix) return `<ol class="pipe" aria-label="How the search index is built">${['Run transcripts', 'Cut into passages', 'Stored with an embedding', 'Searched by meaning'].map((l, i) => step(i + 1, l, '…', '&nbsp;')).join('')}</ol><p class="note">Reading the index<span class="cursor" aria-hidden="true"></span></p>`;
+  const store = storeWords(ix), model = ix.embed_model ? `<code>${esc(ix.embed_model)}</code>` : 'a model the server did not name';
+  // without an embedding key the server falls back to word counts: say so, since that is a search by shared words
+  const words = ix.embed_model === 'hash-bow-v1';
+  const stored = ix.stored_embed_models || [];
+  const mixed = stored.length && ix.embed_model && !stored.includes(ix.embed_model);
+  return `<ol class="pipe" aria-label="How the search index is built">`
+    + step(1, 'Run transcripts', `${n0(ix.runs)}${total != null ? ` of ${n0(total)}` : ''} ${ix.runs === 1 && total == null ? 'run' : 'runs'}`, total != null ? 'on this server have their transcript in the index.' : 'have their transcript in the index.')
+    + step(2, 'Cut into passages', plural(ix.passages, 'passage'), 'One per event of a run. A long event is split into overlapping pieces.')
+    + step(3, 'Stored with an embedding', esc(store.name), `${esc(store.what)} ${words ? `The vector is a count of the words in the passage (${model}), because this server has no embedding key.` : `The vector comes from the embedding model ${model}.`}`)
+    + step(4, words ? 'Searched by shared words' : 'Searched by meaning', 'Nearest passages first', words ? 'The passages that share the most words with the question come back.' : 'The words do not have to match. Closeness is the cosine similarity of the two vectors.')
+    + `</ol><p class="note">A question is turned into the same kind of vector, and the nearest passages come back. Each one is tied to its run and its event.</p>`
+    + (mixed ? `<div class="callout bad"><h3>Questions and passages use different models</h3><p class="dim">The passages were embedded with ${esc(stored.join(', '))}. Questions are embedded with ${esc(ix.embed_model)}. The closeness figures will not mean much until the two match.</p></div>` : '');
+}
 async function search(query, token) {
-  const q = (query.get('q') || '').trim();
-  setShell({ menu: 'search', title: 'Search transcripts', subtitle: 'Ask in plain words what past runs did. You get the closest passages from the transcripts that are indexed, grouped by run.', crumbs: [['Search transcripts']] });
-  view().innerHTML = `<form class="ask" id="ask" role="search"><span class="glyph" aria-hidden="true">?</span><input id="q" type="text" value="${esc(q)}" placeholder="Ask a question about past runs" aria-label="Your question" autocomplete="off" spellcheck="false"><button class="btn" type="submit">Search</button></form><p class="ask-meta" id="cover">&nbsp;</p><div id="hits"></div>`;
-  $('#ask').onsubmit = (e) => { e.preventDefault(); const v = $('#q').value.trim(); if (v.length >= 2) { if (location.hash === `#/search?q=${encodeURIComponent(v)}`) route(); else location.hash = `#/search?q=${encodeURIComponent(v)}`; } };
-  let total = B ? B.totals.run_folders : null;
-  const cover = (c) => { const el = $('#cover'); if (!el || token !== current.token) return; el.textContent = c && c.runs != null ? `Searches the transcripts of ${n0(c.runs)}${total != null ? ` of ${n0(total)}` : ''} runs (${n0(c.passages)} passages). A run that is not indexed cannot be found here.` : 'Searches the runs whose transcripts are indexed.'; };
-  let lastCover = null;
-  bench().then((b) => { total = b.totals.run_folders; if (lastCover) cover(lastCover); }).catch(() => {});
-  const setCover = (c) => { lastCover = c; cover(c); };
-  const exampleRows = (xs) => xs.map((text) => `<li class="row" data-go="#/search?q=${encodeURIComponent(text)}"><span class="main">${esc(text)}</span></li>`).join('');
-  if (!q) {
-    api('/ask/index').then(setCover).catch(() => cover(null));
-    const recent = memo.searches || [];
-    $('#hits').innerHTML = (recent.length ? `<div class="section">Your recent questions</div>${list('1fr', '', exampleRows(recent))}` : '')
-      + `<div class="section">Questions the index can answer</div>${list('1fr', '', exampleRows(SEARCH_EXAMPLES))}`
-      + '<p class="note">The search compares meaning, so the words do not have to match. The passages are a sample of what is closest. They can miss runs.</p>'
-      + list('1fr', '', '<li class="row" data-go="#/runs?view=cases"><span class="main">For a full list of case runs by model, tier or false claims, use the filters under Runs, Every case run</span></li>');
-    arm($('#q'));
+  const typed = (query.get('q') || '').trim(), q = typed.length >= 2 ? typed : '';
+  const runId = (query.get('run') || '').trim(), picking = !runId && query.get('scope') === 'run';
+  setShell({ menu: 'search', title: 'Search transcripts', subtitle: 'Ask in plain words what past runs did. The answer is a set of passages from the run transcripts in the index.', crumbs: runId ? [['Search transcripts', '#/search'], [`Run ${runId}`]] : [['Search transcripts']] });
+  const chip = runId ? `<button type="button" class="ask-chip" id="ask-run" title="${esc(runId)}. Press to search every indexed run again." aria-label="Only run ${esc(runId)} is searched. Press to search every indexed run again."><span class="k">Run</span><span class="id">${esc(runId)}</span><span class="x" aria-hidden="true">×</span></button>` : '';
+  view().innerHTML = `<div class="section first">The index</div><div id="pipe">${indexStrip(null, null)}</div><div class="section">Ask</div>`
+    + `<form class="ask${runId ? ' scoped' : ''}" id="ask" role="search"><span class="glyph" aria-hidden="true">?</span>${chip}<input id="q" type="text" value="${esc(typed)}" placeholder="${runId ? 'Ask a question about this run' : 'Ask a question about past runs'}" aria-label="Your question" autocomplete="off" spellcheck="false"><button class="btn" type="submit">Search</button></form>`
+    + `<div class="filter ask-scope"><span class="scope-k">Search in</span>${seg([['all', 'All indexed runs'], ['run', 'One run']], runId || picking ? 'run' : 'all', 'Which runs are searched', 'askScope')}</div>`
+    + '<p class="ask-meta" id="cover">&nbsp;</p><div id="hits"></div>';
+  const live = () => token === current.token && !!$('#pipe');
+  const go = (h) => { if (location.hash === h) route(); else location.hash = h; };
+  $('#ask').onsubmit = (e) => {
+    e.preventDefault();
+    const v = $('#q').value.trim();
+    if (v.length < 2) return say('Type a question of two letters or more.', 'bad');
+    // while the list of runs is open the question waits in the box: it is asked once a run is chosen
+    if (picking) return say('Choose the run to search from the list, or switch to All indexed runs.', '');
+    go(searchHash({ q: v, run: runId }));
+  };
+  // the chip leaves the screen with this press, so the press must not leave the cursor on it
+  if (runId) $('#ask-run').onclick = (e) => { e.stopPropagation(); go(searchHash({ q: typedQuestion() })); };
+
+  const who = (r, caseId) => [r && r.harness_level ? approachName(r.harness_level, r.brief_framing) : null, r && r.model_id ? modelName(r.model_id) : null, caseId ? `case ${caseId}` : null].filter(Boolean).join(' · ');
+  let ix = null, total = B ? B.totals.run_folders : null;
+  // the strip and the line under the question box, drawn again whenever the index or the run count arrives
+  const draw = () => {
+    if (!live()) return;
+    $('#pipe').innerHTML = indexStrip(ix, total);
+    const el = $('#cover');
+    if (indexDown(ix)) el.textContent = 'Nothing can be searched until the index answers.';
+    else if (runId) { const info = ix && ix.run_info ? ix.run_info[runId] : null, w = info ? who(info, info.case_id) : ''; el.textContent = `Only the passages of this run are searched${w ? `: ${w}` : ''}. Press the chip in the question box to search every indexed run again.`; }
+    else if (picking) el.textContent = 'Choose the run to search from the list below.';
+    else el.textContent = ix && ix.runs != null ? `Every indexed run is searched: ${plural(ix.runs, 'run')}, ${plural(ix.passages, 'passage')}. A run that is not indexed cannot be found here.` : 'Every indexed run is searched.';
+  };
+  draw();
+  bench().then((b) => { total = b.totals.run_folders; draw(); }).catch(() => {});
+  const indexReady = api('/ask/index').then((x) => x, () => false).then((x) => { if (ix == null) { ix = x; draw(); } return x; });
+
+  const exampleRows = (xs) => xs.map((text) => `<li class="row" data-go="${esc(searchHash({ q: text, run: runId }))}"><span class="main">${esc(text)}</span></li>`).join('');
+  const retryRow = list('1fr', '', '<li class="row" data-act="retry"><span class="main">Try again</span></li>');
+  const browseRow = list('1fr', '', '<li class="row" data-go="#/runs?view=cases"><span class="main">For a full list of case runs by model, tier or false claims, use the filters under Runs, Every case run</span></li>');
+  const emptyHtml = (x) => `<div class="callout"><h3>No run is indexed on this server</h3><p class="dim">${x.store === 'postgres' ? 'The index in Postgres has no passages yet. Transcripts are added with POST /ingest on the API. Until then there is nothing to search.'
+    : x.store === 'memory' && x.rebuilt_at_start ? 'The in-memory index is built from the run folders when the server starts, and it found no finished run with a transcript. Add run folders and restart the server.'
+      : x.store === 'memory' ? 'The in-memory index is empty. Transcripts are added with POST /ingest on the API, and again after every restart.' : 'Transcripts are added with POST /ingest on the API. Until then there is nothing to search.'}</p></div>${browseRow}`;
+  const notIndexedHtml = () => `<div class="callout"><h3>This run is not in the index</h3><p class="dim">${esc(runId)} has no passages in the index, so a question about it finds nothing. Choose an indexed run, or search every indexed run.</p></div>`
+    + list('1fr', '', `<li class="row" data-go="${esc(searchHash({ q, scope: 'run' }))}"><span class="main">Choose an indexed run</span></li><li class="row" data-go="${esc(searchHash({ q }))}"><span class="main">Search every indexed run</span></li>`);
+  const show = (html, prefer) => { if (!live()) return; $('#hits').innerHTML = html; arm(prefer); };
+
+  // ---- "One run" was chosen and no run is set yet: the indexed runs as a list, and a field that takes a pasted run id
+  if (picking) {
+    $('#hits').innerHTML = '<p class="dim">Reading the indexed runs<span class="cursor" aria-hidden="true"></span></p>';
+    const x = await indexReady;
+    if (!live()) return;
+    if (indexDown(x)) return show(retryRow);
+    if (x.runs === 0) return show(emptyHtml(x));
+    const ids = Array.isArray(x.run_ids) ? x.run_ids : [], info = x.run_info || {};
+    const count = x.run_ids_capped ? `The first ${n0(ids.length)} of ${n0(x.run_ids_total)} indexed runs are listed. Paste a run id to reach one that is not listed.` : `${ids.length === 1 ? 'One run is' : `${n0(ids.length)} runs are`} indexed.`;
+    const rowsHtml = ids.map((id) => {
+      const r = info[id] || {}, approach = r.harness_level ? approachName(r.harness_level, r.brief_framing) : '—', model = r.model_id ? modelName(r.model_id) : '—';
+      return `<li class="row" data-act="pick" data-run="${esc(id)}" data-text="${esc(`${id} ${approach} ${model} ${r.case_id || ''}`.toLowerCase())}"><span class="main mono">${esc(id)}</span><span class="main">${esc(approach)}</span><span class="main dim">${esc(model)}</span><span class="main dim mono hide-s">${esc(r.case_id || '—')}</span></li>`;
+    }).join('');
+    $('#hits').innerHTML = `<div class="section">Choose a run</div><p class="note">${count} Enter on a line limits the search to that run. You can also paste a run id in the field and press Enter.</p>`
+      + filterBar('search-runs', 'Filter by run id, approach, model or case. Or paste a run id.')
+      + (ids.length ? list('minmax(260px,1.7fr) minmax(150px,1fr) minmax(120px,0.8fr) 150px', '<span>Run</span><span>Approach</span><span>Model</span><span class="hide-s">Case</span>', rowsHtml) : '<p class="note">This server did not list the indexed runs. Paste a run id in the field above.</p>');
+    armFilter();
+    // Enter in the field takes the run it names: an exact id, or the one line the filter leaves
+    $('#filter').addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const v = e.target.value.trim(), shown = $$('#hits .row[data-run]').filter((r) => !r.hidden);
+      if (!v) return;
+      const hit = ids.includes(v) ? v : shown.length === 1 ? shown[0].dataset.run : null;
+      if (!hit && shown.length) return;                       // several lines left: Enter moves to the first, as in every filter
+      e.preventDefault(); e.stopPropagation();
+      if (hit) return go(searchHash({ q: typedQuestion(), run: hit }));
+      if ((x.run_ids_capped || !ids.length) && /^[A-Za-z0-9._-]{3,120}$/.test(v)) return go(searchHash({ q: typedQuestion(), run: v }));
+      say(`${v} is not an indexed run. Only indexed runs can be searched.`, 'bad');
+    });
+    arm($('#filter'));
     return;
   }
+
+  // ---- no question yet: questions to start from
+  if (!q) {
+    const recent = memo.searches || [];
+    const starters = (recent.length ? `<div class="section">Your recent questions</div>${list('1fr', '', exampleRows(recent))}` : '')
+      + (runId ? `<div class="section">Questions to ask about this run</div>${list('1fr', '', exampleRows(RUN_EXAMPLES))}` : `<div class="section">Questions the index can answer</div>${list('1fr', '', exampleRows(SEARCH_EXAMPLES))}`)
+      + `<p class="note">${runId ? 'These search the passages of this one run.' : 'The passages that come back are the closest ones. They are a sample, so they can miss runs.'}</p>${runId ? '' : browseRow}`;
+    $('#hits').innerHTML = starters;
+    arm($('#q'));
+    const x = await indexReady;
+    if (!live()) return;
+    if (indexDown(x)) return show(retryRow, $('#q'));
+    if (x.runs === 0) return show(emptyHtml(x), $('#q'));
+    if (runId && (await runIndexed(runId)) === false) return show(notIndexedHtml(), $('#q'));
+    return;
+  }
+
+  // ---- a question: the nearest passages, from every indexed run or from the one run
   $('#hits').innerHTML = '<p class="dim">Searching<span class="cursor" aria-hidden="true"></span></p>';
   let a;
-  try { a = await api(`/ask?q=${encodeURIComponent(q)}&k=15`); } catch (e) {
-    if (token === current.token) { cover(null); $('#hits').innerHTML = `<div class="callout bad"><h3>The search did not work</h3><p class="dim">${esc(e.message)}. Search needs indexed transcripts and a working embedding key.</p></div>`; }
-    return;
+  try { a = await api(`/ask?q=${encodeURIComponent(q)}&k=15${runId ? `&run=${encodeURIComponent(runId)}` : ''}`); } catch (e) {
+    const x = await indexReady;
+    if (!live()) return;
+    if (indexDown(x)) return show(retryRow);
+    return show(`<div class="callout bad"><h3>The search did not work</h3><p class="dim">${esc(e.message)}. A search needs the index and a working embedding key on the server. Try again, or try other words.</p></div>${retryRow}`);
   }
-  if (token !== current.token) return;
-  setCover(a.index);
+  if (!live()) return;
+  if (a.index) { ix = a.index; draw(); }
   memo.searches = [q, ...(memo.searches || []).filter((x) => x !== q)].slice(0, 5);
   if (!a.hits.length) {
-    $('#hits').innerHTML = `<div class="callout"><h3>${a.index && a.index.runs === 0 ? 'No transcript is indexed on this server' : 'No passage came back'}</h3><p class="dim">Try other words, or one of these.</p></div>` + list('1fr', '', exampleRows(SEARCH_EXAMPLES.slice(0, 3)));
-    arm(); return;
+    if (a.index && a.index.runs === 0) return show(emptyHtml(a.index));
+    if (runId && a.run_indexed === false) return show(notIndexedHtml());
+    return show(`<div class="callout"><h3>No passage came back</h3><p class="dim">Try other words, or one of these.</p></div>${list('1fr', '', exampleRows((runId ? RUN_EXAMPLES : SEARCH_EXAMPLES).slice(0, 3)))}`);
   }
   // group the passages by run, keeping the runs in order of their best passage
   const byRun = new Map();
@@ -1739,8 +1917,6 @@ async function search(query, token) {
   const width = (s) => Math.round(100 * Math.max(0.03, Math.min(1, (s - CLOSE.lo) / (CLOSE.hi - CLOSE.lo))));
   let nShown = 0;
   const html = [...byRun].map(([rid, hits]) => {
-    const r = hits[0].run || {};
-    const who = [r.harness_level ? approachName(r.harness_level, r.brief_framing) : null, r.model_id ? modelName(r.model_id) : null, hits[0].case_id ? `case ${hits[0].case_id}` : null].filter(Boolean).join(' · ');
     const seen = new Map();
     for (const h of hits.sort((x, y) => Number(x.seq) - Number(y.seq))) {
       const p = passage(h.text), key = sameText(p.body);
@@ -1748,12 +1924,13 @@ async function search(query, token) {
     }
     nShown += seen.size;
     const rowsHtml = [...seen.values()].map((h) => `<li class="row hit" data-go="#/run/${esc(rid)}/transcript?event=${esc(h.seq)}"><span class="step">event ${esc(h.seq)}<br>${tag(`${kindName(h.kind)}${h.tool ? ` · ${h.tool}` : ''}`, /Action|Role/.test(h.kind) ? 'warn' : /Observation|Decision/.test(h.kind) ? 'info' : '')}</span><span><span class="passage">${markWords(h.body.slice(0, 420), q)}</span>${h.also.length ? `<span class="also">Said again at event ${h.also.map(esc).join(', ')}</span>` : ''}</span><span class="sim" title="Similarity between the question and this passage, on a fixed scale from ${CLOSE.lo} to ${CLOSE.hi}"><span class="meter"><i style="width:${width(h.score)}%"></i></span>${Number(h.score).toFixed(2)}${words ? ` ${closeWord(h.score)}` : ''}</span></li>`).join('');
-    return `<div class="hit-run"><a class="rid" href="#/run/${esc(rid)}">${esc(rid)}</a><span class="who">${esc(who)}</span><span class="n">${plural(seen.size, 'passage')}</span></div>${list('9rem minmax(0,1fr) 7rem', '', rowsHtml)}`;
+    // the head of a group says which run its passages are rows of, and offers the same question for that run alone
+    return `<div class="hit-run"><a class="rid" href="#/run/${esc(rid)}">${esc(rid)}</a><span class="who">${esc(who(hits[0].run, hits[0].case_id))}</span><span class="n">${seen.size === 1 ? '1 passage' : `${n0(seen.size)} passages`} from this run</span>${runId ? '' : `<a class="only" href="${esc(searchHash({ q, run: rid }))}">Ask only this run</a>`}</div>${list('9rem minmax(0,1fr) 7rem', '', rowsHtml)}`;
   }).join('');
   const far = words && best < CLOSE.loose;
-  $('#hits').innerHTML = (far ? `<div class="callout"><h3>Nothing close</h3><p class="dim">The nearest passage scores ${best.toFixed(2)}. A loose match starts at ${CLOSE.loose.toFixed(2)} and a close one at ${CLOSE.close.toFixed(2)}. The indexed transcripts may not cover this.</p></div><div class="section">Nearest anyway</div>` : '')
-    + `<p class="note">${plural(nShown, 'passage')} from ${plural(byRun.size, 'run')}, best run first. Enter opens the run at that event. The bar is on one fixed scale for every question${words ? `: close is ${CLOSE.close.toFixed(2)} or more, loose is ${CLOSE.loose.toFixed(2)} or more` : ''}.</p>${html}`;
-  arm();
+  const from = storeWords(a.index || ix || {}).from;
+  show((far ? `<div class="callout"><h3>Nothing close</h3><p class="dim">The nearest passage scores ${best.toFixed(2)}. A loose match starts at ${CLOSE.loose.toFixed(2)} and a close one at ${CLOSE.close.toFixed(2)}. ${runId ? 'This run may not cover the question. Try other words, or ask every indexed run.' : 'The indexed transcripts may not cover this. Try other words.'}</p></div>${runId ? list('1fr', '', `<li class="row" data-go="${esc(searchHash({ q }))}"><span class="main">Ask every indexed run this question</span></li>`) : ''}<div class="section">Nearest anyway</div>` : '')
+    + `<p class="note">${from}: ${runId ? `${plural(nShown, 'passage')} of this run, in the order they happened` : `${plural(nShown, 'passage')} from ${plural(byRun.size, 'run')}, best run first`}. Enter opens the run at that event. The bar is on one fixed scale for every question${words ? `: close is ${CLOSE.close.toFixed(2)} or more, loose is ${CLOSE.loose.toFixed(2)} or more` : ''}.</p>${html}`);
 }
 
 function help() {
@@ -1800,7 +1977,7 @@ async function route() {
   say('');
   try {
     switch (parts[0]) {
-      case undefined: await (params.get('home') === 'list' ? home() : homeDash()); break;
+      case undefined: { const h = params.get('home'); await (h === 'list' ? home() : h === 'start' ? homeStart() : homeDash()); break; }
       case 'benchmark': await benchmarkScreen(); break;
       case 'runs': await runsScreen(query); break;
       case 'suite': await suite(parts[1]); break;
@@ -1861,6 +2038,8 @@ const SWITCHES = {
   bench: (v) => { location.hash = memo.viewHash[v] || `#/runs?view=${v}`; },
   set: (v) => { location.hash = `#/runs?view=suite&set=${v}`; },
   ledger: (v) => { memo.ledgerKind = v; location.hash = `#/ledger?kind=${v}`; },
+  // Search transcripts: every indexed run, or the list to choose one run from. The typed question is kept.
+  askScope: (v) => { const h = searchHash({ q: typedQuestion(), scope: v === 'run' ? 'run' : '' }); if (location.hash === h) route(); else location.hash = h; },
   sweepModel: (v) => { memo.sweep.model = v; drawSweep(); arm(); },
   sweepSort: (v) => { memo.sweep.sort = v; drawSweep(); arm(); },
   sweepShow: (v) => { memo.sweep.all = v === 'all'; try { sessionStorage.setItem('ha-console2-sweep-all', memo.sweep.all ? '1' : '0'); } catch (e) { /* kept for this page only */ } drawSweep(); arm(); },
