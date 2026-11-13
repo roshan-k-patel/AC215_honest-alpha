@@ -1325,3 +1325,15 @@ svg.sweep { display: block; width: 100%; height: auto; }
   --ui: var(--sans); --display: var(--sans); --prose: var(--sans);
   font-family: var(--ui);
 }
+/* ?intro=purple puts the entry screen of Iris in front of any of the four, in its own violet: the grid, the glow at the
+   top, the bright edge line and Geist. Its two buttons are flat off-white, as on the Graphite entry screen. */
+:root[data-look^="glassoutlinematte"][data-intro="purple"] {
+  --g-field: #0b0a17; --g-grid: rgba(167, 139, 250, 0.09); --g-glow: rgba(88, 60, 190, 0.3); --g-accent: #b79cff; --g-edge: #b79cff;
+  --g-btn: #ece9f7; --g-btn-ink: #15131f;
+}
+:root[data-look^="glassoutlinematte"][data-intro="purple"] .gate {
+  --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ui: var(--sans); --display: var(--sans); --prose: var(--sans);
+  font-family: var(--ui);
+}

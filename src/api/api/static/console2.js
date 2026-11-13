@@ -2292,8 +2292,8 @@ const params = new URLSearchParams(location.search);
 // wider margin and ?inset=0 lets the frame reach the edges. The small previews in the looks gallery keep the full frame.
 if (params.get('inset') === '0' || params.has('embed')) delete document.documentElement.dataset.inset;
 else document.documentElement.dataset.inset = params.get('inset') === '2' ? '2' : '1';
-// ?intro=graphite gives the four muted looks the entry screen of Graphite (see the end of console2.css)
-if (params.get('intro') === 'graphite') document.documentElement.dataset.intro = 'graphite';
+// ?intro=graphite or purple gives the four muted looks another entry screen (see the end of console2.css)
+if (['graphite', 'purple'].includes(params.get('intro'))) document.documentElement.dataset.intro = params.get('intro');
 const EMBED = params.has('embed'); // a small preview inside the gallery: never take the keyboard focus
 if (EMBED) HTMLElement.prototype.focus = () => {};
 const V2_LOOK = 'glassoutlineiris';   // the look version 2 opens in; version 1 keeps DEFAULT_LOOK
