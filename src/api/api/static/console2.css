@@ -727,11 +727,19 @@ svg.sweep { display: block; width: 100%; height: auto; }
 :root[data-look="glasshudplex"] .ask { border-color: var(--accent-line); box-shadow: 0 0 1.3rem 0.15rem rgba(167, 139, 250, 0.42); }
 :root[data-look="glasshudplex"] .ask .cur { outline-width: 2px; box-shadow: 0 0 1.1rem 0.15rem rgba(167, 139, 250, 0.6); }
 
-/* ---- ping on the cursor, for the Console, Outline and framed Calm themes. A thin ring leaves the block cursor of the
-   highlighted line, and on Home it also leaves the PRESS ENTER button, like a quiet sonar ping. Nothing dims, so there
-   is no flicker. It follows the same idle rule as the cursor: the ring runs only while the reader is active. */
-@keyframes v2ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 0.55rem transparent; } }
-@keyframes v2pingbtn { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent), 0 0 0.9rem var(--accent-glow); } 70%, 100% { box-shadow: 0 0 0 0.6rem transparent, 0 0 0.9rem var(--accent-glow); } }
-:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) body.v2.caret-live .row.sel::before { animation: v2ping 2.4s ease-out infinite; opacity: 1; }
-:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) body.v2.caret-live .row.big.sel::after { animation: v2pingbtn 2.4s ease-out infinite; }
-@media (prefers-reduced-motion: reduce) { :root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) body.v2.caret-live .row.sel::before, :root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) body.v2.caret-live .row.big.sel::after { animation: none; } }
+/* ---- frame soft blink, for the Console, Outline and framed Calm themes. The frame of the highlighted element (its
+   outline, tint and glow) and the block cursor hold at full strength, dip briefly to about 38%, and come back, with
+   soft edges. The words never fade, and the PRESS ENTER button stays steady. The strength is one registered
+   percentage, --frame, that the frame's colours are mixed with. It follows the idle rule: it runs only while the
+   reader is active, and the frame rests at full strength otherwise. */
+@property --frame { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
+@keyframes v2frame { 0%, 52% { --frame: 100%; } 64%, 78% { --frame: 38%; } 90%, 100% { --frame: 100%; } }
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) .v2 :is(.row.sel, details.step > summary.sel) {
+  background: color-mix(in srgb, var(--accent) calc(var(--frame) * 0.14), transparent);
+  box-shadow: inset 0 0 0 var(--bw) color-mix(in srgb, var(--accent) var(--frame), transparent), 0 0 0.9rem color-mix(in srgb, var(--accent-glow) var(--frame), transparent);
+}
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) .v2 .row.sel::before { opacity: var(--frame); animation: none; }
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) .v2 .cur { outline-color: color-mix(in srgb, var(--accent) var(--frame), transparent); box-shadow: 0 0 0.9rem 0.1rem color-mix(in srgb, var(--accent-glow) var(--frame), transparent); }
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2frame 2.2s ease-in-out infinite; }
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) body.v2.caret-live .row.sel::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: none; } }
