@@ -599,19 +599,19 @@ function startReveal(how) {
     at(200, () => g.classList.add('rv-line'));                   // an accent line draws under the name (0.5s)
     at(700, () => { g.classList.add('rv-nums'); const t0 = performance.now(); cells.forEach((c, i) => at(80 * i, () => countUp(c, vals[i], t0 + 80 * i, 900))); });
     at(1780, () => { cells.forEach((c, i) => { c.textContent = vals[i]; }); word.textContent = words[1]; });
-    at(2080, () => close(false, 400));                           // hold, then the card fades and lifts
+    at(2580, () => close(false, 700));                           // hold for 0.8s, then the card fades and lifts (0.7s)
   } else if (reveal === 'unfold') {
     at(200, () => g.classList.add('rv-grow'));                   // the card grows and a divider draws from its centre
     cells.forEach((c, i) => { c.textContent = vals[i]; });
     boxes.forEach((x, i) => at(560 + 120 * i, () => x.classList.add('in')));   // each number rises into place
     at(1150, () => { word.textContent = words[1]; });
-    at(1450, () => close(false, 450));                           // hold, then the card scales up a little and dissolves
+    at(1950, () => close(false, 750));                           // hold for 0.8s, then the card scales up a little and dissolves (0.75s)
   } else {
     at(200, () => g.classList.add('rv-band'));                   // one band of light passes down the card (0.7s)
     at(470, () => g.classList.add('rv-check'));                  // the ring closes and a check mark draws
     at(900, () => { g.classList.add('rv-nums'); cells.forEach((c, i) => at(200 * i, () => readout(c, vals[i], 200))); });
     at(1520, () => { cells.forEach((c, i) => { c.textContent = vals[i]; }); word.textContent = words[1]; });
-    at(1820, () => close(false, 500));                           // hold, then the cover opens like doors
+    at(2320, () => close(false, 850));                           // hold for 0.8s, then the cover opens like doors (0.85s)
   }
 }
 
@@ -715,7 +715,7 @@ async function homeDash() {
   if (b) {
     const set = b.sets.find((s) => s.id === 'new' && s.rows.length) || b.sets.find((s) => s.rows.length);
     const top = set ? set.rows.filter((r) => r.model_id === set.models[0] && !isVariant(r) && r.kinds.decoy && r.kinds.decoy.valid) : [];
-    if (top.length) tiles += tile(`Decoy false claims · ${modelName(set.models[0])}`, top.map((r) => `<div class="dash-line"><b>${n0(r.kinds.decoy.false_before)} of ${n0(r.kinds.decoy.valid)}</b> ${esc(r.approach.name)}</div>`).join(''), `${set.name}, each approach’s own results`);
+    if (top.length) tiles += tile(`Decoy false claims · ${modelName(set.models[0])}`, top.map((r) => `<div class="dash-line"><span>${esc(r.approach.name)}</span><b>${n0(r.kinds.decoy.false_before)} of ${n0(r.kinds.decoy.valid)}</b></div>`).join(''), `${set.name}, each approach’s own results`);
   }
   if (ds && ds.length) {
     const h = await api(`/datasets/${ds[0].dataset_hash}/history`).catch(() => null);
@@ -727,9 +727,9 @@ async function homeDash() {
   if (b) {
     const all = b.sets.flatMap((s) => s.rows.flatMap((r) => r.groups.map((g) => ({ s, r, g })))).filter((x) => x.g.started).sort((x, y) => String(y.g.started).localeCompare(String(x.g.started))).slice(0, 6);
     // the headline of a suite run: its first count among decoy false claims, nothing-to-find false claims, signals found
-    const head = (g) => { for (const id of ['decoy', 'nothing', 'two_false', 'one_signal']) { const m = MEASURES[id], v = val(m, g.kinds); if (v && v.n) return `${m.head[0].toLowerCase()}, ${m.head[1]}: ${kof(v.k, v.n)}`; } return 'not scored'; };
-    $('#dash-recent').innerHTML = all.length ? list('minmax(220px,1.6fr) minmax(170px,1.1fr) minmax(220px,1.4fr) 120px', '<span>Approach and model</span><span>Set of cases</span><span>Headline count</span><span class="num hide-s">Started</span>',
-      all.map(({ s, r, g }) => `<li class="row" data-go="#/suite/${esc(g.eval_id)}"><span class="main">${esc(r.approach.name)} · ${esc(modelName(r.model_id))}</span><span class="main dim">${esc(s.name)} · ${esc(g.suite_version || 'suite not named')}</span><span class="main">${esc(head(g))}</span><span class="num dim hide-s">${esc(when(g.started))}</span></li>`).join('')) : '<p class="note">No suite run is on this server yet.</p>';
+    const head = (g) => { for (const id of ['decoy', 'nothing', 'two_false', 'one_signal']) { const m = MEASURES[id], v = val(m, g.kinds); if (v && v.n) return [`${m.head[0]}: ${m.head[1]}`, kof(v.k, v.n)]; } return ['Not scored', '—']; };
+    $('#dash-recent').innerHTML = all.length ? list('minmax(220px,1.6fr) minmax(150px,1fr) minmax(190px,1.2fr) 90px 120px', '<span>Approach and model</span><span>Set of cases</span><span>Measure</span><span class="num">Count</span><span class="num hide-s">Started</span>',
+      all.map(({ s, r, g }) => `<li class="row" data-go="#/suite/${esc(g.eval_id)}"><span class="main">${esc(r.approach.name)} · ${esc(modelName(r.model_id))}</span><span class="main dim">${esc(s.name)} · ${esc(g.suite_version || 'suite not named')}</span><span class="main dim">${esc(head(g)[0])}</span><span class="num">${esc(head(g)[1])}</span><span class="num dim hide-s when">${esc(when(g.started))}</span></li>`).join('')) : '<p class="note">No suite run is on this server yet.</p>';
   } else $('#dash-recent').innerHTML = '<p class="note">The suite runs did not load.</p>';
   arm();
 }

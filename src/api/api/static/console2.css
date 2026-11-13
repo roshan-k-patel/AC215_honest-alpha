@@ -814,8 +814,15 @@ svg.sweep { display: block; width: 100%; height: auto; }
 .list.cards .row.card .main { white-space: normal; }
 .list.cards .row.card b { display: block; margin-bottom: 0.3rem; font-family: var(--display); font-size: var(--t-lg); letter-spacing: 0.04em; }
 .list.cards .row.card::before { top: 1.95rem; }
-.dash-line { font-size: var(--t-md); font-weight: 400; line-height: 1.6; }
-.dash-line b { font-family: var(--mono); font-weight: 700; margin-right: 0.4rem; }
+/* the dashboard Home: one type size per kind of thing, so no block stands out from the others */
+.dash-line { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-family: var(--sans); font-size: var(--t-sm); font-weight: 400; line-height: 1.75; letter-spacing: 0; text-transform: none; color: var(--dim); }
+.dash-line b { font-family: var(--mono); font-size: var(--num-size, 0.9rem); font-weight: 600; white-space: nowrap; color: var(--ink); }
+#dash-tiles { grid-template-columns: minmax(17rem, 1.5fr) repeat(3, minmax(11rem, 1fr)); align-items: stretch; }
+#dash-tiles .stat .v { font-size: 1.35rem; line-height: 1.35; }
+#dash-recent .row:not(.head) .num { font-size: var(--t-sm); }
+#dash-recent .row:not(.head) .when { font-size: var(--t-xs); }
+/* a column head over figures is set like every other column head */
+.v2 .row.head .num { font-family: inherit; font-size: inherit; letter-spacing: inherit; }
 @media (max-width: 900px) { .list.cards { flex-direction: column; } }
 
 /* T. glasshudmanrope, "Console Manrope": Glass Console in every size, frame and effect, with the typeface of Calm. */
@@ -888,8 +895,8 @@ svg.sweep { display: block; width: 100%; height: auto; }
 /* 1. Count up: an accent line draws from left to right under the name, then the numbers count up */
 .gate .g-line { height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .gate.rv-line .g-line { transform: scaleX(1); }
-.gate-rv-count.rv-out { opacity: 0; transition: opacity 0.4s ease-out; }
-.gate-rv-count.rv-out .g-card { opacity: 0; transform: translateY(-8px); }
+.gate-rv-count.rv-out { opacity: 0; transition: opacity 0.7s ease-out; }
+.gate-rv-count.rv-out .g-card { opacity: 0; transform: translateY(-10px); transition: opacity 0.6s ease-out, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
 /* 2. Unfold: the card grows, a divider draws from its centre outward, the numbers rise into place one after another */
 .gate-rv-unfold .g-more { max-height: 0; overflow: hidden; transition: max-height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .gate-rv-unfold.rv-grow .g-more { max-height: 8rem; }
@@ -898,18 +905,18 @@ svg.sweep { display: block; width: 100%; height: auto; }
 .gate-rv-unfold .g-card.big .g-strip { opacity: 1; border-top: 0; padding-top: 0; }
 .gate-rv-unfold .g-strip > div { opacity: 0; transform: translateY(0.6rem); filter: blur(3px); transition: opacity 0.35s ease-out, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.35s ease-out; }
 .gate-rv-unfold .g-strip > div.in { opacity: 1; transform: none; filter: none; }
-.gate-rv-unfold.rv-out { opacity: 0; transition: opacity 0.45s ease-out; }
-.gate-rv-unfold.rv-out .g-card { opacity: 0; transform: scale(1.03); }
+.gate-rv-unfold.rv-out { opacity: 0; transition: opacity 0.75s ease-out; }
+.gate-rv-unfold.rv-out .g-card { opacity: 0; transform: scale(1.03); transition: opacity 0.65s ease-out, transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1); }
 /* 3. Scan: a band of light passes down the card, the ring closes and a check mark draws, the numbers read out digit by
    digit, and the cover opens like doors. The cover's fill is on the two doors, so they can slide apart. */
 .gate-rv-scan { background: none; }
-.gate .g-door { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 0; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+.gate .g-door { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 0; transition: transform 0.85s cubic-bezier(0.2, 0.8, 0.2, 1);
   background: linear-gradient(rgba(167, 139, 250, 0.09) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, rgba(167, 139, 250, 0.09) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, #0b0a17; }
 .gate .g-door.l { left: 0; } .gate .g-door.r { right: 0; }
 .gate-rv-scan .g-card { z-index: 1; }
 .gate-rv-scan.rv-out .g-door.l { transform: translateX(-101%); }
 .gate-rv-scan.rv-out .g-door.r { transform: translateX(101%); }
-.gate-rv-scan.rv-out .g-card { opacity: 0; transition-duration: 0.2s; }
+.gate-rv-scan.rv-out .g-card { opacity: 0; transition-duration: 0.35s; }
 .gate .g-band { position: absolute; left: 0; right: 0; top: 0; height: 5rem; pointer-events: none; opacity: 0; transform: translateY(-5rem); background: linear-gradient(180deg, transparent, rgba(167, 139, 250, 0.22) 50%, transparent); }
 .gate.rv-band .g-band { animation: gband 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
 @keyframes gband { 0% { opacity: 0; transform: translateY(-5rem); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(34rem); } }
