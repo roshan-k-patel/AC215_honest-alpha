@@ -193,3 +193,15 @@ def test_look_gallery_can_open_either_console(client):
     assert "/console.html" in page and "/console2.html" in page and "?v=2" in page
     assert 'href="/console-looks.html?v=2"' in client.get("/console2.html").text
     assert 'href="/console-looks.html"' in client.get("/console.html").text      # the first console's link is as it was
+
+
+def test_second_console_has_home_one_runs_key_and_the_old_addresses(client):
+    js = client.get("/static/console2.js").text
+    # the menu: Home, Benchmark, Runs, Your data, Test counts, Search transcripts, Help
+    keys = [line.split("label: '")[1].split("'")[0] for line in js.splitlines() if line.strip().startswith("{ key: '") and "label: '" in line]
+    assert keys == ["Home", "Benchmark", "Runs", "Your data", "Test counts", "Search transcripts", "Help"]
+    # addresses of the earlier version are redirected, so shared links keep working
+    assert "parts[0] === 'groups'" in js and "parts[0] === 'group'" in js and "#/suite/" in js
+    assert "Run groups" not in js and "run group" not in js
+    css = client.get("/static/console2.css").text
+    assert "--ap-free" in css and "selpulse" in css
