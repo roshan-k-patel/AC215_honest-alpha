@@ -931,3 +931,10 @@ svg.sweep { display: block; width: 100%; height: auto; }
 .gate.rv-check .g-check path { stroke-dashoffset: 0; }
 .gate.rv-check .g-ring img { opacity: 0.12; }
 @media (prefers-reduced-motion: reduce) { .gate .g-card.big, .gate .g-buttons, .gate .g-after, .gate .g-line, .gate .g-strip > div, .gate .g-more, .gate .g-door, .gate .g-arc circle, .gate .g-check path { transition: none; } .gate.rv-band .g-band { animation: none; } }
+
+/* single sign-on is not available yet: choosing it flashes the button a dark red-violet and the note under it turns the same hue */
+@keyframes gate-nope { 0% { filter: none; } 18% { filter: brightness(0.55) saturate(1.6) hue-rotate(55deg); box-shadow: 0 0 0 2px #b0245c, 0 0 1.4rem rgba(176, 36, 92, 0.6); } 55% { filter: brightness(0.7) saturate(1.4) hue-rotate(55deg); box-shadow: 0 0 0 2px #b0245c, 0 0 0.8rem rgba(176, 36, 92, 0.4); } 100% { filter: none; } }
+.gate .btn.nope { animation: gate-nope 0.75s ease-out; }
+.gate .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.gate .g-honest.warned { color: #ff8fab; }
+@media (prefers-reduced-motion: reduce) { .gate .btn.nope { animation: none; } }
