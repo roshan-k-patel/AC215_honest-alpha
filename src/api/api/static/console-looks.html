@@ -43,10 +43,10 @@
   </header>
   <main class="grid" id="grid"></main>
   <script type="module">
-    import { LOOKS, LOOK_KEY } from '/static/console-looks.js?v=8';
+    import { LOOKS, LOOK_KEY, DEFAULT_LOOK } from '/static/console-looks.js?v=10';
     let saved = null;
     try { saved = localStorage.getItem(LOOK_KEY); } catch (e) { /* storage is blocked */ }
-    const current = LOOKS.some((l) => l.id === saved) ? saved : LOOKS[0].id;
+    const current = LOOKS.some((l) => l.id === saved) ? saved : DEFAULT_LOOK;
     const grid = document.getElementById('grid');
     grid.innerHTML = LOOKS.map((l, i) => `<article class="card${l.id === current ? ' current' : ''}">
       <div class="shot"><iframe src="/console.html?look=${l.id}&embed=1#/" title="Preview of the ${l.name} look" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><a href="/console.html?look=${l.id}" aria-label="Try the ${l.name} look"></a></div>

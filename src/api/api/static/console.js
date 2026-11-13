@@ -2,7 +2,7 @@
 // It reads the same API as the classic workspace and changes nothing except through the upload form.
 // Routes live in the URL hash, so Back, Forward and shared links work.
 
-import { LOOKS, LOOK_KEY } from './console-looks.js?v=8';
+import { LOOKS, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=10';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -92,7 +92,7 @@ function setShell({ menu, title, subtitle = '', crumbs = [], tabs = null, keys =
     tb.innerHTML = tabs.items.map(([k, label]) => `<button class="tab" role="tab" type="button" data-tab="${esc(k)}" aria-selected="${k === tabs.active}">${esc(label)}</button>`).join('');
     tb.onclick = (e) => { const b = e.target.closest('.tab'); if (b) location.hash = tabs.hash(b.dataset.tab); };
   } else { tb.hidden = true; tb.innerHTML = ''; }
-  const k = keys || [['↑ ↓', 'move'], ['Enter', 'open'], ['Esc', 'back'], ['/', 'command'], ['?', 'help']];
+  const k = keys || [['↑ ↓', 'move'], ['Enter', 'open'], ['←', 'menu'], ['Esc', 'back'], ['/', 'command'], ['?', 'help']];
   $('#keys').innerHTML = k.map(([a, b]) => `<span><kbd>${esc(a)}</kbd>${esc(b)}</span>`).join('');
 }
 function renderMenu() {
@@ -500,7 +500,7 @@ function help() {
   setShell({ menu: 'help', title: 'Help', subtitle: 'How to drive the console, and what the words mean.', crumbs: [['Help']] });
   const t = (rowsArr) => `<table><tbody>${rowsArr.map(([a, b]) => `<tr><td style="white-space:nowrap">${a}</td><td class="dim">${esc(b)}</td></tr>`).join('')}</tbody></table>`;
   const k = (...keys) => keys.map((x) => `<kbd>${esc(x)}</kbd>`).join(' ');
-  view().innerHTML = `<div class="section">Keys</div>${t([[k('↑', '↓'), 'Move the highlight (j and k also work)'], [k('Enter'), 'Open the highlighted line'], [k('Esc'), 'Go back one level'], [k('←', '→'), 'Switch tab on a run'], [k('1') + ' to ' + k('8'), 'Jump to a menu item'], [k('/'), 'Go to the command line'], [k('?'), 'This page'], [k('Home', 'End'), 'First and last line']])}
+  view().innerHTML = `<div class="section">Keys</div>${t([[k('↑', '↓'), 'Move the highlight (j and k also work)'], [k('Enter'), 'Open the highlighted line'], [k('Esc'), 'Go back one level'], [k('←'), 'Go to the left menu. There, ↑ ↓ move, Enter opens, → returns to the screen'], [k('←', '→'), 'On a run: switch tab'], [k('1') + ' to ' + k('8'), 'Jump to a menu item'], [k('/'), 'Go to the command line'], [k('?'), 'This page'], [k('Home', 'End'), 'First and last line']])}
     <div class="section">Commands</div>${t([['<b>home</b>, <b>groups</b>, <b>runs</b>, <b>data</b>, <b>upload</b>, <b>ledger</b>', 'Go to that screen'], ['<b>open</b> r-…', 'Open a run by its id. Pasting a run id alone also works'], ['<b>search</b> your question', 'Search the log'], ['<b>filter</b> words', 'Filter the list on the screen'], ['<b>results</b>', 'Open the results dashboard'], ['<b>classic</b>', 'Open the classic workspace'], ['<b>looks</b>', 'See the ten looks side by side and pick one'], ['<b>look</b> name', 'Switch look, for example: look arcade'], ['<b>back</b>', 'Go back one level']])}
     <div class="section">Words</div>${t([['<b>Test</b>', 'One check of whether a variable predicts next-month returns. Every test is counted.'], ['<b>Bar</b>', 'The t-statistic a result must clear. It starts at 1.96 and rises with every counted test (2.81 at ten).'], ['<b>False claim</b>', 'A variable reported as a predictor when the suite knows it is not one.'], ['<b>Tier</b>', 'What was planted in a test-suite case: nothing (0), one real signal (1 to 3), a real signal plus a decoy (4), two real signals (5 and 6).'], ['<b>Re-test</b>', 'Our scorer tests each claim once on months the run never saw, and drops claims that fail.'], ['<b>Free agent</b>', 'A model with a shell and the data, deciding for itself what to test.'], ['<b>Pipeline</b>', 'Fixed steps: the model proposes ideas, software runs and counts every test.']])}
     <div class="section">Go</div>` + list('1fr', '', '<li class="row" data-go="#/"><span class="main">Home</span></li><li class="row" data-href="/results.html"><span class="main">Results dashboard ↗</span></li><li class="row" data-href="/"><span class="main">Classic workspace ↗</span></li>');
@@ -526,6 +526,7 @@ async function route() {
   const { parts, query } = parse();
   const token = ++current.token;
   current = { name: parts[0] || 'home', parts, query, token };
+  if (rail >= 0) setRail(-1);
   say('');
   try {
     switch (parts[0]) {
@@ -568,6 +569,16 @@ function command(textIn) {
 }
 
 // ---------- input
+// rail: which left-menu button the keyboard is on, or -1 when the keyboard is on the screen
+let rail = -1;
+function setRail(i) {
+  rail = i;
+  $$('#menu .menu-item').forEach((el, j) => el.classList.toggle('sel', j === i));
+  document.body.classList.toggle('in-rail', i >= 0);
+  if (i >= 0) say(`Menu: ${MENU[i].label}. Enter to open, → to go back to the screen.`);
+  else say('');
+}
+document.addEventListener('mousedown', () => { if (rail >= 0) setRail(-1); });
 document.addEventListener('click', (e) => { const r = e.target.closest('#view .row:not(.head)'); if (!r || e.target.closest('a, button, summary, input')) return; select(rows().indexOf(r), { scroll: false }); openRow(r); });
 document.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -575,6 +586,16 @@ document.addEventListener('keydown', (e) => {
   // only a field you type words into captures the keys; a file chooser or a checkbox does not
   const typing = tagName === 'TEXTAREA' || tagName === 'SELECT' || (tagName === 'INPUT' && !['file', 'checkbox', 'radio', 'button', 'submit'].includes(el.type));
   const inFilter = el && (el.id === 'filter');
+  // the keyboard is in the left menu: up and down move over its buttons, Enter chooses, right or Esc returns to the screen
+  if (rail >= 0 && !typing) {
+    const n = MENU.length;
+    if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); setRail((rail + 1) % n); return; }
+    if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); setRail((rail + n - 1) % n); return; }
+    if (e.key === 'Enter') { e.preventDefault(); const h = MENU[rail].hash; setRail(-1); if (location.hash === h) route(); else location.hash = h; return; }
+    if (e.key === 'ArrowRight' || e.key === 'Escape') { e.preventDefault(); setRail(-1); return; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); return; }
+    setRail(-1);
+  }
   if (e.key === 'Escape') {
     if (typing) { el.blur(); view().focus({ preventScroll: true }); if (el.id === 'cmd') return; if (inFilter) return; }
     e.preventDefault(); location.hash = parent(); return;
@@ -592,7 +613,11 @@ document.addEventListener('keydown', (e) => {
     case 'End': e.preventDefault(); select(rows().length - 1); break;
     case 'Enter': if (tagName === 'A') return; e.preventDefault(); openRow(rows()[i]); break;
     case 'Backspace': e.preventDefault(); location.hash = parent(); break;
-    case 'ArrowRight': case 'ArrowLeft': {
+    case 'ArrowLeft':
+      // left goes to the menu, except on a run's later tabs, where it goes back one tab
+      if (current.name !== 'run' || (current.parts[2] || 'overview') === 'overview') { e.preventDefault(); setRail(Math.max(0, $$('#menu .menu-item').findIndex((m) => m.hasAttribute('aria-current')))); break; }
+    // falls through
+    case 'ArrowRight': {
       if (current.name !== 'run') break;
       const tabs = RUN_TABS.map(([t]) => t), at = Math.max(0, tabs.indexOf(current.parts[2] || 'overview'));
       const next = tabs[(at + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
@@ -611,14 +636,14 @@ const params = new URLSearchParams(location.search);
 const EMBED = params.has('embed'); // a small preview inside the gallery: never take the keyboard focus
 if (EMBED) HTMLElement.prototype.focus = () => {};
 function setLook(id, keep) {
-  const look = LOOKS.find((l) => l.id === id) || LOOKS[0];
-  if (look.id === LOOKS[0].id) delete document.documentElement.dataset.look; else document.documentElement.dataset.look = look.id;
+  const look = LOOKS.find((l) => l.id === id) || LOOKS.find((l) => l.id === DEFAULT_LOOK);
+  document.documentElement.dataset.look = look.id;
   $('#looks').textContent = `Look: ${look.name}`;
   if (keep) { try { localStorage.setItem(LOOK_KEY, look.id); } catch (e) { /* not kept */ } }
   return look;
 }
 let savedLook = null;
-try { savedLook = localStorage.getItem(LOOK_KEY); } catch (e) { /* storage is blocked: use the first look */ }
+try { savedLook = localStorage.getItem(LOOK_KEY); } catch (e) { /* storage is blocked: use the default look */ }
 setLook(params.get('look') || savedLook);
 
 // ---------- clock: New York time

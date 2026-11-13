@@ -382,3 +382,10 @@ ul.plain { margin: 0.45rem 0 0; padding-left: 1.4rem; }
 :root[data-look="blueprint"] .screen-head { background: rgba(11, 42, 82, 0.85); } :root[data-look="blueprint"] .row.head { background: #0b2a52; }
 :root[data-look="blueprint"] .stat, :root[data-look="blueprint"] .box, :root[data-look="blueprint"] details.step { border-style: dashed; border-color: var(--line-2); }
 :root[data-look="blueprint"] .section::before { content: "⌖"; color: var(--accent); }
+
+/* the keyboard is in the left menu: its highlighted button blinks, and the screen's own highlight goes quiet */
+.menu-item.sel { outline: 2px solid var(--accent); outline-offset: 2px; box-shadow: 0 0 1.1rem var(--accent-glow); animation: railblink 1.1s ease-in-out infinite; }
+.menu-item.sel::after { content: "↵"; margin-left: 0.5rem; font-weight: 700; }
+@keyframes railblink { 0%, 50% { outline-color: var(--accent); } 75%, 90% { outline-color: transparent; } }
+body.in-rail .row.sel, body.in-rail details.step > summary.sel { animation: none; background: transparent; box-shadow: inset 0 0 0 var(--bw) var(--line-2); }
+body.in-rail .row.sel::before, body.in-rail .row.big.sel::after { display: none; }
