@@ -180,7 +180,9 @@ const apClass = (approachId) => `ap-${String(approachId || 'other').split(':')[0
 const axis = (ticks, max, fmt = (t) => pct(t)) => `<span class="axis" aria-hidden="true">${ticks.map((t) => `<i style="left:${(100 * t / max).toFixed(2)}%">${esc(fmt(t))}</i>`).join('')}</span>`;
 const shareTicks = (max) => { const step = max <= 0.4 ? 0.1 : max <= 0.6 ? 0.2 : 0.25; const out = []; for (let t = 0; t <= max + 1e-9; t += step) out.push(Math.round(t * 100) / 100); return out; };
 // the bar takes this share of its cell; the rest is room for the count printed at its end
-const PLOT = 56;
+const PLOT = 52;   // the same share as .bc-axis in console2.css
+// past this share of the scale a bar is long: its count is set at the right edge of the cell, so it can never run past it
+const LONG_BAR = 1.01; // every count sits just past its bar: the bar takes about half the cell, so the count has room
 // one horizontal bar on a share scale from 0 to scale.max, with the count and the percent printed at its end
 function barCell(what, v, scale, approachId, muted = false) {
   const none = (text) => `<span class="bc none" title="${esc(`${what}: ${text}`)}"><i>${esc(text)}</i></span>`;
@@ -192,7 +194,11 @@ function barCell(what, v, scale, approachId, muted = false) {
   const x = (t) => `${(100 * Math.max(0, Math.min(1, t / scale.max))).toFixed(2)}%`;
   const grid = scale.ticks.map((t) => `<line class="g" x1="${x(t)}" x2="${x(t)}" y1="0" y2="28"/>`).join('');
   const whisker = SHOW.unc ? `<line class="wh" x1="${x(lo)}" x2="${x(hi)}" y1="14" y2="14"/><line class="wh" x1="${x(lo)}" x2="${x(lo)}" y1="9" y2="19"/><line class="wh" x1="${x(hi)}" x2="${x(hi)}" y1="9" y2="19"/>` : '';
-  return `<span class="bc ${apClass(approachId)}${muted ? ' muted' : ''}" title="${esc(cellTitle(what, v))}"><svg class="bars" width="100%" height="28" role="img" aria-label="${esc(`${kof(s.k, s.n)}, ${pct(rate)}`)}" focusable="false"><svg x="0" y="0" width="${PLOT}%" height="28" overflow="visible">${grid}<rect class="b" x="0" y="5" width="${x(rate)}" height="18" rx="2"/>${whisker}<text x="${x(SHOW.unc ? Math.max(rate, hi) : rate)}" dx="9" y="19"><tspan class="n">${esc(kof(s.k, s.n))}</tspan><tspan class="p" dx="8">${pct(rate)}</tspan></text></svg></svg></span>`;
+  const end = SHOW.unc ? Math.max(rate, hi) : rate, long = Math.min(1, end / scale.max) > LONG_BAR;
+  const label = `<tspan class="n">${esc(kof(s.k, s.n))}</tspan><tspan class="p" dx="8">${pct(rate)}</tspan>`;
+  // a short bar has its count just past its end. A long bar has it at the right edge of the cell, so it can never run past
+  // the cell; in a narrow cell it may then sit over the end of the bar, where its halo keeps it readable.
+  return `<span class="bc ${apClass(approachId)}${muted ? ' muted' : ''}" title="${esc(cellTitle(what, v))}"><svg class="bars" width="100%" height="28" role="img" aria-label="${esc(`${kof(s.k, s.n)}, ${pct(rate)}`)}" focusable="false"><svg x="0" y="0" width="${PLOT}%" height="28" overflow="visible">${grid}<rect class="b" x="0" y="5" width="${x(rate)}" height="18" rx="2"/>${whisker}${long ? '' : `<text x="${x(end)}" dx="9" y="19">${label}</text>`}</svg>${long ? `<text x="100%" dx="-2" y="19" text-anchor="end">${label}</text>` : ''}</svg></span>`;
 }
 // a plain cell for a rate: "11 of 40 · 28%", and the interval in words when uncertainty is shown
 function plainCell(what, v) {
@@ -200,7 +206,7 @@ function plainCell(what, v) {
   if (!v.n) return `<span class="rc none" title="${esc(`${what}: no valid answer`)}">no valid answer</span>`;
   const s = shownOf(v);
   if (!s) return `<span class="rc none" title="${esc(`${what}: no re-test on record`)}">no re-test</span>`;
-  return `<span class="rc" title="${esc(cellTitle(what, v))}"><b>${esc(kof(s.k, s.n))}</b><i>· ${pct(s.k / s.n)}</i>${SHOW.unc ? `<i class="ci">${pct(wilson(s.k, s.n)[0])} to ${pct(wilson(s.k, s.n)[1])}</i>` : ''}</span>`;
+  return `<span class="rc${SHOW.unc ? ' wide' : ''}" title="${esc(cellTitle(what, v))}"><b>${esc(kof(s.k, s.n))}</b><i>· ${pct(s.k / s.n)}</i>${SHOW.unc ? `<i class="ci">${pct(wilson(s.k, s.n)[0])} to ${pct(wilson(s.k, s.n)[1])}</i>` : ''}</span>`;
 }
 // the legend of a bar figure: one swatch per approach in it
 const apLegend = (approaches, extra = '') => `<p class="fig-key">${approaches.map((a) => `<span class="key-item ${apClass(a.id)}"><i class="sw"></i>${esc(a.name)}</span>`).join('')}${esc(extra)}</p>`;
@@ -270,6 +276,8 @@ function setShell({ menu, title, subtitle = '', crumbs = [], tabs = null }) {
   // one rule on every screen, so the strip is the same everywhere
   const k = [['↑ ↓ ← →', 'move'], ['Enter', 'open'], ['Esc', 'back'], ['/', 'command'], ['?', 'help']];
   $('#keys').innerHTML = k.map(([a, b]) => `<span><kbd>${esc(a)}</kbd>${esc(b)}</span>`).join('');
+  // two looks draw the key strip as a status line: it shows the screen's name, the counts and the clock from these attributes
+  $('#keys').dataset.screen = (MENU.find((m) => m.key === menu) || { label: title }).label;
 }
 function renderMenu() {
   $('#menu').innerHTML = MENU.map((m, i) => `<a class="menu-item" href="${m.hash}" data-key="${m.key}" title="${esc(m.hint)}"><kbd>${i + 1}</kbd><span>${esc(m.label)}</span><span class="count" data-count="${m.key}"></span></a>`).join('');
@@ -280,6 +288,7 @@ function setCounts(c) {
 }
 // the header line: counts of real runs only. Records of the test counter are left out.
 function leds(ok, t, datasets) {
+  $('#keys').dataset.counts = [t ? `${n0(t.run_folders)} case runs` : '', t ? `${n0(t.groups)} suite runs` : '', datasets != null ? `${n0(datasets)} ${datasets === 1 ? 'dataset' : 'datasets'}` : ''].filter(Boolean).join(' · ');
   $('#leds').innerHTML = `<span class="led ${ok ? 'ok' : 'bad'}"><i></i>${ok ? 'connected' : 'not connected'}</span>` + (t ? `<span class="led"><b>${n0(t.run_folders)}</b> case runs</span><span class="led"><b>${n0(t.groups)}</b> suite runs</span>` : '') + (datasets != null ? `<span class="led"><b>${n0(datasets)}</b> ${datasets === 1 ? 'dataset' : 'datasets'}</span>` : '');
 }
 const view = () => $('#view');
@@ -556,8 +565,8 @@ async function benchmarkScreen() {
 }
 
 // ----- runs: benchmark runs by suite run, benchmark runs case by case, and the runs on uploaded data
-const sbCols = (n) => `minmax(200px,1.5fr) repeat(${n}, minmax(150px,1fr)) 84px`;
-const glCols = (n) => `minmax(240px,2.2fr) 56px repeat(${n}, 128px) 78px 108px`;
+const sbCols = (n) => `minmax(200px,1.5fr) repeat(${n}, minmax(var(--count-col-min, 150px),1fr)) 84px`;
+const glCols = (n) => `minmax(200px,2.2fr) 56px repeat(${n}, var(--count-col, 128px)) 78px var(--started-col, 108px)`;
 function scoreLine(r, set, measures, extra = '') {
   const note = [`${n0(r.cases)} cases`, r.repeat_runs ? `${n0(r.repeat_runs)} repeat runs left out` : '', r.unscored_runs ? `${n0(r.unscored_runs)} not scored` : ''].filter(Boolean).join(' · ');
   return `<li class="row sb" data-go="${esc(suiteHash(set, r))}" ${extra}><span class="main"><i class="sw ${apClass(r.approach.id)}"></i>${esc(rowName(r))}<div class="sub">${esc(note)}</div></span>${measures.map((m) => plainCell(m.what, val(m, r.kinds))).join('')}<span class="num">${usd(r.cost_per_run)}</span></li>`;
@@ -926,7 +935,7 @@ async function casesView(query, token) {
   setCounts({ runs: ix.items.length + ix.yours.length });
   const active = Object.fromEntries(FACETS.map(([f]) => [f, query.get(f)]).filter(([, v]) => v));
   const hashFor = (f, v) => { const q = new URLSearchParams(Object.entries({ view: 'cases', ...active, [f]: active[f] === v ? '' : v }).filter(([, x]) => x)); return `#/runs?${q.toString()}`; };
-  const cols = 'minmax(200px,1.5fr) minmax(190px,1.4fr) minmax(130px,1fr) minmax(170px,1.3fr) 64px 60px 70px 116px';
+  const cols = 'minmax(170px,1.5fr) minmax(160px,1.4fr) minmax(110px,1fr) minmax(150px,1.3fr) 64px 60px 70px var(--started-col, 116px)';
   const draw = (words) => {
     const ws = words.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const textOk = (it) => ws.every((w) => it.text.includes(w));
@@ -943,7 +952,7 @@ async function casesView(query, token) {
     $('#runs-list').innerHTML = shown.length ? list(cols, '<span>Case and run</span><span>Approach and model</span><span>Tier</span><span>What happened</span><span class="num">Claims</span><span class="num">False</span><span class="num">Found</span><span class="num hide-s">Started</span>', shown.map(({ r, v, name }) => {
       const pl = r.planted ?? ({ 1: 1, 2: 1, 3: 1, 4: 1, 5: 2, 6: 2 }[r.tier] || 0);
       return `<li class="row" data-go="#/run/${esc(r.run_id)}"><span class="main mono">${esc(r.case_id || '—')}<div class="sub">${esc(r.run_id)}</div></span><span class="main">${esc(name)}<div class="sub">${esc(modelName(r.model_id))} · ${esc(suiteLabel(r.suite_version))}</div></span><span class="main dim">${esc(r.tier == null ? '—' : `${r.tier} · ${SHORT_TIER[r.tier] || ''}`)}</span><span class="main">${tag(v.text, v.cls)}</span><span class="num">${n0(r.n_claims)}</span><span class="num ${r.false_claims ? 'bad' : ''}">${r.scored ? n0(r.false_claims) : '—'}</span><span class="num">${r.scored && pl ? `${n0(r.detections)} of ${n0(pl)}` : '—'}</span><span class="num dim hide-s">${esc(when(r.started))}</span></li>`;
-    }).join('')) : '<div class="callout"><h3>No case run matches</h3><p class="dim">Clear a filter above, or clear the search box.</p></div>';
+    }).join(''), 'case-runs') : '<div class="callout"><h3>No case run matches</h3><p class="dim">Clear a filter above, or clear the search box.</p></div>';
     $('#filter-count').textContent = `${n0(hits.length)} of ${n0(ix.items.length)} case runs${hits.length > 300 ? ', first 300 shown' : ''}`;
     arm();
   };
@@ -1495,7 +1504,7 @@ function help() {
   const row = menuIsRow();
   view().innerHTML = `<div class="section">Where to look</div>${t(MENU.slice(1, 6).map((m, i) => [`${k(String(i + 2))} <b>${esc(m.label)}</b>`, m.desc]))}
     <div class="section">Keys</div>${t([[k('↑', '↓'), 'Move the glowing cursor from line to line. It stops on every line, switch, filter, tab, link and button.'], [k('←', '→'), 'Move along a row of controls, such as a switch or a row of filters.'], [k('Enter'), 'Open or press what the cursor is on.'], [k('Esc'), 'Go back one level, to the list and line you came from.'], [`${k('←')} at the start of a line`, row ? 'Go to the menu keys under the screen. There, ← → move, Enter opens, ↑ returns to the screen.' : 'Go to the menu. There, ↑ ↓ move, Enter opens, → returns to the screen.'], [`${k('↑')} from the first line`, 'Reach the two controls in the top bar: version 1 and the looks.'], [`${k('1')} to ${k(String(MENU.length))}`, 'Jump to a menu item.'], [k('/'), 'Go to the command line.'], [k('?'), 'This page.'], [k('Home', 'End'), 'First and last line.']])}
-    <div class="section">Commands</div>${t([[MENU.filter((m) => m.key !== 'search').map((m) => `<b>${esc(m.cmd)}</b>`).join(', '), 'Go to that screen'], ['<b>suites</b>, <b>cases</b>, <b>sweep</b>, <b>yours</b>', 'Open Runs on suite runs, on case runs, on the settings sweep, or on your runs'], ['<b>upload</b>', 'Upload a dataset (inside Your data)'], ['<b>open</b> r-…', 'Open a case run by its id. Pasting a run id or a suite run id alone also works'], ['<b>search</b> your question', 'Search transcripts'], ['<b>filter</b> words', 'Filter the list on the screen'], ['<b>results</b>', 'Open the registered results page'], ['<b>v1</b>', 'Open version 1 of the console'], ['<b>looks</b>', 'See the looks side by side and pick one'], ['<b>look</b> name', 'Switch look, for example: look ledger'], ['<b>back</b>', 'Go back one level']])}
+    <div class="section">Commands</div>${t([[MENU.filter((m) => m.key !== 'search').map((m) => `<b>${esc(m.cmd)}</b>`).join(', '), 'Go to that screen'], ['<b>suites</b>, <b>cases</b>, <b>sweep</b>, <b>yours</b>', 'Open Runs on suite runs, on case runs, on the settings sweep, or on your runs'], ['<b>upload</b>', 'Upload a dataset (inside Your data)'], ['<b>open</b> r-…', 'Open a case run by its id. Pasting a run id or a suite run id alone also works'], ['<b>search</b> your question', 'Search transcripts'], ['<b>filter</b> words', 'Filter the list on the screen'], ['<b>results</b>', 'Open the registered results page'], ['<b>v1</b>', 'Open version 1 of the console'], ['<b>looks</b>', 'See the looks side by side and pick one'], ['<b>look</b> name', 'Switch look, for example: look ledger'], ['<b>caret</b> steady, <b>caret</b> blink', 'Stop or start the gentle fade of the small block at the start of the highlighted line. Kept in this browser'], ['<b>back</b>', 'Go back one level']])}
     <div class="section">Words</div>${t([['<b>Case</b>', 'One test dataset with a known answer: the suite knows which variables predict returns in it.'], ['<b>Case run</b>', 'One run of one approach on one case.'], ['<b>Suite</b>', 'A set of cases built together, such as v3_holdout.'], ['<b>Suite run</b>', 'One approach and one model, run over every case of one suite.'], ['<b>Benchmark runs</b>', 'Runs on cases with a known answer. They test the system. They are a development view.'], ['<b>Your runs</b>', 'Runs on datasets you uploaded. They have no known answer.'], ['<b>Test</b>', 'One check of whether a variable predicts next-month returns. Every test is counted.'], ['<b>Bar</b>', 'The t-statistic a result must clear. It starts at 1.96 and rises with every counted test (2.81 at ten).'], ['<b>False claim</b>', 'A variable reported as a predictor when the suite knows it is not one.'], ['<b>Tier</b>', 'What was planted in a case: nothing (0), one real signal (1 to 3, strong to weak), a real signal plus a decoy (4), two real signals (5 and 6).'], ['<b>Decoy</b>', 'A variable that moves with the real signal and does not predict returns.'], ['<b>Re-test</b>', 'Our software tests each claim once on months the run never saw, and drops the claims that fail. The switch "After re-test" shows the counts after it.'], ['<b>Show uncertainty</b>', 'Adds the 95% interval: the range of rates that fit a count of this size (Wilson interval). On 40 cases one case is 2.5 points.'], ['<b>First run per case</b>', 'Counts use the earliest scored run of each case. Later runs of the same case are repeat runs and are left out.'], ['<b>Free agent</b>', 'A model with a shell and the data, deciding for itself what to test.'], ['<b>Free agent with rules</b>', 'The same, with the counting rules written into its brief.'], ['<b>Pipeline, full</b>', 'Fixed steps: the model proposes ideas, software runs and counts every test, a result counts in either direction, and the overlap check is on.'], ['<b>Pipeline, counting only</b>', 'The same steps with the overlap check off and results counted only in the direction stated beforehand.'], ['<b>Pipeline, settings variant</b>', 'Another combination of the pipeline’s settings, tried on the practice cases.'], ['<b>New cases, Practice cases, Two-signal cases, Pilots</b>', 'Sets of suites: v3_holdout, v3_null and v3_signal; v3_dev; v3_twin; v1 and v2.'], ['<b>Counter</b>', 'The running count of tests on one dataset, or of one case run.'], ['<b>Settings sweep</b>', 'The pipeline run on the practice cases under many combinations of its seven settings. Each line of a sweep chart is one combination. It is under Runs, Benchmark runs, Settings sweep.']])}
     <div class="section">Go</div>` + list('1fr', '', '<li class="row" data-go="#/"><span class="main">Home</span></li><li class="row" data-href="/results.html"><span class="main">Registered results ↗</span></li><li class="row" data-href="/console.html"><span class="main">Console version 1 ↗</span></li>');
   arm();
@@ -1562,6 +1571,11 @@ function command(textIn) {
   if (w === 'v1') { location.href = '/console.html'; return say('Opening version 1'); }
   if (w === 'looks' || (w === 'look' && !arg)) { location.href = '/console-looks.html?v=2'; return say('Opening the looks'); }
   if (w === 'look') { const l = ALL_LOOKS.find((x) => x.id === arg.toLowerCase() || x.name.toLowerCase() === arg.toLowerCase()); if (!l) return say(`No look called “${arg}”. Type looks to see them.`, 'bad'); setLook(l.id, true); if ($('#sweep')) { drawSweep(); arm(); } return say(`Look: ${l.name}`, 'ok'); }
+  if (w === 'caret') {
+    if (arg === 'steady' || arg === 'off') { setCaret(false); return say('The caret is steady', 'ok'); }
+    if (arg === 'blink' || arg === 'on') { setCaret(true); return say('The caret fades while you are active', 'ok'); }
+    return say('Type caret steady or caret blink', 'bad');
+  }
   if (w === 'filter') { const f = $('#filter'); if (!f) return say('This screen has no list to filter', 'bad'); f.value = arg; f.dispatchEvent(new Event('input')); return say(arg ? `Filtered by “${arg}”` : 'Filter cleared', 'ok'); }
   const id = w === 'open' ? arg : text;
   if (/^r-[\w.-]+$/.test(id)) { location.hash = `#/run/${id}`; return say(`Opening ${id}`); }
@@ -1696,8 +1710,35 @@ let savedLook = null;
 try { savedLook = localStorage.getItem(LOOK_KEY); } catch (e) { /* storage is blocked: use the default look */ }
 setLook(params.get('look') || savedLook);
 
+// ---------- the caret: the small block at the start of the highlighted line fades gently, and only while the reader is active.
+// The class caret-live on the body runs the fade (see console2.css). A key press, a click or a move of the pointer puts
+// it on, and a timer takes it off after five idle seconds, so no animation runs on an idle screen.
+// "caret steady" switches the fade off in this browser, and "caret blink" switches it back on.
+const CARET_KEY = 'ha-console2-caret', CARET_IDLE_MS = 5000;
+let caretFades = true, caretTimer = null, caretSeen = 0;
+try { caretFades = localStorage.getItem(CARET_KEY) !== 'steady'; } catch (e) { /* storage is blocked: the caret fades */ }
+function caretActive(e) {
+  if (!caretFades) return;
+  // a pointer on the move sends many events: one re-arm of the timer every quarter of a second is enough
+  const now = Date.now();
+  if (e && e.type === 'pointermove' && now - caretSeen < 250 && document.body.classList.contains('caret-live')) return;
+  caretSeen = now;
+  document.body.classList.add('caret-live');
+  clearTimeout(caretTimer);
+  caretTimer = setTimeout(() => document.body.classList.remove('caret-live'), CARET_IDLE_MS);
+}
+function setCaret(fades) {
+  caretFades = fades;
+  try { localStorage.setItem(CARET_KEY, fades ? 'blink' : 'steady'); } catch (e) { /* kept for this page only */ }
+  clearTimeout(caretTimer);
+  document.body.classList.remove('caret-live');
+  if (fades) caretActive();
+}
+for (const type of ['keydown', 'click', 'pointermove']) document.addEventListener(type, caretActive, { capture: true, passive: true });
+caretActive();
+
 // ---------- clock: New York time
-const tick = () => { $('#clock').textContent = `${new Date().toLocaleTimeString('en-GB', { timeZone: 'America/New_York' })} ET`; };
+const tick = () => { $('#clock').textContent = `${new Date().toLocaleTimeString('en-GB', { timeZone: 'America/New_York' })} ET`; $('#keys').dataset.clock = $('#clock').textContent; };
 tick(); setInterval(tick, 1000);
 
 renderMenu();

@@ -205,8 +205,10 @@ def test_second_console_has_home_one_runs_key_and_the_old_addresses(client):
     assert "Run groups" not in js and "run group" not in js
     css = client.get("/static/console2.css").text
     assert "--ap-free" in css
-    # the cursor blinks in steps, driven by one keyframes rule, and stays steady for a reader who asked for less motion
-    assert css.count("@keyframes v2blink") == 1 and "steps(1, end)" in css and "prefers-reduced-motion" in css
+    # the cursor's frame is steady: only the small caret fades, while the reader is active, and never for a reader who asked for less motion
+    assert "v2blink" not in css and "steps(" not in css and "selpulse" not in css and "curpulse" not in css
+    assert css.count("@keyframes v2caret") == 1 and "caret-live" in css and "prefers-reduced-motion" in css
+    assert "caret-live" in js and "CARET_IDLE_MS = 5000" in js and "'caret'" in js
     assert "#/runs?view=sweep" in js and "--sweep-scale" in css
 
 
