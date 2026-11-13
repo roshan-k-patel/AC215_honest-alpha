@@ -727,21 +727,11 @@ svg.sweep { display: block; width: 100%; height: auto; }
 :root[data-look="glasshudplex"] .ask { border-color: var(--accent-line); box-shadow: 0 0 1.3rem 0.15rem rgba(167, 139, 250, 0.42); }
 :root[data-look="glasshudplex"] .ask .cur { outline-width: 2px; box-shadow: 0 0 1.1rem 0.15rem rgba(167, 139, 250, 0.6); }
 
-/* ---- chevrons on the cursor, for the Console, Outline and framed Calm themes. A small mark above and one below the
-   block cursor fade in turn, pointing where the arrow keys can take the highlight, and a thin ring leaves the cursor.
-   The marks are drawn as layers of the same pseudo-element as the block, so no markup is added. Their strength is a
-   registered percentage, which lets the two fade separately. They follow the same idle rule as the cursor: they move
-   only while the reader is active, and rest at a readable half strength otherwise. */
-@property --chev-up { syntax: '<percentage>'; inherits: false; initial-value: 45%; }
-@property --chev-down { syntax: '<percentage>'; inherits: false; initial-value: 45%; }
-:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) .v2 .row.sel::before {
-  width: 0.62em; height: 2.3em; border-radius: 0; opacity: 1;
-  background:
-    linear-gradient(var(--accent), var(--accent)) center / 0.5em 1.15em no-repeat,
-    conic-gradient(from 150deg at 50% 0%, color-mix(in srgb, var(--accent) var(--chev-up), transparent) 0 60deg, transparent 60deg) top center / 0.62em 0.36em no-repeat,
-    conic-gradient(from -30deg at 50% 100%, color-mix(in srgb, var(--accent) var(--chev-down), transparent) 0 60deg, transparent 60deg) bottom center / 0.62em 0.36em no-repeat;
-}
-@keyframes v2chev { 0%, 45%, 100% { --chev-up: 18%; } 12%, 30% { --chev-up: 100%; } 0%, 50%, 95%, 100% { --chev-down: 18%; } 62%, 80% { --chev-down: 100%; } }
-@keyframes v2ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent); } 60%, 100% { box-shadow: 0 0 0 0.45rem transparent; } }
-:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) body.v2.caret-live .row.sel::before { animation: v2chev 2.8s ease-in-out infinite, v2ping 2.8s ease-out infinite; }
-@media (prefers-reduced-motion: reduce) { :root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) body.v2.caret-live .row.sel::before { animation: none; } }
+/* ---- ping on the cursor, for the Console, Outline and framed Calm themes. A thin ring leaves the block cursor of the
+   highlighted line, and on Home it also leaves the PRESS ENTER button, like a quiet sonar ping. Nothing dims, so there
+   is no flicker. It follows the same idle rule as the cursor: the ring runs only while the reader is active. */
+@keyframes v2ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 0.55rem transparent; } }
+@keyframes v2pingbtn { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent), 0 0 0.9rem var(--accent-glow); } 70%, 100% { box-shadow: 0 0 0 0.6rem transparent, 0 0 0.9rem var(--accent-glow); } }
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) body.v2.caret-live .row.sel::before { animation: v2ping 2.4s ease-out infinite; opacity: 1; }
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) body.v2.caret-live .row.big.sel::after { animation: v2pingbtn 2.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { :root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) body.v2.caret-live .row.sel::before, :root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) body.v2.caret-live .row.big.sel::after { animation: none; } }
