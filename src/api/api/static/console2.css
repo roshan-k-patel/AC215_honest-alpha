@@ -1307,8 +1307,8 @@ svg.sweep { display: block; width: 100%; height: auto; }
 /* numbers and keys in the mono face, with figures of one width */
 :root[data-look^="glassoutlinematte"] :is(.row .num, td.num, .row .mono, .card-facts .fv, kbd, .clock, .led b) { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 /* ---- the entry screen is the one Iris has: the same parts, grid, glow at the top, bright edge line and animation.
-   Slate (AA) and Dusk (AD) show it exactly as Iris does, in its violet and in Geist, so the colour schemes of the switch
-   in the top bar share one entry screen. AB and AC tint it with their own --g- colours. */
+   Slate (AA) and Dusk (AD) show it exactly as Iris does, in its violet and in Geist, so the console
+   keeps the entry screen it has always had. AB and AC tint it with their own --g- colours. */
 :root[data-look^="glassoutlinematte"] .gate {
   --panel: transparent; --kbd: transparent; --hover: rgba(255, 255, 255, 0.045);
   --ink: #f0ecff; --dim: #a8a4c6; --faint: #9591b8;
@@ -1354,15 +1354,6 @@ svg.sweep { display: block; width: 100%; height: auto; }
   font-family: var(--ui);
 }
 
-/* ---- the colour scheme switch in the top bar: small joined buttons, drawn with the tokens of the look in use */
-.scheme { flex: none; display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r-sm); overflow: hidden; }
-.scheme button { background: transparent; border: 0; border-left: 1px solid var(--line-2); padding: 0.22rem 0.7rem; font-family: var(--ui); font-size: var(--t-xs); letter-spacing: 0.03em; color: var(--dim); cursor: pointer; white-space: nowrap; transition: background 0.12s, color 0.12s; }
-.scheme button:first-child { border-left: 0; }
-.scheme button:hover { background: var(--hover); color: var(--ink); }
-.scheme button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
-.scheme button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-/* on a narrow window the switch and the status light take a second line of the top bar */
-@media (max-width: 700px) { .v2 .rig-top { flex-wrap: wrap; row-gap: 0.45rem; } .v2 .rig-right { width: 100%; justify-content: space-between; } .scheme button { padding: 0.2rem 0.55rem; } }
 
 /* Iris, with the keyboard in the menu: the menu line under the cursor takes the fade, and the screen's own highlight
    rests as a plain outline, as in the muted looks */
