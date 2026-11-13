@@ -573,6 +573,29 @@ function gateChoose(how) {
   }
   if (reveal) startReveal(how); else if (vaultCard) vaultReveal(how); else openGate(how);
 }
+// While the cover fades, an outline the size of the frame shrinks onto one box of the dashboard and settles there: the
+// start panel under the cursor, or the main window with ?land=screen. It is one extra element over the frame, moved
+// by the Web Animations API, and it is removed when it lands. The frame's own edge line goes back to the dashboard's
+// colour as the outline leaves it (the class gate-leaving, see console2.css).
+function landOutline(ms) {
+  const rig = $('.rig');
+  const target = params.get('land') === 'screen' ? $('.screen') : ($('#view .row.card.sel') || $('#view .row.card') || $('.screen'));
+  if (!rig || !target || !rig.animate) return;
+  const r = rig.getBoundingClientRect(), t = target.getBoundingClientRect();
+  if (!t.width || !t.height) return;
+  const z = document.createElement('i');
+  z.className = 'g-zoom'; z.setAttribute('aria-hidden', 'true');
+  rig.appendChild(z);
+  rig.classList.add('gate-leaving');
+  const end = { left: `${t.left - r.left}px`, top: `${t.top - r.top}px`, width: `${t.width}px`, height: `${t.height}px`, borderRadius: getComputedStyle(target).borderTopLeftRadius };
+  const run = z.animate([
+    { left: '0px', top: '0px', width: `${r.width}px`, height: `${r.height}px`, borderRadius: '0px', opacity: 1 },
+    { ...end, opacity: 1, offset: 0.82 },
+    { ...end, opacity: 0 },
+  ], { duration: ms * 1.2, easing: 'cubic-bezier(0.6, 0, 0.2, 1)', fill: 'forwards' });
+  const clear = () => { z.remove(); rig.classList.remove('gate-leaving'); };
+  run.onfinish = clear; run.oncancel = clear;
+}
 function startReveal(how) {
   const g = $('#gate'), strip = $('#g-strip'), word = $('#g-word');
   if (!g || !strip || revealing) return;
@@ -597,6 +620,7 @@ function startReveal(how) {
     const done = () => { g.remove(); $('.rig').classList.remove('has-gate'); try { sessionStorage.setItem('ha-console-entered', '1'); } catch (e) { /* not kept */ } const c = cursor(); if (c) cursorTo(c, { scroll: false }); say(how === 'sso' ? 'Single sign-on is not connected in this build. The console is open.' : 'Opened as a guest.'); };
     if (fast || calm()) return done();
     g.classList.add('rv-out');
+    if (reveal === 'count') landOutline(outMs);
     setTimeout(done, outMs);
   };
   revealing = { skip: () => close(true) };
@@ -617,10 +641,10 @@ function startReveal(how) {
     if (ended) return;
     vals = gateVals.slice();
     if (reveal === 'count') {
-      at(200, () => g.classList.add('rv-line'));                   // an accent line draws under the name (0.5s)
-      at(700, () => { g.classList.add('rv-nums'); const t0 = performance.now(); cells.forEach((c, i) => at(80 * i, () => countUp(c, vals[i], t0 + 80 * i, 900))); });
-      at(1780, () => { cells.forEach((c, i) => { c.textContent = vals[i]; }); word.textContent = words[1]; });
-      at(2580, () => close(false, 700));                           // hold for 0.8s, then the card fades and lifts (0.7s)
+      at(300, () => g.classList.add('rv-line'));                   // an accent line draws under the name (0.7s)
+      at(950, () => { g.classList.add('rv-nums'); const t0 = performance.now(); cells.forEach((c, i) => at(110 * i, () => countUp(c, vals[i], t0 + 110 * i, 1200))); });
+      at(2450, () => { cells.forEach((c, i) => { c.textContent = vals[i]; }); word.textContent = words[1]; });
+      at(3400, () => close(false, 1000));                          // hold for about a second, then the card fades and lifts (1s)
     } else if (reveal === 'unfold') {
       at(200, () => g.classList.add('rv-grow'));                   // the card grows and a divider draws from its centre
       cells.forEach((c, i) => { c.textContent = vals[i]; });
@@ -646,7 +670,7 @@ function startReveal(how) {
 // transform, and the transforms are then released. VR_MOVE_MS is the length of the move. The easing and the two fades
 // are in console2.css, under "vr-set" and "vr-go". The reveal starts together with the move, so its own skip covers
 // both. With reduced motion there is no move: the reveal shows the card with its numbers at once.
-const VR_MOVE_MS = 600;
+const VR_MOVE_MS = 850;
 let vaultCard = '';                     // the markup of the Centred card, kept until the choice is made
 // the box of the letters inside a block, so a centred name is measured by its text
 const inkBox = (el) => { try { const r = document.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect(); if (b.width && b.height) return b; } catch (e) { /* measured by its block */ } return el.getBoundingClientRect(); };

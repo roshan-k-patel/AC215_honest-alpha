@@ -1096,10 +1096,10 @@ svg.sweep { display: block; width: 100%; height: auto; }
 .gate .g-card.big .g-strip span { font-size: var(--t-sm); }
 .gate .g-strip .hid { visibility: hidden; }
 /* 1. Count up: an accent line draws from left to right under the name, then the numbers count up */
-.gate .g-line { height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.gate .g-line { height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .gate.rv-line .g-line { transform: scaleX(1); }
-.gate-rv-count.rv-out { opacity: 0; transition: opacity 0.7s ease-out; }
-.gate-rv-count.rv-out .g-card { opacity: 0; transform: translateY(-10px); transition: opacity 0.6s ease-out, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.gate-rv-count.rv-out { opacity: 0; transition: opacity 1s ease-out; }
+.gate-rv-count.rv-out .g-card { opacity: 0; transform: translateY(-10px); transition: opacity 0.7s ease-out, transform 1s cubic-bezier(0.2, 0.8, 0.2, 1); }
 /* 2. Unfold: the card grows, a divider draws from its centre outward, the numbers rise into place one after another */
 .gate-rv-unfold .g-more { max-height: 0; overflow: hidden; transition: max-height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .gate-rv-unfold.rv-grow .g-more { max-height: 8rem; }
@@ -1155,8 +1155,8 @@ svg.sweep { display: block; width: 100%; height: auto; }
 .gate.vr-set :is(.g-ring, .g-ring img, .g-name, .g-sub, .g-panel, .g-old, .g-stage, .g-honest) { transition: none; }
 .gate.vr-set .g-card.big :is(.g-stage, .g-honest) { opacity: 0; }
 .gate.vr-go :is(.g-ring, .g-ring img, .g-name, .g-sub, .g-panel) { transition: transform var(--vr-ms, 0.6s) cubic-bezier(0.2, 0.8, 0.2, 1); }
-.gate.vr-go .g-old { opacity: 0; transition: opacity 0.2s ease-out, transform var(--vr-ms, 0.6s) cubic-bezier(0.2, 0.8, 0.2, 1); }
-.gate.vr-go .g-card.big :is(.g-stage, .g-honest) { transition: opacity 0.3s ease-out 0.15s; }
+.gate.vr-go .g-old { opacity: 0; transition: opacity 0.3s ease-out, transform var(--vr-ms, 0.6s) cubic-bezier(0.2, 0.8, 0.2, 1); }
+.gate.vr-go .g-card.big :is(.g-stage, .g-honest) { transition: opacity 0.4s ease-out 0.25s; }
 
 /* ============================== the frame, pulled in from the window edges (?inset=1 or 2) ==============================
    Without it the frame is 118rem wide at most, so on a laptop window it reaches the window edges and the darker page
@@ -1319,9 +1319,9 @@ svg.sweep { display: block; width: 100%; height: auto; }
 }
 :root[data-look^="glassoutlinematte"] .gate:not(.gate-preview) { background: radial-gradient(ellipse at center, transparent 30%, var(--g-field) 88%), linear-gradient(var(--g-grid) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, var(--g-grid) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, radial-gradient(60rem 26rem at 50% 0%, var(--g-glow), transparent 62%), var(--g-field); }
 :root[data-look^="glassoutlinematte"] .gate .btn { background: var(--g-btn); color: var(--g-btn-ink); }
-:root[data-look^="glassoutlinematte"] .rig.has-gate::before, :root[data-look^="glassoutlinematte"] .rig.has-gate::after { background: var(--g-edge); }
-:root[data-look^="glassoutlinematte"] .rig.has-gate::before { opacity: 0.55; }
-:root[data-look^="glassoutlinematte"] .rig.has-gate::after { opacity: 0.8; }
+:root[data-look^="glassoutlinematte"] .rig.has-gate:not(.gate-leaving)::before, :root[data-look^="glassoutlinematte"] .rig.has-gate:not(.gate-leaving)::after { background: var(--g-edge); }
+:root[data-look^="glassoutlinematte"] .rig.has-gate:not(.gate-leaving)::before { opacity: 0.55; }
+:root[data-look^="glassoutlinematte"] .rig.has-gate:not(.gate-leaving)::after { opacity: 0.8; }
 /* ?intro=graphite puts the entry screen of Graphite (AC) in front of any of the four: its neutral grid and edge line, its
    off-white buttons and its faces. The dashboard behind it stays the look's own. */
 :root[data-look^="glassoutlinematte"][data-intro="graphite"] {
@@ -1372,3 +1372,8 @@ svg.sweep { display: block; width: 100%; height: auto; }
 :root[data-look="glassoutlineiris"] body.v2.in-rail :is(.row.sel, details.step > summary.sel, .cur) { animation: none; background: transparent; box-shadow: inset 0 0 0 var(--bw) var(--line-2); }
 :root[data-look="glassoutlineiris"] body.in-rail .home-start .list.cards .row.card.sel { background: transparent; border-color: var(--line-2); }
 :root[data-look="glassoutlineiris"] body.in-rail .home-start .list.cards .row.card.sel .card-go { background: transparent; border-color: var(--accent-line); color: var(--accent); }
+
+/* the outline that leaves the frame at the end of the entry screen and shrinks onto a box of the dashboard (landOutline
+   in console2.js). It is drawn over the cover and the frame's edge line, in the colour of the entry screen's edge. */
+.g-zoom { position: absolute; z-index: 4; box-sizing: border-box; pointer-events: none; border: 1px solid var(--g-edge, var(--accent)); box-shadow: 0 0 0.9rem color-mix(in srgb, var(--g-edge, var(--accent)) 38%, transparent), inset 0 0 0.9rem color-mix(in srgb, var(--g-edge, var(--accent)) 12%, transparent); }
+:root[data-look^="glassoutline"] .rig::before, :root[data-look^="glassoutline"] .rig::after { transition: opacity 0.5s ease, background-color 0.5s ease; }
