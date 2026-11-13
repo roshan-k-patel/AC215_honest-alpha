@@ -602,7 +602,8 @@ function boxInRig(el) {
 }
 // the start panel under the cursor on Home, or the main window when Home has no panel
 const landPanel = () => $('#view .row.card.sel') || $('#view .row.card') || $('.screen');
-// at the end of the count-up reveal: the outline lands on the start panel, or on the main window with ?land=screen
+// at the end of the count-up reveal, only when the address asks: ?land=panel lands the outline on the start panel and
+// ?land=screen on the main window. With no parameter the card fades and lifts, and no outline flies.
 function landOutline(ms) {
   const target = params.get('land') === 'screen' ? $('.screen') : landPanel();
   if (!target) return;
@@ -691,7 +692,7 @@ function startReveal(how) {
     const done = () => { g.remove(); $('.rig').classList.remove('has-gate'); try { sessionStorage.setItem('ha-console-entered', '1'); } catch (e) { /* not kept */ } const c = cursor(); if (c) cursorTo(c, { scroll: false }); say(how === 'sso' ? 'Single sign-on is not connected in this build. The console is open.' : 'Opened as a guest.'); };
     if (fast || calm()) return done();
     g.classList.add('rv-out');
-    if (reveal === 'count') landOutline(outMs);
+    if (reveal === 'count' && params.has('land')) landOutline(outMs);
     setTimeout(done, outMs);
   };
   revealing = { skip: () => close(true) };
