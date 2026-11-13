@@ -148,10 +148,11 @@ def test_runs_rows_carry_the_fields_the_second_console_reads(client):
 def test_second_console_is_served_and_the_first_is_still_there(client):
     r = client.get("/console2.html")
     assert r.status_code == 200 and "/static/console2.js" in r.text and "/static/console.css" in r.text and "/static/console2.css" in r.text
-    assert 'href="/console.html"' in r.text
+    assert client.get("/console.html").text == r.text, "the console address does not serve version 2"
+    assert ">v1<" not in r.text and 'id="looks" href="/console-looks.html?v=2" hidden' in r.text, "the top bar still shows a version or look button"
     for name in ("console2.js", "console2.css"):
         assert client.get(f"/static/{name}").status_code == 200
-    v1 = client.get("/console.html")
+    v1 = client.get("/console-v1.html")
     assert v1.status_code == 200 and "/static/console.js" in v1.text and 'href="/console2.html"' in v1.text
 
 
@@ -190,9 +191,9 @@ def test_sweep_data_is_served_and_has_no_case_level_content(client):
 
 def test_look_gallery_can_open_either_console(client):
     page = client.get("/console-looks.html").text
-    assert "/console.html" in page and "/console2.html" in page and "?v=2" in page
+    assert "/console.html" in page and "/console-v1.html" in page and "?v=2" in page
     assert 'href="/console-looks.html?v=2"' in client.get("/console2.html").text
-    assert 'href="/console-looks.html"' in client.get("/console.html").text      # the first console's link is as it was
+    assert 'href="/console-looks.html"' in client.get("/console-v1.html").text   # the first console's link is as it was
 
 
 def test_second_console_has_home_one_runs_key_and_the_old_addresses(client):
@@ -226,6 +227,6 @@ def test_neon_glass_variants_are_for_the_second_console_only(client):
     assert ':root[data-look^="glass"]' in css2 and all(f'[data-look="{i}"]' in css2 and i not in css1 for i, _ in ids)
     # the web fonts are linked on the second console's page only
     assert "fonts.googleapis.com/css2?" in client.get("/console2.html").text and "display=swap" in client.get("/console2.html").text
-    assert "fonts.googleapis.com" not in client.get("/console.html").text
+    assert "fonts.googleapis.com" not in client.get("/console-v1.html").text
     gallery = client.get("/console-looks.html").text
     assert "set=glass" in gallery and "set=sharp" in gallery and "LOOKS_V2" in gallery and "Ten Neon Glass variants" in gallery

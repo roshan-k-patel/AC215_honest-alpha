@@ -85,7 +85,12 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
 
     @app.get("/console.html")
     def console_page():
-        """The console interface: the same data as the workspace, as one keyboard-driven screen."""
+        """The console: one keyboard-driven screen over the run data, with the benchmark figures first."""
+        return FileResponse(STATIC_DIR / "console2.html", media_type="text/html")
+
+    @app.get("/console-v1.html")
+    def console_v1_page():
+        """The first version of the console, kept for comparison."""
         return FileResponse(STATIC_DIR / "console.html", media_type="text/html")
 
     @app.get("/console2.html")
