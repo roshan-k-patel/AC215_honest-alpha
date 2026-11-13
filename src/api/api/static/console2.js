@@ -502,6 +502,7 @@ async function home() {
 
 // ---------- mockups, shown only when the address asks for them. Without these parameters the console is as it was.
 //   ?gate=vault | signin | boot | vaultsignin | card | preview | prompt   an entry screen over the whole frame, before Home
+//   ?gate=card&reveal=count | unfold | scan   the Centred card with a sign-in reveal, which opens the dashboard Home
 //   ?home=dash                    a dashboard Home in place of the list of lines
 // The entry screen is where a user would sign in. There is no sign-in in this build: it has no field, it sends nothing,
 // and it says so. It is built by this script only, so if the script fails nothing covers the console.
@@ -539,13 +540,83 @@ function openGate(how) {
 // guest, and no other key reaches the console behind it
 function gateKeys(e) {
   if (!gateOpen) return;
-  if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); const c = gateMarked(); openGate(c ? c.dataset.open : 'guest'); return; }
-  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); openGate('guest'); return; }
+  if (revealing) { e.preventDefault(); e.stopPropagation(); revealing.skip(); return; }
+  if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); const c = gateMarked(); gateChoose(c ? c.dataset.open : 'guest'); return; }
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); gateChoose('guest'); return; }
   const cs = gateChoices(), at = cs.indexOf(gateMarked());
   if (cs.length > 1 && ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); gateMark(cs[(Math.max(0, at) + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : cs.length - 1)) % cs.length]); }
   if (e.key !== 'Tab') e.stopPropagation();
 }
+// ----- the Centred card with a sign-in reveal: ?gate=card&reveal=count | unfold | scan
+// Before a choice the card shows no number. When a choice is made the three numbers are revealed once, and then the
+// console opens on the dashboard Home. Any key or click during the reveal skips to the end. With reduced motion there is
+// no animation: the numbers appear at once and the console opens after a short pause. Nothing is checked or sent.
+const REVEALS = ['count', 'unfold', 'scan'];
+let reveal = null;                      // the reveal asked for, when the entry screen is the Centred card
+let revealing = null;                   // { skip } while a reveal runs
+let gateVals = ['—', '—', '—'];         // case runs, suite runs, tests counted: fetched when the entry screen appears
+const REVEAL_LABELS = ['case runs', 'suite runs', 'tests counted'];
+const gateChoose = (how) => (reveal ? startReveal(how) : openGate(how));
+function startReveal(how) {
+  const g = $('#gate'), strip = $('#g-strip'), word = $('#g-word');
+  if (!g || !strip || revealing) return;
+  // the console goes to the dashboard Home behind the cover, and the two parameters leave the address
+  const q = new URLSearchParams(location.search); q.delete('gate'); q.delete('reveal'); q.set('home', 'dash'); params.set('home', 'dash');
+  history.replaceState(null, '', `${location.pathname}?${q.toString()}#/`);
+  route();
+  const words = how === 'sso' ? ['Signing in', 'Signed in'] : ['Opening as guest', 'Ready'];
+  const vals = gateVals.slice();
+  strip.innerHTML = vals.map((v, i) => `<div><b>&nbsp;</b><span>${esc(REVEAL_LABELS[i])}</span></div>`).join('');
+  const cells = $$('b', strip), boxes = $$('#g-strip > div');
+  word.textContent = words[0];
+  const timers = []; let raf = 0, ended = false;
+  const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+  const setFinal = () => { cells.forEach((c, i) => { c.textContent = vals[i]; }); boxes.forEach((x) => x.classList.add('in')); word.textContent = words[1]; g.classList.add('rv-nums'); };
+  const close = (fast, outMs = 450) => {
+    if (ended) return;
+    ended = true;
+    timers.forEach(clearTimeout); cancelAnimationFrame(raf);
+    setFinal();
+    revealing = null; gateOpen = false;
+    const done = () => { g.remove(); $('.rig').classList.remove('has-gate'); const c = cursor(); if (c) cursorTo(c, { scroll: false }); say(how === 'sso' ? 'Single sign-on is not connected in this build. The console is open.' : 'Opened as a guest.'); };
+    if (fast || calm()) return done();
+    g.classList.add('rv-out');
+    setTimeout(done, outMs);
+  };
+  revealing = { skip: () => close(true) };
+  g.classList.add('rv-run');                                     // the buttons fade out (0.2s) and the status word shows
+  if (calm()) { setFinal(); at(600, () => close(true)); return; }
+  // a number counting up from zero, eased, in tabular figures
+  const countUp = (el, target, t0, ms) => {
+    const n = Number(String(target).replace(/,/g, ''));
+    if (!Number.isFinite(n)) { el.textContent = target; return; }
+    const step = (now) => { const p = Math.min(1, Math.max(0, (now - t0) / ms)), e = 1 - (1 - p) ** 3; el.textContent = n0(Math.round(n * e)); if (p < 1 && !ended) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+  };
+  // a number appearing digit by digit: the digits to come keep their place, so nothing shifts
+  const readout = (el, target, ms) => { const s = String(target); for (let k = 1; k <= s.length; k += 1) at((ms * k) / s.length, () => { if (!ended) el.innerHTML = `${esc(s.slice(0, k))}<span class="hid">${esc(s.slice(k))}</span>`; }); };
+  if (reveal === 'count') {
+    at(200, () => g.classList.add('rv-line'));                   // an accent line draws under the name (0.5s)
+    at(700, () => { g.classList.add('rv-nums'); const t0 = performance.now(); cells.forEach((c, i) => at(80 * i, () => countUp(c, vals[i], t0 + 80 * i, 900))); });
+    at(1780, () => { cells.forEach((c, i) => { c.textContent = vals[i]; }); word.textContent = words[1]; });
+    at(2080, () => close(false, 400));                           // hold, then the card fades and lifts
+  } else if (reveal === 'unfold') {
+    at(200, () => g.classList.add('rv-grow'));                   // the card grows and a divider draws from its centre
+    cells.forEach((c, i) => { c.textContent = vals[i]; });
+    boxes.forEach((x, i) => at(560 + 120 * i, () => x.classList.add('in')));   // each number rises into place
+    at(1150, () => { word.textContent = words[1]; });
+    at(1450, () => close(false, 450));                           // hold, then the card scales up a little and dissolves
+  } else {
+    at(200, () => g.classList.add('rv-band'));                   // one band of light passes down the card (0.7s)
+    at(470, () => g.classList.add('rv-check'));                  // the ring closes and a check mark draws
+    at(900, () => { g.classList.add('rv-nums'); cells.forEach((c, i) => at(200 * i, () => readout(c, vals[i], 200))); });
+    at(1520, () => { cells.forEach((c, i) => { c.textContent = vals[i]; }); word.textContent = words[1]; });
+    at(1820, () => close(false, 500));                           // hold, then the cover opens like doors
+  }
+}
+
 async function showGate(name) {
+  reveal = name === 'card' && REVEALS.includes(params.get('reveal')) ? params.get('reveal') : null;
   const rig = $('.rig');
   rig.classList.add('has-gate');
   const g = document.createElement('div');
@@ -568,6 +639,15 @@ async function showGate(name) {
   } else if (name === 'vaultsignin') {
     // the Vault emblem on the left, the sign-in card on the right, one quiet line of status under the card
     g.innerHTML = `<div class="g-cols"><div class="g-left centre">${emblem()}${brand}</div><div><div class="g-card"><h2>Sign in</h2>${buttons}${honest}</div>${status}</div></div>`;
+  } else if (name === 'card' && reveal) {
+    // the Centred card with a sign-in reveal. In Unfold the numbers sit under the buttons' place and the card grows to
+    // hold them; in the other two they take the buttons' place. The numbers are written in only when the reveal starts.
+    const arc = reveal === 'scan' ? '<svg class="g-arc" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49.4" pathLength="1"/></svg><svg class="g-check" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 25l6.5 6.5L34 18" pathLength="1"/></svg>' : '';
+    const numbers = '<div class="g-strip" id="g-strip" aria-live="polite"></div>';
+    g.classList.add(`gate-rv-${reveal}`);
+    g.innerHTML = `${reveal === 'scan' ? '<i class="g-door l" aria-hidden="true"></i><i class="g-door r" aria-hidden="true"></i>' : ''}<div class="g-card solo big"><div class="g-ring"><i class="g-ping" aria-hidden="true"></i><img src="/static/logo.svg" alt="" width="56" height="56">${arc}</div>${brand}${reveal === 'count' ? '<div class="g-line" aria-hidden="true"></div>' : ''}`
+      + `<div class="g-stage"><div class="g-buttons">${buttons}</div><div class="g-after"><p class="g-word" id="g-word" aria-live="polite"></p>${reveal === 'unfold' ? '' : numbers}</div></div>`
+      + `${reveal === 'unfold' ? `<div class="g-more"><div class="g-line" aria-hidden="true"></div>${numbers}</div>` : ''}${reveal === 'scan' ? '<i class="g-band" aria-hidden="true"></i>' : ''}${honest}</div>`;
   } else if (name === 'card') {
     // one card in the middle of the frame: a small emblem, the name, the two buttons, three numbers
     g.innerHTML = `<div class="g-card solo">${emblem(true)}${brand}<div class="g-gap"></div>${buttons}<div class="g-strip" id="g-strip" aria-live="polite"><div><b>…</b><span>case runs</span></div><div><b>…</b><span>suite runs</span></div><div><b>…</b><span>tests counted</span></div></div>${honest}</div>`;
@@ -582,7 +662,7 @@ async function showGate(name) {
   }
   rig.appendChild(g);
   gateOpen = true;
-  g.addEventListener('click', (e) => { const c = e.target.closest('[data-open]'); if (c) openGate(c.dataset.open); });
+  g.addEventListener('click', (e) => { if (revealing) { revealing.skip(); return; } const c = e.target.closest('[data-open]'); if (c) gateChoose(c.dataset.open); });
   g.addEventListener('focusin', (e) => { const c = e.target.closest ? e.target.closest('[data-open]') : null; if (c && c !== gateMarked()) gateMark(c); });
   gateMark(gateChoices()[0]);
   // real values, where they are cheap: none of them is needed to open the console
@@ -593,8 +673,9 @@ async function showGate(name) {
   const tests = nTests != null ? `${n0(nTests)} tests counted` : 'The test counts did not load';
   const line = $('#g-status');
   if (line) line.textContent = [h ? 'Connected' : 'The server did not answer', b ? `${n0(b.totals.run_folders)} case runs` : null, nTests != null ? `${n0(nTests)} tests counted` : null].filter(Boolean).join(' · ');
+  gateVals = [b ? n0(b.totals.run_folders) : '—', b ? n0(b.totals.groups) : '—', nTests != null ? n0(nTests) : '—'];
   const strip = $('#g-strip');
-  if (strip) strip.innerHTML = [[b ? n0(b.totals.run_folders) : '—', 'case runs'], [b ? n0(b.totals.groups) : '—', 'suite runs'], [nTests != null ? n0(nTests) : '—', 'tests counted']].map(([v, k]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
+  if (strip && !reveal) strip.innerHTML = [[b ? n0(b.totals.run_folders) : '—', 'case runs'], [b ? n0(b.totals.groups) : '—', 'suite runs'], [nTests != null ? n0(nTests) : '—', 'tests counted']].map(([v, k]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
   if (name === 'vault') {
     $('#g-c1').textContent = h ? 'Connected to the server' : 'The server did not answer';
     $('#g-c2').textContent = runs; $('#g-c3').textContent = tests;
