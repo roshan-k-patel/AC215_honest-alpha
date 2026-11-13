@@ -20,7 +20,7 @@ from . import API_VERSION
 from .config import Settings
 from .db import family_id_for, make_registry
 from .restore import keep_datasets_fresh, restore_from_disk
-from .retrieval import ask, ingest_run, make_chunk_store, make_embedder
+from .retrieval import ask, ingest_run, make_chunk_store, make_embedder, index_coverage
 from .evaluation import case_tiers, evaluation, evaluation_run
 from .log import build_groups, dataset_history, summary_line
 from .runs import get_run, list_runs
@@ -208,16 +208,23 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
     def ask_the_log(q: str = Query(..., min_length=2, description="a question about past runs"), k: int = Query(5, ge=1, le=50)):
         """Retrieval over the run log: the nearest event chunks, each traceable to a run, a case and a step."""
         out = ask(q, store, emb, k)
-        cases: dict[str, str | None] = {}
+        runs: dict[str, dict] = {}
         for h in out["hits"]:
             rid = h.get("run_id")
-            if rid not in cases:
+            if rid not in runs:
                 try:
-                    cases[rid] = json.loads((s.runs_dir / rid / "run.json").read_text()).get("case_id")
+                    runs[rid] = json.loads((s.runs_dir / rid / "run.json").read_text())
                 except (OSError, ValueError, TypeError):
-                    cases[rid] = None
-            h["case_id"] = cases[rid]
+                    runs[rid] = {}
+            h["case_id"] = runs[rid].get("case_id")
+            # enough to say which run a passage is from without opening it
+            h["run"] = {k: runs[rid].get(k) for k in ("harness_level", "brief_framing", "model_id", "status")}
         return out
+
+    @app.get("/ask/index")
+    def ask_index():
+        """What a search covers: how many runs have their transcript in the index, and how many passages."""
+        return index_coverage(store) or {"runs": None, "passages": None}
 
     @app.post("/ingest")
     def ingest(body: dict = Body(default={})):

@@ -158,3 +158,13 @@ def test_counted_tests_are_loaded_from_a_file_beside_packed_runs(settings, tmp_p
     log = client.get("/log", params={"groups": 5, "kind": "all"}).json()
     assert log["summary"]["tests"] == 1 and len(log["groups"]) == 1
     assert [t["test_index"] for t in client.get("/runs/r-packed-0").json()["tests"]] == [1]
+
+
+def test_search_says_what_it_covers_and_which_run_a_passage_is_from(settings):
+    client = _start(settings)
+    cover = client.get("/ask/index").json()
+    assert cover["runs"] == 1 and cover["passages"] > 0
+    out = client.get("/ask", params={"q": "decile portfolios long short t-statistic"}).json()
+    assert out["index"] == cover
+    hit = out["hits"][0]
+    assert hit["case_id"] and set(hit["run"]) == {"harness_level", "brief_framing", "model_id", "status"} and hit["run"]["model_id"]

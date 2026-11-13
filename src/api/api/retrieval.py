@@ -189,6 +189,10 @@ class MemoryChunkStore:
     def count(self) -> dict:
         return {"runs": len(self.runs), "events": len(self.events), "chunks": len(self.chunks)}
 
+    def indexed(self) -> dict:
+        """What a search covers: the runs whose transcripts are in the store, and the passages cut from them."""
+        return {"runs": len({e.run_id for e in self.events}), "passages": len(self.chunks)}
+
 
 class PostgresChunkStore:
     """Through the application role: insert and select on runs, events, event_chunks; no update or delete."""
@@ -246,6 +250,11 @@ class PostgresChunkStore:
                     "events": c.execute("select count(*) from events").fetchone()[0],
                     "chunks": c.execute("select count(*) from event_chunks").fetchone()[0]}
 
+    def indexed(self) -> dict:
+        with self._conn() as c:
+            return {"runs": c.execute("select count(distinct run_id) from events").fetchone()[0],
+                    "passages": c.execute("select count(*) from event_chunks").fetchone()[0]}
+
 
 def _vec(v: list[float]) -> str:
     return "[" + ",".join(f"{x:.7g}" for x in v) + "]"
@@ -289,7 +298,15 @@ def ingest_run(run_dir: Path, store: ChunkStore, embedder: Embedder) -> dict:
 def ask(question: str, store: ChunkStore, embedder: Embedder, k: int = 5) -> dict:
     vec = embedder.embed([question])[0]
     hits = store.search(vec, k)
-    return {"question": question, "k": k, "embed_model": embedder.model, "hits": hits}
+    return {"question": question, "k": k, "embed_model": embedder.model, "hits": hits, "index": index_coverage(store)}
+
+
+def index_coverage(store: ChunkStore) -> dict | None:
+    """Runs and passages a search covers, or None when the store cannot say."""
+    try:
+        return store.indexed()
+    except Exception:  # noqa: BLE001  a count that fails must not fail the search
+        return None
 
 
 def make_embedder(api_key: str | None, model: str, base_url: str | None) -> Embedder:

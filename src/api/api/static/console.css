@@ -483,3 +483,25 @@ body.in-rail .row.sel::before, body.in-rail .row.big.sel::after { display: none;
   --btn: #3b7de0; --btn-ink: #ffffff; --code: #0b0c0e; --kbd: #1c1e22; --hover: rgba(255, 255, 255, 0.04);
   --key: #202226; --key-edge: #32353b; --key-hi: rgba(255, 255, 255, 0.05); --key-on: #2a2d33; --key-on-ink: #ffffff; --key-on-edge: #3c4048;
 }
+
+/* search: one big question box, then the passages grouped under the run they came from */
+.ask { display: flex; align-items: center; gap: 0.75rem; background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--r-md); padding: 0.4rem 0.45rem 0.4rem 1.05rem; margin-bottom: 0.5rem; max-width: 70rem; }
+.ask:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ask .glyph { color: var(--accent); font-family: var(--mono); font-weight: 700; font-size: var(--t-lg); }
+.ask input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; font-size: var(--t-lg); padding: 0.45rem 0; }
+.ask input::placeholder { color: var(--faint); }
+.ask-meta { color: var(--faint); font-family: var(--prose); font-size: var(--t-sm); margin: 0 0 0.4rem; }
+.hit-run { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem; margin: 1.4rem 0 0.2rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line-2); }
+.hit-run .rid { font-family: var(--mono); font-weight: 700; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.hit-run .rid:hover { color: var(--accent); text-decoration: underline; }
+.hit-run .who { color: var(--dim); font-family: var(--prose); font-size: var(--t-sm); }
+.hit-run .n { margin-left: auto; color: var(--faint); font-size: var(--t-sm); white-space: nowrap; }
+.row.hit { align-items: start; padding-top: 0.7rem; padding-bottom: 0.7rem; }
+.hit .step { color: var(--dim); font-size: var(--t-sm); line-height: 1.9; white-space: nowrap; }
+.hit .passage { font-family: var(--prose); line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.hit mark { background: var(--accent-soft); color: var(--accent); font-weight: 600; border-radius: 0.2em; padding: 0 0.15em; }
+.hit .sim { font-family: var(--mono); font-size: var(--t-xs); color: var(--dim); text-align: right; }
+.meter { display: block; height: 0.3rem; border-radius: 999px; background: var(--line-2); overflow: hidden; margin: 0.5rem 0 0.3rem; }
+.meter i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.hit .also { display: block; margin-top: 0.25rem; color: var(--faint); font-family: var(--prose); font-size: var(--t-xs); }
+.hit .step .tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }

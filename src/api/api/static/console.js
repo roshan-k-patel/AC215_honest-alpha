@@ -2,7 +2,7 @@
 // It reads the same API as the classic workspace and changes nothing except through the upload form.
 // Routes live in the URL hash, so Back, Forward and shared links work.
 
-import { LOOKS, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=15';
+import { LOOKS, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=16';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -25,7 +25,7 @@ const STEP_NAMES = { '00_params.json': ['0', 'Settings'], '00_prompts.json': ['0
 
 // ---------- state
 const cache = new Map();
-const memo = { sel: new Map(), filter: new Map(), groupOfRun: new Map(), ledgerKind: 'research', counts: {} };
+const memo = { sel: new Map(), filter: new Map(), groupOfRun: new Map(), ledgerKind: 'research', counts: {}, searches: [], runBack: new Map() };
 let current = { name: '', parts: [], query: new URLSearchParams(), token: 0 };
 
 async function api(path, { fresh = false } = {}) {
@@ -135,7 +135,7 @@ function arm() {
 function openRow(r) {
   if (!r) return;
   if (r.tagName === 'SUMMARY') { r.parentElement.open = !r.parentElement.open; return; }
-  if (r.dataset.go) location.hash = r.dataset.go;
+  if (r.dataset.go) { const m = r.dataset.go.match(/^#\/run\/([^/?]+)/); if (m) { if (current.name === 'search') memo.runBack.set(m[1], location.hash); else memo.runBack.delete(m[1]); } location.hash = r.dataset.go; }
   else if (r.dataset.href) window.open(r.dataset.href, '_blank', 'noopener');
   else if (r.dataset.act) act(r.dataset.act, r);
 }
@@ -481,19 +481,78 @@ async function ledger(gid, query) {
 }
 
 // ----- search
+const SEARCH_EXAMPLES = ['which runs claimed V10', 'a run that changed its test after seeing a result', 'a claim with a t-statistic under 2', 'runs that tested every variable', 'why a variable was dropped', 'runs that reported nothing'];
+const STOP = new Set(['the', 'and', 'that', 'this', 'with', 'which', 'what', 'who', 'why', 'how', 'did', 'does', 'was', 'were', 'runs', 'run', 'for', 'its', 'has', 'had', 'than', 'under', 'over', 'more', 'after', 'before', 'every', 'any', 'all', 'from', 'into', 'are', 'not']);
+// mark the question's own words in a passage, so the eye finds why it matched
+function markWords(text, q) {
+  const words = [...new Set(q.toLowerCase().match(/[a-z0-9_.-]{2,}/g) || [])].filter((w) => !STOP.has(w) && (w.length > 2 || /\d/.test(w)));
+  const safe = esc(text);
+  if (!words.length) return safe;
+  const re = new RegExp(`\\b(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+  return safe.replace(re, '<mark>$1</mark>');
+}
+const kindName = (k) => String(k || '').replace(/^Harness/, '').replace(/Event$/, '') || 'Event';
+// a passage is stored as "action <tool>: {json}" or "output of <tool>: text": give the tool and the readable text
+function passage(text) {
+  const s = String(text || '');
+  const m = s.match(/^(action|output of) ([\w.-]+):\s*([\s\S]*)$/i);
+  if (!m) return { tool: '', body: s };
+  let body = m[3];
+  if (body.startsWith('{')) {
+    try { const o = JSON.parse(body); body = typeof o.message === 'string' ? o.message : typeof o.command === 'string' ? o.command : Object.entries(o).map(([k, v]) => `${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`).join(' · '); } catch (e) { body = body.replace(/\\u([0-9a-f]{4})/gi, (x, h) => String.fromCharCode(parseInt(h, 16))); }
+  }
+  return { tool: m[2], body };
+}
+// the same sentence often appears twice in a run, once as the action and once as its output: keep the first
+const sameText = (body) => body.replace(/[^a-z0-9]/gi, '').slice(0, 90).toLowerCase();
 async function search(query, token) {
   const q = (query.get('q') || '').trim();
-  setShell({ menu: 'search', title: 'Search the log', subtitle: 'Ask about what past runs did. The answer is the closest passages from their transcripts, each linked to its run and step.', crumbs: [['Search']], keys: [['Enter', 'search or open'], ['↑ ↓', 'move'], ['Esc', 'back'], ['/', 'command']] });
-  view().innerHTML = `<form class="filter" id="ask"><input id="q" type="text" value="${esc(q)}" placeholder='e.g. "which runs claimed V10" or "runs that tested more than ten variables"' aria-label="Your question"><button class="btn" type="submit">Search</button></form><div id="hits">${q ? '<p class="dim">Searching…</p>' : '<p class="note">Type a question and press Enter. Examples: “which runs changed their test after seeing a result”, “who claimed a variable with a t-statistic under 2”.</p>'}</div>`;
-  $('#ask').onsubmit = (e) => { e.preventDefault(); const v = $('#q').value.trim(); if (v.length >= 2) location.hash = `#/search?q=${encodeURIComponent(v)}`; };
-  if (!q) { $('#q').focus(); return; }
+  setShell({ menu: 'search', title: 'Search the log', subtitle: 'Ask in plain words what past runs did. You get the closest passages from their transcripts, grouped by run.', crumbs: [['Search']], keys: [['Enter', 'search or open'], ['↑ ↓', 'move'], ['↑ at the top', 'edit the question'], ['Esc', 'back'], ['/', 'command']] });
+  view().innerHTML = `<form class="ask" id="ask" role="search"><span class="glyph" aria-hidden="true">?</span><input id="q" type="text" value="${esc(q)}" placeholder="Ask a question about past runs" aria-label="Your question" autocomplete="off" spellcheck="false"><button class="btn" type="submit">Search</button></form><p class="ask-meta" id="cover">&nbsp;</p><div id="hits"></div>`;
+  $('#ask').onsubmit = (e) => { e.preventDefault(); const v = $('#q').value.trim(); if (v.length >= 2) { if (location.hash === `#/search?q=${encodeURIComponent(v)}`) route(); else location.hash = `#/search?q=${encodeURIComponent(v)}`; } };
+  const cover = (c) => { const el = $('#cover'); if (!el || token !== current.token) return; el.textContent = c && c.runs != null ? `Covers the transcripts of ${n0(c.runs)} run${c.runs === 1 ? '' : 's'} (${n0(c.passages)} passages). A run that has not been indexed cannot be found.` : 'Covers the runs whose transcripts have been indexed.'; };
+  if (!q) {
+    api('/ask/index').then(cover).catch(() => cover(null));
+    const recent = memo.searches || [];
+    const line = (text) => `<li class="row" data-go="#/search?q=${encodeURIComponent(text)}"><span class="main">${esc(text)}</span></li>`;
+    $('#hits').innerHTML = (recent.length ? `<div class="section">Your recent questions</div>${list('1fr', '', recent.map(line).join(''))}` : '')
+      + `<div class="section">Try one of these</div>${list('1fr', '', SEARCH_EXAMPLES.map(line).join(''))}`
+      + '<p class="note">The search compares meaning, so the words do not have to match exactly. Each result opens the run at the step the passage came from.</p>';
+    arm(); $('#q').focus();
+    return;
+  }
+  $('#hits').innerHTML = '<p class="dim">Searching<span class="cursor" aria-hidden="true"></span></p>';
   let a;
-  try { a = await api(`/ask?q=${encodeURIComponent(q)}&k=12`); } catch (e) { if (token === current.token) $('#hits').innerHTML = `<div class="callout bad"><h3>The search did not work</h3><p class="dim">${esc(e.message)}. Search needs transcripts that have been added to the log and a working embedding key.</p></div>`; return; }
+  try { a = await api(`/ask?q=${encodeURIComponent(q)}&k=15`); } catch (e) {
+    if (token === current.token) { cover(null); $('#hits').innerHTML = `<div class="callout bad"><h3>The search did not work</h3><p class="dim">${esc(e.message)}. Search needs indexed transcripts and a working embedding key.</p></div>`; }
+    return;
+  }
   if (token !== current.token) return;
-  $('#hits').innerHTML = a.hits.length
-    ? `<p class="note">${a.hits.length} closest passages. Enter opens the run at that step.</p>` + list('60px minmax(200px,1fr) 60px minmax(240px,3fr)', '<span class="num">Match</span><span>Run</span><span class="num">Step</span><span>Passage</span>', a.hits.map((h) => `<li class="row" data-go="#/run/${esc(h.run_id)}/activity?event=${esc(h.seq)}"><span class="num">${pct(h.score)}</span><span class="main mono">${esc(h.run_id)}</span><span class="num">${esc(h.seq)}</span><span class="main"><span class="desc" style="color:var(--ink)">${esc(String(h.text || '').slice(0, 260))}</span></span></li>`).join(''))
-    : '<div class="callout"><h3>Nothing close enough</h3><p class="dim">Try other words. Only runs whose transcripts were added to the log can be found.</p></div>';
+  cover(a.index);
+  memo.searches = [q, ...(memo.searches || []).filter((x) => x !== q)].slice(0, 5);
+  if (!a.hits.length) {
+    $('#hits').innerHTML = '<div class="callout"><h3>Nothing close enough</h3><p class="dim">Try other words, or one of the examples.</p></div>' + list('1fr', '', SEARCH_EXAMPLES.slice(0, 3).map((t) => `<li class="row" data-go="#/search?q=${encodeURIComponent(t)}"><span class="main">${esc(t)}</span></li>`).join(''));
+    arm(); return;
+  }
+  // group the passages by run, keeping the runs in order of their best passage
+  const groups = new Map();
+  for (const h of a.hits) { if (!groups.has(h.run_id)) groups.set(h.run_id, []); groups.get(h.run_id).push(h); }
+  const top = Math.max(...a.hits.map((h) => h.score)), floor = Math.min(...a.hits.map((h) => h.score));
+  const width = (s) => Math.round(100 * (top === floor ? 1 : 0.25 + 0.75 * (s - floor) / (top - floor)));
+  const html = [...groups].map(([rid, hits]) => {
+    const r = hits[0].run || {};
+    const who = [r.harness_level ? approach(r.harness_level, r.brief_framing) : null, r.model_id ? modelName(r.model_id) : null, hits[0].case_id ? `case ${hits[0].case_id}` : null].filter(Boolean).join(' · ');
+    const seen = new Map();
+    for (const h of hits.sort((x, y) => Number(x.seq) - Number(y.seq))) {
+      const p = passage(h.text), key = sameText(p.body);
+      if (seen.has(key)) { const first = seen.get(key); first.also.push(h.seq); first.score = Math.max(first.score, h.score); } else seen.set(key, { ...h, ...p, also: [] });
+    }
+    const rowsHtml = [...seen.values()].map((h) => `<li class="row hit" data-go="#/run/${esc(rid)}/activity?event=${esc(h.seq)}"><span class="step">step ${esc(h.seq)}<br>${tag(`${kindName(h.kind)}${h.tool ? ` · ${h.tool}` : ''}`, /Action|Role/.test(h.kind) ? 'warn' : /Observation|Decision/.test(h.kind) ? 'info' : '')}</span><span><span class="passage">${markWords(h.body.slice(0, 420), q)}</span>${h.also.length ? `<span class="also">Said again at step ${h.also.map(esc).join(', ')}</span>` : ''}</span><span class="sim" title="Similarity between the question and this passage, from 0 to 1"><span class="meter"><i style="width:${width(h.score)}%"></i></span>${Number(h.score).toFixed(2)}</span></li>`).join('');
+    return `<div class="hit-run"><a class="rid" href="#/run/${esc(rid)}">${esc(rid)}</a><span class="who">${esc(who)}</span><span class="n">${hits.length} passage${hits.length === 1 ? '' : 's'}</span></div>${list('9rem minmax(0,1fr) 6rem', '', rowsHtml)}`;
+  }).join('');
+  $('#hits').innerHTML = `<p class="note">The ${a.hits.length} closest passages, from ${groups.size} run${groups.size === 1 ? '' : 's'}, best run first. Enter opens the run at that step. The bar and number show how close each passage is to the question.</p>${html}`;
   arm();
+  view().focus({ preventScroll: true });
 }
 
 function help() {
@@ -516,7 +575,7 @@ function parse() {
 }
 function parent() {
   const [a, b] = current.parts;
-  if (a === 'run') { const g = memo.groupOfRun.get(b); return g ? `#/group/${g}` : '#/runs'; }
+  if (a === 'run') { if (memo.runBack.has(b)) return memo.runBack.get(b); const g = memo.groupOfRun.get(b); return g ? `#/group/${g}` : '#/runs'; }
   if (a === 'group') return '#/groups';
   if (a === 'dataset' || a === 'upload') return '#/data';
   if (a === 'ledger' && b) return '#/ledger';
@@ -604,13 +663,14 @@ document.addEventListener('keydown', (e) => {
     if (typing) { el.blur(); view().focus({ preventScroll: true }); if (el.id === 'cmd') return; if (inFilter) return; }
     e.preventDefault(); location.hash = parent(); return;
   }
+  if (el && el.id === 'q' && e.key === 'ArrowDown' && rows().length) { e.preventDefault(); el.blur(); view().focus({ preventScroll: true }); select(Math.max(0, selected())); return; }
   if (typing && !(inFilter && ['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key))) return;
   if (tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
   if (tagName === 'SUMMARY' && (e.key === 'Enter' || e.key === ' ')) return;
   const i = selected();
   switch (e.key) {
     case 'ArrowDown': case 'j': e.preventDefault(); select(i + 1); break;
-    case 'ArrowUp': case 'k': e.preventDefault(); select(i - 1); break;
+    case 'ArrowUp': case 'k': e.preventDefault(); if (current.name === 'search' && i <= 0 && $('#q')) { $('#q').focus(); $('#q').select(); break; } select(i - 1); break;
     case 'PageDown': e.preventDefault(); select(i + 10); break;
     case 'PageUp': e.preventDefault(); select(i - 10); break;
     case 'Home': e.preventDefault(); select(0); break;
