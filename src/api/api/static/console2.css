@@ -1170,8 +1170,8 @@ svg.sweep { display: block; width: 100%; height: auto; }
 /* ============================== AA to AD: four muted variants of Iris (W) ==============================
    Ids start with "glassoutlinematte". Each keeps the layout, the cut-corner frame and its edge line. The surfaces are
    plain colours taken from one reference picture: a dark navy-plum field, raised surfaces a step lighter, quiet grey
-   borders and one muted indigo for the main button. Nothing glows inside the frame. The entry screen keeps the colours,
-   the grid and the edge line of Iris in all four (see the last rules of this block).
+   borders and one muted indigo for the main button. Nothing glows inside the frame. The entry screen is the one Iris
+   has, tinted per look (see the last rules of this block), and the highlighted line fades as it does in Iris.
    AA Slate: the reference picture. AB Slate with the grid in the menu and mono labels. AC Graphite: neutral, unfilled
    panels and a light main button. AD Dusk: Iris with the brightness taken down.
    The token blocks repeat [data-look] so they outrank the shared block of the glass variants near the top of this file. */
@@ -1194,9 +1194,11 @@ svg.sweep { display: block; width: 100%; height: auto; }
   --ink: #f1f1fa; --dim: #b3b2bd; --faint: #85858f; --brand-ink: #b9bad6;
   --accent: #948ae6; --accent-soft: rgba(148, 138, 230, 0.1); --link: #a59ced; --info: #a59ced; --ok: #85c1bb;
   --btn: #302e4c; --btn-hover: #3a3760; --btn-ink: #efefff;
+  --g-field: #0b0b15; --g-grid: rgba(168, 170, 210, 0.075); --g-glow: rgba(86, 80, 170, 0.26); --g-accent: #a9a2ee; --g-edge: #9d96e0;
+  --g-btn: linear-gradient(90deg, #5f56b4, #4a5aa6); --g-btn-ink: #fff;
 }
 /* ---- AB. glassoutlinemattegrid, "Slate, grid in the menu": Geist and Geist Mono, labels in capitals in the mono face,
-   a fine grid behind the menu, both start panels raised, and a slow fade on the highlighted line. */
+   a fine grid behind the menu, and both start panels raised. */
 :root[data-look="glassoutlinemattegrid"][data-look] {
   --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -1206,6 +1208,8 @@ svg.sweep { display: block; width: 100%; height: auto; }
   --ink: #f1f1fa; --dim: #b1b0bf; --faint: #868595; --brand-ink: #d9d9ea;
   --accent: #9a8ff0; --accent-soft: rgba(154, 143, 240, 0.1); --link: #aaa1f2; --info: #aaa1f2; --ok: #7cc4bc;
   --btn: #37336a; --btn-hover: #423d7d; --btn-ink: #f1efff;
+  --g-field: #0b0c15; --g-grid: rgba(168, 170, 210, 0.095); --g-glow: rgba(92, 84, 190, 0.28); --g-accent: #aea5f4; --g-edge: #a69df0;
+  --g-btn: linear-gradient(90deg, #6a5fc6, #4f60b4); --g-btn-ink: #fff;
 }
 :root[data-look="glassoutlinemattegrid"] .rail { background: linear-gradient(rgba(170, 172, 205, 0.07) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, rgba(170, 172, 205, 0.07) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem; }
 /* ---- AC. glassoutlinemattegraphite, "Graphite": a neutral charcoal, every panel unfilled, IBM Plex Sans and Plex Mono.
@@ -1219,6 +1223,8 @@ svg.sweep { display: block; width: 100%; height: auto; }
   --ink: #f2f2f6; --dim: #b4b4be; --faint: #86868f; --brand-ink: #e6e6ee; --mark-filter: saturate(0) brightness(1.05);
   --accent: #a094f2; --accent-soft: rgba(160, 148, 242, 0.1); --link: #aea4f4; --info: #aea4f4; --ok: #86c4b8;
   --btn: #e8e7ef; --btn-hover: #ffffff; --btn-ink: #14141a;
+  --g-field: #0c0c10; --g-grid: rgba(215, 215, 230, 0.065); --g-glow: rgba(150, 150, 185, 0.14); --g-accent: #cbc8e6; --g-edge: #c2c2d0;
+  --g-btn: #e8e7ef; --g-btn-ink: #14141a;
 }
 /* ---- AD. glassoutlinemattedusk, "Dusk": Iris with the brightness taken down. Geist and Geist Mono, a violet cast in
    the field and the borders, one faint wash of violet at the top, and the edge line of the frame in a soft violet. */
@@ -1232,9 +1238,11 @@ svg.sweep { display: block; width: 100%; height: auto; }
   --ink: #f0edfb; --dim: #aea9c6; --faint: #8782a6; --brand-ink: #dcd6f6; --mark-filter: saturate(0.7);
   --accent: #a694f6; --accent-soft: rgba(166, 148, 246, 0.11); --link: #b3a4f8; --info: #b3a4f8; --ok: #6fd0c2;
   --btn: #493c93; --btn-hover: #5648a8; --btn-ink: #f4f1ff;
+  --g-field: #0b0a17; --g-grid: rgba(167, 139, 250, 0.09); --g-glow: rgba(88, 60, 190, 0.3); --g-accent: #b79cff; --g-edge: #b79cff;
+  --g-btn: linear-gradient(90deg, #7d63e0, #5580d6); --g-btn-ink: #fff;
 }
 :root[data-look="glassoutlinemattedusk"] .rig { background: radial-gradient(64rem 24rem at 50% 0%, rgba(109, 70, 217, 0.13), transparent 70%), var(--screen); }
-/* AB and AD: labels in the mono face, as in Iris, and the slow fade of the highlighted line */
+/* AB and AD: labels in the mono face, as in Iris */
 :root:is([data-look="glassoutlinemattegrid"], [data-look="glassoutlinemattedusk"]) :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title, .pipe-k, .scope-k, .ask-chip .k) { font-family: var(--mono); }
 /* ---- shared rules. The frame keeps its cut corners. Its edge line is one quiet colour with little or no glow. */
 :root[data-look^="glassoutlinematte"] body { background: var(--bg); }
@@ -1258,39 +1266,38 @@ svg.sweep { display: block; width: 100%; height: auto; }
 :root[data-look^="glassoutlinematte"] .menu-item[aria-current="page"] { background: var(--raise); border-color: var(--sel-line); color: var(--ink); }
 :root[data-look^="glassoutlinematte"] .menu-item[aria-current="page"] kbd { color: var(--ink); border-color: var(--sel-line); }
 :root[data-look^="glassoutlinematte"] .menu-item.sel { outline: 1px solid var(--sel-line); box-shadow: none; animation: none; }
-/* the highlighted line and the cursor: a raised fill and a 1px line, with no glow. The line is steady in AA and AC. */
-:root[data-look^="glassoutlinematte"] .v2 :is(.row.sel, details.step > summary.sel) { background: var(--raise); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sel-line) var(--frame), var(--line-2)); }
-:root[data-look^="glassoutlinematte"] .v2 .cur { outline-color: color-mix(in srgb, var(--sel-line) var(--frame), var(--line-2)); box-shadow: none; }
-:root[data-look^="glassoutlinematte"] body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: none; }
-:root:is([data-look="glassoutlinemattegrid"], [data-look="glassoutlinemattedusk"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2fade 2.8s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { :root:is([data-look="glassoutlinemattegrid"], [data-look="glassoutlinemattedusk"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: none; } }
+/* the highlighted line and the cursor take the fade of Iris: the frame line, the fill and the main button dip together
+   and come back, while the words stay steady. No glow. The fade runs only while the reader is active. */
+:root[data-look^="glassoutlinematte"] .v2 :is(.row.sel, details.step > summary.sel) { background: color-mix(in srgb, var(--raise) var(--frame), var(--screen)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sel-line) var(--frame), var(--line)); }
+:root[data-look^="glassoutlinematte"] .v2 .cur { outline-color: color-mix(in srgb, var(--sel-line) var(--frame), var(--line)); box-shadow: none; }
+:root[data-look^="glassoutlinematte"] body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2fade 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { :root[data-look^="glassoutlinematte"] body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: none; } }
+:root[data-look^="glassoutlinematte"] .v2 .row.big.sel::after { opacity: var(--frame); }
 /* buttons inside the console: one flat colour */
 :root[data-look^="glassoutlinematte"] :is(.rig-body, .rig-bottom) .btn, :root[data-look^="glassoutlinematte"] .row.big.sel::after { background: var(--btn); color: var(--btn-ink); box-shadow: none; }
 :root[data-look^="glassoutlinematte"] :is(.rig-body, .rig-bottom) .btn:hover { background: var(--btn-hover); }
 /* Home: the chosen start panel is raised and has the stronger border */
 :root[data-look^="glassoutlinematte"] .home-start .list.cards .row.card { background: var(--card-idle); border-color: var(--line-2); }
 :root[data-look^="glassoutlinematte"] .home-start .list.cards .row.card:hover { border-color: var(--sel-line); }
-:root[data-look^="glassoutlinematte"] .home-start .list.cards .row.card.sel { background: var(--raise); }
 :root[data-look^="glassoutlinematte"] .card-title { letter-spacing: -0.005em; }
 :root[data-look^="glassoutlinematte"] .card-go { border-color: var(--line-2); color: var(--dim); letter-spacing: 0; }
 :root[data-look^="glassoutlinematte"] .home-start .list.cards .row.card:hover .card-go { border-color: var(--sel-line); background: var(--hover); }
-:root[data-look^="glassoutlinematte"] .home-start .list.cards .row.card.sel .card-go { background: var(--btn); border-color: var(--btn); color: var(--btn-ink); }
+:root[data-look^="glassoutlinematte"] .home-start .list.cards .row.card.sel .card-go { background: color-mix(in srgb, var(--btn) var(--frame), var(--raise)); border-color: color-mix(in srgb, var(--btn) var(--frame), var(--sel-line)); color: var(--btn-ink); }
 :root[data-look^="glassoutlinematte"] .home-start .list.cards .row.card.sel:hover .card-go { background: var(--btn-hover); border-color: var(--btn-hover); }
 /* numbers and keys in the mono face, with figures of one width */
 :root[data-look^="glassoutlinematte"] :is(.row .num, td.num, .row .mono, .card-facts .fv, kbd, .clock, .led b) { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-/* ---- the entry screen is Iris's in all four: its colours, its faces, the grid, and the bright edge line with its glow */
+/* ---- the entry screen is the one Iris has: the same parts, grid, glow at the top, bright edge line and animation.
+   Each look tints it with its own --g- colours, so the entry screen leads into that look's dashboard. */
 :root[data-look^="glassoutlinematte"] .gate {
-  --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --ui: var(--sans); --display: var(--sans); --prose: var(--sans);
-  --screen: #100926; --panel: transparent; --kbd: transparent; --hover: rgba(255, 255, 255, 0.045);
+  --panel: transparent; --kbd: transparent; --hover: rgba(255, 255, 255, 0.045);
   --ink: #f0ecff; --dim: #a8a4c6; --faint: #9591b8;
-  --accent: #b79cff; --accent-soft: rgba(183, 156, 255, 0.12); --accent-line: rgba(183, 156, 255, 0.55); --accent-glow: rgba(183, 156, 255, 0.45);
-  --line: rgba(183, 156, 255, 0.18); --line-2: rgba(183, 156, 255, 0.42); --edge: rgba(183, 156, 255, 0.42);
-  --link: #7cc4ff; --ok: #5eead4; --btn: #8b6cf6; --btn-ink: #fff;
+  --accent: var(--g-accent); --accent-soft: color-mix(in srgb, var(--g-accent) 12%, transparent); --accent-line: color-mix(in srgb, var(--g-accent) 55%, transparent); --accent-glow: color-mix(in srgb, var(--g-accent) 45%, transparent);
+  --line: color-mix(in srgb, var(--g-accent) 18%, transparent); --line-2: color-mix(in srgb, var(--g-accent) 42%, transparent); --edge: var(--line-2);
+  --btn: var(--g-accent); --btn-ink: var(--g-btn-ink);
   --r-lg: 12px; --r-md: 10px; --r-sm: 8px;
-  font-family: var(--ui);
 }
-:root[data-look^="glassoutlinematte"] .rig.has-gate::before, :root[data-look^="glassoutlinematte"] .rig.has-gate::after { background: #b79cff; }
+:root[data-look^="glassoutlinematte"] .gate:not(.gate-preview) { background: radial-gradient(ellipse at center, transparent 30%, var(--g-field) 88%), linear-gradient(var(--g-grid) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, var(--g-grid) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, radial-gradient(60rem 26rem at 50% 0%, var(--g-glow), transparent 62%), var(--g-field); }
+:root[data-look^="glassoutlinematte"] .gate .btn { background: var(--g-btn); color: var(--g-btn-ink); }
+:root[data-look^="glassoutlinematte"] .rig.has-gate::before, :root[data-look^="glassoutlinematte"] .rig.has-gate::after { background: var(--g-edge); }
 :root[data-look^="glassoutlinematte"] .rig.has-gate::before { opacity: 0.55; }
 :root[data-look^="glassoutlinematte"] .rig.has-gate::after { opacity: 0.8; }
