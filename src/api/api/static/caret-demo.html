@@ -133,6 +133,10 @@
     .fx15 .btn::after { content: ""; position: absolute; inset: 0; border-radius: inherit; animation: ping 3s ease-out infinite; }
     @keyframes frameshallow { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 
+
+    /* 16. Frame fade with the button: as 13, and the PRESS ENTER button fades in step with the frame. */
+    .fx16 .row.sel::before, .fx16 .caret, .fx16 .btn { animation: framefade 2.8s ease-in-out infinite; }
+
     @media (prefers-reduced-motion: reduce) { .btn, .caret, .btn::after, .caret::after, .keys kbd, .chev, .row.sel::after, .row.sel::before { animation: none !important; } .fx3 .btn::after, .fx4 .btn::after, .fx5 .btn::after, .fx6 .btn::after, .fx7 .caret::after, .fx8 .btn::after, .fx8 .row.sel::after, .fx9 .btn::after, .fx10 .btn::after, .fx11 .btn::after, .fx12 .btn::after, .fx15 .btn::after { display: none; } }
     footer { max-width: 1200px; margin: 26px auto 0; color: var(--dim); font-size: 14px; }
     footer a { color: var(--accent); }
@@ -140,8 +144,8 @@
 </head>
 <body>
   <header>
-    <h1>Fifteen effects for the highlighted line</h1>
-    <p>Each card shows the same menu line with a different effect. The frame around the line stays steady in cards 1 to 12. Cards 1 to 4 are the first set. Cards 5 to 8 build on Ping and add a hint that the arrow keys move the highlight. Cards 9 to 12 are Ping with a gentle blink added. In cards 13 to 15 the whole violet frame fades. Watch each for ten seconds or so before picking.</p>
+    <h1>Sixteen effects for the highlighted line</h1>
+    <p>Each card shows the same menu line with a different effect. The frame around the line stays steady in cards 1 to 12. Cards 1 to 4 are the first set. Cards 5 to 8 build on Ping and add a hint that the arrow keys move the highlight. Cards 9 to 12 are Ping with a gentle blink added. In cards 13 to 16 the whole violet frame fades. Watch each for ten seconds or so before picking.</p>
   </header>
   <main class="grid">
     <section class="card fx1"><h2><span>1</span>Breathe</h2><p>The glow and the brightness rise and fall slowly. The calmest of the four.</p>
@@ -189,6 +193,9 @@
     <section class="card fxf fx15"><h2><span>15</span>Frame fade with a ping</h2><p>A shallower fade of the frame, with the ring on the button. The frame gives the life and the ring gives the cue.</p>
       <div class="mock"><div class="row sel"><i class="caret"></i><b>Benchmark<small>How each approach and each model did on the test cases.</small></b><span class="btn">PRESS ENTER ↵</span></div><div class="row"><b>Runs<small>Benchmark runs and the runs on your own data.</small></b></div><div class="row"><b>Your data<small>Datasets you uploaded and the bar each now faces.</small></b></div></div>
       <p class="spec">3 s cycle · frame dips to 55% · one ring</p></section>
+    <section class="card fxf fx16"><h2><span>16</span>Frame fade with the button</h2><p>The same as 13, and the button fades in step with the frame. The whole highlight breathes as one piece.</p>
+      <div class="mock"><div class="row sel"><i class="caret"></i><b>Benchmark<small>How each approach and each model did on the test cases.</small></b><span class="btn">PRESS ENTER ↵</span></div><div class="row"><b>Runs<small>Benchmark runs and the runs on your own data.</small></b></div><div class="row"><b>Your data<small>Datasets you uploaded and the bar each now faces.</small></b></div></div>
+      <p class="spec">2.8 s cycle · frame, cursor and button dip to 32% together</p></section>
   </main>
   <footer>In the console, whichever you pick will stop after five seconds without input, as the cursor does now, and stay off for anyone whose system asks for reduced motion. <a href="/console2.html">Back to the console</a></footer>
 </body>
