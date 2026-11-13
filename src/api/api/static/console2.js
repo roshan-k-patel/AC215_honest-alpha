@@ -3,7 +3,7 @@
 // Routes live in the URL hash, so Back, Forward and shared links work.
 // Version 1 (console.js) stays as it is. This file started as a copy of it.
 
-import { LOOKS, LOOKS_V2, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=19';
+import { LOOKS, LOOKS_V2, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=20';
 
 // the looks version 2 can wear: the shared ones, and the Neon Glass variants that only version 2 has
 const ALL_LOOKS = [...LOOKS, ...LOOKS_V2];
@@ -263,7 +263,7 @@ const intTicks = (max, want = 8) => { const step = [1, 2, 5, 10, 20, 50, 100, 20
 function setShell({ menu, title, subtitle = '', crumbs = [], tabs = null }) {
   $('#title').textContent = title;
   $('#subtitle').textContent = subtitle;
-  document.title = `${title} · Honest Alpha console v2`;
+  document.title = `${title} · Honest Alpha console`;
   const trail = menu === 'home' ? [['Home']] : [['Home', '#/'], ...crumbs];
   $('#crumbs').innerHTML = trail.map(([t, h], i, a) => (i < a.length - 1 && h ? `<a href="${esc(h)}">${esc(t)}</a><span class="sep">/</span>` : `<span>${esc(t)}</span>`)).join('');
   $$('#menu .menu-item').forEach((el) => (el.dataset.key === menu ? el.setAttribute('aria-current', 'page') : el.removeAttribute('aria-current')));
@@ -1698,7 +1698,7 @@ window.addEventListener('hashchange', route);
 const params = new URLSearchParams(location.search);
 const EMBED = params.has('embed'); // a small preview inside the gallery: never take the keyboard focus
 if (EMBED) HTMLElement.prototype.focus = () => {};
-const V2_LOOK = 'glass';   // the look version 2 opens in; version 1 keeps DEFAULT_LOOK
+const V2_LOOK = 'glasshud';   // the look version 2 opens in; version 1 keeps DEFAULT_LOOK
 function setLook(id, keep) {
   const look = ALL_LOOKS.find((l) => l.id === id) || ALL_LOOKS.find((l) => l.id === V2_LOOK) || ALL_LOOKS.find((l) => l.id === DEFAULT_LOOK);
   document.documentElement.dataset.look = look.id;

@@ -56,7 +56,7 @@
   </header>
   <main class="grid" id="grid"></main>
   <script type="module">
-    import { LOOKS, LOOKS_V2, LOOK_KEY, DEFAULT_LOOK } from '/static/console-looks.js?v=19';
+    import { LOOKS, LOOKS_V2, LOOK_KEY, DEFAULT_LOOK } from '/static/console-looks.js?v=20';
     let saved = null;
     try { saved = localStorage.getItem(LOOK_KEY); } catch (e) { /* storage is blocked */ }
     const grid = document.getElementById('grid');
@@ -68,7 +68,7 @@
     // ?v=2&set=sharp shows the themes built from G and from I: G, its roomier twin R, I, then K to Q, each on the Home screen
     let sharpSet = version === '2' && params.get('set') === 'sharp';
     const SHARP = ['glasshud', 'glasshudroomy', 'glassoutline', 'glasshudgeist', 'glasshudplex', 'glasshudmono', 'glasshudgrotesk', 'glasshudsora', 'glassoutlineaurora', 'glassoutlinenight', 'glasscalmframe'];
-    const page = () => (version === '2' ? '/console2.html' : '/console.html');
+    const page = () => (version === '2' ? '/console.html' : '/console-v1.html');
     // the looks of the current console are as they always were; version 2 has the Neon Glass variants as well
     const offered = () => (version === '2' ? [...LOOKS, ...LOOKS_V2] : LOOKS);
     const shown = () => (glassSet ? [LOOKS.find((l) => l.id === 'glass'), ...LOOKS_V2.filter((l) => l.letter <= 'J')] : sharpSet ? SHARP.map((id) => LOOKS_V2.find((l) => l.id === id)).filter(Boolean) : offered());
