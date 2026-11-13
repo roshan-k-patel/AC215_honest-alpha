@@ -953,6 +953,69 @@ svg.sweep { display: block; width: 100%; height: auto; }
 /* T. glasshudmanrope, "Console Manrope": Glass Console in every size, frame and effect, with the typeface of Calm. */
 :root[data-look="glasshudmanrope"] { --sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
 
+/* ============================== mockups: five layouts of Home (?home=h1 to h5) ==============================
+   Each has two start buttons and the six latest suite runs. The script writes the class home-alt only for these
+   addresses, so nothing here touches the default Home.
+   No title block: while one of these layouts is in the view, the head of the screen takes no height. Its title stays in
+   the page for screen readers.
+   No layout shift: the buttons are fixed text. Every line of the run list has one fixed height, --home-row, and so does
+   every placeholder line. The list holds six lines from the first paint, so its height is final before the data arrives.
+   --home-row is one line of text, the padding of a list line above and below, and its 1px rule. */
+.screen:has(#view > .home-alt) .screen-head { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.home-alt {
+  --home-row: calc(var(--lh, 1.5) * var(--t-md) + 2 * var(--row-pad, 0.55rem) + 1px);
+  /* the columns of the dashboard Home's list of runs, in rem */
+  --home-cols: minmax(16.92rem, 1.6fr) minmax(11.54rem, 1fr) minmax(14.62rem, 1.2fr) 6.92rem 9.23rem;
+  /* a little air at the top, where the title block was */
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.3rem; align-content: start; padding-top: 0.4rem;
+}
+#view > .home-alt .section { margin: 0 0 0.5rem; }
+.home-recent { min-width: 0; }
+/* the run list */
+#home-runs { container-type: inline-size; }
+#home-runs :is(.row:not(.head), .home-line) { height: var(--home-row); }
+#home-runs .row:not(.head) .num { font-size: var(--t-sm); }
+#home-runs .row:not(.head) .when { font-size: var(--t-xs); }
+.home-line { display: flex; align-items: center; padding: 0 0.9rem 0 2.1rem; border-bottom: 1px solid var(--line); color: var(--dim); font-family: var(--prose); font-size: var(--t-sm); }
+.home-line.blank { border-bottom-color: transparent; }
+.home-line.ph i { width: 38%; height: 0.55rem; border-radius: 999px; background: var(--line-2); opacity: 0.55; }
+.home-line.ph:nth-child(3n) i { width: 52%; }
+.home-line.ph:nth-child(3n + 1) i { width: 30%; }
+/* a narrow list, as in the side column layout: the Started column goes, and the other columns may shrink */
+@container (max-width: 66rem) {
+  #home-runs .list { --home-cols: minmax(8rem, 2.1fr) minmax(0, 1fr) minmax(0, 1.1fr) 6.92rem; }
+  #home-runs .row > .hide-s { display: none; }
+}
+/* a start button: an outlined link of modest size. The label is body text at weight 600, the line under it is small and dim. */
+.home-btn { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 0.5rem 1rem 0.55rem; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--panel); color: var(--ink); line-height: 1.4; text-decoration: none; transition: background 0.1s, border-color 0.1s; }
+.home-btn:hover { background: var(--hover); border-color: var(--accent-line); }
+.home-btn b { font-size: var(--t-md); font-weight: 600; }
+.home-btn span { color: var(--dim); font-family: var(--prose); font-size: var(--t-sm); }
+.home-btn.bare { padding: 0.4rem 1rem; }
+.v2 .home-btn.pill { padding: 0.3rem 0.95rem; border-radius: 999px; }
+.home-btn.pill b { font-size: var(--t-sm); font-weight: 500; }
+.facet-name.home-label { width: auto; }
+/* h1, buttons then runs: one slim row, two buttons of equal width */
+.home-start { display: grid; gap: 0.75rem; }
+.home-h1 .home-start { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* h2, side column: the buttons stacked in a narrow column on the left, the runs in the wide column on the right */
+.home-h2 { grid-template-columns: 18rem minmax(0, 1fr); column-gap: 1.8rem; align-items: start; }
+.home-side { display: flex; flex-direction: column; min-width: 0; }
+.home-side .home-btn + .home-btn { margin-top: 0.75rem; }
+/* h3, strip: a small label and two pills on one line, with a hairline under it */
+.home-strip { align-items: center; gap: 0.6rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--line); }
+.home-strip .home-label { margin-right: 0.3rem; }
+/* h4, runs first: the buttons in a row under the runs, with a small label over them */
+.home-after { display: grid; gap: 0.5rem; }
+.home-h4 .home-start { grid-template-columns: repeat(2, minmax(0, 22rem)); }
+/* h5, header band: one line of text on the left, the buttons on the right */
+.home-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1.5rem; padding: 0.55rem 0.7rem 0.55rem 1.1rem; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--panel); }
+.home-band-name { font-size: var(--t-md); font-weight: 500; }
+@media (max-width: 900px) {
+  .home-h2, .home-h1 .home-start, .home-h4 .home-start { grid-template-columns: minmax(0, 1fr); }
+  .home-h2 { row-gap: 1.3rem; }
+}
+
 /* ---- four more entry screens: vaultsignin, card, preview, prompt. The emblem and the sign-in card of the first three are
    shared here, so every screen draws them the same way. */
 .gate .g-ring { position: relative; width: 9.5rem; height: 9.5rem; margin: 0 auto 1.8rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--accent-line); box-shadow: 0 0 2.4rem var(--accent-soft), inset 0 0 2rem var(--accent-soft); transition: transform 0.5s ease, opacity 0.5s ease; }

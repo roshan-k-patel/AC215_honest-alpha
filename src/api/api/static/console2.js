@@ -807,6 +807,73 @@ async function homeStart() {
   arm();
 }
 
+// ----- five layouts of Home to compare (?home=h1 to h5). The default Home is homeDash, and it is as it was.
+//   h1 buttons, then runs · h2 side column · h3 strip · h4 runs first · h5 header band
+// Each has the two start buttons and the six latest suite runs. None has a title block or tiles.
+// Nothing moves while the page loads. The buttons are links with fixed text. The list of runs holds six lines from the
+// first paint, and every line has one fixed height (see --home-row in console2.css), the placeholder lines included.
+const HOME_ALTS = ['h1', 'h2', 'h3', 'h4', 'h5'];
+const HOME_RUN_COUNT = 6;
+const HOME_STARTS = [
+  ['#/benchmark', 'Benchmark the system', 'How each approach and model did.'],
+  ['#/data', 'Find predictors in your data', 'Upload a table of firms by month.'],
+];
+// a start button. kind "" is a label with one line under it, "bare" is the label alone, "pill" is a small pill.
+const homeBtn = ([hash, label, line], kind) => `<a class="home-btn ${kind}" href="${hash}"><b>${esc(label)}</b>${kind ? '' : `<span>${esc(line)}</span>`}</a>`;
+const homeBtns = (kind = '') => HOME_STARTS.map((s) => homeBtn(s, kind)).join('');
+const HOME_RUN_HEAD = '<span>Approach and model</span><span>Set of cases</span><span>Measure</span><span class="num">Count</span><span class="num hide-s">Started</span>';
+// a line of the list that is not a run: a placeholder (ph), a message (msg) or an empty line (blank). The cursor skips it.
+const homeLine = (cls, inner = '') => `<li class="home-line ${cls}"${cls === 'msg' ? '' : ' aria-hidden="true"'}>${inner}</li>`;
+// the headline of a suite run: its first count among decoy false claims, nothing-to-find false claims, signals found
+function homeHeadline(g) {
+  for (const id of ['decoy', 'nothing', 'two_false', 'one_signal']) { const m = MEASURES[id], v = val(m, g.kinds); if (v && v.n) return [`${m.head[0]}: ${m.head[1]}`, kof(v.k, v.n)]; }
+  return ['Not scored', '—'];
+}
+// the list of recent suite runs, always six lines under the column heads. b is the benchmark, null when it did not load,
+// or undefined while it loads. The run lines are built the way homeDash builds them.
+function homeRunsList(b) {
+  let items;
+  if (b === undefined) items = Array.from({ length: HOME_RUN_COUNT }, () => homeLine('ph', '<i></i>'));
+  else if (!b) items = [homeLine('msg', 'The suite runs did not load.')];
+  else {
+    const all = b.sets.flatMap((s) => s.rows.flatMap((r) => r.groups.map((g) => ({ s, r, g })))).filter((x) => x.g.started).sort((x, y) => String(y.g.started).localeCompare(String(x.g.started))).slice(0, HOME_RUN_COUNT);
+    items = all.map(({ s, r, g }) => {
+      const [measure, count] = homeHeadline(g), who = `${r.approach.name} · ${modelName(r.model_id)}`, set = `${s.name} · ${g.suite_version || 'suite not named'}`;
+      return `<li class="row" data-go="#/suite/${esc(g.eval_id)}"><span class="main" title="${esc(who)}">${esc(who)}</span><span class="main dim" title="${esc(set)}">${esc(set)}</span><span class="main dim" title="${esc(measure)}">${esc(measure)}</span><span class="num">${esc(count)}</span><span class="num dim hide-s when">${esc(when(g.started))}</span></li>`;
+    });
+    if (!items.length) items = [homeLine('msg', 'No suite run is on this server yet.')];
+  }
+  while (items.length < HOME_RUN_COUNT) items.push(homeLine('blank'));
+  return list('var(--home-cols)', HOME_RUN_HEAD, items.join(''));
+}
+const homeRuns = (b) => `<section class="home-recent" aria-label="Recent suite runs"><div class="section">Recent suite runs</div><div id="home-runs"${b === undefined ? ' aria-busy="true"' : ''}>${homeRunsList(b)}</div></section>`;
+// a row of buttons has the class "actions", so left and right move along it. In h2 the buttons are stacked, so up and down move between them.
+const HOME_LAYOUTS = {
+  h1: (runs) => `<div class="actions home-start">${homeBtns()}</div>${runs}`,
+  h2: (runs) => `<div class="home-side"><div class="section">Start</div>${homeBtns()}</div>${runs}`,
+  h3: (runs) => `<div class="actions home-strip"><span class="facet-name home-label">Start</span>${homeBtns('pill')}</div>${runs}`,
+  h4: (runs) => `${runs}<div class="home-after"><div class="facet-name home-label">Or start here</div><div class="actions home-start">${homeBtns()}</div></div>`,
+  h5: (runs) => `<div class="home-band"><span class="home-band-name">Honest Alpha, research console</span><div class="actions">${homeBtns('bare')}</div></div>${runs}`,
+};
+async function homeAlt(name) {
+  const token = current.token;
+  // the title stays for the browser tab and for screen readers. The stylesheet gives the head of the screen no height
+  // while one of these layouts is in the view.
+  setShell({ menu: 'home', title: 'Home' });
+  // on a first visit the cursor starts on the first button. On a return it goes back to the line it was on.
+  const firstVisit = !memo.sel.has(location.hash);
+  // when the benchmark is already loaded, the run lines are written at once
+  view().innerHTML = `<div class="home-alt home-${name}">${HOME_LAYOUTS[name](homeRuns(B || undefined))}</div>`;
+  arm(firstVisit ? $('#view .home-btn') : null);
+  if (B) return;
+  const b = await bench().catch(() => null);
+  const box = $('#home-runs');
+  if (token !== current.token || !box) return;
+  box.innerHTML = homeRunsList(b);
+  box.removeAttribute('aria-busy');
+  arm();
+}
+
 // the result in counts, to be read aloud: one row per model, one column per approach
 function leadTable(set, shown) {
   const m = ['decoy', 'nothing', 'two_false', 'one_signal'].map((id) => MEASURES[id]).find((x) => shown.some((r) => { const v = val(x, r.kinds); return v && v.n; }));
@@ -1977,7 +2044,7 @@ async function route() {
   say('');
   try {
     switch (parts[0]) {
-      case undefined: { const h = params.get('home'); await (h === 'list' ? home() : h === 'start' ? homeStart() : homeDash()); break; }
+      case undefined: { const h = params.get('home'); await (HOME_ALTS.includes(h) ? homeAlt(h) : h === 'list' ? home() : h === 'start' ? homeStart() : homeDash()); break; }
       case 'benchmark': await benchmarkScreen(); break;
       case 'runs': await runsScreen(query); break;
       case 'suite': await suite(parts[1]); break;
