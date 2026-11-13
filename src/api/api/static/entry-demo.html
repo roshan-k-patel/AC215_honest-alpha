@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Honest Alpha · Entry screen and dashboard mockups</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+  <style>
+    /* Links to the mockups of an entry screen and of a dashboard Home. Each opens the local console with a parameter. */
+    :root { --bg: #06050c; --panel: #151324; --line: #211f35; --line-2: #353152; --ink: #f0ecff; --dim: #a8a4c6; --faint: #8682a8;
+      --accent: #a78bfa; --accent-line: rgba(167, 139, 250, 0.5); --glow: rgba(167, 139, 250, 0.45);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); padding: 32px clamp(16px, 4vw, 56px) 64px; line-height: 1.5; }
+    header { max-width: 1200px; margin: 0 auto 28px; }
+    h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.01em; }
+    header p { margin: 0; color: var(--dim); max-width: 78ch; }
+    h2.group { max-width: 1200px; margin: 30px auto 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; max-width: 1200px; margin: 0 auto; }
+    .card { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 20px; }
+    .card h3 { font-size: 16px; margin: 0; }
+    .card p { margin: 0; color: var(--dim); font-size: 14px; flex: 1; }
+    .card code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; color: var(--faint); overflow-wrap: anywhere; }
+    .card a { align-self: flex-start; margin-top: 6px; color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; background: linear-gradient(90deg, #8b6cf6, #5b8def); padding: 7px 14px; border-radius: 8px; box-shadow: 0 0 14px var(--glow); }
+    .card a:hover { filter: brightness(1.08); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Entry screen and dashboard mockups</h1>
+    <p>Local mockups to get a feel. Each link opens the console with a parameter in the address. Without a parameter the console is the production one, unchanged. The entry screens are where a user would sign in. There is no sign-in in this build: they have no field and send nothing, and they say so. Enter, Esc or the main control opens the console.</p>
+  </header>
+
+  <h2 class="group">Entry screens</h2>
+  <div class="grid">
+    <div class="card"><h3>Vault</h3><p>The mark in a ring that pings slowly, three status lines from the server, and one control. Calm, like an instrument waking up.</p><code>/console.html?gate=vault</code><a href="/console.html?gate=vault">Open Vault</a></div>
+    <div class="card"><h3>Sign in</h3><p>Two columns: the brand and three benchmark numbers on the left, a card with two buttons on the right. Both buttons open the console.</p><code>/console.html?gate=signin</code><a href="/console.html?gate=signin">Open Sign in</a></div>
+    <div class="card"><h3>Boot</h3><p>A terminal start-up that prints line by line, then a prompt. With reduced motion the finished text shows at once.</p><code>/console.html?gate=boot</code><a href="/console.html?gate=boot">Open Boot</a></div>
+  </div>
+
+  <h2 class="group">Dashboard Home</h2>
+  <div class="grid">
+    <div class="card"><h3>Dashboard Home</h3><p>Home as a dashboard: two large start cards, a few real numbers, and the six latest suite runs. The menu and the cursor are the same.</p><code>/console.html?home=dash</code><a href="/console.html?home=dash">Open the dashboard Home</a></div>
+  </div>
+
+  <h2 class="group">Entry screen, then the dashboard Home</h2>
+  <div class="grid">
+    <div class="card"><h3>Vault, then dashboard</h3><p>The Vault entry screen opens onto the dashboard Home.</p><code>/console.html?gate=vault&amp;home=dash</code><a href="/console.html?gate=vault&amp;home=dash">Open</a></div>
+    <div class="card"><h3>Sign in, then dashboard</h3><p>The Sign in entry screen opens onto the dashboard Home.</p><code>/console.html?gate=signin&amp;home=dash</code><a href="/console.html?gate=signin&amp;home=dash">Open</a></div>
+    <div class="card"><h3>Boot, then dashboard</h3><p>The Boot entry screen opens onto the dashboard Home.</p><code>/console.html?gate=boot&amp;home=dash</code><a href="/console.html?gate=boot&amp;home=dash">Open</a></div>
+  </div>
+
+  <h2 class="group">For comparison</h2>
+  <div class="grid">
+    <div class="card"><h3>The production console</h3><p>The console as it is served today, with no parameter: no entry screen, and Home as a list of lines.</p><code>/console.html</code><a href="/console.html">Open the console</a></div>
+  </div>
+</body>
+</html>

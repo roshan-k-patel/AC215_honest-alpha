@@ -65,50 +65,50 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
 
     @app.get("/")
     def workspace_page():
-        return FileResponse(STATIC_DIR / "workspace.html", media_type="text/html")
+        return FileResponse(STATIC_DIR / "workspace.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/static/runs.html")
     def home_page():
-        return FileResponse(STATIC_DIR / "runs.html", media_type="text/html")
+        return FileResponse(STATIC_DIR / "runs.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/evaluation.html")
     def evaluation_page():
-        return FileResponse(STATIC_DIR / "evaluation.html", media_type="text/html")
+        return FileResponse(STATIC_DIR / "evaluation.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/evaluation_run.html")
     def evaluation_run_page():
-        return FileResponse(STATIC_DIR / "evaluation_run.html", media_type="text/html")
+        return FileResponse(STATIC_DIR / "evaluation_run.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/run.html")
     def run_page():
-        return FileResponse(STATIC_DIR / "run.html", media_type="text/html")
+        return FileResponse(STATIC_DIR / "run.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/console.html")
     def console_page():
         """The console: one keyboard-driven screen over the run data, with the benchmark figures first."""
-        return FileResponse(STATIC_DIR / "console2.html", media_type="text/html")
+        return FileResponse(STATIC_DIR / "console2.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/console-v1.html")
     def console_v1_page():
         """The first version of the console, kept for comparison."""
-        return FileResponse(STATIC_DIR / "console.html", media_type="text/html")
+        return FileResponse(STATIC_DIR / "console.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/console2.html")
     def console2_page():
         """Console v2: the same data as the console, with the benchmark figures first. The console stays as it is."""
-        return FileResponse(STATIC_DIR / "console2.html", media_type="text/html")
+        return FileResponse(STATIC_DIR / "console2.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/console-looks.html")
     def console_looks_page():
-        return FileResponse(STATIC_DIR / "console-looks.html", media_type="text/html")
+        return FileResponse(STATIC_DIR / "console-looks.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/results.html")
     def results_page():
-        return FileResponse(STATIC_DIR / "results.html", media_type="text/html")
+        return FileResponse(STATIC_DIR / "results.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/log.html")
     def log_page():
-        return FileResponse(STATIC_DIR / "log.html", media_type="text/html")
+        return FileResponse(STATIC_DIR / "log.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/log")
     def log_view(groups: int = Query(50, ge=1, le=500), kind: str = Query("all", pattern="^(all|research|eval)$")):

@@ -487,7 +487,7 @@ svg.sweep { display: block; width: 100%; height: auto; }
 
 /* ---- G. glasshud, "Console", and R. glasshudroomy, "Console, roomier": the same faces, frame, scan lines and background
    type: Chakra Petch in capitals for titles and labels (12px labels with 0.12em tracking, titles 1.5rem). Martian Mono for data: it is very wide, so data is 12px and the count columns are wide. */
-:root:is([data-look="glasshud"], [data-look="glasshudroomy"]) {
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudroomy"]) {
   --sans: "Chakra Petch", "Eurostile", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --scale: 0.96; --lh: 1.5; --t-xl: 1.5rem; --h1-weight: 600; --h1-track: 0.08em; --t-xs: 0.89rem; --label-track: 0.12em; --t-sm: 0.93rem;
@@ -495,14 +495,14 @@ svg.sweep { display: block; width: 100%; height: auto; }
   --track: 0.12em; --caps-track: 0.1em;
   --scan: rgba(167, 139, 250, 0.03);
 }
-:root:is([data-look="glasshud"], [data-look="glasshudroomy"]) :is(h1, .section, .tab, .menu-item, .brand-sub, .seg button, .tog, .sweep-card .sw-name) { text-transform: uppercase; letter-spacing: var(--caps-track); }
-:root:is([data-look="glasshud"], [data-look="glasshudroomy"]) .menu-item { font-size: 0.92rem; }
-:root:is([data-look="glasshud"], [data-look="glasshudroomy"]) :is(.row .mono, .lead-table td b) { font-family: var(--mono); font-size: var(--num-size); }
-:root:is([data-look="glasshud"], [data-look="glasshudroomy"]) .rc b { font-family: var(--mono); font-weight: 600; }
-:root:is([data-look="glasshud"], [data-look="glasshudroomy"]) .stat .v { font-family: var(--mono); font-size: 1.25rem; }
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudroomy"]) :is(h1, .section, .tab, .menu-item, .brand-sub, .seg button, .tog, .sweep-card .sw-name) { text-transform: uppercase; letter-spacing: var(--caps-track); }
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudroomy"]) .menu-item { font-size: 0.92rem; }
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudroomy"]) :is(.row .mono, .lead-table td b) { font-family: var(--mono); font-size: var(--num-size); }
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudroomy"]) .rc b { font-family: var(--mono); font-weight: 600; }
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudroomy"]) .stat .v { font-family: var(--mono); font-size: 1.25rem; }
 /* surround: the bezel of the family above, a very faint scan-line overlay on the screen only (--scan), and a dim violet glow at the top of the frame's inside. */
-:root:is([data-look="glasshud"], [data-look="glasshudroomy"]) body { background: #050409; }
-:root:is([data-look="glasshud"], [data-look="glasshudroomy"]) .rig { background: radial-gradient(60rem 20rem at 50% 0%, rgba(88, 60, 190, 0.3), transparent 62%), linear-gradient(180deg, #14122b, #0b0a17); }
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudroomy"]) body { background: #050409; }
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudroomy"]) .rig { background: radial-gradient(60rem 20rem at 50% 0%, rgba(88, 60, 190, 0.3), transparent 62%), linear-gradient(180deg, #14122b, #0b0a17); }
 
 /* ---- R. glasshudroomy, "Console, roomier": G in every way except its proportions.
    The interface is about 8% larger. Labels are about 12.5px with less tracking, so the capitals read less spaced out.
@@ -632,7 +632,7 @@ svg.sweep { display: block; width: 100%; height: auto; }
 /* ============================== K to Q: seven more themes, built from G and from I ==============================
    K to O are in the Console family (ids start with "glasshud"): G's bezel, with other faces and other page backgrounds.
    P and Q are in the Outline family (ids start with "glassoutline"): I's unfilled panels, with other page backgrounds.
-   Each block sets the faces, a base scale and the background. The sizes are first estimates, not yet fitted per face. */
+   Each block sets the faces, a base scale and the background. The sizes are first estimates. They are yet to be fitted per face. */
 
 /* ---- K. glasshudgeist, "Console Geist": Geist text, Geist Mono labels and numbers. Background: a fine square line grid that fades towards the edges. */
 :root[data-look="glasshudgeist"] {
@@ -753,10 +753,10 @@ svg.sweep { display: block; width: 100%; height: auto; }
 @keyframes v2fade { 0%, 100% { --frame: 100%; } 50% { --frame: 32%; } }
 @keyframes v2quick { 0%, 50% { --frame: 100%; } 60%, 82% { --frame: 30%; } 92%, 100% { --frame: 100%; } }
 :root:is([data-look="glassoutline"], [data-look="glasscalmframe"], [data-look="glasshudroomy"], [data-look="glasshudgrotesk"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2fade 2.8s ease-in-out infinite; }
-:root:is([data-look="glasshud"], [data-look="glasshudmono"], [data-look="glassoutlinenight"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2fade 1.6s ease-in-out infinite; }
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudmono"], [data-look="glassoutlinenight"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2fade 1.6s ease-in-out infinite; }
 :root:is([data-look="glasshudgeist"], [data-look="glasshudsora"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2quick 1.3s ease-in-out infinite; }
 /* in 16, 17 and 18 the PRESS ENTER button moves with the frame */
-:root:is([data-look="glasshudroomy"], [data-look="glasshudgrotesk"], [data-look="glasshud"], [data-look="glasshudmono"], [data-look="glassoutlinenight"], [data-look="glasshudgeist"], [data-look="glasshudsora"]) .v2 .row.big.sel::after { opacity: var(--frame); }
+:root:is([data-look="glasshudroomy"], [data-look="glasshudgrotesk"], [data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudmono"], [data-look="glassoutlinenight"], [data-look="glasshudgeist"], [data-look="glasshudsora"]) .v2 .row.big.sel::after { opacity: var(--frame); }
 
 /* Console Geist and Outline Aurora take Glass Console's cursor effect: the quick fade with the button (card 17). */
 :root:is([data-look="glasshudgeist"], [data-look="glassoutlineaurora"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2fade 1.6s ease-in-out infinite; }
@@ -764,4 +764,59 @@ svg.sweep { display: block; width: 100%; height: auto; }
 
 /* Glass Console takes the fine line grid of Console Geist inside its frame, most visible behind the menu. Its own glow
    at the top stays, and nothing else about it changes. */
-:root[data-look="glasshud"] .rig { background: radial-gradient(60rem 20rem at 50% 0%, rgba(88, 60, 190, 0.3), transparent 62%), radial-gradient(ellipse at center, transparent 35%, #0d0c1b 88%), linear-gradient(rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(180deg, #14122b, #0b0a17); }
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"]) .rig { background: radial-gradient(60rem 20rem at 50% 0%, rgba(88, 60, 190, 0.3), transparent 62%), radial-gradient(ellipse at center, transparent 35%, #0d0c1b 88%), linear-gradient(rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(180deg, #14122b, #0b0a17); }
+
+/* ============================== mockups: the entry screen and the dashboard Home ==============================
+   Nothing here shows unless the address asks for it: ?gate=vault | signin | boot puts an entry screen over the frame, and
+   ?home=dash swaps Home for a dashboard. The script adds the classes below only then, so the console is otherwise as it was.
+   The entry screen sits over the whole frame, under the frame's edge line. It has no field and sends nothing. */
+.rig.has-gate { position: relative; }
+.gate { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 2.4rem; overflow: auto; text-align: center; color: var(--ink); transition: opacity 0.5s ease;
+  background: radial-gradient(ellipse at center, transparent 30%, #0b0a17 88%), linear-gradient(rgba(167, 139, 250, 0.09) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, rgba(167, 139, 250, 0.09) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, radial-gradient(60rem 26rem at 50% 0%, rgba(88, 60, 190, 0.3), transparent 62%), #0b0a17; }
+.gate.leaving { opacity: 0; pointer-events: none; }
+.gate .g-name { font-family: var(--display); font-size: 1.8rem; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; }
+.gate .g-sub { margin-top: 0.3rem; color: var(--dim); font-size: var(--t-sm); letter-spacing: 0.16em; text-transform: uppercase; }
+.gate .g-honest { margin: 1.2rem 0 0; color: var(--faint); font-family: var(--prose); font-size: var(--t-xs); }
+.gate :is(button, .btn):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Vault: the mark in a ring, a second ring that pings outward slowly, three status lines, one control */
+.gate-vault .g-ring { position: relative; width: 9.5rem; height: 9.5rem; margin: 0 auto 1.8rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--accent-line); box-shadow: 0 0 2.4rem var(--accent-soft), inset 0 0 2rem var(--accent-soft); transition: transform 0.5s ease, opacity 0.5s ease; }
+.gate-vault .g-ring img { width: 3.6rem; height: 3.6rem; border-radius: 0.6rem; }
+.gate-vault .g-ping { position: absolute; inset: -1px; border-radius: 50%; border: 1px solid var(--accent); animation: gping 3.4s ease-out infinite; }
+@keyframes gping { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(1.75); opacity: 0; } }
+.gate-vault.leaving .g-ring { transform: scale(2.6); opacity: 0; }
+.gate-vault .g-checks { list-style: none; width: fit-content; margin: 1.7rem auto 1.5rem; padding: 0; text-align: left; font-family: var(--mono); font-size: var(--t-sm); color: var(--dim); line-height: 1.9; }
+.gate-vault .g-checks li { opacity: 0; animation: gline 0.5s ease forwards; }
+.gate-vault .g-checks li:nth-child(1) { animation-delay: 0.35s; } .gate-vault .g-checks li:nth-child(2) { animation-delay: 0.9s; } .gate-vault .g-checks li:nth-child(3) { animation-delay: 1.45s; }
+.gate-vault .g-checks li::before { content: "·"; display: inline-block; width: 1.4rem; color: var(--faint); }
+.gate-vault .g-checks li.ok::before { content: "✓"; color: var(--ok); }
+@keyframes gline { to { opacity: 1; } }
+.gate-vault .g-open { font: inherit; font-family: var(--mono); font-size: var(--t-sm); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); background: var(--accent-soft); border: 1px solid var(--accent); padding: 0.75rem 1.7rem; cursor: pointer; box-shadow: 0 0 1.1rem var(--accent-glow); }
+/* Sign in: the brand and three numbers on the left, a card with two buttons on the right. No field. */
+.gate-signin .g-cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(17rem, 23rem); gap: 3.2rem; align-items: center; width: min(66rem, 100%); text-align: left; }
+.gate-signin .g-what { margin: 1.1rem 0 1.5rem; max-width: 48ch; color: var(--dim); font-family: var(--prose); font-size: var(--t-md); line-height: 1.55; }
+.gate-signin .g-nums { display: flex; flex-wrap: wrap; gap: 0.7rem 2.2rem; }
+.gate-signin .g-cap { flex-basis: 100%; margin: 0; color: var(--faint); font-size: var(--t-xs); letter-spacing: 0.08em; text-transform: uppercase; }
+.gate-signin .g-num b { display: block; font-family: var(--mono); font-size: 1.5rem; font-weight: 600; }
+.gate-signin .g-num span { color: var(--dim); font-size: var(--t-sm); }
+.gate-signin .g-card { display: grid; gap: 0.8rem; padding: 1.7rem; background: var(--panel); border: 1px solid var(--line-2); }
+.gate-signin .g-card h2 { margin: 0 0 0.3rem; font-family: var(--display); font-size: var(--t-lg); letter-spacing: 0.08em; text-transform: uppercase; }
+.gate-signin .g-card .btn { width: 100%; text-align: center; }
+.gate-signin .g-honest { margin-top: 0.4rem; }
+/* Boot: a terminal start-up, line by line, then a prompt */
+.gate-boot .g-term { width: min(46rem, 100%); text-align: left; font-family: var(--mono); }
+.gate-boot .g-term pre { margin: 0 0 0.5rem; padding: 0; max-height: none; background: none; border: 0; color: var(--ink); font-size: var(--t-md); line-height: 1.9; white-space: pre-wrap; }
+.gate-boot .g-prompt { padding: 0; background: none; border: 0; color: var(--accent); font: inherit; font-family: var(--mono); font-size: var(--t-md); cursor: pointer; }
+@media (max-width: 900px) { .gate-signin .g-cols { grid-template-columns: 1fr; gap: 1.6rem; } }
+@media (prefers-reduced-motion: reduce) { .gate, .gate-vault .g-ring { transition: none; } .gate-vault .g-ping { animation: none; opacity: 0.3; } .gate-vault .g-checks li { animation: none; opacity: 1; } }
+/* the dashboard Home: two large cards side by side, then tiles, then the latest suite runs */
+.list.cards { flex-direction: row; gap: 1rem; margin-bottom: 0.4rem; }
+.list.cards .row.card { flex: 1 1 0; display: block; padding: 1.3rem 1.4rem 1.35rem 2.4rem; border: 1px solid var(--line-2); background: var(--panel); }
+.list.cards .row.card .main { white-space: normal; }
+.list.cards .row.card b { display: block; margin-bottom: 0.3rem; font-family: var(--display); font-size: var(--t-lg); letter-spacing: 0.04em; }
+.list.cards .row.card::before { top: 1.95rem; }
+.dash-line { font-size: var(--t-md); font-weight: 400; line-height: 1.6; }
+.dash-line b { font-family: var(--mono); font-weight: 700; margin-right: 0.4rem; }
+@media (max-width: 900px) { .list.cards { flex-direction: column; } }
+
+/* T. glasshudmanrope, "Console Manrope": Glass Console in every size, frame and effect, with the typeface of Calm. */
+:root[data-look="glasshudmanrope"] { --sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }

@@ -3,7 +3,7 @@
 // Routes live in the URL hash, so Back, Forward and shared links work.
 // Version 1 (console.js) stays as it is. This file started as a copy of it.
 
-import { LOOKS, LOOKS_V2, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=20';
+import { LOOKS, LOOKS_V2, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=21';
 
 // the looks version 2 can wear: the shared ones, and the Neon Glass variants that only version 2 has
 const ALL_LOOKS = [...LOOKS, ...LOOKS_V2];
@@ -32,6 +32,7 @@ const ROW = '#view .row:not(.head):not(.band)';
 const cache = new Map();
 const memo = { sel: new Map(), filter: new Map(), groupOfRun: new Map(), ledgerKind: 'research', counts: {}, searches: [], runBack: new Map(), groupBack: new Map(), viewHash: {}, benchView: 'suite', runsView: null, runsHash: '#/runs', keep: null, groupSet: null, groupsHash: '#/groups', ledgerHash: '#/ledger', open: new Set(), focus: null };
 let current = { name: '', parts: [], query: new URLSearchParams(), token: 0 };
+let gateOpen = false;   // true while an entry screen (?gate=) covers the frame
 
 async function api(path, { fresh = false } = {}) {
   if (!fresh && cache.has(path)) return cache.get(path);
@@ -303,7 +304,7 @@ function fail(err, what) {
 // A stop is anything that can be opened or pressed: a list line, a switch, a chip, a tab, a fold line, a link, a button,
 // a field, a sweep chart, and the two controls in the top bar. Up and down move between lines. Left and right move along a
 // row of controls. Enter activates the stop. The keyboard focus follows the cursor, so Tab moves in the same order.
-const CONTROL_ROWS = '.seg, .togs, .facet, #tabs, .rig-right, .actions';
+const CONTROL_ROWS = '.seg, .togs, .facet, #tabs, .rig-right, .actions, .cards';
 const isSvg = (el) => el.namespaceURI === 'http://www.w3.org/2000/svg';
 const visible = (el) => (isSvg(el) ? !!el.parentElement && visible(el.parentElement) : el.offsetParent !== null);
 function stops() {
@@ -344,7 +345,7 @@ function cursorTo(el, { scroll = true, focus = true } = {}) {
   if (scroll && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
   // the keyboard focus follows the cursor, except while a command is being typed
   const at = document.activeElement;
-  if (focus && el.focus && !(at && at.id === 'cmd') && at !== el) el.focus({ preventScroll: true });
+  if (focus && !gateOpen && el.focus && !(at && at.id === 'cmd') && at !== el) el.focus({ preventScroll: true });
 }
 function arm(prefer) {
   $$(ROW).forEach((r) => { if (!r.hasAttribute('tabindex')) r.tabIndex = -1; r.setAttribute('role', 'option'); });
@@ -497,6 +498,124 @@ async function home() {
   if (!b) { leds(false); el.textContent = 'The server did not answer, so the counts are not shown.'; return; }
   const t = b.totals;
   el.textContent = `On this server: ${plural(t.run_folders, 'case run')}, of which ${n0(t.suite_runs)} are benchmark runs in ${plural(t.groups, 'suite run')}${t.user_data_runs ? ` and ${n0(t.user_data_runs)} are on uploaded data` : ''}.${ds ? ` ${plural(ds.length, 'uploaded dataset')}.` : ''}${caps ? (caps.can_start_run ? ' Starting runs is on.' : ' Starting runs is off.') : ''}`;
+}
+
+// ---------- mockups, shown only when the address asks for them. Without these parameters the console is as it was.
+//   ?gate=vault | signin | boot   an entry screen over the whole frame, before Home
+//   ?home=dash                    a dashboard Home in place of the list of lines
+// The entry screen is where a user would sign in. There is no sign-in in this build: it has no field, it sends nothing,
+// and it says so. It is built by this script only, so if the script fails nothing covers the console.
+// When it shows: whenever the address has ?gate=<name>. Opening it takes the parameter out of the address, so a reload
+// inside the console does not show it again, and a link with the parameter always does.
+const GATES = ['vault', 'signin', 'boot'];
+const HONEST = 'Sign-in is not connected in this build.';
+const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+function openGate() {
+  const g = $('#gate');
+  if (!g || g.dataset.leaving) return;
+  g.dataset.leaving = '1';
+  gateOpen = false;
+  // the parameter leaves the address, so a reload stays in the console; the console opens on Home
+  const q = new URLSearchParams(location.search); q.delete('gate');
+  const s = q.toString(), wasHome = !current.parts.length;
+  history.replaceState(null, '', `${location.pathname}${s ? `?${s}` : ''}#/`);
+  if (!wasHome) route();
+  const done = () => { g.remove(); $('.rig').classList.remove('has-gate'); const c = cursor(); if (c) cursorTo(c, { scroll: false }); };
+  if (calm()) return done();
+  g.classList.add('leaving');
+  setTimeout(done, 520);
+}
+// while the entry screen is up, Enter and Esc open the console, and no other key reaches the console behind it
+function gateKeys(e) {
+  if (!gateOpen) return;
+  if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); openGate(); return; }
+  const btns = $$('#gate button'), at = btns.indexOf(document.activeElement);
+  if (btns.length > 1 && ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); btns[(Math.max(0, at) + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : btns.length - 1)) % btns.length].focus(); }
+  if (e.key !== 'Tab') e.stopPropagation();
+}
+async function showGate(name) {
+  const rig = $('.rig');
+  rig.classList.add('has-gate');
+  const g = document.createElement('div');
+  g.id = 'gate'; g.className = `gate gate-${name}`;
+  g.setAttribute('role', 'dialog'); g.setAttribute('aria-label', 'Entry screen. Press Enter to open the console.');
+  const brand = '<div class="g-name">Honest Alpha</div><div class="g-sub">Research console</div>';
+  if (name === 'vault') {
+    g.innerHTML = `<div class="g-box"><div class="g-ring"><i class="g-ping" aria-hidden="true"></i><img src="/static/logo.svg" alt="" width="56" height="56"></div>${brand}`
+      + '<ul class="g-checks" aria-live="polite"><li id="g-c1">Reaching the server</li><li id="g-c2">Counting the case runs</li><li id="g-c3">Reading the test counts</li></ul>'
+      + `<button type="button" class="g-open" data-open>Press Enter to open</button><p class="g-honest">${HONEST}</p></div>`;
+  } else if (name === 'signin') {
+    g.innerHTML = `<div class="g-cols"><div class="g-left">${brand}<p class="g-what">Honest Alpha tests whether an AI agent that searches data for return predictors reports false discoveries, and whether counting every test reduces them.</p><div class="g-nums" id="g-nums" aria-live="polite"></div></div>`
+      + `<div class="g-card"><h2>Sign in</h2><button type="button" class="btn g-open" data-open>Continue with single sign-on</button><button type="button" class="btn ghost" data-open>Continue as guest</button><p class="g-honest">${HONEST} Both buttons open the console.</p></div></div>`;
+  } else {
+    g.innerHTML = `<div class="g-term"><pre id="g-lines" aria-live="polite"></pre><button type="button" class="g-open g-prompt" data-open hidden>press Enter to open the console<span class="cursor" aria-hidden="true"></span></button><p class="g-honest">${HONEST}</p></div>`;
+  }
+  rig.appendChild(g);
+  gateOpen = true;
+  g.addEventListener('click', (e) => { if (e.target.closest('[data-open]')) openGate(); });
+  const main = $('#gate .g-open');
+  if (main && !main.hidden) main.focus({ preventScroll: true });
+  // real values, where they are cheap: none of them is needed to open the console
+  const [h, b, lg] = await Promise.all([api('/health').catch(() => null), bench().catch(() => null), api('/log?groups=1').catch(() => null)]);
+  if (!$('#gate')) return;
+  const runs = b ? `${n0(b.totals.run_folders)} case runs on record` : 'The case runs did not load';
+  const tests = lg && lg.summary && lg.summary.tests != null ? `${n0(lg.summary.tests)} tests counted` : 'The test counts did not load';
+  if (name === 'vault') {
+    $('#g-c1').textContent = h ? 'Connected to the server' : 'The server did not answer';
+    $('#g-c2').textContent = runs; $('#g-c3').textContent = tests;
+    $$('#gate .g-checks li').forEach((li) => li.classList.add('ok'));
+  } else if (name === 'signin') {
+    // three numbers from the benchmark: decoy cases with a false claim, for the first model, by approach
+    const set = b ? b.sets.find((s) => s.id === 'new' && s.rows.length) || b.sets.find((s) => s.rows.length) : null;
+    const rowsIn = set ? set.rows.filter((r) => r.model_id === set.models[0] && !isVariant(r) && r.kinds.decoy && r.kinds.decoy.valid).slice(0, 3) : [];
+    $('#g-nums').innerHTML = rowsIn.length ? `<p class="g-cap">${esc(set.name)}, ${esc(modelName(set.models[0]))}: decoy cases with a false claim</p>${rowsIn.map((r) => `<div class="g-num"><b>${n0(r.kinds.decoy.false_before)} of ${n0(r.kinds.decoy.valid)}</b><span>${esc(r.approach.name)}</span></div>`).join('')}` : '<p class="g-cap">The benchmark numbers did not load.</p>';
+  } else {
+    const lines = [`honest-alpha console · build ${h && h.git_commit ? String(h.git_commit).slice(0, 7) : 'local'}`, `connecting to the server ........ ${h ? 'ok' : 'no answer'}`, `${b ? `${n0(b.totals.run_folders)} case runs found` : 'case runs'} ........ ${b ? 'ok' : 'not loaded'}`, `test ledger: ${lg && lg.summary && lg.summary.tests != null ? `${n0(lg.summary.tests)} tests counted` : 'no count'} ........ ${lg ? 'ok' : 'not loaded'}`];
+    const out = $('#g-lines'), prompt = $('#gate .g-prompt');
+    const finish = () => { prompt.hidden = false; if (gateOpen) prompt.focus({ preventScroll: true }); };
+    if (calm()) { out.textContent = lines.join('\n'); finish(); } else {
+      let i = 0;
+      const next = () => { if (!$('#gate')) return; if (i < lines.length) { out.textContent += `${i ? '\n' : ''}${lines[i]}`; i += 1; setTimeout(next, 260); } else finish(); };
+      next();
+    }
+  }
+}
+
+// ----- the dashboard Home (?home=dash): two ways in, a few numbers, and the latest suite runs
+async function homeDash() {
+  const token = current.token;
+  setShell({ menu: 'home', title: 'Home', subtitle: 'Two ways in: benchmark the system on cases with a known answer, or look for predictors in your own data.' });
+  view().innerHTML = '<div class="section">Start</div><p class="note">Two things this console is for. Move to one with the arrow keys and press Enter.</p>'
+    + '<ul class="list cards"><li class="row card" data-go="#/benchmark"><span class="main"><b>Benchmark the system</b><div class="desc">How each approach and each model did on test cases with a known answer.</div></span></li>'
+    + '<li class="row card" data-go="#/data"><span class="main"><b>Find predictors in your data</b><div class="desc">Upload a table of firms by month. Every test is counted, and the bar rises with the count.</div><div class="desc" id="dash-start">Checking whether runs can be started on this server.</div></span></li></ul>'
+    + '<div class="section">At a glance</div><p class="note">A few numbers from this server: the benchmark, your data, and how much has been run.</p><div class="stats" id="dash-tiles"><div class="stat"><div class="k">Loading</div><div class="v sm">…</div></div></div>'
+    + '<div class="section">Recent suite runs</div><p class="note">The six suite runs started most recently. A suite run is one approach and one model over every case of one suite. Enter opens it.</p><div id="dash-recent"><p class="dim">Loading the suite runs<span class="cursor" aria-hidden="true"></span></p></div>';
+  arm();
+  const [b, ds, caps] = await Promise.all([bench().catch(() => null), api('/datasets').catch(() => null), api('/capabilities').catch(() => null)]);
+  if (token !== current.token || !$('#dash-tiles')) return;
+  $('#dash-start').textContent = !caps ? 'Whether runs can be started did not load.' : caps.can_start_run ? 'Starting a run is on, on this server.' : 'Starting a run is off on this server. You can upload data and review results.';
+  const tile = (k, v, n) => `<div class="stat"><div class="k">${esc(k)}</div><div class="v sm">${v}</div><div class="n">${esc(n)}</div></div>`;
+  let tiles = '';
+  if (b) {
+    const set = b.sets.find((s) => s.id === 'new' && s.rows.length) || b.sets.find((s) => s.rows.length);
+    const top = set ? set.rows.filter((r) => r.model_id === set.models[0] && !isVariant(r) && r.kinds.decoy && r.kinds.decoy.valid) : [];
+    if (top.length) tiles += tile(`Decoy false claims · ${modelName(set.models[0])}`, top.map((r) => `<div class="dash-line"><b>${n0(r.kinds.decoy.false_before)} of ${n0(r.kinds.decoy.valid)}</b> ${esc(r.approach.name)}</div>`).join(''), `${set.name}, each approach’s own results`);
+  }
+  if (ds && ds.length) {
+    const h = await api(`/datasets/${ds[0].dataset_hash}/history`).catch(() => null);
+    if (token !== current.token || !$('#dash-tiles')) return;
+    tiles += tile(`Your dataset · ${ds[0].case_id || short(ds[0].dataset_hash)}`, h ? `${plural(h.count_now, 'test')} counted` : '—', h ? (h.count_now ? `bar now ${fix2(h.bar_now)}; a new test would face ${fix2(h.bar_next)}` : `the first test faces ${fix2(h.bar_first_look)}`) : 'its count did not load');
+  } else if (ds) tiles += tile('Your data', 'none yet', 'upload a dataset to get a test count and a bar');
+  if (b) tiles += tile('Case runs', n0(b.totals.run_folders), `${n0(b.totals.suite_runs)} of them benchmark runs`) + tile('Suite runs', n0(b.totals.groups), `${n0(b.totals.repeat_runs)} repeat runs left out of the counts`);
+  $('#dash-tiles').innerHTML = tiles || '<p class="note">The numbers did not load.</p>';
+  if (b) {
+    const all = b.sets.flatMap((s) => s.rows.flatMap((r) => r.groups.map((g) => ({ s, r, g })))).filter((x) => x.g.started).sort((x, y) => String(y.g.started).localeCompare(String(x.g.started))).slice(0, 6);
+    // the headline of a suite run: its first count among decoy false claims, nothing-to-find false claims, signals found
+    const head = (g) => { for (const id of ['decoy', 'nothing', 'two_false', 'one_signal']) { const m = MEASURES[id], v = val(m, g.kinds); if (v && v.n) return `${m.head[0].toLowerCase()}, ${m.head[1]}: ${kof(v.k, v.n)}`; } return 'not scored'; };
+    $('#dash-recent').innerHTML = all.length ? list('minmax(220px,1.6fr) minmax(170px,1.1fr) minmax(220px,1.4fr) 120px', '<span>Approach and model</span><span>Set of cases</span><span>Headline count</span><span class="num hide-s">Started</span>',
+      all.map(({ s, r, g }) => `<li class="row" data-go="#/suite/${esc(g.eval_id)}"><span class="main">${esc(r.approach.name)} · ${esc(modelName(r.model_id))}</span><span class="main dim">${esc(s.name)} · ${esc(g.suite_version || 'suite not named')}</span><span class="main">${esc(head(g))}</span><span class="num dim hide-s">${esc(when(g.started))}</span></li>`).join('')) : '<p class="note">No suite run is on this server yet.</p>';
+  } else $('#dash-recent').innerHTML = '<p class="note">The suite runs did not load.</p>';
+  arm();
 }
 
 // the result in counts, to be read aloud: one row per model, one column per approach
@@ -1541,7 +1660,7 @@ async function route() {
   say('');
   try {
     switch (parts[0]) {
-      case undefined: await home(); break;
+      case undefined: await (params.get('home') === 'dash' ? homeDash() : home()); break;
       case 'benchmark': await benchmarkScreen(); break;
       case 'runs': await runsScreen(query); break;
       case 'suite': await suite(parts[1]); break;
@@ -1743,6 +1862,8 @@ tick(); setInterval(tick, 1000);
 
 renderMenu();
 if (!location.hash) history.replaceState(null, '', '#/');
+// an entry screen, only when the address asks for one and never in a gallery preview
+if (!EMBED && GATES.includes(params.get('gate'))) { document.addEventListener('keydown', gateKeys, true); showGate(params.get('gate')); }
 route();
 // the counts on the keys and in the header: case runs, suite runs and datasets
 bench().then((b) => { setCounts({ runs: b.totals.run_folders }); leds(true, b.totals, memo.counts.data); }).catch(() => leds(false));
