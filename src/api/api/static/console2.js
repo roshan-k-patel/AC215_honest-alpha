@@ -509,7 +509,7 @@ async function home() {
 // When it shows: whenever the address has ?gate=<name>. Opening it takes the parameter out of the address, so a reload
 // inside the console does not show it again, and a link with the parameter always does.
 const GATES = ['vault', 'signin', 'boot', 'vaultsignin', 'card', 'preview', 'prompt'];
-const HONEST = 'Sign-in is not connected in this build.';
+const HONEST = 'Single sign-on is not available yet.';
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 // the choices on an entry screen, and the one that is highlighted. It wears the console's own cursor frame:
 // the class "cur" on a button, the class "sel" on a list line.
@@ -531,7 +531,7 @@ function openGate(how) {
   const s = q.toString(), wasHome = !current.parts.length;
   history.replaceState(null, '', `${location.pathname}${s ? `?${s}` : ''}#/`);
   if (!wasHome) route();
-  const done = () => { g.remove(); $('.rig').classList.remove('has-gate'); const c = cursor(); if (c) cursorTo(c, { scroll: false }); say(how === 'sso' ? 'Single sign-on is not connected in this build. The console is open.' : 'Opened as a guest.'); };
+  const done = () => { g.remove(); $('.rig').classList.remove('has-gate'); try { sessionStorage.setItem('ha-console-entered', '1'); } catch (e) { /* not kept */ } const c = cursor(); if (c) cursorTo(c, { scroll: false }); say(how === 'sso' ? 'Single sign-on is not connected in this build. The console is open.' : 'Opened as a guest.'); };
   if (calm()) return done();
   g.classList.add('leaving');
   setTimeout(done, 520);
@@ -556,13 +556,23 @@ let reveal = null;                      // the reveal asked for, when the entry 
 let revealing = null;                   // { skip } while a reveal runs
 let gateVals = ['—', '—', '—'];         // case runs, suite runs, tests counted: fetched when the entry screen appears
 const REVEAL_LABELS = ['case runs', 'suite runs', 'tests counted'];
-const gateChoose = (how) => (reveal ? startReveal(how) : openGate(how));
+const SSO_NOTE = 'Single sign-on is not available yet. Continue as guest.';
+function gateChoose(how) {
+  if (how === 'sso') {
+    const b = $('#gate [data-open="sso"]'), guest = $('#gate [data-open="guest"]'), note = $('#gate .g-honest');
+    if (b) { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); b.setAttribute('aria-disabled', 'true'); }
+    if (note) { note.textContent = SSO_NOTE; note.classList.add('warned'); note.setAttribute('role', 'status'); }
+    if (guest) gateMark(guest);
+    return;
+  }
+  if (reveal) startReveal(how); else openGate(how);
+}
 function startReveal(how) {
   const g = $('#gate'), strip = $('#g-strip'), word = $('#g-word');
   if (!g || !strip || revealing) return;
   // the console goes to the dashboard Home behind the cover, and the two parameters leave the address
-  const q = new URLSearchParams(location.search); q.delete('gate'); q.delete('reveal'); q.set('home', 'dash'); params.set('home', 'dash');
-  history.replaceState(null, '', `${location.pathname}?${q.toString()}#/`);
+  const q = new URLSearchParams(location.search); q.delete('gate'); q.delete('reveal');
+  { const qs = q.toString(); history.replaceState(null, '', `${location.pathname}${qs ? `?${qs}` : ''}#/`); }
   route();
   const words = how === 'sso' ? ['Signing in', 'Signed in'] : ['Opening as guest', 'Ready'];
   const vals = gateVals.slice();
@@ -578,7 +588,7 @@ function startReveal(how) {
     timers.forEach(clearTimeout); cancelAnimationFrame(raf);
     setFinal();
     revealing = null; gateOpen = false;
-    const done = () => { g.remove(); $('.rig').classList.remove('has-gate'); const c = cursor(); if (c) cursorTo(c, { scroll: false }); say(how === 'sso' ? 'Single sign-on is not connected in this build. The console is open.' : 'Opened as a guest.'); };
+    const done = () => { g.remove(); $('.rig').classList.remove('has-gate'); try { sessionStorage.setItem('ha-console-entered', '1'); } catch (e) { /* not kept */ } const c = cursor(); if (c) cursorTo(c, { scroll: false }); say(how === 'sso' ? 'Single sign-on is not connected in this build. The console is open.' : 'Opened as a guest.'); };
     if (fast || calm()) return done();
     g.classList.add('rv-out');
     setTimeout(done, outMs);
@@ -625,7 +635,7 @@ async function showGate(name) {
   const brand = '<div class="g-name">Honest Alpha</div><div class="g-sub">Research console</div>';
   const emblem = (small) => `<div class="g-ring${small ? ' small' : ''}"><i class="g-ping" aria-hidden="true"></i><img src="/static/logo.svg" alt="" width="56" height="56"></div>`;
   const buttons = '<button type="button" class="btn" data-open="sso">Continue with single sign-on</button><button type="button" class="btn ghost" data-open="guest">Continue as guest</button>';
-  const honest = `<p class="g-honest">${HONEST} Both choices open the console.</p>`;
+  const honest = `<p class="g-honest">${HONEST} Continue as guest to open the console.</p>`;
   const status = '<p class="g-status" id="g-status" aria-live="polite">Reading the server</p>';
   if (name === 'vault') {
     g.innerHTML = `<div class="g-box">${emblem()}${brand}`
@@ -664,7 +674,7 @@ async function showGate(name) {
   gateOpen = true;
   g.addEventListener('click', (e) => { if (revealing) { revealing.skip(); return; } const c = e.target.closest('[data-open]'); if (c) gateChoose(c.dataset.open); });
   g.addEventListener('focusin', (e) => { const c = e.target.closest ? e.target.closest('[data-open]') : null; if (c && c !== gateMarked()) gateMark(c); });
-  gateMark(gateChoices()[0]);
+  gateMark($('#gate [data-open="guest"]') || gateChoices()[0]);
   // real values, where they are cheap: none of them is needed to open the console
   const [h, b, lg] = await Promise.all([api('/health').catch(() => null), bench().catch(() => null), api('/log?groups=1').catch(() => null)]);
   if (!$('#gate')) return;
@@ -1776,7 +1786,7 @@ async function route() {
   say('');
   try {
     switch (parts[0]) {
-      case undefined: await (params.get('home') === 'dash' ? homeDash() : home()); break;
+      case undefined: await (params.get('home') === 'list' ? home() : homeDash()); break;
       case 'benchmark': await benchmarkScreen(); break;
       case 'runs': await runsScreen(query); break;
       case 'suite': await suite(parts[1]); break;
@@ -1979,7 +1989,14 @@ tick(); setInterval(tick, 1000);
 renderMenu();
 if (!location.hash) history.replaceState(null, '', '#/');
 // an entry screen, only when the address asks for one and never in a gallery preview
-if (!EMBED && GATES.includes(params.get('gate'))) { document.addEventListener('keydown', gateKeys, true); showGate(params.get('gate')); }
+// The entry screen. With no parameter the console opens on the Centred card with the count-up reveal, once per browser
+// tab session. ?gate=<name> shows that entry screen every time, and ?gate=none skips it.
+const ENTERED_KEY = 'ha-console-entered';
+let entered = false;
+try { entered = sessionStorage.getItem(ENTERED_KEY) === '1'; } catch (e) { /* storage is blocked: show the entry screen each time */ }
+let gateName = GATES.includes(params.get('gate')) ? params.get('gate') : null;
+if (!gateName && !params.has('gate') && !entered) { gateName = 'card'; params.set('reveal', 'count'); }
+if (!EMBED && gateName) { document.addEventListener('keydown', gateKeys, true); showGate(gateName); }
 route();
 // the counts on the keys and in the header: case runs, suite runs and datasets
 bench().then((b) => { setCounts({ runs: b.totals.run_folders }); leds(true, b.totals, memo.counts.data); }).catch(() => leds(false));
