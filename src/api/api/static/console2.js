@@ -3,7 +3,7 @@
 // Routes live in the URL hash, so Back, Forward and shared links work.
 // Version 1 (console.js) stays as it is. This file started as a copy of it.
 
-import { LOOKS, LOOKS_V2, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=28';
+import { LOOKS, LOOKS_V2, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=29';
 
 // the looks version 2 can wear: the shared ones, and the Neon Glass variants that only version 2 has
 const ALL_LOOKS = [...LOOKS, ...LOOKS_V2];
@@ -571,30 +571,101 @@ function gateChoose(how) {
     if (guest) gateMark(guest);
     return;
   }
+  if (OUTS.includes(params.get('out'))) return shrinkOut(how, params.get('out'));
   if (reveal) startReveal(how); else if (vaultCard) vaultReveal(how); else openGate(how);
 }
-// While the cover fades, an outline the size of the frame shrinks onto one box of the dashboard and settles there: the
-// start panel under the cursor, or the main window with ?land=screen. It is one extra element over the frame, moved
-// by the Web Animations API, and it is removed when it lands. The frame's own edge line goes back to the dashboard's
-// colour as the outline leaves it (the class gate-leaving, see console2.css).
-function landOutline(ms) {
+// An outline the size of the frame that shrinks onto a box and is then removed. "to" is the box it lands on, in pixels
+// from the frame's corner: { x, y, w, h, rad }. It keeps full strength until "fadeFrom" of the way and then fades.
+// It is one extra element over the frame, moved by the Web Animations API. While it flies, the frame's own edge line
+// has the dashboard's colour (the class gate-leaving, see console2.css).
+function flyOutline(to, ms, fadeFrom = 0.82) {
   const rig = $('.rig');
-  const target = params.get('land') === 'screen' ? $('.screen') : ($('#view .row.card.sel') || $('#view .row.card') || $('.screen'));
-  if (!rig || !target || !rig.animate) return;
-  const r = rig.getBoundingClientRect(), t = target.getBoundingClientRect();
-  if (!t.width || !t.height) return;
+  if (!rig || !rig.animate) return;
+  const r = rig.getBoundingClientRect();
   const z = document.createElement('i');
   z.className = 'g-zoom'; z.setAttribute('aria-hidden', 'true');
   rig.appendChild(z);
   rig.classList.add('gate-leaving');
-  const end = { left: `${t.left - r.left}px`, top: `${t.top - r.top}px`, width: `${t.width}px`, height: `${t.height}px`, borderRadius: getComputedStyle(target).borderTopLeftRadius };
+  const end = { left: `${to.x}px`, top: `${to.y}px`, width: `${to.w}px`, height: `${to.h}px`, borderRadius: to.rad || '0px' };
   const run = z.animate([
     { left: '0px', top: '0px', width: `${r.width}px`, height: `${r.height}px`, borderRadius: '0px', opacity: 1 },
-    { ...end, opacity: 1, offset: 0.82 },
+    { ...end, opacity: 1, offset: fadeFrom },
     { ...end, opacity: 0 },
-  ], { duration: ms * 1.2, easing: 'cubic-bezier(0.6, 0, 0.2, 1)', fill: 'forwards' });
+  ], { duration: ms, easing: 'cubic-bezier(0.6, 0, 0.2, 1)', fill: 'forwards' });
   const clear = () => { z.remove(); rig.classList.remove('gate-leaving'); };
   run.onfinish = clear; run.oncancel = clear;
+}
+// the place of an element inside the frame
+function boxInRig(el) {
+  const r = $('.rig').getBoundingClientRect(), b = el.getBoundingClientRect();
+  return { x: b.left - r.left, y: b.top - r.top, w: b.width, h: b.height, rad: getComputedStyle(el).borderTopLeftRadius };
+}
+// the start panel under the cursor on Home, or the main window when Home has no panel
+const landPanel = () => $('#view .row.card.sel') || $('#view .row.card') || $('.screen');
+// at the end of the count-up reveal: the outline lands on the start panel, or on the main window with ?land=screen
+function landOutline(ms) {
+  const target = params.get('land') === 'screen' ? $('.screen') : landPanel();
+  if (!target) return;
+  const t = boxInRig(target);
+  if (t.w && t.h) flyOutline(t, ms * 1.2);
+}
+
+// ----- ways out of the entry screen with no card in the middle: ?out=<name>, with any entry screen
+// The entry screen goes straight to the dashboard. Each name is one move of the whole screen:
+//   panel-fade   it shrinks onto the start panel under the cursor and fades as it goes
+//   panel        it shrinks onto that panel at full strength and is gone when it arrives
+//   window-fade  it shrinks onto the main window and fades as it goes
+//   window       it shrinks onto the main window at full strength
+//   mask         it stays its own size while a window closes in on it, down to the start panel
+//   mark         it shrinks towards the top left until its emblem sits on the logo in the top bar, and fades
+//   pull         it draws back a little from the centre and fades
+//   outline      it fades in place while only its outline shrinks onto the start panel
+// An outline follows the edge of the screen in every one but "pull". With reduced motion the dashboard shows at once.
+const OUTS = ['panel-fade', 'panel', 'window-fade', 'window', 'mask', 'mark', 'pull', 'outline'];
+const OUT_MS = 1150;
+function shrinkOut(how, kind) {
+  const g = $('#gate'), rig = $('.rig');
+  if (!g || g.dataset.leaving) return;
+  g.dataset.leaving = '1';
+  gateOpen = false; vaultCard = '';
+  const q = new URLSearchParams(location.search); q.delete('gate');
+  const qs = q.toString(), wasHome = !current.parts.length;
+  history.replaceState(null, '', `${location.pathname}${qs ? `?${qs}` : ''}#/`);
+  if (!wasHome) route();
+  const done = () => { g.remove(); rig.classList.remove('has-gate', 'gate-leaving'); try { sessionStorage.setItem('ha-console-entered', '1'); } catch (e) { /* not kept */ } const c = cursor(); if (c) cursorTo(c, { scroll: false }); say('Opened as a guest.'); };
+  if (calm() || !g.animate) return done();
+  g.style.pointerEvents = 'none';
+  rig.classList.add('gate-leaving');
+  const r = rig.getBoundingClientRect();
+  const t = boxInRig(kind.startsWith('window') ? $('.screen') : landPanel());
+  const opts = { duration: OUT_MS, easing: 'cubic-bezier(0.6, 0, 0.2, 1)', fill: 'forwards' };
+  const fit = `translate(${t.x}px, ${t.y}px) scale(${t.w / r.width}, ${t.h / r.height})`;
+  g.style.transformOrigin = '0 0';
+  if (kind === 'panel-fade' || kind === 'window-fade') {
+    g.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.25 }, { transform: fit, opacity: 0 }], opts);
+    flyOutline(t, OUT_MS, 0.88);
+  } else if (kind === 'panel' || kind === 'window') {
+    g.animate([{ transform: 'none', opacity: 1 }, { transform: fit, opacity: 1, offset: 0.88 }, { transform: fit, opacity: 0 }], opts);
+    flyOutline(t, OUT_MS, 0.88);
+  } else if (kind === 'mask') {
+    const shut = `inset(${t.y}px ${r.width - t.x - t.w}px ${r.height - t.y - t.h}px ${t.x}px round ${t.rad})`;
+    g.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }, { clipPath: shut, opacity: 1, offset: 0.88 }, { clipPath: shut, opacity: 0 }], opts);
+    flyOutline(t, OUT_MS, 0.88);
+  } else if (kind === 'mark') {
+    const img = $('.g-ring img', g), mark = $('.brand-mark');
+    if (!img || !mark) return done();
+    const a = boxInRig(img), b = boxInRig(mark), k = b.w / a.w;
+    const to = { x: b.x + b.w / 2 - k * (a.x + a.w / 2), y: b.y + b.h / 2 - k * (a.y + a.h / 2), w: r.width * k, h: r.height * k, rad: '0px' };
+    g.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.5 }, { transform: `translate(${to.x}px, ${to.y}px) scale(${k})`, opacity: 0 }], opts);
+    flyOutline(to, OUT_MS, 0.5);
+  } else if (kind === 'pull') {
+    g.style.transformOrigin = '50% 50%';
+    g.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(0.86)', opacity: 0 }], opts);
+  } else {
+    g.animate([{ opacity: 1 }, { opacity: 0 }], { ...opts, easing: 'ease-out' });
+    flyOutline(t, OUT_MS, 0.82);
+  }
+  setTimeout(done, OUT_MS);
 }
 function startReveal(how) {
   const g = $('#gate'), strip = $('#g-strip'), word = $('#g-word');
@@ -2320,7 +2391,7 @@ else document.documentElement.dataset.inset = params.get('inset') === '2' ? '2' 
 if (['graphite', 'purple'].includes(params.get('intro'))) document.documentElement.dataset.intro = params.get('intro');
 const EMBED = params.has('embed'); // a small preview inside the gallery: never take the keyboard focus
 if (EMBED) HTMLElement.prototype.focus = () => {};
-const V2_LOOK = 'glassoutlinemattedusk';   // the look version 2 opens in; version 1 keeps DEFAULT_LOOK
+const V2_LOOK = 'glassoutlineiris';   // the look version 2 opens in; version 1 keeps DEFAULT_LOOK
 function setLook(id, keep) {
   const look = ALL_LOOKS.find((l) => l.id === id) || ALL_LOOKS.find((l) => l.id === V2_LOOK) || ALL_LOOKS.find((l) => l.id === DEFAULT_LOOK);
   document.documentElement.dataset.look = look.id;
@@ -2333,7 +2404,7 @@ try { savedLook = localStorage.getItem(LOOK_KEY); } catch (e) { /* storage is bl
 setLook(params.get('look') || savedLook);
 
 // ---------- the colour scheme switch in the top bar: three looks under plain names. A choice is kept in this browser.
-const SCHEMES = [['glassoutlineiris', 'Chroma'], ['glassoutlinemattedusk', 'Original'], ['glassoutlinematte', 'Dark Mode']];
+const SCHEMES = [['glassoutlineiris', 'Chroma'], ['glassoutlinemattedusk', 'Slate'], ['glassoutlinematte', 'Dark Mode']];
 function drawSchemes() {
   const now = document.documentElement.dataset.look;
   $('#scheme').innerHTML = SCHEMES.map(([id, name]) => `<button type="button" data-scheme="${id}" aria-pressed="${id === now}">${name}</button>`).join('');
