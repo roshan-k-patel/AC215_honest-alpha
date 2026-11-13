@@ -1313,3 +1313,15 @@ svg.sweep { display: block; width: 100%; height: auto; }
 :root[data-look^="glassoutlinematte"] .rig.has-gate::before, :root[data-look^="glassoutlinematte"] .rig.has-gate::after { background: var(--g-edge); }
 :root[data-look^="glassoutlinematte"] .rig.has-gate::before { opacity: 0.55; }
 :root[data-look^="glassoutlinematte"] .rig.has-gate::after { opacity: 0.8; }
+/* ?intro=graphite puts the entry screen of Graphite (AC) in front of any of the four: its neutral grid and edge line, its
+   off-white buttons and its faces. The dashboard behind it stays the look's own. */
+:root[data-look^="glassoutlinematte"][data-intro="graphite"] {
+  --g-field: #0c0c10; --g-grid: rgba(215, 215, 230, 0.065); --g-glow: rgba(150, 150, 185, 0.14); --g-accent: #cbc8e6; --g-edge: #c2c2d0;
+  --g-btn: #e8e7ef; --g-btn-ink: #14141a;
+}
+:root[data-look^="glassoutlinematte"][data-intro="graphite"] .gate {
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ui: var(--sans); --display: var(--sans); --prose: var(--sans);
+  font-family: var(--ui);
+}
