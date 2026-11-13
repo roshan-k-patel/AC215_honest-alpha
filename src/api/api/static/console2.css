@@ -722,3 +722,7 @@ svg.sweep { display: block; width: 100%; height: auto; }
   :root[data-look="glasscalmframe"] body { padding: 1.1rem; }
   :root[data-look="glasscalmframe"] .rig { height: calc(100vh - 2.2rem); }
 }
+
+/* Console Plex: the search bar on Search transcripts wears the same soft glow as in Calm, framed. The corners stay square. */
+:root[data-look="glasshudplex"] .ask { border-color: var(--accent-line); box-shadow: 0 0 0.9rem 0.1rem rgba(167, 139, 250, 0.32); }
+:root[data-look="glasshudplex"] .ask .cur { outline-width: 2px; box-shadow: 0 0 0.9rem 0.1rem rgba(167, 139, 250, 0.45); }
