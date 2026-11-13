@@ -20,7 +20,7 @@ from . import API_VERSION
 from .config import Settings
 from .db import family_id_for, make_registry
 from .restore import keep_datasets_fresh, restore_from_disk
-from .retrieval import ask, ingest_run, make_chunk_store, make_embedder, index_coverage
+from .retrieval import ask, ingest_run, make_chunk_store, make_embedder, index_coverage, store_facts
 from .benchmark import benchmark
 from .evaluation import case_tiers, evaluation, evaluation_run
 from .log import build_groups, dataset_history, summary_line
@@ -38,6 +38,7 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
     uploads = UploadService(s, db)
     store = chunk_store or make_chunk_store(s.database_url)
     emb = embedder or make_embedder(s.llm_api_key, s.embed_model, s.llm_base_url)
+    index_is_memory = getattr(store, "store_kind", None) == "memory"
     app = FastAPI(title="Honest Alpha API", version=API_VERSION)
     app.state.settings, app.state.db, app.state.uploads = s, db, uploads
     if s.restore_from_disk and s.database_url is None:
@@ -230,26 +231,59 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
         return out
 
     @app.get("/ask")
-    def ask_the_log(q: str = Query(..., min_length=2, description="a question about past runs"), k: int = Query(5, ge=1, le=50)):
-        """Retrieval over the run log: the nearest event chunks, each traceable to a run, a case and a step."""
-        out = ask(q, store, emb, k)
+    def ask_the_log(q: str = Query(..., min_length=2, description="a question about past runs"), k: int = Query(5, ge=1, le=50),
+                    run: str | None = Query(None, pattern=r"^[A-Za-z0-9._-]{1,120}$", description="limit the search to this run id")):
+        """Retrieval over the run log: the nearest event chunks, each traceable to a run, a case and a step.
+        With `run`, only the passages of that run are searched."""
+        out = ask(q, store, emb, k, run=run)
         runs: dict[str, dict] = {}
         for h in out["hits"]:
             rid = h.get("run_id")
             if rid not in runs:
-                try:
-                    runs[rid] = json.loads((s.runs_dir / rid / "run.json").read_text())
-                except (OSError, ValueError, TypeError):
-                    runs[rid] = {}
+                runs[rid] = _run_record(rid)
             h["case_id"] = runs[rid].get("case_id")
             # enough to say which run a passage is from without opening it
             h["run"] = {k: runs[rid].get(k) for k in ("harness_level", "brief_framing", "model_id", "status")}
+        if run:
+            try:
+                out["run_indexed"] = bool(store.has_events(run))
+            except Exception:  # noqa: BLE001  the hits above still stand
+                out["run_indexed"] = None
+        _name_runs(out["index"])
         return out
 
+    def _run_record(rid) -> dict:
+        try:
+            rec = json.loads((s.runs_dir / str(rid) / "run.json").read_text())
+        except (OSError, ValueError, TypeError):
+            return {}
+        return rec if isinstance(rec, dict) else {}
+
+    def _name_runs(index: dict | None) -> dict | None:
+        """Beside the listed run ids, what each run is: its case, approach level, brief, model and status, from its run folder."""
+        if index and index.get("run_ids") is not None:
+            index["run_info"] = {rid: {k: rec.get(k) for k in ("case_id", "harness_level", "brief_framing", "model_id", "status")}
+                                 for rid in index["run_ids"] for rec in [_run_record(rid)]}
+        if index:
+            index.update(_store_facts())
+        return index
+
+    def _store_facts() -> dict:
+        # rebuilt_at_start: true only where the memory index is filled from the run folders when the service starts
+        return {**store_facts(store, emb), "rebuilt_at_start": bool(s.restore_from_disk and s.database_url is None and index_is_memory)}
+
     @app.get("/ask/index")
-    def ask_index():
-        """What a search covers: how many runs have their transcript in the index, and how many passages."""
-        return index_coverage(store) or {"runs": None, "passages": None}
+    def ask_index(run: str | None = Query(None, pattern=r"^[A-Za-z0-9._-]{1,120}$", description="also say whether this run id is indexed")):
+        """What a search covers: how many runs have their transcript in the index and how many passages, which kind of
+        store holds them ("postgres" with pgvector, or "memory"), the embedding model, and the indexed run ids.
+        With `run`, also whether that run is in the index (the listed ids are capped)."""
+        out = _name_runs(index_coverage(store, emb)) or {"runs": None, "passages": None, **_store_facts(), "reachable": False}
+        if run:
+            try:
+                out.update(run=run, run_indexed=bool(store.has_events(run)))
+            except Exception:  # noqa: BLE001  the store did not answer
+                out.update(run=run, run_indexed=None)
+        return out
 
     @app.post("/ingest")
     def ingest(body: dict = Body(default={})):

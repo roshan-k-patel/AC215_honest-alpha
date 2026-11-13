@@ -168,3 +168,9 @@ def test_search_says_what_it_covers_and_which_run_a_passage_is_from(settings):
     assert out["index"] == cover
     hit = out["hits"][0]
     assert hit["case_id"] and set(hit["run"]) == {"harness_level", "brief_framing", "model_id", "status"} and hit["run"]["model_id"]
+
+
+def test_index_says_it_is_held_in_memory_and_rebuilt_at_start(settings):
+    ix = _start(settings).get("/ask/index").json()
+    assert ix["store"] == "memory" and ix["rebuilt_at_start"] is True and ix["reachable"] is True
+    assert ix["run_ids_total"] == ix["runs"] == 1 and ix["run_info"][ix["run_ids"][0]]["model_id"]
