@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+/* The tokens follow the naming of shadcn/ui, so any component written in that pattern picks them up. Each example sets
+   its own values on a wrapper with data-variant. The colours of "workspace" are the console's Dark Mode. */
+@theme inline {
+  --color-page: var(--page);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-raise: var(--raise);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint: var(--faint);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-brand: var(--brand);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+  --font-sans: var(--ha-sans);
+  --font-mono: var(--ha-mono);
+  --radius-sm: calc(var(--radius) - 3px);
+  --radius-md: calc(var(--radius) - 1px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  color-scheme: dark;
+  --page: #08080d; --background: #0e0e19; --card: #14141f; --raise: #1c1c26;
+  --foreground: #f1f1fa; --muted-foreground: #a9a8b6; --faint: #85858f;
+  --border: #242531; --border-strong: #3a3b48;
+  --primary: #4a4496; --primary-hover: #5750a8; --primary-foreground: #f4f3ff;
+  --accent: rgba(255, 255, 255, 0.045); --brand: #948ae6; --ok: #7fc9bf; --bad: #e58a94;
+  --radius: 8px;
+  --ha-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ha-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+/* 1. Workspace: the console's Dark Mode, as an application with a side bar */
+[data-variant="workspace"] {
+  --page: #08080d; --background: #0e0e19; --card: #14141f; --raise: #1c1c26;
+  --foreground: #f1f1fa; --muted-foreground: #a9a8b6; --faint: #85858f;
+  --border: #242531; --border-strong: #3a3b48;
+  --primary: #4a4496; --primary-hover: #5750a8; --primary-foreground: #f4f3ff;
+  --brand: #948ae6; --ok: #7fc9bf; --radius: 8px;
+  --ha-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ha-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+/* 2. Console: the framed console with its cut corners, a violet cast and Geist */
+[data-variant="console"] {
+  --page: #050409; --background: #0c0a17; --card: #110f1f; --raise: #19162c;
+  --foreground: #f0edfb; --muted-foreground: #aea9c6; --faint: #8782a6;
+  --border: #25203d; --border-strong: #4a3f85;
+  --primary: #5847be; --primary-hover: #6858d0; --primary-foreground: #f6f3ff;
+  --brand: #a694f6; --ok: #6fd0c2; --radius: 6px;
+  --ha-sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ha-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+/* 3. Briefing: a neutral charcoal with an off-white main button and IBM Plex */
+[data-variant="briefing"] {
+  --page: #09090b; --background: #101014; --card: #15151a; --raise: #1c1c22;
+  --foreground: #f2f2f6; --muted-foreground: #b4b4be; --faint: #86868f;
+  --border: #26262e; --border-strong: #46464f;
+  --primary: #e8e7ef; --primary-hover: #ffffff; --primary-foreground: #14141a;
+  --brand: #a094f2; --ok: #86c4b8; --radius: 10px;
+  --ha-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ha-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* Element rules sit in the base layer and the named classes in the components layer, so a Tailwind utility on an
+   element always wins over them. */
+@layer base {
+html, body, #root { height: 100%; }
+body { margin: 0; background: var(--page); color: var(--foreground); font-family: var(--ha-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+* { border-color: var(--border); }
+::selection { background: color-mix(in srgb, var(--brand) 35%, transparent); }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+}
+@layer components {
+.num { font-family: var(--ha-mono); font-variant-numeric: tabular-nums; }
+.label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+[data-variant="console"] .label { font-family: var(--ha-mono); }
+
+}
+
+@layer components {
+/* thin scroll bars that stay out of the way */
+.scroll { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; scrollbar-gutter: stable; }
+
+/* the frame of the Console example: cut corners at the top left and the bottom right, with a 1px edge line */
+.frame { --cut: 22px; position: relative; background: var(--background);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+.frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 30; background: color-mix(in srgb, var(--brand) 62%, transparent);
+  clip-path: polygon(evenodd, var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut), var(--cut) 0,
+    calc(var(--cut) + 0.5px) 1.2px, 1.2px calc(var(--cut) + 0.5px), 1.2px calc(100% - 1.2px), calc(100% - var(--cut) - 0.5px) calc(100% - 1.2px), calc(100% - 1.2px) calc(100% - var(--cut) - 0.5px), calc(100% - 1.2px) 1.2px, calc(var(--cut) + 0.5px) 1.2px); }
+.grid-fade { background-image: linear-gradient(color-mix(in srgb, var(--brand) 9%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--brand) 9%, transparent) 1px, transparent 1px);
+  background-size: 34px 34px; mask-image: linear-gradient(180deg, #000 0%, transparent 85%); }
+
+}
+
+/* the command palette (cmdk) */
+[cmdk-overlay] { position: fixed; inset: 0; z-index: 60; background: rgba(4, 4, 8, 0.62); backdrop-filter: blur(3px); }
+[cmdk-dialog] { position: fixed; z-index: 61; left: 50%; top: 18vh; width: min(560px, 92vw); transform: translateX(-50%); }
+[cmdk-root] { background: var(--card); border: 1px solid var(--border-strong); border-radius: calc(var(--radius) + 4px); overflow: hidden; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55); font-family: var(--ha-sans); }
+[cmdk-input] { width: 100%; padding: 14px 16px; background: transparent; border: 0; border-bottom: 1px solid var(--border); color: var(--foreground); font: inherit; font-size: 15px; outline: none; }
+[cmdk-input]::placeholder { color: var(--faint); }
+[cmdk-list] { max-height: 340px; overflow: auto; padding: 6px; }
+[cmdk-group-heading] { padding: 8px 10px 4px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+[cmdk-item] { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius); color: var(--muted-foreground); cursor: pointer; font-size: 13.5px; }
+[cmdk-item][data-selected="true"] { background: var(--raise); color: var(--foreground); }
+[cmdk-empty] { padding: 18px; text-align: center; color: var(--faint); font-size: 13px; }
+
+@keyframes ha-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes ha-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@layer components { .skeleton { border-radius: var(--radius); background: linear-gradient(90deg, var(--raise) 25%, color-mix(in srgb, var(--raise) 70%, var(--border-strong)) 37%, var(--raise) 63%); background-size: 400% 100%; animation: ha-shimmer 1.6s linear infinite; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
