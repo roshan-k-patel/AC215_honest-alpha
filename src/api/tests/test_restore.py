@@ -143,3 +143,18 @@ def test_suite_names_come_from_a_file_beside_packed_runs_when_there_is_no_regist
     client = _start(dataclasses.replace(settings, runs_dir_override=packed, restore_index_dir=tmp_path / "seed"))
     groups = client.get("/evaluation").json()
     assert groups and groups[0]["key"]["suite_version"] == "v9_named"
+
+
+def test_counted_tests_are_loaded_from_a_file_beside_packed_runs(settings, tmp_path):
+    packed = tmp_path / "packed"
+    folder = packed / "r-packed-0"
+    folder.mkdir(parents=True)
+    (folder / "run.json").write_text(json.dumps(json.loads((RECORDED / "run.json").read_text()) | {"run_id": folder.name}))
+    row = {"id": 1, "family_id": "r-packed-0|c-1", "run_id": "r-packed-0", "case_id": "c-1", "test_index": 1, "family_seq": 2,
+           "spec_hash": "sha256:x", "spec": {"variables": ["V1", "V2"], "direction": "positive"},
+           "result": {"hurdle": 2.24, "results": []}, "status": "ok", "looks": 2, "repeat_of": None, "created": "2026-11-12T10:00:00+00:00"}
+    (packed / "registry_tests.jsonl").write_text(json.dumps(row) + "\n")
+    client = _start(dataclasses.replace(settings, runs_dir_override=packed, restore_index_dir=tmp_path / "seed"))
+    log = client.get("/log", params={"groups": 5, "kind": "all"}).json()
+    assert log["summary"]["tests"] == 1 and len(log["groups"]) == 1
+    assert [t["test_index"] for t in client.get("/runs/r-packed-0").json()["tests"]] == [1]

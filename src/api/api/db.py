@@ -117,14 +117,13 @@ class MemoryRegistry:
         return list(reversed(self.tests))[:limit]
 
     def tests_by_family(self, limit_groups: int = 50, kind: str | None = None) -> list[dict]:
-        fams = []
+        fams: dict = {}                                   # most recent first; a dict keeps the order and tests membership fast
         for t in reversed(self.tests):
             fam = t.get("family_id")
             if kind in ("research", "eval") and is_research_family(fam) != (kind == "research"):
                 continue
-            if fam not in fams:
-                fams.append(fam)
-        keep = set(fams[:limit_groups])
+            fams.setdefault(fam, None)
+        keep = set(list(fams)[:limit_groups])
         return [t for t in self.tests if t.get("family_id") in keep]
 
     def family_tests(self, family_id: str) -> list[dict]:

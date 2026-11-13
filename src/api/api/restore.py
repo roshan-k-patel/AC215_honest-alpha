@@ -35,6 +35,7 @@ log = logging.getLogger("api.restore")
 
 SEED_FILES = ("claim.json", "outcome.json", "transcript.jsonl")
 FRESH_PATHS = ("/datasets", "/cases")
+TESTS_FILE = "registry_tests.jsonl"
 
 
 def seed_runs(seed_dir: Path | None, runs_dir: Path) -> list[str]:
@@ -98,10 +99,26 @@ def restore_index(settings: Settings, store: ChunkStore, embedder: Embedder) -> 
     return out
 
 
+def restore_tests(settings: Settings, registry) -> int:
+    """Load the counted tests from runs/registry_tests.jsonl into an empty memory registry: one test row per
+    line, as the tests table holds them, oldest first. A packed set of runs carries this file so the ledger,
+    a dataset's test count and a run's tests read the same on a service without Postgres."""
+    path = settings.runs_dir / TESTS_FILE
+    tests = getattr(registry, "tests", None)
+    if not path.is_file() or not isinstance(tests, list) or tests:
+        return 0
+    with path.open() as f:
+        for line in f:
+            if line.strip():
+                tests.append(json.loads(line))
+    return len(tests)
+
+
 def restore_from_disk(settings: Settings, uploads: UploadService, store: ChunkStore, embedder: Embedder) -> dict:
     settings.runs_dir.mkdir(parents=True, exist_ok=True)
     seeded = seed_runs(settings.seed_runs_dir, settings.runs_dir)
     out = {"seeded_runs": seeded, "datasets": restore_datasets(settings, uploads),
+           "tests": restore_tests(settings, uploads.db),
            "index": restore_index(settings, store, embedder)}
     log.info("restored from %s: %s", settings.data_dir, out)
     return out
