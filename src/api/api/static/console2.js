@@ -2131,7 +2131,7 @@ async function route() {
   say('');
   try {
     switch (parts[0]) {
-      case undefined: { const h = params.get('home'); await (HOME_ALTS.includes(h) ? homeAlt(h) : h === 'list' ? home() : h === 'start' ? homeStart() : homeDash()); break; }
+      case undefined: { const h = params.get('home') || HOME_BY_LOOK[document.documentElement.dataset.look]; await (HOME_ALTS.includes(h) ? homeAlt(h) : h === 'list' ? home() : h === 'start' ? homeStart() : homeDash()); break; }
       case 'benchmark': await benchmarkScreen(); break;
       case 'runs': await runsScreen(query); break;
       case 'suite': await suite(parts[1]); break;
@@ -2290,6 +2290,7 @@ window.addEventListener('hashchange', route);
 const params = new URLSearchParams(location.search);
 const EMBED = params.has('embed'); // a small preview inside the gallery: never take the keyboard focus
 if (EMBED) HTMLElement.prototype.focus = () => {};
+const HOME_BY_LOOK = { glassoutlineplum: 'start' };   // a look can open on another Home layout; ?home= still wins
 const V2_LOOK = 'glassoutlineaurora';   // the look version 2 opens in; version 1 keeps DEFAULT_LOOK
 function setLook(id, keep) {
   const look = ALL_LOOKS.find((l) => l.id === id) || ALL_LOOKS.find((l) => l.id === V2_LOOK) || ALL_LOOKS.find((l) => l.id === DEFAULT_LOOK);
