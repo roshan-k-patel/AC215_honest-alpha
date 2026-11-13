@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Honest Alpha · Console looks</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+  <style>
+    :root { --bg: #0b0d11; --panel: #13161c; --line: #262b35; --ink: #e6e9ee; --dim: #9aa4b3; --accent: #f2b84b;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); padding: 28px clamp(16px, 4vw, 48px) 60px; line-height: 1.5; }
+    header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; max-width: 1500px; margin: 0 auto 24px; }
+    h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+    header p { margin: 0; color: var(--dim); max-width: 70ch; }
+    header a { color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr)); gap: 22px; max-width: 1500px; margin: 0 auto; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+    .card.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .shot { position: relative; aspect-ratio: 1360 / 820; overflow: hidden; background: #000; border-bottom: 1px solid var(--line); }
+    .shot iframe { position: absolute; left: 0; top: 0; width: 1360px; height: 820px; border: 0; transform-origin: 0 0; transform: scale(var(--s, 0.3)); pointer-events: none; }
+    .shot a { position: absolute; inset: 0; }
+    .shot a:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+    .meta { padding: 14px 16px 16px; display: grid; gap: 10px; flex: 1; }
+    .meta h2 { font-size: 17px; margin: 0; display: flex; align-items: center; gap: 10px; }
+    .meta h2 .no { color: var(--dim); font-weight: 500; font-variant-numeric: tabular-nums; }
+    .meta h2 .now { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 1px 8px; }
+    .meta p { margin: 0; color: var(--dim); font-size: 14px; }
+    .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+    .acts a, .acts button { font: inherit; font-size: 14px; border-radius: 8px; padding: 7px 14px; cursor: pointer; text-decoration: none; border: 1px solid var(--line); background: transparent; color: var(--ink); }
+    .acts button { background: var(--accent); border-color: var(--accent); color: #171204; font-weight: 650; }
+    .acts a:hover { border-color: var(--dim); } .acts button:hover { filter: brightness(1.08); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Pick a look for the console</h1>
+      <p>Ten looks over the same console. The layout, keys and commands are identical in each. Every preview below is the live console, so the numbers are real. <b>Try it</b> opens that look without changing anything. <b>Use this look</b> keeps it in this browser.</p>
+    </div>
+    <p><a href="/console.html">← Back to the console</a></p>
+  </header>
+  <main class="grid" id="grid"></main>
+  <script type="module">
+    import { LOOKS, LOOK_KEY } from '/static/console-looks.js?v=8';
+    let saved = null;
+    try { saved = localStorage.getItem(LOOK_KEY); } catch (e) { /* storage is blocked */ }
+    const current = LOOKS.some((l) => l.id === saved) ? saved : LOOKS[0].id;
+    const grid = document.getElementById('grid');
+    grid.innerHTML = LOOKS.map((l, i) => `<article class="card${l.id === current ? ' current' : ''}">
+      <div class="shot"><iframe src="/console.html?look=${l.id}&embed=1#/" title="Preview of the ${l.name} look" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><a href="/console.html?look=${l.id}" aria-label="Try the ${l.name} look"></a></div>
+      <div class="meta"><h2><span class="no">${i + 1}</span>${l.name}${l.id === current ? '<span class="now">in use</span>' : ''}</h2><p>${l.line}</p>
+      <div class="acts"><button type="button" data-use="${l.id}">Use this look</button><a href="/console.html?look=${l.id}">Try it</a></div></div></article>`).join('');
+    const fit = () => document.querySelectorAll('.shot').forEach((s) => s.style.setProperty('--s', s.clientWidth / 1360));
+    fit(); addEventListener('resize', fit);
+    grid.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-use]');
+      if (!b) return;
+      try { localStorage.setItem(LOOK_KEY, b.dataset.use); } catch (err) { location.href = `/console.html?look=${b.dataset.use}`; return; }
+      location.href = '/console.html';
+    });
+  </script>
+  <noscript>This page needs JavaScript.</noscript>
+</body>
+</html>

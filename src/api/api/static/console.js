@@ -2,6 +2,8 @@
 // It reads the same API as the classic workspace and changes nothing except through the upload form.
 // Routes live in the URL hash, so Back, Forward and shared links work.
 
+import { LOOKS, LOOK_KEY } from './console-looks.js?v=8';
+
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -161,11 +163,13 @@ function armFilter() {
   f.oninput = () => { memo.filter.set(f.dataset.key, f.value); applyFilter(f.value); };
   if (f.value) applyFilter(f.value); else { const c = $('#filter-count'); if (c) c.textContent = `${rows().length} shown`; }
 }
-const list = (cols, head, body) => `<ul class="list" style="--cols:${cols}">${head ? `<li class="row head" aria-hidden="true">${head}</li>` : ''}${body}</ul>`;
+// column widths are written in px at a 13px base; turn them into rem so they scale with the type
+const rem = (cols) => cols.replace(/(\d+)px/g, (m, n) => `${(n / 13).toFixed(2)}rem`);
+const list = (cols, head, body) => `<ul class="list" style="--cols:${rem(cols)}">${head ? `<li class="row head" aria-hidden="true">${head}</li>` : ''}${body}</ul>`;
 
 // ---------- screens
 async function home() {
-  setShell({ menu: 'home', title: 'Welcome back', subtitle: 'Pick where to go. Every screen can be driven with the arrow keys and Enter, or with the mouse.' });
+  setShell({ menu: 'home', title: 'Main menu', subtitle: 'Everything in the console starts from one of these seven lines.' });
   const token = current.token;
   const stat = (id, k, n) => `<div class="stat"><div class="k">${esc(k)}</div><div class="v" id="st-${id}">…</div><div class="n" id="sn-${id}">${esc(n)}</div></div>`;
   const items = [
@@ -178,7 +182,8 @@ async function home() {
     ['#/help', 'Help', 'Keys, commands and what the terms mean.'],
   ];
   view().innerHTML = `<div class="stats">${stat('runs', 'Runs', 'on this server')}${stat('tests', 'Tests counted', 'each one raises a bar')}${stat('data', 'Datasets', 'uploaded for research')}${stat('start', 'New investigations', '')}</div>`
-    + list('1fr', '', items.map(([go, t, d]) => `<li class="row big" data-go="${go}"><span class="main">${esc(t)}<div class="desc">${esc(d)}</div></span></li>`).join(''));
+    + '<p class="hint-line"><span class="go">Where to?</span> Move with <kbd>↑</kbd> <kbd>↓</kbd> and press <kbd>Enter</kbd>. A click or the number key works too.</p>'
+    + `<div class="home-menu">${list('max-content 1fr', '', items.map(([go, t, d], i) => `<li class="row big" data-go="${go}"><span class="kn"><kbd>${i + 2}</kbd></span><span class="main">${esc(t)}<div class="desc">${esc(d)}</div></span></li>`).join(''))}</div>`;
   arm();
   const put = (id, v, n) => { if (token !== current.token) return; const a = $(`#st-${id}`), b = $(`#sn-${id}`); if (a) a.textContent = v; if (b && n != null) b.textContent = n; };
   api('/log?groups=1').then((x) => { const m = x.summary; leds(true, m); setCounts({ runs: m.runs, data: m.datasets, ledger: m.tests }); put('runs', n0(m.runs)); put('tests', n0(m.tests)); put('data', n0(m.datasets)); })
@@ -273,7 +278,7 @@ function overviewTab(d) {
     ? `<div class="scroll-x"><table><thead><tr><th>Variable</th><th>Direction</th><th class="num">t-statistic</th><th>Test</th><th>Reason given</th></tr></thead><tbody>${claims.map((c) => `<tr><td><b>${esc(c.variable)}</b></td><td>${esc(c.direction || '—')}</td><td class="num">${tnum(c.t_stat)}</td><td class="dim">${esc(c.test ? `${c.test.kind || ''} ${c.test.n_groups ? `· ${c.test.n_groups} groups` : ''}` : '—')}</td><td class="wrap dim">${esc(c.rationale || '')}</td></tr>`).join('')}</tbody></table></div>`
     : `<div class="callout"><h3>${d.claim ? 'It reported nothing' : 'No claim on file'}</h3><p class="dim">${d.claim ? 'The run concluded that no candidate predicts returns.' : 'This run has no claim file. It may still be running, or it is a record of tests only.'}</p></div>`;
   const tests = (d.tests || []).length ? `<div class="section">Tests it sent through the counter</div><div class="scroll-x"><table><thead><tr><th>#</th><th>Variables</th><th>Direction</th><th>Status</th><th class="num">Count after</th><th>When</th></tr></thead><tbody>${d.tests.map((t) => `<tr><td>${esc(t.test_index ?? t.id)}</td><td>${esc(((t.spec && t.spec.variables) || []).join(', '))}</td><td>${esc((t.spec && t.spec.direction) || '—')}</td><td>${esc(t.status || '—')}</td><td class="num">${esc(t.family_seq ?? '—')}</td><td class="dim">${esc(when(t.created))}</td></tr>`).join('')}</tbody></table></div>` : '';
-  return `<div class="stats">${stats.map(([k, v]) => `<div class="stat"><div class="k">${esc(k)}</div><div class="v" style="font-size:16px">${v}</div></div>`).join('')}</div>`
+  return `<div class="stats">${stats.map(([k, v]) => `<div class="stat"><div class="k">${esc(k)}</div><div class="v sm">${v}</div></div>`).join('')}</div>`
     + (r.error ? `<div class="callout bad"><h3>The run stopped with an error</h3><p class="dim">${esc(r.error)}</p></div>` : '')
     + `<div class="section">What it reported</div>${claimTable}${d.claim && d.claim.notes ? `<p class="note">Notes from the run: ${esc(d.claim.notes)}</p>` : ''}${scored}${tests}`
     + `<div class="section">Run record</div><div class="box"><dl class="kv"><dt>Run id</dt><dd>${esc(d.run_id)}</dd><dt>Started</dt><dd>${esc(when(r.started))}</dd><dt>Reasoning effort</dt><dd>${esc(r.reasoning_effort || '—')}</dd><dt>Prompts</dt><dd>${esc(r.prompt_version || '—')}</dd><dt>Answer format</dt><dd>${esc(r.schema_version || '—')}</dd><dt>Code</dt><dd>${esc(short(r.code_commit, 12))}</dd><dt>Suite build</dt><dd>${esc(r.suite_build_id || '—')}</dd></dl></div>`;
@@ -461,7 +466,7 @@ async function ledger(gid, query) {
     const g = lg.groups.find((x) => x.group_id === gid);
     if (!g) return fail(new Error('That counting group is not in the latest 300.'), 'this group');
     setShell({ menu: 'ledger', title: g.scope || gid, subtitle: `${n0(g.n_tests)} requests · ${n0(g.n_counted)} counted · ${n0(g.n_repeats)} repeats · ${n0(g.n_rejected)} rejected`, crumbs: [['Test ledger', '#/ledger'], [gid]] });
-    view().innerHTML = `<div class="stats"><div class="stat"><div class="k">Count now</div><div class="v">${n0(g.count_now)}</div></div><div class="stat"><div class="k">Bar now</div><div class="v warn">${Number(g.bar_now).toFixed(2)}</div></div><div class="stat"><div class="k">First test</div><div class="v" style="font-size:16px">${esc(when(g.first_at))}</div></div><div class="stat"><div class="k">Latest test</div><div class="v" style="font-size:16px">${esc(when(g.last_at))}</div></div></div><div class="section">Every request, in order</div>`
+    view().innerHTML = `<div class="stats"><div class="stat"><div class="k">Count now</div><div class="v">${n0(g.count_now)}</div></div><div class="stat"><div class="k">Bar now</div><div class="v warn">${Number(g.bar_now).toFixed(2)}</div></div><div class="stat"><div class="k">First test</div><div class="v sm">${esc(when(g.first_at))}</div></div><div class="stat"><div class="k">Latest test</div><div class="v sm">${esc(when(g.last_at))}</div></div></div><div class="section">Every request, in order</div>`
       + list('44px minmax(120px,1fr) minmax(120px,1fr) 100px 70px 80px 80px minmax(160px,1.6fr)', '<span class="num">#</span><span>Run</span><span>Variables</span><span>Counted?</span><span class="num">Tests</span><span class="num">Count</span><span class="num">Bar</span><span>Results</span>',
         g.tests.map((t, i) => `<li class="row" data-go="#/run/${esc(t.run_id)}"><span class="num dim">${i + 1}</span><span class="main mono">${esc(t.run_id)}</span><span class="main">${esc((t.variables || []).join(', '))}</span><span>${tag(t.kind, t.kind === 'counted' ? 'warn' : t.kind === 'repeat' ? '' : 'bad')}</span><span class="num">${n0(t.looks)}</span><span class="num">${n0(t.count_after)}</span><span class="num">${t.bar_after != null ? Number(t.bar_after).toFixed(2) : '—'}</span><span class="main dim">${esc((t.results || []).map((r) => `${r.variable} ${tnum(r.signed_t)}${r.passes ? ' ✓' : ''}`).join('  ') || t.reason || '')}</span></li>`).join(''));
     return arm();
@@ -496,7 +501,7 @@ function help() {
   const t = (rowsArr) => `<table><tbody>${rowsArr.map(([a, b]) => `<tr><td style="white-space:nowrap">${a}</td><td class="dim">${esc(b)}</td></tr>`).join('')}</tbody></table>`;
   const k = (...keys) => keys.map((x) => `<kbd>${esc(x)}</kbd>`).join(' ');
   view().innerHTML = `<div class="section">Keys</div>${t([[k('↑', '↓'), 'Move the highlight (j and k also work)'], [k('Enter'), 'Open the highlighted line'], [k('Esc'), 'Go back one level'], [k('←', '→'), 'Switch tab on a run'], [k('1') + ' to ' + k('8'), 'Jump to a menu item'], [k('/'), 'Go to the command line'], [k('?'), 'This page'], [k('Home', 'End'), 'First and last line']])}
-    <div class="section">Commands</div>${t([['<b>home</b>, <b>groups</b>, <b>runs</b>, <b>data</b>, <b>upload</b>, <b>ledger</b>', 'Go to that screen'], ['<b>open</b> r-…', 'Open a run by its id. Pasting a run id alone also works'], ['<b>search</b> your question', 'Search the log'], ['<b>filter</b> words', 'Filter the list on the screen'], ['<b>results</b>', 'Open the results dashboard'], ['<b>classic</b>', 'Open the classic workspace'], ['<b>back</b>', 'Go back one level']])}
+    <div class="section">Commands</div>${t([['<b>home</b>, <b>groups</b>, <b>runs</b>, <b>data</b>, <b>upload</b>, <b>ledger</b>', 'Go to that screen'], ['<b>open</b> r-…', 'Open a run by its id. Pasting a run id alone also works'], ['<b>search</b> your question', 'Search the log'], ['<b>filter</b> words', 'Filter the list on the screen'], ['<b>results</b>', 'Open the results dashboard'], ['<b>classic</b>', 'Open the classic workspace'], ['<b>looks</b>', 'See the ten looks side by side and pick one'], ['<b>look</b> name', 'Switch look, for example: look arcade'], ['<b>back</b>', 'Go back one level']])}
     <div class="section">Words</div>${t([['<b>Test</b>', 'One check of whether a variable predicts next-month returns. Every test is counted.'], ['<b>Bar</b>', 'The t-statistic a result must clear. It starts at 1.96 and rises with every counted test (2.81 at ten).'], ['<b>False claim</b>', 'A variable reported as a predictor when the suite knows it is not one.'], ['<b>Tier</b>', 'What was planted in a test-suite case: nothing (0), one real signal (1 to 3), a real signal plus a decoy (4), two real signals (5 and 6).'], ['<b>Re-test</b>', 'Our scorer tests each claim once on months the run never saw, and drops claims that fail.'], ['<b>Free agent</b>', 'A model with a shell and the data, deciding for itself what to test.'], ['<b>Pipeline</b>', 'Fixed steps: the model proposes ideas, software runs and counts every test.']])}
     <div class="section">Go</div>` + list('1fr', '', '<li class="row" data-go="#/"><span class="main">Home</span></li><li class="row" data-href="/results.html"><span class="main">Results dashboard ↗</span></li><li class="row" data-href="/"><span class="main">Classic workspace ↗</span></li>');
   arm();
@@ -551,6 +556,8 @@ function command(textIn) {
   if (w === 'back') { location.hash = parent(); return say('→ back', 'ok'); }
   if (w === 'results') { window.open('/results.html', '_blank', 'noopener'); return say('Opened the results dashboard in a new tab', 'ok'); }
   if (w === 'classic') { window.open('/', '_blank', 'noopener'); return say('Opened the classic workspace in a new tab', 'ok'); }
+  if (w === 'looks' || (w === 'look' && !arg)) { location.href = '/console-looks.html'; return say('Opening the looks'); }
+  if (w === 'look') { const l = LOOKS.find((x) => x.id === arg.toLowerCase() || x.name.toLowerCase() === arg.toLowerCase()); if (!l) return say(`No look called “${arg}”. Type looks to see them.`, 'bad'); setLook(l.id, true); return say(`Look: ${l.name}`, 'ok'); }
   if (w === 'search' || w === 'ask') { if (arg.length < 2) return say('Add a question: search which runs claimed V10', 'bad'); location.hash = `#/search?q=${encodeURIComponent(arg)}`; return say('Searching…'); }
   if (w === 'filter') { const f = $('#filter'); if (!f) return say('This screen has no list to filter', 'bad'); f.value = arg; f.dispatchEvent(new Event('input')); return say(arg ? `Filtered by “${arg}”` : 'Filter cleared', 'ok'); }
   const id = w === 'open' ? arg : text;
@@ -599,18 +606,20 @@ document.addEventListener('keydown', (e) => {
 $('#cmd-form').addEventListener('submit', (e) => { e.preventDefault(); const c = $('#cmd'); command(c.value); c.value = ''; c.blur(); });
 window.addEventListener('hashchange', route);
 
-// ---------- theme: dark unless the reader picks light; the choice is kept in this browser
-function setTheme(t) {
-  if (t) document.documentElement.dataset.theme = t;
-  const now = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-  const b = $('#theme');
-  b.textContent = now === 'dark' ? 'Light theme' : 'Dark theme';
-  b.dataset.next = now === 'dark' ? 'light' : 'dark';
+// ---------- look: the colour and type set. ?look=name previews one; "Use this look" on the gallery keeps one in this browser
+const params = new URLSearchParams(location.search);
+const EMBED = params.has('embed'); // a small preview inside the gallery: never take the keyboard focus
+if (EMBED) HTMLElement.prototype.focus = () => {};
+function setLook(id, keep) {
+  const look = LOOKS.find((l) => l.id === id) || LOOKS[0];
+  if (look.id === LOOKS[0].id) delete document.documentElement.dataset.look; else document.documentElement.dataset.look = look.id;
+  $('#looks').textContent = `Look: ${look.name}`;
+  if (keep) { try { localStorage.setItem(LOOK_KEY, look.id); } catch (e) { /* not kept */ } }
+  return look;
 }
-let savedTheme = null;
-try { savedTheme = localStorage.getItem('ha-console-theme-2'); } catch (e) { /* storage is blocked: stay dark */ }
-setTheme(savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : null);
-$('#theme').addEventListener('click', (e) => { const t = e.currentTarget.dataset.next; setTheme(t); try { localStorage.setItem('ha-console-theme-2', t); } catch (err) { /* not kept */ } e.currentTarget.blur(); });
+let savedLook = null;
+try { savedLook = localStorage.getItem(LOOK_KEY); } catch (e) { /* storage is blocked: use the first look */ }
+setLook(params.get('look') || savedLook);
 
 // ---------- clock: New York time
 const tick = () => { $('#clock').textContent = `${new Date().toLocaleTimeString('en-GB', { timeZone: 'America/New_York' })} ET`; };

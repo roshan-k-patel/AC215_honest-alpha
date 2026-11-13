@@ -1,0 +1,14 @@
+// The looks the console can wear. The first one is the default. Each id matches a :root[data-look] block in console.css.
+export const LOOK_KEY = 'ha-console-look';
+export const LOOKS = [
+  { id: 'amber', name: 'Amber Terminal', line: 'Dark navy and amber, monospace. The current default.' },
+  { id: 'phosphor', name: 'Phosphor', line: 'A green-screen terminal: square corners, glowing text, scan lines.' },
+  { id: 'desk', name: 'Trading Desk', line: 'Black and orange, dense, edge to edge. The menu is a key bar across the top.' },
+  { id: 'arcade', name: 'Arcade', line: 'A game menu: big rounded buttons and neon on deep purple.' },
+  { id: 'hud', name: 'Cockpit', line: 'A heads-up display: cyan lines, cut corners, wide spacing.' },
+  { id: 'ledger', name: 'Paper Ledger', line: 'Light and ruled, serif headings, navy ink. The traditional one.' },
+  { id: 'graphite', name: 'Graphite', line: 'Neutral greys with one blue accent, sans-serif. The quiet one.' },
+  { id: 'handheld', name: 'Handheld', line: 'A light plastic shell with chunky buttons around a dark screen.' },
+  { id: 'glass', name: 'Neon Glass', line: 'A modern developer tool: violet glow, soft panels, sans-serif.' },
+  { id: 'blueprint', name: 'Blueprint', line: 'An engineering drawing: grid paper, white lines, yellow marks.' },
+];

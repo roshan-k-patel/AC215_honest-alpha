@@ -46,5 +46,10 @@ def test_console_page_is_served_and_the_classic_workspace_is_unchanged(tmp_path)
     assert page.status_code == 200 and "research console" in page.text.lower()
     for asset in ("/static/console.js", "/static/console.css", "/static/logo.svg"):
         assert c.get(asset).status_code == 200
+    looks = c.get("/console-looks.html")
+    assert looks.status_code == 200 and "Pick a look" in looks.text
+    listed = re.findall(r"id: '([a-z]+)'", c.get("/static/console-looks.js").text)
+    css = c.get("/static/console.css").text
+    assert len(listed) == 10 and all(f'[data-look="{i}"]' in css for i in listed[1:]), "a look has no styles"
     home = c.get("/")
     assert home.status_code == 200 and "Research workspace" in home.text and 'href="/console.html"' in home.text
