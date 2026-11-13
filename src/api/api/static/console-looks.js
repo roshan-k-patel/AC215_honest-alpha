@@ -2,6 +2,9 @@
 export const LOOK_KEY = 'ha-console-look';
 export const DEFAULT_LOOK = 'handheld';
 export const LOOKS = [
+  { id: 'instrument', name: 'Instrument', tag: 'new', line: 'Matte graphite shell a step lighter than the screen, flat keys, one amber accent. The frame recedes.' },
+  { id: 'alloy', name: 'Alloy', tag: 'new', line: 'Handheld cleaned up: cool aluminium shell, flat keys, orange only on the screen.' },
+  { id: 'deck', name: 'Deck', tag: 'new', line: 'The screen takes the full width. The eight menu keys sit in a row under it, like the number row.' },
   { id: 'amber', name: 'Amber Terminal', line: 'Dark navy and amber, monospace.' },
   { id: 'phosphor', name: 'Phosphor', line: 'A green-screen terminal: square corners, glowing text, scan lines.' },
   { id: 'desk', name: 'Trading Desk', line: 'Black and orange, dense, edge to edge. The menu is a key bar across the top.' },

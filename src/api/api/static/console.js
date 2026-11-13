@@ -2,7 +2,7 @@
 // It reads the same API as the classic workspace and changes nothing except through the upload form.
 // Routes live in the URL hash, so Back, Forward and shared links work.
 
-import { LOOKS, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=10';
+import { LOOKS, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=14';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -501,7 +501,7 @@ function help() {
   const t = (rowsArr) => `<table><tbody>${rowsArr.map(([a, b]) => `<tr><td style="white-space:nowrap">${a}</td><td class="dim">${esc(b)}</td></tr>`).join('')}</tbody></table>`;
   const k = (...keys) => keys.map((x) => `<kbd>${esc(x)}</kbd>`).join(' ');
   view().innerHTML = `<div class="section">Keys</div>${t([[k('↑', '↓'), 'Move the highlight (j and k also work)'], [k('Enter'), 'Open the highlighted line'], [k('Esc'), 'Go back one level'], [k('←'), 'Go to the left menu. There, ↑ ↓ move, Enter opens, → returns to the screen'], [k('←', '→'), 'On a run: switch tab'], [k('1') + ' to ' + k('8'), 'Jump to a menu item'], [k('/'), 'Go to the command line'], [k('?'), 'This page'], [k('Home', 'End'), 'First and last line']])}
-    <div class="section">Commands</div>${t([['<b>home</b>, <b>groups</b>, <b>runs</b>, <b>data</b>, <b>upload</b>, <b>ledger</b>', 'Go to that screen'], ['<b>open</b> r-…', 'Open a run by its id. Pasting a run id alone also works'], ['<b>search</b> your question', 'Search the log'], ['<b>filter</b> words', 'Filter the list on the screen'], ['<b>results</b>', 'Open the results dashboard'], ['<b>classic</b>', 'Open the classic workspace'], ['<b>looks</b>', 'See the ten looks side by side and pick one'], ['<b>look</b> name', 'Switch look, for example: look arcade'], ['<b>back</b>', 'Go back one level']])}
+    <div class="section">Commands</div>${t([['<b>home</b>, <b>groups</b>, <b>runs</b>, <b>data</b>, <b>upload</b>, <b>ledger</b>', 'Go to that screen'], ['<b>open</b> r-…', 'Open a run by its id. Pasting a run id alone also works'], ['<b>search</b> your question', 'Search the log'], ['<b>filter</b> words', 'Filter the list on the screen'], ['<b>results</b>', 'Open the results dashboard'], ['<b>classic</b>', 'Open the classic workspace'], ['<b>looks</b>', 'See the looks side by side and pick one'], ['<b>look</b> name', 'Switch look, for example: look arcade'], ['<b>back</b>', 'Go back one level']])}
     <div class="section">Words</div>${t([['<b>Test</b>', 'One check of whether a variable predicts next-month returns. Every test is counted.'], ['<b>Bar</b>', 'The t-statistic a result must clear. It starts at 1.96 and rises with every counted test (2.81 at ten).'], ['<b>False claim</b>', 'A variable reported as a predictor when the suite knows it is not one.'], ['<b>Tier</b>', 'What was planted in a test-suite case: nothing (0), one real signal (1 to 3), a real signal plus a decoy (4), two real signals (5 and 6).'], ['<b>Re-test</b>', 'Our scorer tests each claim once on months the run never saw, and drops claims that fail.'], ['<b>Free agent</b>', 'A model with a shell and the data, deciding for itself what to test.'], ['<b>Pipeline</b>', 'Fixed steps: the model proposes ideas, software runs and counts every test.']])}
     <div class="section">Go</div>` + list('1fr', '', '<li class="row" data-go="#/"><span class="main">Home</span></li><li class="row" data-href="/results.html"><span class="main">Results dashboard ↗</span></li><li class="row" data-href="/"><span class="main">Classic workspace ↗</span></li>');
   arm();
@@ -571,11 +571,13 @@ function command(textIn) {
 // ---------- input
 // rail: which left-menu button the keyboard is on, or -1 when the keyboard is on the screen
 let rail = -1;
+// true when the look lays the menu keys out in a row (the Deck and Trading Desk looks)
+const menuIsRow = () => getComputedStyle($('#menu')).display === 'grid' || getComputedStyle($('#menu')).flexDirection === 'row';
 function setRail(i) {
   rail = i;
   $$('#menu .menu-item').forEach((el, j) => el.classList.toggle('sel', j === i));
   document.body.classList.toggle('in-rail', i >= 0);
-  if (i >= 0) say(`Menu: ${MENU[i].label}. Enter to open, → to go back to the screen.`);
+  if (i >= 0) say(`Menu: ${MENU[i].label}. Enter to open, ${menuIsRow() ? '↑' : '→'} to go back to the screen.`);
   else say('');
 }
 document.addEventListener('mousedown', () => { if (rail >= 0) setRail(-1); });
@@ -589,11 +591,13 @@ document.addEventListener('keydown', (e) => {
   // the keyboard is in the left menu: up and down move over its buttons, Enter chooses, right or Esc returns to the screen
   if (rail >= 0 && !typing) {
     const n = MENU.length;
-    if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); setRail((rail + 1) % n); return; }
-    if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); setRail((rail + n - 1) % n); return; }
+    // where the keys run in a row under the screen, left and right move along them and up returns to the screen
+    const [next, prev, out] = menuIsRow() ? ['ArrowRight', 'ArrowLeft', 'ArrowUp'] : ['ArrowDown', 'ArrowUp', 'ArrowRight'];
+    if (e.key === next) { e.preventDefault(); setRail((rail + 1) % n); return; }
+    if (e.key === prev) { e.preventDefault(); setRail((rail + n - 1) % n); return; }
     if (e.key === 'Enter') { e.preventDefault(); const h = MENU[rail].hash; setRail(-1); if (location.hash === h) route(); else location.hash = h; return; }
-    if (e.key === 'ArrowRight' || e.key === 'Escape') { e.preventDefault(); setRail(-1); return; }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); return; }
+    if (e.key === out || e.key === 'Escape') { e.preventDefault(); setRail(-1); return; }
+    if (e.key.startsWith('Arrow')) { e.preventDefault(); return; }
     setRail(-1);
   }
   if (e.key === 'Escape') {

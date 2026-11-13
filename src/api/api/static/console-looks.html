@@ -25,6 +25,7 @@
     .meta h2 { font-size: 17px; margin: 0; display: flex; align-items: center; gap: 10px; }
     .meta h2 .no { color: var(--dim); font-weight: 500; font-variant-numeric: tabular-nums; }
     .meta h2 .now { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 1px 8px; }
+    .meta h2 .new { color: #7fd4a0; border-color: #7fd4a0; }
     .meta p { margin: 0; color: var(--dim); font-size: 14px; }
     .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
     .acts a, .acts button { font: inherit; font-size: 14px; border-radius: 8px; padding: 7px 14px; cursor: pointer; text-decoration: none; border: 1px solid var(--line); background: transparent; color: var(--ink); }
@@ -37,20 +38,20 @@
   <header>
     <div>
       <h1>Pick a look for the console</h1>
-      <p>Ten looks over the same console. The layout, keys and commands are identical in each. Every preview below is the live console, so the numbers are real. <b>Try it</b> opens that look without changing anything. <b>Use this look</b> keeps it in this browser.</p>
+      <p>Several looks over the same console. The layout, keys and commands are identical in each. Every preview below is the live console, so the numbers are real. <b>Try it</b> opens that look without changing anything. <b>Use this look</b> keeps it in this browser.</p>
     </div>
     <p><a href="/console.html">← Back to the console</a></p>
   </header>
   <main class="grid" id="grid"></main>
   <script type="module">
-    import { LOOKS, LOOK_KEY, DEFAULT_LOOK } from '/static/console-looks.js?v=10';
+    import { LOOKS, LOOK_KEY, DEFAULT_LOOK } from '/static/console-looks.js?v=14';
     let saved = null;
     try { saved = localStorage.getItem(LOOK_KEY); } catch (e) { /* storage is blocked */ }
     const current = LOOKS.some((l) => l.id === saved) ? saved : DEFAULT_LOOK;
     const grid = document.getElementById('grid');
     grid.innerHTML = LOOKS.map((l, i) => `<article class="card${l.id === current ? ' current' : ''}">
       <div class="shot"><iframe src="/console.html?look=${l.id}&embed=1#/" title="Preview of the ${l.name} look" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><a href="/console.html?look=${l.id}" aria-label="Try the ${l.name} look"></a></div>
-      <div class="meta"><h2><span class="no">${i + 1}</span>${l.name}${l.id === current ? '<span class="now">in use</span>' : ''}</h2><p>${l.line}</p>
+      <div class="meta"><h2><span class="no">${i + 1}</span>${l.name}${l.id === current ? '<span class="now">in use</span>' : ''}${l.tag ? `<span class="now new">${l.tag}</span>` : ''}</h2><p>${l.line}</p>
       <div class="acts"><button type="button" data-use="${l.id}">Use this look</button><a href="/console.html?look=${l.id}">Try it</a></div></div></article>`).join('');
     const fit = () => document.querySelectorAll('.shot').forEach((s) => s.style.setProperty('--s', s.clientWidth / 1360));
     fit(); addEventListener('resize', fit);

@@ -182,7 +182,7 @@ Two further experiments ran after the tag. They are outside the registered analy
 
 The application has a results dashboard at `/results.html` (linked from the workspace sidebar): filter these results by experiment, model, kind of case and approach, combine models, and download the table. Its data file is rebuilt with `python3 scripts/build_dashboard_data.py`.
 
-A second interface is at `/console.html` (linked from the sidebar as "Console (new)"): the same data as the workspace, laid out as one screen inside a device frame with a fixed menu, driven by the arrow keys, Enter and Esc or by the mouse, with a command line at the bottom. Run groups lead to runs, and a run has tabs for its overview, pipeline steps, activity, score and files. Uploading a dataset, the test ledger and the log search are menu items. The classic workspace at `/` is unchanged. The console has ten looks, shown side by side at `/console-looks.html`; the layout, keys and commands are the same in each.
+A second interface is at `/console.html` (linked from the sidebar as "Console (new)"): the same data as the workspace, laid out as one screen inside a device frame with a fixed menu, driven by the arrow keys, Enter and Esc or by the mouse, with a command line at the bottom. Run groups lead to runs, and a run has tabs for its overview, pipeline steps, activity, score and files. Uploading a dataset, the test ledger and the log search are menu items. The classic workspace at `/` is unchanged. The console has several looks, shown side by side at `/console-looks.html`; the layout, keys and commands are the same in each.
 
 #### Development runs
 

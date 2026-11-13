@@ -389,3 +389,86 @@ ul.plain { margin: 0.45rem 0 0; padding-left: 1.4rem; }
 @keyframes railblink { 0%, 50% { outline-color: var(--accent); } 75%, 90% { outline-color: transparent; } }
 body.in-rail .row.sel, body.in-rail details.step > summary.sel { animation: none; background: transparent; box-shadow: inset 0 0 0 var(--bw) var(--line-2); }
 body.in-rail .row.sel::before, body.in-rail .row.big.sel::after { display: none; }
+
+/* ===================== the instrument family: three looks built on one set of rules =====================
+   The frame recedes and the data is the subject. One material, one accent that only marks where you are and
+   what to press, one depth cue on the keys, small nested corners, sans-serif with monospace for figures.
+   The only thing that blinks is the "press Enter" button. */
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) {
+  --ui: var(--sans); --display: var(--sans); --prose: var(--sans);
+  --scan: transparent; --corner: 0.4; --track: 0.08em; --text-glow: none;
+  --r-rig: 0.9rem; --r-lg: 0.55rem; --r-md: 0.45rem; --r-sm: 0.3rem;
+}
+:root:is([data-look="instrument"], [data-look="deck"]) {
+  --bg: #08090b; --bg-glow: #121418; --case-1: #1e2126; --case-2: #181a1e; --edge: #2d3138;
+  --screen: #0c0d10; --panel: #131519; --line: #1e2126; --line-2: #2e323a;
+  --ink: #e9ebee; --dim: #9ca2ac; --faint: #6f7581;
+  --accent: #ff9a2e; --accent-soft: rgba(255, 154, 46, 0.10); --accent-line: rgba(255, 154, 46, 0.5); --accent-glow: rgba(255, 154, 46, 0.22);
+  --link: #8fb8f0; --ok: #5cc98d; --bad: #f47c6f; --warn: #e9cf5e; --info: #8fb8f0;
+  --btn: #ff9a2e; --btn-ink: #1c0f00; --code: #090a0c; --kbd: #101216; --hover: rgba(255, 255, 255, 0.04);
+  --shadow: 0 1.6rem 4rem rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --key: #20232a; --key-edge: #30343c; --key-hi: rgba(255, 255, 255, 0.055); --key-on: #292d35; --key-on-ink: #ffffff; --key-on-edge: #3a3f48;
+}
+:root[data-look="alloy"] {
+  color-scheme: light;
+  --bg: #c0c4ca; --bg-glow: #d3d7dc; --case-1: #e2e5e9; --case-2: #d7dadf; --edge: #b5bac2;
+  --ink: #1f2328; --dim: #555b64; --faint: #686e78; --line: #c8ccd2; --line-2: #b5bac2;
+  --accent: #1f2328; --accent-soft: rgba(31, 35, 40, 0.07); --accent-line: rgba(31, 35, 40, 0.45); --accent-glow: transparent;
+  --link: #1f2328; --ok: #1a7550; --bad: #b0352d; --kbd: #f5f6f8; --hover: rgba(31, 35, 40, 0.06);
+  --shadow: 0 1px 2px rgba(20, 24, 30, 0.12), 0 1.4rem 3.2rem rgba(20, 24, 30, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --key: #eceef1; --key-edge: #b5bac2; --key-hi: #ffffff; --key-on: #1f2328; --key-on-ink: #ffffff; --key-on-edge: #1f2328;
+}
+:root[data-look="alloy"] .screen, :root[data-look="alloy"] .cmd {
+  color-scheme: dark; color: var(--ink);
+  --screen: #0e0f12; --panel: #15171b; --line: #20232a; --line-2: #31353d; --ink: #eceef1; --dim: #a0a6b0; --faint: #747a86;
+  --accent: #ff7a1a; --accent-soft: rgba(255, 122, 26, 0.11); --accent-line: rgba(255, 122, 26, 0.5); --accent-glow: rgba(255, 122, 26, 0.22);
+  --link: #8fb8f0; --ok: #5cc98d; --bad: #f47c6f; --warn: #e9cf5e; --info: #8fb8f0; --btn: #ff7a1a; --btn-ink: #1c0d00;
+  --code: #0a0b0d; --kbd: #191b20; --hover: rgba(255, 255, 255, 0.045);
+}
+:root[data-look="alloy"] .screen { border: 2px solid #17191d; }
+:root[data-look="alloy"] .cmd { border-color: #17191d; background: var(--code); }
+:root[data-look="alloy"] .brand-mark { box-shadow: none; }
+:root[data-look="alloy"] .menu-item[aria-current="page"] kbd, :root[data-look="alloy"] .menu-item[aria-current="page"] .count { color: #fff; border-color: rgba(255, 255, 255, 0.45); background: transparent; }
+
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .brand-name { letter-spacing: 0.16em; font-weight: 650; font-size: var(--t-md); }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .brand-sub { border: 0; border-left: 1px solid var(--line-2); border-radius: 0; padding: 0 0 0 0.85rem; color: var(--dim); letter-spacing: 0.06em; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) h1 { letter-spacing: -0.012em; font-weight: 650; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .crumbs { text-transform: none; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .crumbs::before { color: var(--faint); }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .screen { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4); }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .screen-head { background: none; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .section { color: var(--dim); letter-spacing: 0.12em; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .section::before { content: ""; width: 0.4rem; height: 0.4rem; background: var(--accent); }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .stat::before { background: var(--line-2); }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .field label { color: var(--dim); }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .callout:not(.ok):not(.bad) { border-left-color: var(--line-2); }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .tab[aria-selected="true"] { color: var(--ink); background: transparent; border-color: transparent; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .row.big .main { letter-spacing: 0.1em; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) :is(.row .num, td.num, .row .mono, .stat .v) { font-family: var(--mono); }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .btn { box-shadow: none; }
+/* nothing blinks except the press-Enter button */
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) :is(.row.sel, details.step > summary.sel, .menu-item.sel, .led.ok i) { animation: none; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .row.sel::before { animation: none; text-shadow: none; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .led.ok i { box-shadow: none; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .cmd:not(:focus-within) .prompt .mark { animation: none; }
+/* flat keys: one top highlight is the only depth cue */
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .menu-item { background: var(--key); border-color: var(--key-edge); box-shadow: inset 0 1px 0 var(--key-hi); font-weight: 500; }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .menu-item:hover { border-color: var(--faint); }
+:root:is([data-look="instrument"], [data-look="alloy"], [data-look="deck"]) .menu-item[aria-current="page"] { background: var(--key-on); color: var(--key-on-ink); border-color: var(--key-on-edge); font-weight: 600; }
+:root:is([data-look="instrument"], [data-look="deck"]) .menu-item[aria-current="page"] { box-shadow: inset 2px 0 0 var(--accent), inset 0 1px 0 var(--key-hi); }
+
+/* Deck: the screen takes the full width; the eight menu keys sit in a row under it, in the order of the number keys */
+:root[data-look="deck"] .rig-body { flex-direction: column-reverse; gap: 0.75rem; padding-bottom: 0.35rem; }
+:root[data-look="deck"] .rail { width: auto; flex-direction: row; align-items: stretch; gap: 0.9rem; }
+:root[data-look="deck"] .rail-title { display: none; }
+:root[data-look="deck"] #menu { flex: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.45rem; }
+:root[data-look="deck"] .menu-item { flex-direction: column; align-items: flex-start; gap: 0.35rem; padding: 0.55rem 0.7rem 0.6rem; position: relative; font-size: var(--t-sm); line-height: 1.25; }
+:root[data-look="deck"] .menu-item .count { position: absolute; top: 0.65rem; right: 0.7rem; margin: 0; }
+:root[data-look="deck"] .menu-item[aria-current="page"] { box-shadow: inset 0 2px 0 var(--accent), inset 0 1px 0 var(--key-hi); }
+:root[data-look="deck"] .menu-item.sel::after { position: absolute; right: 0.7rem; bottom: 0.5rem; margin: 0; }
+:root[data-look="deck"] .rail-foot { margin: 0; border-top: 0; border-left: 1px solid var(--edge); padding: 0 0 0 0.9rem; justify-content: center; white-space: nowrap; }
+:root[data-look="deck"] .rig-bottom { border-top: 0; padding-top: 0.2rem; }
+@media (max-width: 900px) {
+  :root[data-look="deck"] .rig-body { flex-direction: column; }
+  :root[data-look="deck"] #menu { display: flex; } :root[data-look="deck"] .menu-item { flex-direction: row; align-items: center; } :root[data-look="deck"] .menu-item .count { display: none; }
+}
