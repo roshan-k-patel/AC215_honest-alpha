@@ -82,7 +82,7 @@ function setShell({ menu, title, subtitle = '', crumbs = [], tabs = null, keys =
   $('#title').textContent = title;
   $('#subtitle').textContent = subtitle;
   document.title = `${title} · Honest Alpha console`;
-  $('#crumbs').innerHTML = [['HOME', '#/'], ...crumbs].map(([t, h], i, a) => (i < a.length - 1 && h ? `<a href="${esc(h)}">${esc(t)}</a><span class="sep">/</span>` : `<span>${esc(t)}</span>`)).join('');
+  $('#crumbs').innerHTML = [['Home', '#/'], ...crumbs].map(([t, h], i, a) => (i < a.length - 1 && h ? `<a href="${esc(h)}">${esc(t)}</a><span class="sep">/</span>` : `<span>${esc(t)}</span>`)).join('');
   $$('#menu .menu-item').forEach((el) => (el.dataset.key === menu ? el.setAttribute('aria-current', 'page') : el.removeAttribute('aria-current')));
   const tb = $('#tabs');
   if (tabs) {
@@ -169,13 +169,13 @@ async function home() {
   const token = current.token;
   const stat = (id, k, n) => `<div class="stat"><div class="k">${esc(k)}</div><div class="v" id="st-${id}">…</div><div class="n" id="sn-${id}">${esc(n)}</div></div>`;
   const items = [
-    ['#/groups', 'RUN GROUPS', 'Runs grouped by experiment arm. Open a group to see its scorecard and every run in it.'],
-    ['#/runs', 'ALL RUNS', 'Every run on this server, newest first. Filter by model, approach or case.'],
-    ['#/data', 'YOUR DATA', 'Datasets you uploaded: how many tests each has had and the bar it now faces.'],
-    ['#/upload', 'UPLOAD DATA', 'Add a dataset. It is checked, split, and its later months are sealed away.'],
-    ['#/ledger', 'TEST LEDGER', 'Every test that touched returns, counted, with the bar after each one.'],
-    ['#/search', 'SEARCH THE LOG', 'Ask a question about what past runs did, in plain words.'],
-    ['#/help', 'HELP', 'Keys, commands and what the terms mean.'],
+    ['#/groups', 'Run groups', 'Runs grouped by experiment arm. Open a group to see its scorecard and every run in it.'],
+    ['#/runs', 'All runs', 'Every run on this server, newest first. Filter by model, approach or case.'],
+    ['#/data', 'Your data', 'Datasets you uploaded: how many tests each has had and the bar it now faces.'],
+    ['#/upload', 'Upload data', 'Add a dataset. It is checked, split, and its later months are sealed away.'],
+    ['#/ledger', 'Test ledger', 'Every test that touched returns, counted, with the bar after each one.'],
+    ['#/search', 'Search the log', 'Ask a question about what past runs did, in plain words.'],
+    ['#/help', 'Help', 'Keys, commands and what the terms mean.'],
   ];
   view().innerHTML = `<div class="stats">${stat('runs', 'Runs', 'on this server')}${stat('tests', 'Tests counted', 'each one raises a bar')}${stat('data', 'Datasets', 'uploaded for research')}${stat('start', 'New investigations', '')}</div>`
     + list('1fr', '', items.map(([go, t, d]) => `<li class="row big" data-go="${go}"><span class="main">${esc(t)}<div class="desc">${esc(d)}</div></span></li>`).join(''));
@@ -195,7 +195,7 @@ function groupRow(g) {
   return `<li class="row" data-go="#/group/${esc(g.eval_id)}" data-text="${esc(text)}"><span class="main">${esc(approach(k.harness_level, k.brief_framing))}<div class="sub">${esc(k.reasoning_effort || '')} effort · settings ${esc(String(k.prompt_version || '').split(':').pop().slice(0, 8) || '—')}</div></span><span class="main dim">${esc(modelName(k.model_id))}</span><span class="main hide-s">${esc(k.suite_version || '—')}</span><span class="num">${n0(g.n_runs)}</span><span class="num ${s.false_positive_rate ? 'warn' : ''}">${pct(s.false_positive_rate)}</span><span class="num hide-s">${pct(s.padding_rate_planted_tiers)}</span><span class="num">${pct(power)}</span><span class="num hide-s">${usd(s.cost_usd)}</span><span class="num dim hide-s">${esc(when(g.started))}</span></li>`;
 }
 async function groups() {
-  setShell({ menu: 'groups', title: 'Run groups', subtitle: 'Each group is one configuration run on one suite: same approach, model, brief, prompts and settings. Open a group to see its runs.', crumbs: [['RUN GROUPS']] });
+  setShell({ menu: 'groups', title: 'Run groups', subtitle: 'Each group is one configuration run on one suite: same approach, model, brief, prompts and settings. Open a group to see its runs.', crumbs: [['Run groups']] });
   loading('run groups');
   let evals;
   try { evals = await api('/evaluation'); } catch (e) { return fail(e, 'run groups'); }
@@ -216,7 +216,7 @@ function groupHead(g) {
 }
 async function group(id) {
   const token = current.token;
-  const shell = (g) => { const k = (g && g.key) || {}, s = (g && g.summary) || {}; setShell({ menu: 'groups', title: g ? `${approach(k.harness_level, k.brief_framing)} · ${modelName(k.model_id)}` : 'Run group', subtitle: g ? `Suite ${k.suite_version || '—'} · ${k.reasoning_effort || '—'} effort · ${n0(g.n_runs)} runs on ${n0(g.n_distinct_cases)} cases · ${usd(s.cost_usd)} in model cost` : '', crumbs: [['RUN GROUPS', '#/groups'], [id]] }); };
+  const shell = (g) => { const k = (g && g.key) || {}, s = (g && g.summary) || {}; setShell({ menu: 'groups', title: g ? `${approach(k.harness_level, k.brief_framing)} · ${modelName(k.model_id)}` : 'Run group', subtitle: g ? `Suite ${k.suite_version || '—'} · ${k.reasoning_effort || '—'} effort · ${n0(g.n_runs)} runs on ${n0(g.n_distinct_cases)} cases · ${usd(s.cost_usd)} in model cost` : '', crumbs: [['Run groups', '#/groups'], [id]] }); };
   const known = (cache.get('/evaluation') || []).find((x) => x.eval_id === id);
   shell(known || null);
   view().innerHTML = (known ? groupHead(known) : '') + '<p class="dim">Loading the runs<span class="cursor" aria-hidden="true"></span></p>';
@@ -229,7 +229,7 @@ async function group(id) {
   const runRows = (g.cases || []).map((c) => {
     const cls = c.false_claims > 0 ? 'bad' : c.planted > 0 && c.detections === c.planted ? 'ok' : c.planted > 0 ? 'warn' : 'ok';
     const text = [c.case_id, `tier${c.tier}`, c.verdict, c.status, c.false_claims > 0 ? 'false' : '', c.planted > 0 && c.detections < c.planted ? 'missed' : ''].join(' ').toLowerCase();
-    return `<li class="row" data-go="#/run/${esc(c.run_id)}" data-text="${esc(text)}"><span class="main">${esc(c.case_id)}</span><span class="num">${esc(c.tier ?? '—')}</span><span class="main">${tag(c.verdict || (c.scored ? 'scored' : 'not scored'), cls)}</span><span class="num">${n0(c.n_claims)}</span><span class="num ${c.false_claims ? 'bad' : ''}">${n0(c.false_claims)}</span><span class="num">${c.planted ? `${n0(c.detections)}/${n0(c.planted)}` : '—'}</span><span class="num hide-s">${secs(c.wall_seconds)}</span><span class="num hide-s">${usd(c.cost_usd)}</span></li>`;
+    return `<li class="row" data-go="#/run/${esc(c.run_id)}" data-text="${esc(text)}"><span class="main mono">${esc(c.case_id)}</span><span class="num">${esc(c.tier ?? '—')}</span><span class="main">${tag(c.verdict || (c.scored ? 'scored' : 'not scored'), cls)}</span><span class="num">${n0(c.n_claims)}</span><span class="num ${c.false_claims ? 'bad' : ''}">${n0(c.false_claims)}</span><span class="num">${c.planted ? `${n0(c.detections)}/${n0(c.planted)}` : '—'}</span><span class="num hide-s">${secs(c.wall_seconds)}</span><span class="num hide-s">${usd(c.cost_usd)}</span></li>`;
   }).join('');
   view().innerHTML = groupHead(g) + filterBar(`group:${id}`, 'Filter: case id, "tier4", "false", "missed"…')
     + list(cols, '<span>Case</span><span class="num">Tier</span><span>Verdict</span><span class="num">Claims</span><span class="num">False</span><span class="num">Found</span><span class="num hide-s">Time</span><span class="num hide-s">Cost</span>', runRows);
@@ -237,7 +237,7 @@ async function group(id) {
 }
 
 async function allRuns() {
-  setShell({ menu: 'runs', title: 'All runs', subtitle: 'Every run on this server, newest first. The list is long, so filter it. Only the first 300 matches are shown.', crumbs: [['ALL RUNS']] });
+  setShell({ menu: 'runs', title: 'All runs', subtitle: 'Every run on this server, newest first. The list is long, so filter it. Only the first 300 matches are shown.', crumbs: [['All runs']] });
   loading('all runs (this list is large)');
   let rs;
   try { rs = await api('/runs'); } catch (e) { return fail(e, 'the runs'); }
@@ -249,7 +249,7 @@ async function allRuns() {
     const text = (r) => [r.run_id, r.case_id, approach(r.harness_level, r.brief_framing), r.model_id, r.status, `tier${r.tier}`, r.false_claims > 0 ? 'false' : ''].join(' ').toLowerCase();
     const hits = words.length ? sorted.filter((r) => { const t = text(r); return words.every((w) => t.includes(w)); }) : sorted;
     const shown = hits.slice(0, 300);
-    $('#runs-list').innerHTML = list(cols, '<span>Run</span><span>Approach</span><span>Model</span><span class="num">Tier</span><span>Status</span><span class="num">Claims</span><span class="num">False</span><span class="num hide-s">Started</span>', shown.map((r) => `<li class="row" data-go="#/run/${esc(r.run_id)}"><span class="main">${esc(r.run_id)}</span><span class="main dim">${esc(approach(r.harness_level, r.brief_framing))}</span><span class="main dim">${esc(modelName(r.model_id))}</span><span class="num">${esc(r.tier ?? '—')}</span><span>${statusTag(r.status)}</span><span class="num">${n0(r.n_claims)}</span><span class="num ${r.false_claims ? 'bad' : ''}">${r.scored ? n0(r.false_claims) : '—'}</span><span class="num dim hide-s">${esc(when(r.started))}</span></li>`).join(''));
+    $('#runs-list').innerHTML = list(cols, '<span>Run</span><span>Approach</span><span>Model</span><span class="num">Tier</span><span>Status</span><span class="num">Claims</span><span class="num">False</span><span class="num hide-s">Started</span>', shown.map((r) => `<li class="row" data-go="#/run/${esc(r.run_id)}"><span class="main mono">${esc(r.run_id)}</span><span class="main dim">${esc(approach(r.harness_level, r.brief_framing))}</span><span class="main dim">${esc(modelName(r.model_id))}</span><span class="num">${esc(r.tier ?? '—')}</span><span>${statusTag(r.status)}</span><span class="num">${n0(r.n_claims)}</span><span class="num ${r.false_claims ? 'bad' : ''}">${r.scored ? n0(r.false_claims) : '—'}</span><span class="num dim hide-s">${esc(when(r.started))}</span></li>`).join(''));
     $('#filter-count').textContent = `${n0(hits.length)} match${hits.length === 1 ? '' : 'es'}${hits.length > 300 ? ', first 300 shown' : ''}`;
     arm(); select(0, { scroll: false });
   };
@@ -349,7 +349,7 @@ function filesTab(id) {
 async function run(id, tab, query, token) {
   const active = RUN_TABS.some(([k]) => k === tab) ? tab : 'overview';
   const gid = memo.groupOfRun.get(id);
-  const crumbs = gid ? [['RUN GROUPS', '#/groups'], [gid, `#/group/${gid}`], [id]] : [['ALL RUNS', '#/runs'], [id]];
+  const crumbs = gid ? [['Run groups', '#/groups'], [gid, `#/group/${gid}`], [id]] : [['All runs', '#/runs'], [id]];
   const shell = (d) => { const r = (d && (d.run || d.table)) || {}; setShell({ menu: gid ? 'groups' : 'runs', title: id, subtitle: d ? `${approach(r.harness_level, r.brief_framing)} · ${modelName(r.model_id)} · case ${r.case_id || '—'}` : '', crumbs, tabs: { items: RUN_TABS, active, hash: (t) => `#/run/${id}/${t}` }, keys: [['← →', 'switch tab'], ['↑ ↓', 'move'], ['Enter', 'open'], ['Esc', 'back'], ['/', 'command']] }); };
   shell(null); loading('the run');
   let d;
@@ -370,31 +370,31 @@ async function run(id, tab, query, token) {
 
 // ----- data
 async function data() {
-  setShell({ menu: 'data', title: 'Your data', subtitle: 'Datasets uploaded for research. Every test on a dataset is counted, across runs and re-uploads, and the bar rises with the count.', crumbs: [['YOUR DATA']] });
+  setShell({ menu: 'data', title: 'Your data', subtitle: 'Datasets uploaded for research. Every test on a dataset is counted, across runs and re-uploads, and the bar rises with the count.', crumbs: [['Your data']] });
   loading('your datasets');
   let ds;
   try { ds = await api('/datasets', { fresh: true }); } catch (e) { return fail(e, 'your datasets'); }
   setCounts({ data: ds.length });
   const cols = 'minmax(140px,1fr) 150px 150px minmax(160px,1.4fr) 130px';
-  const body = `<li class="row big" data-go="#/upload"><span class="main">+ UPLOAD A NEW DATASET<div class="desc">A table of firms by month with your candidate variables and next-month returns.</div></span></li>`
+  const body = `<li class="row big" data-go="#/upload"><span class="main">Upload a new dataset<div class="desc">A table of firms by month with your candidate variables and next-month returns.</div></span></li>`
     + ds.map((d) => { const p = d.prepare_manifest || {}, rws = p.rows || {}, sp = p.split || {}; return `<li class="row" data-go="#/dataset/${esc(d.dataset_hash)}"><span class="main">${esc(d.case_id || short(d.dataset_hash))}</span><span class="num">${n0(rws.train)} rows to search</span><span class="num">${n0(rws.holdout)} sealed</span><span class="main dim hide-s">${sp.train ? `${esc(ym(sp.train[0]))} to ${esc(ym(sp.train[1]))}, then sealed from ${esc(ym((sp.holdout || [])[0]))}` : 'not prepared yet'}</span><span class="num dim hide-s">${esc(when(d.uploaded_at))}</span></li>`; }).join('');
   view().innerHTML = list(cols, '', body) + (ds.length ? '' : '<p class="note">Nothing uploaded yet. Start with the line above.</p>');
   arm();
 }
 async function dataset(hash) {
-  setShell({ menu: 'data', title: 'Dataset', crumbs: [['YOUR DATA', '#/data'], [short(hash)]] });
+  setShell({ menu: 'data', title: 'Dataset', crumbs: [['Your data', '#/data'], [short(hash)]] });
   loading('the dataset');
   const token = current.token;
   let d, h = null, caps = null;
   try { d = (await api('/datasets', { fresh: true })).find((x) => x.dataset_hash === hash); if (!d) throw Object.assign(new Error('No dataset has that fingerprint.'), { status: 404 }); } catch (e) { return fail(e, 'this dataset'); }
   const p = d.prepare_manifest || {}, sp = p.split || {}, rws = p.rows || {}, hu = p.hurdles || {};
-  setShell({ menu: 'data', title: d.case_id || 'Dataset', subtitle: `Uploaded ${when(d.uploaded_at)} · ${n0(rws.train)} rows to search, ${n0(rws.holdout)} sealed`, crumbs: [['YOUR DATA', '#/data'], [d.case_id || short(hash)]] });
+  setShell({ menu: 'data', title: d.case_id || 'Dataset', subtitle: `Uploaded ${when(d.uploaded_at)} · ${n0(rws.train)} rows to search, ${n0(rws.holdout)} sealed`, crumbs: [['Your data', '#/data'], [d.case_id || short(hash)]] });
   const split = `<div class="section">How it was split</div><div class="box"><dl class="kv"><dt>Months to search</dt><dd>${sp.train ? `${esc(ym(sp.train[0]))} to ${esc(ym(sp.train[1]))} (${n0(rws.train)} rows)` : '—'}</dd><dt>Gap left out</dt><dd>${sp.embargo ? esc(ym(sp.embargo[0])) : '—'}</dd><dt>Months sealed away</dt><dd>${sp.holdout ? `${esc(ym(sp.holdout[0]))} to ${esc(ym(sp.holdout[1]))} (${n0(rws.holdout)} rows)` : '—'}</dd><dt>Bar for a re-test on sealed months</dt><dd>${esc(hu.holdout_hurdle ?? '—')}</dd><dt>Controls</dt><dd>${esc((p.controls || []).join(', ') || '—')}</dd><dt>Fingerprint</dt><dd>${esc(hash)}</dd></dl>${(p.warnings || []).length ? `<p class="note warn">Warnings: ${esc(p.warnings.join('; '))}</p>` : ''}</div>`;
   view().innerHTML = `${split}<p class="dim">Loading its test count<span class="cursor" aria-hidden="true"></span></p>`;
   [h, caps] = await Promise.all([api(`/datasets/${hash}/history`, { fresh: true }).catch(() => null), api('/capabilities').catch(() => null)]);
   if (token !== current.token) return;
   const stats = h ? `<div class="stats"><div class="stat"><div class="k">Tests counted so far</div><div class="v">${n0(h.count_now)}</div><div class="n">${n0(h.n_calls)} requests, ${n0(h.n_repeats)} repeats (free)</div></div><div class="stat"><div class="k">Bar a result must clear now</div><div class="v warn">${Number(h.bar_now).toFixed(2)}</div><div class="n">it was ${Number(h.bar_first_look).toFixed(2)} for the first test</div></div><div class="stat"><div class="k">Bar after one more test</div><div class="v">${Number(h.bar_next).toFixed(2)}</div><div class="n">every new test raises it</div></div><div class="stat"><div class="k">Rejected requests</div><div class="v">${n0(h.n_rejected)}</div><div class="n">not counted</div></div></div>` : '';
-  const runsRows = h && h.runs.length ? list('minmax(140px,1fr) 110px 110px 110px 150px', '<span>Run</span><span class="num">Tests added</span><span class="num">Count after</span><span class="num">Bar after</span><span class="num hide-s">When</span>', h.runs.map((r) => `<li class="row" data-go="#/run/${esc(r.run_id)}"><span class="main">${esc(r.run_id)}</span><span class="num">${n0(r.looks_added)}</span><span class="num">${n0(r.count_after)}</span><span class="num">${Number(r.bar_after).toFixed(2)}</span><span class="num dim hide-s">${esc(when(r.last_at))}</span></li>`).join('')) : '<p class="note">No run has tested this dataset yet.</p>';
+  const runsRows = h && h.runs.length ? list('minmax(140px,1fr) 110px 110px 110px 150px', '<span>Run</span><span class="num">Tests added</span><span class="num">Count after</span><span class="num">Bar after</span><span class="num hide-s">When</span>', h.runs.map((r) => `<li class="row" data-go="#/run/${esc(r.run_id)}"><span class="main mono">${esc(r.run_id)}</span><span class="num">${n0(r.looks_added)}</span><span class="num">${n0(r.count_after)}</span><span class="num">${Number(r.bar_after).toFixed(2)}</span><span class="num dim hide-s">${esc(when(r.last_at))}</span></li>`).join('')) : '<p class="note">No run has tested this dataset yet.</p>';
   view().innerHTML = stats
     + `<div class="callout"><h3>${caps && caps.can_start_run ? 'You can start an investigation on this dataset' : 'New investigations are off on this server'}</h3><p class="dim">${esc(caps ? caps.start_message : '')}</p></div>`
     + split
@@ -402,7 +402,7 @@ async function dataset(hash) {
   arm();
 }
 async function upload() {
-  setShell({ menu: 'upload', title: 'Upload data', subtitle: 'One table: a row per firm and month, your candidate variables, and the return of the following month. Nothing is tested on upload.', crumbs: [['YOUR DATA', '#/data'], ['UPLOAD']], keys: [['Tab', 'next field'], ['Enter', 'send'], ['Esc', 'back'], ['/', 'command']] });
+  setShell({ menu: 'upload', title: 'Upload data', subtitle: 'One table: a row per firm and month, your candidate variables, and the return of the following month. Nothing is tested on upload.', crumbs: [['Your data', '#/data'], ['Upload']], keys: [['Tab', 'next field'], ['Enter', 'send'], ['Esc', 'back'], ['/', 'command']] });
   const caps = await api('/capabilities').catch(() => null);
   view().innerHTML = `<form class="form" id="up" novalidate>
     <div class="field"><label for="f-data">1 · Data file (required)</label><input id="f-data" name="data" type="file" accept=".csv,.parquet,text/csv" required><span class="help">CSV or Parquet. Needs a firm column, a month column and a next-month return column.</span></div>
@@ -453,17 +453,17 @@ async function upload() {
 async function ledger(gid, query) {
   const kind = query.get('kind') || memo.ledgerKind;
   memo.ledgerKind = kind;
-  setShell({ menu: 'ledger', title: 'Test ledger', subtitle: 'Every request to test something against returns goes through one counter. Repeats of the same test are free. Each new test raises the bar.', crumbs: gid ? [['TEST LEDGER', '#/ledger'], [gid]] : [['TEST LEDGER']] });
+  setShell({ menu: 'ledger', title: 'Test ledger', subtitle: 'Every request to test something against returns goes through one counter. Repeats of the same test are free. Each new test raises the bar.', crumbs: gid ? [['Test ledger', '#/ledger'], [gid]] : [['Test ledger']] });
   loading('the ledger');
   let lg;
   try { lg = await api(`/log?groups=${gid ? 300 : 60}&kind=${kind}`); } catch (e) { return fail(e, 'the ledger'); }
   if (gid) {
     const g = lg.groups.find((x) => x.group_id === gid);
     if (!g) return fail(new Error('That counting group is not in the latest 300.'), 'this group');
-    setShell({ menu: 'ledger', title: g.scope || gid, subtitle: `${n0(g.n_tests)} requests · ${n0(g.n_counted)} counted · ${n0(g.n_repeats)} repeats · ${n0(g.n_rejected)} rejected`, crumbs: [['TEST LEDGER', '#/ledger'], [gid]] });
+    setShell({ menu: 'ledger', title: g.scope || gid, subtitle: `${n0(g.n_tests)} requests · ${n0(g.n_counted)} counted · ${n0(g.n_repeats)} repeats · ${n0(g.n_rejected)} rejected`, crumbs: [['Test ledger', '#/ledger'], [gid]] });
     view().innerHTML = `<div class="stats"><div class="stat"><div class="k">Count now</div><div class="v">${n0(g.count_now)}</div></div><div class="stat"><div class="k">Bar now</div><div class="v warn">${Number(g.bar_now).toFixed(2)}</div></div><div class="stat"><div class="k">First test</div><div class="v" style="font-size:16px">${esc(when(g.first_at))}</div></div><div class="stat"><div class="k">Latest test</div><div class="v" style="font-size:16px">${esc(when(g.last_at))}</div></div></div><div class="section">Every request, in order</div>`
       + list('44px minmax(120px,1fr) minmax(120px,1fr) 100px 70px 80px 80px minmax(160px,1.6fr)', '<span class="num">#</span><span>Run</span><span>Variables</span><span>Counted?</span><span class="num">Tests</span><span class="num">Count</span><span class="num">Bar</span><span>Results</span>',
-        g.tests.map((t, i) => `<li class="row" data-go="#/run/${esc(t.run_id)}"><span class="num dim">${i + 1}</span><span class="main">${esc(t.run_id)}</span><span class="main">${esc((t.variables || []).join(', '))}</span><span>${tag(t.kind, t.kind === 'counted' ? 'warn' : t.kind === 'repeat' ? '' : 'bad')}</span><span class="num">${n0(t.looks)}</span><span class="num">${n0(t.count_after)}</span><span class="num">${t.bar_after != null ? Number(t.bar_after).toFixed(2) : '—'}</span><span class="main dim">${esc((t.results || []).map((r) => `${r.variable} ${tnum(r.signed_t)}${r.passes ? ' ✓' : ''}`).join('  ') || t.reason || '')}</span></li>`).join(''));
+        g.tests.map((t, i) => `<li class="row" data-go="#/run/${esc(t.run_id)}"><span class="num dim">${i + 1}</span><span class="main mono">${esc(t.run_id)}</span><span class="main">${esc((t.variables || []).join(', '))}</span><span>${tag(t.kind, t.kind === 'counted' ? 'warn' : t.kind === 'repeat' ? '' : 'bad')}</span><span class="num">${n0(t.looks)}</span><span class="num">${n0(t.count_after)}</span><span class="num">${t.bar_after != null ? Number(t.bar_after).toFixed(2) : '—'}</span><span class="main dim">${esc((t.results || []).map((r) => `${r.variable} ${tnum(r.signed_t)}${r.passes ? ' ✓' : ''}`).join('  ') || t.reason || '')}</span></li>`).join(''));
     return arm();
   }
   setCounts({ ledger: lg.summary.tests });
@@ -478,7 +478,7 @@ async function ledger(gid, query) {
 // ----- search
 async function search(query, token) {
   const q = (query.get('q') || '').trim();
-  setShell({ menu: 'search', title: 'Search the log', subtitle: 'Ask about what past runs did. The answer is the closest passages from their transcripts, each linked to its run and step.', crumbs: [['SEARCH']], keys: [['Enter', 'search or open'], ['↑ ↓', 'move'], ['Esc', 'back'], ['/', 'command']] });
+  setShell({ menu: 'search', title: 'Search the log', subtitle: 'Ask about what past runs did. The answer is the closest passages from their transcripts, each linked to its run and step.', crumbs: [['Search']], keys: [['Enter', 'search or open'], ['↑ ↓', 'move'], ['Esc', 'back'], ['/', 'command']] });
   view().innerHTML = `<form class="filter" id="ask"><input id="q" type="text" value="${esc(q)}" placeholder='e.g. "which runs claimed V10" or "runs that tested more than ten variables"' aria-label="Your question"><button class="btn" type="submit">Search</button></form><div id="hits">${q ? '<p class="dim">Searching…</p>' : '<p class="note">Type a question and press Enter. Examples: “which runs changed their test after seeing a result”, “who claimed a variable with a t-statistic under 2”.</p>'}</div>`;
   $('#ask').onsubmit = (e) => { e.preventDefault(); const v = $('#q').value.trim(); if (v.length >= 2) location.hash = `#/search?q=${encodeURIComponent(v)}`; };
   if (!q) { $('#q').focus(); return; }
@@ -486,13 +486,13 @@ async function search(query, token) {
   try { a = await api(`/ask?q=${encodeURIComponent(q)}&k=12`); } catch (e) { if (token === current.token) $('#hits').innerHTML = `<div class="callout bad"><h3>The search did not work</h3><p class="dim">${esc(e.message)}. Search needs transcripts that have been added to the log and a working embedding key.</p></div>`; return; }
   if (token !== current.token) return;
   $('#hits').innerHTML = a.hits.length
-    ? `<p class="note">${a.hits.length} closest passages. Enter opens the run at that step.</p>` + list('60px minmax(200px,1fr) 60px minmax(240px,3fr)', '<span class="num">Match</span><span>Run</span><span class="num">Step</span><span>Passage</span>', a.hits.map((h) => `<li class="row" data-go="#/run/${esc(h.run_id)}/activity?event=${esc(h.seq)}"><span class="num">${pct(h.score)}</span><span class="main">${esc(h.run_id)}</span><span class="num">${esc(h.seq)}</span><span class="main"><span class="desc" style="color:var(--ink)">${esc(String(h.text || '').slice(0, 260))}</span></span></li>`).join(''))
+    ? `<p class="note">${a.hits.length} closest passages. Enter opens the run at that step.</p>` + list('60px minmax(200px,1fr) 60px minmax(240px,3fr)', '<span class="num">Match</span><span>Run</span><span class="num">Step</span><span>Passage</span>', a.hits.map((h) => `<li class="row" data-go="#/run/${esc(h.run_id)}/activity?event=${esc(h.seq)}"><span class="num">${pct(h.score)}</span><span class="main mono">${esc(h.run_id)}</span><span class="num">${esc(h.seq)}</span><span class="main"><span class="desc" style="color:var(--ink)">${esc(String(h.text || '').slice(0, 260))}</span></span></li>`).join(''))
     : '<div class="callout"><h3>Nothing close enough</h3><p class="dim">Try other words. Only runs whose transcripts were added to the log can be found.</p></div>';
   arm();
 }
 
 function help() {
-  setShell({ menu: 'help', title: 'Help', subtitle: 'How to drive the console, and what the words mean.', crumbs: [['HELP']] });
+  setShell({ menu: 'help', title: 'Help', subtitle: 'How to drive the console, and what the words mean.', crumbs: [['Help']] });
   const t = (rowsArr) => `<table><tbody>${rowsArr.map(([a, b]) => `<tr><td style="white-space:nowrap">${a}</td><td class="dim">${esc(b)}</td></tr>`).join('')}</tbody></table>`;
   const k = (...keys) => keys.map((x) => `<kbd>${esc(x)}</kbd>`).join(' ');
   view().innerHTML = `<div class="section">Keys</div>${t([[k('↑', '↓'), 'Move the highlight (j and k also work)'], [k('Enter'), 'Open the highlighted line'], [k('Esc'), 'Go back one level'], [k('←', '→'), 'Switch tab on a run'], [k('1') + ' to ' + k('8'), 'Jump to a menu item'], [k('/'), 'Go to the command line'], [k('?'), 'This page'], [k('Home', 'End'), 'First and last line']])}
@@ -598,6 +598,19 @@ document.addEventListener('keydown', (e) => {
 });
 $('#cmd-form').addEventListener('submit', (e) => { e.preventDefault(); const c = $('#cmd'); command(c.value); c.value = ''; c.blur(); });
 window.addEventListener('hashchange', route);
+
+// ---------- theme: follows the system until the reader picks one; the choice is kept in this browser
+function setTheme(t) {
+  if (t) document.documentElement.dataset.theme = t;
+  const now = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const b = $('#theme');
+  b.textContent = now === 'dark' ? 'Light theme' : 'Dark theme';
+  b.dataset.next = now === 'dark' ? 'light' : 'dark';
+}
+let savedTheme = null;
+try { savedTheme = localStorage.getItem('ha-console-theme'); } catch (e) { /* storage is blocked: follow the system */ }
+setTheme(savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : null);
+$('#theme').addEventListener('click', (e) => { const t = e.currentTarget.dataset.next; setTheme(t); try { localStorage.setItem('ha-console-theme', t); } catch (err) { /* not kept */ } e.currentTarget.blur(); });
 
 renderMenu();
 if (!location.hash) history.replaceState(null, '', '#/');

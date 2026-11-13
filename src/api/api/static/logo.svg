@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Honest Alpha">
+  <!-- Three results and the bar they are held to. One clears it. -->
+  <rect width="32" height="32" rx="6" fill="#1d3f70"/>
+  <rect x="6.5" y="18" width="4.5" height="7.5" fill="#ffffff" fill-opacity="0.45"/>
+  <rect x="13.75" y="14.5" width="4.5" height="11" fill="#ffffff" fill-opacity="0.45"/>
+  <rect x="5" y="10.25" width="22" height="1.5" fill="#d3ae66"/>
+  <rect x="21" y="6" width="4.5" height="19.5" fill="#ffffff"/>
+</svg>
