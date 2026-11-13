@@ -506,7 +506,7 @@ async function home() {
 //   ?gate=vault | signin | boot | vaultsignin | card | preview | prompt   an entry screen over the whole frame, before Home
 //   ?gate=card&reveal=count | unfold | scan   the Centred card with a sign-in reveal, which opens the dashboard Home
 //   ?gate=vaultreveal             Vault sign-in with no numbers, which turns into the Centred card and its count-up reveal
-//   ?home=dash                    a dashboard Home in place of the list of lines
+//   ?home=dash                    the dashboard Home, with a few numbers in tiles (the default Home is the Start Home)
 // The entry screen is where a user would sign in. There is no sign-in in this build: it has no field, it sends nothing,
 // and it says so. It is built by this script only, so if the script fails nothing covers the console.
 // When it shows: whenever the address has ?gate=<name>. Opening it takes the parameter out of the address, so a reload
@@ -852,7 +852,7 @@ async function homeDash() {
   arm();
 }
 
-// ----- the Start Home (?home=start): the two things the console is for as two large cards, and the latest suite runs under them.
+// ----- the Start Home, the default: the two things the console is for as two large cards, and the latest suite runs under them.
 // The cards are one line of the cursor: left and right move between them, Enter opens, down goes to the recent runs.
 async function homeStart() {
   const token = current.token;
@@ -886,7 +886,7 @@ async function homeStart() {
   arm();
 }
 
-// ----- five layouts of Home to compare (?home=h1 to h5). The default Home is homeDash, and it is as it was.
+// ----- five layouts of Home to compare (?home=h1 to h5). The default Home is homeStart.
 //   h1 buttons, then runs · h2 side column · h3 strip · h4 runs first · h5 header band
 // Each has the two start buttons and the six latest suite runs. None has a title block or tiles.
 // Nothing moves while the page loads. The buttons are links with fixed text. The list of runs holds six lines from the
@@ -2131,7 +2131,7 @@ async function route() {
   say('');
   try {
     switch (parts[0]) {
-      case undefined: { const h = params.get('home') || HOME_BY_LOOK[document.documentElement.dataset.look]; await (HOME_ALTS.includes(h) ? homeAlt(h) : h === 'list' ? home() : h === 'start' ? homeStart() : homeDash()); break; }
+      case undefined: { const h = params.get('home'); await (HOME_ALTS.includes(h) ? homeAlt(h) : h === 'list' ? home() : h === 'dash' ? homeDash() : homeStart()); break; }
       case 'benchmark': await benchmarkScreen(); break;
       case 'runs': await runsScreen(query); break;
       case 'suite': await suite(parts[1]); break;
@@ -2290,7 +2290,6 @@ window.addEventListener('hashchange', route);
 const params = new URLSearchParams(location.search);
 const EMBED = params.has('embed'); // a small preview inside the gallery: never take the keyboard focus
 if (EMBED) HTMLElement.prototype.focus = () => {};
-const HOME_BY_LOOK = { glassoutlineplum: 'start' };   // a look can open on another Home layout; ?home= still wins
 const V2_LOOK = 'glassoutlineaurora';   // the look version 2 opens in; version 1 keeps DEFAULT_LOOK
 function setLook(id, keep) {
   const look = ALL_LOOKS.find((l) => l.id === id) || ALL_LOOKS.find((l) => l.id === V2_LOOK) || ALL_LOOKS.find((l) => l.id === DEFAULT_LOOK);
