@@ -32,6 +32,11 @@
     .acts button { background: var(--accent); border-color: var(--accent); color: #171204; font-weight: 650; }
     .acts a:hover { border-color: var(--dim); } .acts button:hover { filter: brightness(1.08); }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .which { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; color: var(--dim); font-size: 14px; }
+    .which .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .which button { font: inherit; font-size: 14px; background: transparent; color: var(--dim); border: 0; border-right: 1px solid var(--line); padding: 6px 14px; cursor: pointer; }
+    .which button:last-child { border-right: 0; }
+    .which button[aria-pressed="true"] { background: var(--accent); color: #171204; font-weight: 650; }
   </style>
 </head>
 <body>
@@ -40,7 +45,10 @@
       <h1>Pick a look for the console</h1>
       <p>Several looks over the same console. The layout, keys and commands are identical in each. Every preview below is the live console, so the numbers are real. <b>Try it</b> opens that look without changing anything. <b>Use this look</b> keeps it in this browser.</p>
     </div>
-    <p><a href="/console.html">← Back to the console</a></p>
+    <div>
+      <div class="which"><span>Show the looks on</span><span class="seg" role="group" aria-label="Which console"><button type="button" data-v="1" aria-pressed="true">Current console</button><button type="button" data-v="2" aria-pressed="false">v2</button></span></div>
+      <p><a id="back" href="/console.html">← Back to the console</a></p>
+    </div>
   </header>
   <main class="grid" id="grid"></main>
   <script type="module">
@@ -49,17 +57,32 @@
     try { saved = localStorage.getItem(LOOK_KEY); } catch (e) { /* storage is blocked */ }
     const current = LOOKS.some((l) => l.id === saved) ? saved : DEFAULT_LOOK;
     const grid = document.getElementById('grid');
-    grid.innerHTML = LOOKS.map((l, i) => `<article class="card${l.id === current ? ' current' : ''}">
-      <div class="shot"><iframe src="/console.html?look=${l.id}&embed=1#/" title="Preview of the ${l.name} look" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><a href="/console.html?look=${l.id}" aria-label="Try the ${l.name} look"></a></div>
-      <div class="meta"><h2><span class="no">${i + 1}</span>${l.name}${l.id === current ? '<span class="now">in use</span>' : ''}${l.tag ? `<span class="now new">${l.tag}</span>` : ''}</h2><p>${l.line}</p>
-      <div class="acts"><button type="button" data-use="${l.id}">Use this look</button><a href="/console.html?look=${l.id}">Try it</a></div></div></article>`).join('');
+    // which console the previews and links open: the current one, or version 2 when the page is opened with ?v=2
+    let version = new URLSearchParams(location.search).get('v') === '2' ? '2' : '1';
+    const page = () => (version === '2' ? '/console2.html' : '/console.html');
     const fit = () => document.querySelectorAll('.shot').forEach((s) => s.style.setProperty('--s', s.clientWidth / 1360));
-    fit(); addEventListener('resize', fit);
+    function draw() {
+      grid.innerHTML = LOOKS.map((l, i) => `<article class="card${l.id === current ? ' current' : ''}">
+      <div class="shot"><iframe src="${page()}?look=${l.id}&embed=1#/" title="Preview of the ${l.name} look" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><a href="${page()}?look=${l.id}" aria-label="Try the ${l.name} look"></a></div>
+      <div class="meta"><h2><span class="no">${i + 1}</span>${l.name}${l.id === current ? '<span class="now">in use</span>' : ''}${l.tag ? `<span class="now new">${l.tag}</span>` : ''}</h2><p>${l.line}</p>
+      <div class="acts"><button type="button" data-use="${l.id}">Use this look</button><a href="${page()}?look=${l.id}">Try it</a></div></div></article>`).join('');
+      document.getElementById('back').href = page();
+      document.querySelectorAll('.which button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === version));
+      fit();
+    }
+    draw(); addEventListener('resize', fit);
+    document.querySelector('.which .seg').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b || b.dataset.v === version) return;
+      version = b.dataset.v;
+      history.replaceState(null, '', version === '2' ? '?v=2' : location.pathname);
+      draw();
+    });
     grid.addEventListener('click', (e) => {
       const b = e.target.closest('[data-use]');
       if (!b) return;
-      try { localStorage.setItem(LOOK_KEY, b.dataset.use); } catch (err) { location.href = `/console.html?look=${b.dataset.use}`; return; }
-      location.href = '/console.html';
+      try { localStorage.setItem(LOOK_KEY, b.dataset.use); } catch (err) { location.href = `${page()}?look=${b.dataset.use}`; return; }
+      location.href = page();
     });
   </script>
   <noscript>This page needs JavaScript.</noscript>

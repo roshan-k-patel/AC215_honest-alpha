@@ -28,16 +28,25 @@ def group_id(family_id: str) -> str:
     return "g-" + hashlib.sha256(family_id.encode()).hexdigest()[:8]
 
 
-def _case_ids_with_runs(runs_dir: Path) -> set[str]:
-    out: set[str] = set()
+def _run_index(runs_dir: Path) -> tuple[set[str], dict[str, str]]:
+    """(case ids that have a run folder, {id a run used at the test interface or its own id: its run folder}),
+    in one pass over the run folders."""
+    cases: set[str] = set()
+    folders: dict[str, str] = {}
     if not runs_dir.is_dir():
-        return out
+        return cases, folders
     for p in runs_dir.iterdir():
         try:
-            out.add(json.loads((p / "run.json").read_text()).get("case_id", ""))
+            run = json.loads((p / "run.json").read_text())
         except (OSError, ValueError):
             continue
-    return out
+        if not isinstance(run, dict):
+            continue
+        cases.add(run.get("case_id", ""))
+        folders.setdefault(p.name, p.name)
+        if run.get("test_interface_run_id"):
+            folders[str(run["test_interface_run_id"])] = p.name
+    return cases, folders
 
 
 def _prepared_case_ids(prepared_dir: Path) -> set[str]:
@@ -51,7 +60,7 @@ def build_groups(rows: list[dict], runs_dir: Path, prepared_dir: Path) -> list[d
     by_family: "OrderedDict[str, list[dict]]" = OrderedDict()
     for r in sorted(rows, key=lambda r: r.get("id") or 0):
         by_family.setdefault(r.get("family_id") or "", []).append(r)
-    suite_cases = _case_ids_with_runs(runs_dir)
+    suite_cases, folders = _run_index(runs_dir)
     upload_cases = _prepared_case_ids(prepared_dir)
     groups = []
     for fam, rs in by_family.items():
@@ -98,6 +107,8 @@ def build_groups(rows: list[dict], runs_dir: Path, prepared_dir: Path) -> list[d
         groups.append({
             "group_id": group_id(fam), "family_id": fam, "kind": "research" if research else "eval",
             "scope": scope, "source": source, "case_id": case_id, "run_ids": run_ids,
+            # the run folder a reader can open for each id in the tests table, where one exists
+            "run_folders": {rid: folders[rid] for rid in run_ids if rid in folders},
             "n_tests": len(tests), "n_counted": sum(t["kind"] == "counted" for t in tests),
             "n_repeats": sum(t["kind"] == "repeat" for t in tests), "n_rejected": sum(t["kind"] == "rejected" for t in tests),
             "count_now": count, "bar_now": bar,

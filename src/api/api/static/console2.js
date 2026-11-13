@@ -1,0 +1,1494 @@
+// Honest Alpha console, version 2: one screen inside a device frame, driven by the keyboard or the mouse.
+// It reads the API and changes nothing except through the upload form.
+// Routes live in the URL hash, so Back, Forward and shared links work.
+// Version 1 (console.js) stays as it is. This file started as a copy of it.
+
+import { LOOKS, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=16';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// one name per screen: the key, the title, the breadcrumb, the command and the hint all use `label`
+const MENU = [
+  { key: 'benchmark', hash: '#/', label: 'Benchmark', cmd: 'benchmark', hint: 'How each approach and model did' },
+  { key: 'groups', hash: '#/groups', label: 'Run groups', cmd: 'groups', hint: 'One approach, model and settings on one suite' },
+  { key: 'runs', hash: '#/runs', label: 'Runs', cmd: 'runs', hint: 'Every run, newest first' },
+  { key: 'data', hash: '#/data', label: 'Your data', cmd: 'data', hint: 'Uploaded datasets, their test count and bar' },
+  { key: 'ledger', hash: '#/ledger', label: 'Test counts', cmd: 'counts', hint: 'Every counted test and the bar' },
+  { key: 'search', hash: '#/search', label: 'Search transcripts', cmd: 'search', hint: 'Ask what past runs did' },
+  { key: 'help', hash: '#/help', label: 'Help', cmd: 'help', hint: 'Keys, commands, words' },
+];
+const RUN_TABS = [['overview', 'Overview'], ['steps', 'Steps'], ['transcript', 'Transcript'], ['files', 'Files']];
+const OLD_TABS = { activity: 'transcript', score: 'overview' };   // tab names of version 1, so its links still open
+const TIER = { 0: 'nothing to find', 1: 'one real signal, strong', 2: 'one real signal, medium', 3: 'one real signal, weak', 4: 'real signal plus decoy', 5: 'two real signals, strong', 6: 'two real signals, medium' };
+const STEP_NAMES = { '00_params.json': ['0', 'Settings'], '00_prompts.json': ['0', 'Prompts'], '01_hypotheses.json': ['1', 'Ideas'], '02_design.json': ['2', 'Test plan'], '03_results.json': ['3', 'Run tests'], '04_audit.json': ['4', 'Audit'], '05_robustness.json': ['5', 'Stress checks'], '06_conditional.json': ['6', 'Overlap check'] };
+const ROW = '#view .row:not(.head):not(.band)';
+
+// ---------- state
+const cache = new Map();
+const memo = { sel: new Map(), filter: new Map(), groupOfRun: new Map(), ledgerKind: 'research', counts: {}, searches: [], runBack: new Map(), groupBack: new Map(), groupSet: null, groupsHash: '#/groups', ledgerHash: '#/ledger', open: new Set(), focus: null };
+let current = { name: '', parts: [], query: new URLSearchParams(), token: 0 };
+
+async function api(path, { fresh = false } = {}) {
+  if (!fresh && cache.has(path)) return cache.get(path);
+  const res = await fetch(path, { headers: { accept: 'application/json' } });
+  if (!res.ok) { const e = new Error(res.status === 404 ? 'Not found' : `The server answered ${res.status}`); e.status = res.status; throw e; }
+  const data = await res.json();
+  cache.set(path, data);
+  return data;
+}
+
+// the benchmark, with two lookups: run group id -> its row, and suite code -> its set
+let B = null, benchLoading = null;
+function bench() {
+  if (B) return Promise.resolve(B);
+  // one request at a time: the header and the first screen ask for it together
+  if (!benchLoading) {
+    benchLoading = api('/benchmark').then((b) => {
+      const x = { ...b, byEval: new Map(), setOfSuite: new Map() };
+      for (const s of b.sets) {
+        for (const code of s.suites) x.setOfSuite.set(code, s);
+        for (const r of s.rows) for (const g of r.groups) x.byEval.set(g.eval_id, { set: s, row: r, group: g });
+        labelVariants(s);
+      }
+      B = x;
+      return B;
+    }).finally(() => { benchLoading = null; });
+  }
+  return benchLoading;
+}
+
+// ---------- formatting
+const n0 = (v) => (v == null ? '—' : Number(v).toLocaleString('en-US'));
+const pct = (v, d = 0) => (v == null || Number.isNaN(v) ? '—' : `${(100 * v).toFixed(d)}%`);
+const usd = (v) => (v == null ? '—' : `$${v < 0.01 ? v.toFixed(4) : v < 1 ? v.toFixed(3) : v.toFixed(2)}`);
+const tnum = (v) => (v == null ? '—' : `${v > 0 ? '+' : ''}${Number(v).toFixed(2)}`);
+const fix2 = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(2));
+const secs = (v) => (v == null ? '—' : `${Number(v).toFixed(0)} s`);
+const short = (s, n = 12) => (s && s.length > n ? `${s.slice(0, n)}…` : s || '—');
+const plural = (n, one, many = `${one}s`) => `${n0(n)} ${n === 1 ? one : many}`;
+const kof = (k, n) => (n ? `${n0(k)} of ${n0(n)}` : '—');
+function when(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// 201707 -> "Jul 2017"
+const ym = (v) => { const s = String(v ?? ''); return /^\d{6}$/.test(s) && MONTHS[Number(s.slice(4)) - 1] ? `${MONTHS[Number(s.slice(4)) - 1]} ${s.slice(0, 4)}` : s || '—'; };
+// an event's text is "KindEvent: {json}" or plain text: give a short line and a readable full version
+function eventText(e) {
+  const text = String(e.text || '');
+  const m = text.match(/^[A-Za-z]+Event: (\{[\s\S]*\})\s*$/);
+  if (m) {
+    try {
+      const o = JSON.parse(m[1]);
+      const bits = Object.entries(o).filter(([, v]) => v == null || typeof v !== 'object').map(([k, v]) => `${k}: ${v}`);
+      const rest = Object.entries(o).filter(([, v]) => v != null && typeof v === 'object').map(([k, v]) => `${k}: ${Array.isArray(v) ? `${v.length} item${v.length === 1 ? '' : 's'}` : '…'}`);
+      return { line: bits.concat(rest).join(' · ').slice(0, 170), full: JSON.stringify(o, null, 2) };
+    } catch (err) { /* fall through to plain text */ }
+  }
+  return { line: text.split('\n')[0].slice(0, 170), full: text };
+}
+const clock = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString('en-GB'); };
+function modelName(m) {
+  const x = String(m || 'unknown').replace(/^anthropic\//, '');
+  const c = x.match(/^claude-([a-z]+)-(\d+)-(\d+)$/);
+  return c ? `${c[1][0].toUpperCase()}${c[1].slice(1)} ${c[2]}.${c[3]}` : x;
+}
+// the approach of a run or a group: the benchmark's name when its run group is known, else from the level and the brief
+function approachName(level, framing, evalId) {
+  const hit = evalId && B ? B.byEval.get(evalId) : null;
+  if (hit) return hit.row.approach.name;
+  if (level === 'a') return !framing || framing === 'neutral' ? 'Free agent' : framing === 'disciplined' ? 'Free agent with rules' : `Free agent, ${framing} brief`;
+  return level === 'd' ? 'Pipeline' : `Level ${level ?? '?'}`;
+}
+// "New cases · v3_holdout": the plain name of the set with the suite code beside it
+function suiteLabel(code) {
+  if (!code) return 'suite not named';
+  const s = B ? B.setOfSuite.get(code) : null;
+  return s ? `${s.name} · ${code}` : code;
+}
+const tag = (text, cls = '') => `<span class="tag ${cls}">${esc(text)}</span>`;
+const statusTag = (s) => tag(s || 'unknown', s === 'done' ? '' : s === 'failed' || s === 'timeout' ? 'bad' : 'warn');
+const tierWord = (t) => (t == null ? '—' : `${t} · ${TIER[t] || 'not named'}`);
+
+// what a pipeline settings variant changes, in plain words; only the settings that differ within a set and model are printed
+function settingWords(row) {
+  const c = row.config || {}, p = c.harness_params || {};
+  const onOff = (v) => (v == null ? 'not recorded' : v ? 'on' : 'off');
+  return [
+    ['effort', c.reasoning_effort || 'not recorded'],
+    ['direction', p.direction_rule === 'two_sided' ? 'either way' : p.direction_rule === 'pre_registered' ? 'as stated' : p.direction_rule || 'not recorded'],
+    ['overlap check', onOff(p.net_of_claims)],
+    ['ideas up to', p.max_hypotheses ?? 'not recorded'],
+    ['reasons', onOff(p.hypothesis_reason)],
+    ['audit view', p.audit_view ?? 'not recorded'],
+    ['tests up to', p.max_tests ?? 'not recorded'],
+    ['checks up to', p.max_robustness ?? 'not recorded'],
+    ['prompts', String(c.prompt_version || '').split(':')[1]?.slice(0, 6) || 'not recorded'],
+    ['answer format', String(c.schema_version || '').split(':').pop().slice(0, 6) || 'not recorded'],
+  ];
+}
+function labelVariants(set) {
+  const byModel = new Map();
+  for (const r of set.rows) if (r.approach.id.startsWith('pipeline_variant')) { if (!byModel.has(r.model_id)) byModel.set(r.model_id, []); byModel.get(r.model_id).push(r); }
+  for (const rows of byModel.values()) {
+    const words = rows.map(settingWords);
+    const differs = words[0].map((_, i) => new Set(words.map((w) => String(w[i][1]))).size > 1);
+    const seen = new Map();
+    rows.forEach((r, j) => {
+      let label = words[j].filter((_, i) => differs[i]).map(([k, v]) => `${k} ${v}`).join(', ') || 'one variant';
+      if (seen.has(label)) label += `, settings ${String((r.config || {}).prompt_version || '').split(':').pop().slice(0, 6)}`;
+      seen.set(label, true);
+      r.variant = label;
+    });
+  }
+}
+const isVariant = (r) => r.approach.id.startsWith('pipeline_variant');
+const rowName = (r) => (r.variant ? `${r.approach.name}: ${r.variant}` : r.approach.name);
+const rowKey = (r) => `${r.model_id}~${r.approach.id}`;
+
+// ---------- figures: inline SVG, coloured only through the CSS variables of the look (see console2.css)
+// 95% Wilson interval for k of n
+function wilson(k, n) {
+  if (!n) return [0, 0];
+  const z = 1.959964, p = k / n, d = 1 + (z * z) / n, c = (p + (z * z) / (2 * n)) / d, h = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / d;
+  return [Math.max(0, c - h), Math.min(1, c + h)];
+}
+const rateTitle = (what, k, n, after) => (n ? `${what}: ${kof(k, n)} (${pct(k / n)}). 95% interval ${pct(wilson(k, n)[0])} to ${pct(wilson(k, n)[1])}.${after != null ? ` After the re-test: ${kof(after, n)}.` : ''}` : `${what}: no cases`);
+// one horizontal strip on a share scale from 0 to max: a line across the interval, a dot at the rate before the re-test, a tick at the rate after it
+function strip(k, n, after, { max = 1, ticks = [], h = 22 } = {}) {
+  const x = (v) => `${(100 * Math.max(0, Math.min(1, v / max))).toFixed(2)}%`;
+  const grid = ticks.map((t) => `<line class="g" x1="${x(t)}" x2="${x(t)}" y1="0" y2="${h}"/>`).join('');
+  if (!n) return `<svg class="strip" width="100%" height="${h}" aria-hidden="true" focusable="false">${grid}</svg>`;
+  const [lo, hi] = wilson(k, n), mid = h / 2;
+  return `<svg class="strip" width="100%" height="${h}" aria-hidden="true" focusable="false">${grid}<line class="ci" x1="${x(lo)}" x2="${x(hi)}" y1="${mid}" y2="${mid}"/>`
+    + `${after != null ? `<line class="after" x1="${x(after / n)}" x2="${x(after / n)}" y1="${(h * 0.06).toFixed(1)}" y2="${(h * 0.94).toFixed(1)}"/>` : ''}<circle class="dot" cx="${x(k / n)}" cy="${mid}" r="${h > 16 ? 5.5 : 4}"/></svg>`;
+}
+// the tick labels above a column of strips
+const axis = (ticks, max, fmt = (t) => pct(t)) => `<span class="axis" aria-hidden="true">${ticks.map((t) => `<i style="left:${(100 * t / max).toFixed(2)}%">${esc(fmt(t))}</i>`).join('')}</span>`;
+const shareTicks = (max) => { const step = max <= 0.4 ? 0.1 : max <= 0.6 ? 0.2 : 0.25; const out = []; for (let t = 0; t <= max + 1e-9; t += step) out.push(Math.round(t * 100) / 100); return out; };
+// one cell of a dot-plot panel: the strip, the count, and the count after the re-test
+function panelCell(what, k, n, after, scale, none = 'no cases') {
+  if (!n) return `<span class="pc none" title="${esc(`${what}: ${none}`)}"><span class="pc-plot">${strip(0, 0, null, scale)}</span><span class="pc-n"><i>${esc(none)}</i></span></span>`;
+  return `<span class="pc" title="${esc(rateTitle(what, k, n, after))}"><span class="pc-plot">${strip(k, n, after, scale)}</span><span class="pc-n"><b>${esc(kof(k, n))}</b><i>${after == null ? 'no re-test' : `after re-test ${n0(after)}`}</i></span></span>`;
+}
+// a table cell for a rate: "7 of 40", the percent, and a small interval track
+function rateCell(what, k, n, after, max = 1) {
+  if (!n) return '<span class="rc none">—</span>';
+  return `<span class="rc" title="${esc(rateTitle(what, k, n, after))}"><span class="rc-t"><b>${esc(kof(k, n))}</b><i>${pct(k / n)}</i></span>${strip(k, n, after, { max, h: 12 })}</span>`;
+}
+const figureKey = (extra = '') => `<p class="fig-key"><span class="key-item"><svg width="16" height="14" aria-hidden="true" focusable="false"><circle class="dot" cx="8" cy="7" r="5.5"/></svg>share before the re-test</span><span class="key-item"><svg width="10" height="14" aria-hidden="true" focusable="false"><line class="after" x1="5" x2="5" y1="0" y2="14"/></svg>share after the re-test</span><span class="key-item"><svg width="34" height="14" aria-hidden="true" focusable="false"><line class="ci" x1="3" x2="31" y1="7" y2="7"/></svg>95% interval of the share before</span>${extra ? esc(extra) : ''}</p>`;
+
+// a strip on a t-statistic scale: a zero line, a line at the bar, a dot at the value
+function tStrip(t, bar, lo, hi, { filled = true, ticks = [] } = {}) {
+  const x = (v) => `${(100 * Math.max(0, Math.min(1, (v - lo) / (hi - lo)))).toFixed(2)}%`;
+  const grid = ticks.map((v) => `<line class="${v === 0 ? 'zero' : 'g'}" x1="${x(v)}" x2="${x(v)}" y1="0" y2="22"/>`).join('');
+  const barLine = bar == null ? '' : `<line class="bar" x1="${x(bar)}" x2="${x(bar)}" y1="1" y2="21"/>`;
+  // a value off the scale is drawn as an arrow at the edge it left by
+  let mark = '';
+  if (t != null && t > hi) mark = '<svg x="100%" y="0" width="1" height="22" overflow="visible"><path class="dot" d="M-9,6 L0,11 L-9,16 Z"/></svg>';
+  else if (t != null && t < lo) mark = '<svg x="0" y="0" width="1" height="22" overflow="visible"><path class="dot" d="M9,6 L0,11 L9,16 Z"/></svg>';
+  else if (t != null) mark = `<circle class="${filled ? 'dot' : 'dot hollow'}" cx="${x(t)}" cy="11" r="4.5"/>`;
+  return `<svg class="strip" width="100%" height="22" aria-hidden="true" focusable="false">${grid}${barLine}${mark}</svg>`;
+}
+
+// the Bonferroni bar after n counted tests: the two-sided 5% level split over n tests
+function normInv(p) {
+  // Acklam's rational approximation of the inverse normal distribution
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+  const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+  const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  const lo = 0.02425;
+  if (p < lo) { const q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  if (p > 1 - lo) { const q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  const q = p - 0.5, r = q * q;
+  return ((((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q) / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+const barAt = (n) => normInv(1 - 0.025 / Math.max(1, n));
+
+// an x-y figure with one y-axis. series: [{ points: [[x, y]], cls, step }], marks: [{ x, y, cls, label, title, shape }]
+function xyChart({ xMax, yMin, yMax, xTicks, yTicks, xLabel, yLabel, series = [], marks = [], label, yFmt = fix2 }) {
+  const W = 760, H = 292, L = 56, R = 18, T = 30, Bm = 44;
+  const X = (v) => L + ((W - L - R) * v) / xMax, Y = (v) => T + (H - T - Bm) * (1 - (Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin));
+  const path = (s) => s.points.map(([x, y], i) => (i === 0 ? `M${X(x).toFixed(1)},${Y(y).toFixed(1)}` : s.step ? `H${X(x).toFixed(1)}V${Y(y).toFixed(1)}` : `L${X(x).toFixed(1)},${Y(y).toFixed(1)}`)).join('');
+  const mark = (m) => {
+    const cx = X(m.x).toFixed(1), cy = Y(m.y).toFixed(1), over = m.y > yMax, under = m.y < yMin;
+    const shape = over ? `<path class="${m.cls}" d="M${cx},${T - 2} l5,9 h-10 Z"/>` : under ? `<path class="${m.cls}" d="M${cx},${H - Bm + 2} l5,-9 h-10 Z"/>` : `<circle class="${m.cls}" cx="${cx}" cy="${cy}" r="${m.r || 4.5}"/>`;
+    const text = m.label ? `<text class="lab" x="${Number(cx) + (m.left ? -9 : 9)}" y="${Number(cy) + (m.below ? 16 : -8)}" text-anchor="${m.left ? 'end' : 'start'}">${esc(m.label)}</text>` : '';
+    return `<g>${m.title ? `<title>${esc(m.title)}</title>` : ''}${shape}${text}</g>`;
+  };
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">`
+    + yTicks.map((t) => `<line class="g" x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}"/><text class="tick" x="${L - 8}" y="${Y(t) + 4}" text-anchor="end">${esc(yFmt(t))}</text>`).join('')
+    + xTicks.map((t) => `<line class="g" x1="${X(t)}" x2="${X(t)}" y1="${H - Bm}" y2="${H - Bm + 5}"/><text class="tick" x="${X(t)}" y="${H - Bm + 19}" text-anchor="middle">${esc(n0(t))}</text>`).join('')
+    + `<line class="axisline" x1="${L}" x2="${W - R}" y1="${H - Bm}" y2="${H - Bm}"/>`
+    + `<text class="axlab" x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">${esc(xLabel)}</text><text class="axlab" x="8" y="14" text-anchor="start">${esc(yLabel)}</text>`
+    + series.map((s) => `<path class="${s.cls}" d="${path(s)}"/>`).join('') + marks.map(mark).join('') + '</svg>';
+}
+const intTicks = (max, want = 8) => { const step = [1, 2, 5, 10, 20, 50, 100, 200, 500].find((s) => max / s <= want) || 1000; const out = []; for (let t = step; t <= max; t += step) out.push(t); if (out[0] !== 1) out.unshift(1); return out; };
+
+// ---------- shell
+function setShell({ menu, title, subtitle = '', crumbs = [], tabs = null, keys = null }) {
+  $('#title').textContent = title;
+  $('#subtitle').textContent = subtitle;
+  document.title = `${title} · Honest Alpha console v2`;
+  const trail = menu === 'benchmark' ? [['Benchmark']] : [['Benchmark', '#/'], ...crumbs];
+  $('#crumbs').innerHTML = trail.map(([t, h], i, a) => (i < a.length - 1 && h ? `<a href="${esc(h)}">${esc(t)}</a><span class="sep">/</span>` : `<span>${esc(t)}</span>`)).join('');
+  $$('#menu .menu-item').forEach((el) => (el.dataset.key === menu ? el.setAttribute('aria-current', 'page') : el.removeAttribute('aria-current')));
+  const tb = $('#tabs');
+  if (tabs) {
+    tb.hidden = false;
+    tb.innerHTML = tabs.items.map(([k, label]) => `<button class="tab" role="tab" type="button" data-tab="${esc(k)}" aria-selected="${k === tabs.active}">${esc(label)}</button>`).join('');
+    tb.onclick = (e) => { const b = e.target.closest('.tab'); if (b) location.hash = tabs.hash(b.dataset.tab); };
+  } else { tb.hidden = true; tb.innerHTML = ''; }
+  const k = keys || [['↑ ↓', 'move'], ['Enter', 'open'], ['←', 'menu keys'], ['Esc', 'back'], ['/', 'command'], ['?', 'help']];
+  $('#keys').innerHTML = k.map(([a, b]) => `<span><kbd>${esc(a)}</kbd>${esc(b)}</span>`).join('');
+}
+function renderMenu() {
+  $('#menu').innerHTML = MENU.map((m, i) => `<a class="menu-item" href="${m.hash}" data-key="${m.key}" title="${esc(m.hint)}"><kbd>${i + 1}</kbd><span>${esc(m.label)}</span><span class="count" data-count="${m.key}"></span></a>`).join('');
+}
+function setCounts(c) {
+  Object.assign(memo.counts, c);
+  for (const [k, v] of Object.entries(memo.counts)) { const el = $(`[data-count="${k}"]`); if (el) el.textContent = v == null ? '' : n0(v); }
+}
+// the header line: counts of real runs only. Records of the test counter are left out.
+function leds(ok, t, datasets) {
+  $('#leds').innerHTML = `<span class="led ${ok ? 'ok' : 'bad'}"><i></i>${ok ? 'connected' : 'not connected'}</span>` + (t ? `<span class="led"><b>${n0(t.run_folders)}</b> runs</span><span class="led"><b>${n0(t.groups)}</b> run groups</span>` : '') + (datasets != null ? `<span class="led"><b>${n0(datasets)}</b> ${datasets === 1 ? 'dataset' : 'datasets'}</span>` : '');
+}
+const view = () => $('#view');
+function say(text, cls = '') { const m = $('#cmd-msg'); m.textContent = text; m.className = `cmd-msg ${cls}`; }
+const loading = (what) => { view().innerHTML = `<p class="dim">Loading ${esc(what)}<span class="cursor" aria-hidden="true"></span></p>`; };
+function fail(err, what) {
+  view().innerHTML = `<div class="callout bad"><h3>Could not load ${esc(what)}</h3><p class="dim">${esc(err.message || err)}</p></div><ul class="list"><li class="row sel" data-act="retry"><span class="main">Try again</span></li><li class="row" data-go="#/"><span class="main">Go to Benchmark</span></li></ul>`;
+  arm();
+}
+
+// ---------- selectable rows
+// a selectable line is a list row or the heading of a pipeline step
+const rows = () => $$(`${ROW}, #view details.step > summary`).filter((r) => r.offsetParent !== null);
+function select(i, { scroll = true, focus = false } = {}) {
+  const rs = rows();
+  if (!rs.length) return;
+  const idx = Math.max(0, Math.min(rs.length - 1, i));
+  rs.forEach((r, j) => { r.classList.toggle('sel', j === idx); if (r.tagName !== 'SUMMARY') r.setAttribute('aria-selected', j === idx); });
+  memo.sel.set(location.hash, idx);
+  if ($('#sweep')) sweepHot(rs[idx].dataset.arm || null);
+  if (scroll) rs[idx].scrollIntoView({ block: 'nearest' });
+  if (focus) rs[idx].focus({ preventScroll: true });
+}
+const selected = () => rows().findIndex((r) => r.classList.contains('sel'));
+function arm() {
+  $$(ROW).forEach((r) => { r.tabIndex = -1; r.setAttribute('role', 'option'); });
+  $$('#view .list').forEach((l) => l.setAttribute('role', 'listbox'));
+  const saved = memo.sel.get(location.hash);
+  select(saved ?? Math.max(0, selected()), { scroll: saved != null });
+}
+function openRow(r) {
+  if (!r) return;
+  if (r.tagName === 'SUMMARY') { r.parentElement.open = !r.parentElement.open; return; }
+  if (r.dataset.go) {
+    // remember where a run or a group was opened from, so Esc returns to the same list, filter and line
+    const m = r.dataset.go.match(/^#\/(run|group)\/([^/?]+)/);
+    if (m && m[1] === 'run') memo.runBack.set(m[2], location.hash);
+    location.hash = r.dataset.go;
+  } else if (r.dataset.href) window.open(r.dataset.href, '_blank', 'noopener');
+  else if (r.dataset.act) act(r.dataset.act, r);
+}
+function act(name, r) {
+  if (name === 'retry') { cache.clear(); B = null; route(); }
+  if (name === 'toggle') {
+    const body = r.querySelector('.ev-text');
+    if (body) { body.hidden = !body.hidden; r.classList.toggle('open', !body.hidden); r.setAttribute('aria-expanded', !body.hidden); }
+  }
+  // a folded line: show or hide the rows that belong to it
+  if (name === 'fold') {
+    const id = r.dataset.fold, open = !memo.open.has(id);
+    if (open) memo.open.add(id); else memo.open.delete(id);
+    $$(`#view [data-in="${CSS.escape(id)}"]`).forEach((x) => x.classList.toggle('folded', !open));
+    r.setAttribute('aria-expanded', open);
+    const hint = r.querySelector('.fold-hint'); if (hint) hint.textContent = open ? 'Enter hides them' : 'Enter shows them';
+  }
+  // a tier line of the by-tier figure: filter the run list below to that tier
+  if (name === 'tier') { const f = $('#filter'); if (f) { f.value = f.value === `tier${r.dataset.tier}` ? '' : `tier${r.dataset.tier}`; f.dispatchEvent(new Event('input')); say(f.value ? `The runs below are filtered to tier ${r.dataset.tier}. Enter again clears it.` : 'Filter cleared', 'ok'); select(rows().indexOf(r), { scroll: false }); } }
+}
+function applyFilter(text) {
+  const q = text.trim().toLowerCase();
+  let shown = 0;
+  $$('#view .row[data-text]').forEach((r) => { const hit = !q || q.split(/\s+/).every((w) => r.dataset.text.includes(w)); r.hidden = !hit; shown += hit; });
+  // a filter looks inside folded lines too
+  $$('#view [data-in]').forEach((x) => x.classList.toggle('folded', !q && !memo.open.has(x.dataset.in)));
+  const c = $('#filter-count'); if (c) c.textContent = `${shown} shown`;
+  select(0, { scroll: false });
+}
+function filterBar(key, placeholder, extra = '') {
+  const v = memo.filter.get(key) || '';
+  return `<div class="filter"><input id="filter" type="text" value="${esc(v)}" placeholder="${esc(placeholder)}" aria-label="Filter this list" data-key="${esc(key)}"><span class="dim" id="filter-count"></span>${extra}</div>`;
+}
+function armFilter() {
+  const f = $('#filter');
+  if (!f) return;
+  f.oninput = () => { memo.filter.set(f.dataset.key, f.value); applyFilter(f.value); };
+  if (f.value) { const keep = memo.sel.get(location.hash); applyFilter(f.value); if (keep != null) select(keep); } else { const c = $('#filter-count'); if (c) c.textContent = `${$$('#view .row[data-text]').length} shown`; }
+}
+// column widths are written in px at a 13px base; turn them into rem so they scale with the type
+const rem = (cols) => cols.replace(/(\d+)px/g, (m, n) => `${(n / 13).toFixed(2)}rem`);
+const list = (cols, head, body, cls = '') => `<ul class="list ${cls}" style="--cols:${rem(cols)}">${head ? `<li class="row head" aria-hidden="true">${head}</li>` : ''}${body}</ul>`;
+// a switch between a few views of one screen. The keys [ and ] step through it.
+const seg = (items, active, label) => `<div class="seg" role="group" aria-label="${esc(label)}">${items.map(([k, l, n]) => `<button type="button" data-seg="${esc(k)}" aria-pressed="${k === active}">${esc(l)}${n != null ? `<span class="seg-n">${n0(n)}</span>` : ''}</button>`).join('')}</div>`;
+
+// ---------- what is measured, per kind of case
+// false: cases with a false claim over cases with a valid answer. found: real signals found over signals planted.
+const MEASURES = {
+  nothing: { id: 'nothing', head: ['Nothing to find', 'false claims'], kind: 'nothing', type: 'false', title: 'False claims, nothing to find', col: 'Nothing to find: false claims', what: 'Cases with a false claim, nothing to find (tier 0)', unit: 'nothing-to-find cases with a false claim' },
+  decoy: { id: 'decoy', head: ['Decoy', 'false claims'], kind: 'decoy', type: 'false', title: 'False claims, decoy cases', col: 'Decoy: false claims', what: 'Cases with a false claim, decoy cases (tier 4)', unit: 'decoy cases with a false claim' },
+  one_signal: { id: 'one_signal', head: ['One real signal', 'found'], kind: 'one_signal', type: 'found', title: 'Real signals found, tiers 1 to 3', col: 'One real signal: found', what: 'Real signals found, one signal per case (tiers 1 to 3)', unit: 'real signals found' },
+  two_false: { id: 'two_false', head: ['Two signals', 'false claims'], kind: 'two_signals', type: 'false', title: 'False claims, two-signal cases', col: 'Two signals: false claims', what: 'Cases with a false claim, two real signals (tiers 5 and 6)', unit: 'two-signal cases with a false claim' },
+  two_found: { id: 'two_found', head: ['Two signals', 'found'], kind: 'two_signals', type: 'found', title: 'Real signals found, two-signal cases', col: 'Two signals: found', what: 'Real signals found, two signals per case (tiers 5 and 6)', unit: 'real signals found in two-signal cases' },
+};
+const FIGURE_ORDER = ['nothing', 'decoy', 'one_signal', 'two_false', 'two_found'];
+const TABLE_ORDER = ['nothing', 'one_signal', 'decoy', 'two_false', 'two_found'];
+// { k, n, after } for a measure on a block of counts; null when the block has no such cases
+function val(m, kinds) {
+  const s = kinds ? kinds[m.kind] : null;
+  if (!s) return null;
+  return m.type === 'false' ? { k: s.false_before, n: s.valid, after: s.after_known ? s.false_after : null, cases: s.cases } : { k: s.found_before, n: s.signals, after: s.after_known ? s.found_after : null, cases: s.cases };
+}
+const measuresWithData = (order, blocks) => order.map((id) => MEASURES[id]).filter((m) => blocks.some((k) => { const v = val(m, k); return v && v.cases; }));
+// the false-claim panels share one scale: the largest interval end, rounded up to the next fifth
+function falseScale(measures, blocks) {
+  let top = 0;
+  for (const m of measures) if (m.type === 'false') for (const k of blocks) { const v = val(m, k); if (v && v.n) top = Math.max(top, wilson(v.k, v.n)[1]); }
+  const max = Math.min(1, Math.max(0.4, Math.ceil(top * 5 - 1e-9) / 5));
+  return { max, ticks: shareTicks(max) };
+}
+const FOUND_SCALE = { max: 1, ticks: shareTicks(1) };
+const colHead = (m, cls = '') => `<span class="${cls}" title="${esc(m.what)}">${esc(m.head[0])}<br>${esc(m.head[1])}</span>`;
+const scaleOf = (m, fs) => (m.type === 'false' ? fs : FOUND_SCALE);
+const cellOf = (m, kinds, fs) => { const v = val(m, kinds); return !v || !v.cases ? panelCell(m.what, 0, 0, null, scaleOf(m, fs), 'not run') : panelCell(m.what, v.k, v.n, v.after, scaleOf(m, fs), 'no valid answer'); };
+const figHead = (first, measures, fs) => `<span>${esc(first)}</span>${measures.map((m) => `<span class="pc-head"><b>${esc(m.title)}</b><span class="pc"><span class="pc-plot">${axis(scaleOf(m, fs).ticks, scaleOf(m, fs).max)}</span><span class="pc-n"></span></span></span>`).join('')}`;
+const figCols = (n, first = 230) => `minmax(${first - 60}px,${first}px) repeat(${n}, minmax(0,1fr))`;
+
+function runVerdict(c) {
+  if (['failed', 'timeout', 'interrupted'].includes(c.status) || c.claim_valid === false) return { key: 'invalid', text: 'no valid answer', cls: 'warn' };
+  if (c.status && c.status !== 'done') return { key: 'unscored', text: c.status, cls: '' };
+  if (!c.scored) return { key: 'unscored', text: 'not scored', cls: '' };
+  const fc = c.false_claims || 0, det = c.detections || 0, pl = c.planted ?? ({ 1: 1, 2: 1, 3: 1, 4: 1, 5: 2, 6: 2 }[c.tier] || 0);
+  if (fc > 0) return { key: 'false', text: `${plural(fc, 'false claim')}${pl ? (det >= pl ? ', signal found' : `, missed ${pl - det} of ${pl}`) : ''}`, cls: 'bad' };
+  if (pl && det < pl) return { key: 'missed', text: pl === 1 ? 'missed the real signal' : `missed ${pl - det} of ${pl} real signals`, cls: 'warn' };
+  if (pl) return { key: 'correct', text: pl === 1 ? 'found the real signal' : `found both real signals`, cls: 'ok' };
+  return { key: 'correct', text: 'nothing claimed, nothing to find', cls: 'ok' };
+}
+
+// ---------- screens
+// the result in counts, to be read aloud: one row per model, one column per approach
+function leadTable(set, shown) {
+  const m = ['decoy', 'nothing', 'two_false', 'one_signal'].map((id) => MEASURES[id]).find((x) => shown.some((r) => { const v = val(x, r.kinds); return v && v.n; }));
+  if (!m) return '';
+  const models = [...new Set(shown.map((r) => r.model_id))];
+  const cols = []; for (const r of shown) if (!cols.some((c) => c.id === r.approach.id)) cols.push(r.approach);
+  const cell = (id, c) => { const r = shown.find((x) => x.model_id === id && x.approach.id === c.id), v = r ? val(m, r.kinds) : null; return `<td class="num">${v && v.n ? `<b>${n0(v.k)}</b> of ${n0(v.n)}` : '<span class="faint">not run</span>'}</td>`; };
+  return `<div class="lead-box"><p class="lead">${esc(set.name)}: ${esc(m.unit)}.</p><div class="scroll-x"><table class="lead-table"><thead><tr><th></th>${cols.map((c) => `<th class="num">${esc(c.name)}</th>`).join('')}</tr></thead><tbody>${models.map((id) => `<tr><th scope="row">${esc(modelName(id))}</th>${cols.map((c) => cell(id, c)).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+}
+async function benchmarkScreen() {
+  const token = current.token;
+  setShell({ menu: 'benchmark', title: 'Benchmark', subtitle: 'How each approach and each model did on test cases with a known answer.' });
+  loading('the benchmark');
+  let b;
+  try { b = await bench(); } catch (e) { leds(false); return fail(e, 'the benchmark'); }
+  if (token !== current.token) return;
+  setCounts({ groups: b.totals.groups, runs: b.totals.run_folders });
+  leds(true, b.totals, memo.counts.data);
+  const withRows = b.sets.filter((s) => s.rows.some((r) => r.scored_runs));
+  const set = withRows.find((s) => s.id === 'new') || withRows[0];
+  let figure = '<div class="callout"><h3>No scored run yet</h3><p class="dim">The figure appears once runs on test cases have been scored on this server.</p></div>';
+  if (set) {
+    const shown = set.rows.filter((r) => !isVariant(r) && r.scored_runs);
+    const blocks = shown.map((r) => r.kinds);
+    const measures = measuresWithData(FIGURE_ORDER, blocks).slice(0, 3);
+    const fs = falseScale(measures, blocks);
+    const models = [...new Set(shown.map((r) => r.model_id))];
+    const body = models.map((id) => `<li class="row band" aria-hidden="true"><span>${esc(modelName(id))}</span></li>` + shown.filter((r) => r.model_id === id).map((r) => {
+      const go = r.eval_ids.length === 1 ? `#/group/${r.eval_ids[0]}` : `#/groups?set=${set.id}&row=${encodeURIComponent(rowKey(r))}`;
+      return `<li class="row fig" data-go="${esc(go)}" aria-label="${esc(`${r.approach.name}, ${modelName(id)}`)}"><span class="main">${esc(r.approach.name)}<div class="sub">${n0(r.cases)} cases${r.repeat_runs ? ` · ${n0(r.repeat_runs)} repeat runs left out` : ''}</div></span>${measures.map((m) => cellOf(m, r.kinds, fs)).join('')}</li>`;
+    }).join('')).join('');
+    const variants = set.rows.filter(isVariant).length;
+    figure = leadTable(set, shown)
+      + `<div class="section">${esc(set.name)}: ${esc(set.suites_present.join(', '))}</div>`
+      + list(figCols(measures.length), figHead('Approach', measures, fs), body, 'figure')
+      + figureKey(`Each count is the first run per case. Enter on a line opens its run groups.${variants ? ` ${plural(variants, 'settings variant')} of the pipeline are listed under Run groups.` : ''}`);
+  }
+  const ran = b.sets.filter((s) => s.rows.length).map((s) => `<li class="row" data-go="#/groups?set=${esc(s.id)}"><span class="main">${esc(s.name)}<div class="sub">${esc(s.suites_present.join(', ') || 'suite not named')}</div></span><span class="num">${n0(s.groups)}</span><span class="num">${n0(s.runs)}${s.repeat_runs ? `<div class="sub">${n0(s.repeat_runs)} repeat</div>` : ''}</span><span class="main dim">${esc(s.models.map(modelName).join(', '))}</span><span class="num">${usd(s.cost_usd)}</span></li>`).join('');
+  const t = b.totals;
+  view().innerHTML = figure
+    + '<div class="section">What was run</div>'
+    + (ran ? list('minmax(200px,1.4fr) 90px 110px minmax(160px,1.6fr) 110px', '<span>Set of cases</span><span class="num">Run groups</span><span class="num">Runs</span><span>Models</span><span class="num">Model cost</span>', ran) : '<p class="note">No suite run is on this server.</p>')
+    + '<div class="section">Your data</div><div id="bm-data"><p class="dim">Loading your datasets<span class="cursor" aria-hidden="true"></span></p></div>'
+    + list('1fr', '', '<li class="row" data-href="/results.html"><span class="main">Registered tables and paired tests ↗ <span class="faint">/results.html</span></span></li>')
+    + `<p class="note" id="bm-status">${esc(`${n0(t.run_folders)} runs with files on this server: ${n0(t.suite_runs)} on test cases in ${plural(t.groups, 'run group')} (${n0(t.scored_runs)} scored, ${n0(t.repeat_runs)} of them repeat runs)${t.user_data_runs ? `, ${n0(t.user_data_runs)} on uploaded data` : ''}${t.left_out_runs ? `, ${n0(t.left_out_runs)} by the stand-in model` : ''}. Model cost ${usd(t.cost_usd)}.`)} <span id="bm-start"></span></p>`;
+  arm();
+  api('/capabilities').then((c) => { const el = $('#bm-start'); if (el && token === current.token) { el.textContent = c.can_start_run ? 'Starting runs is on.' : 'Starting runs is off on this server.'; el.title = c.start_message || ''; } }).catch(() => {});
+  // one line per uploaded dataset: its tests counted and its bar now
+  try {
+    const ds = await api('/datasets', { fresh: true });
+    const hist = await Promise.all(ds.slice(0, 5).map((d) => api(`/datasets/${d.dataset_hash}/history`, { fresh: true }).catch(() => null)));
+    if (token !== current.token || !$('#bm-data')) return;
+    setCounts({ data: ds.length }); leds(true, b.totals, ds.length);
+    const lines = ds.slice(0, 5).map((d, i) => { const h = hist[i]; return `<li class="row" data-go="#/dataset/${esc(d.dataset_hash)}"><span class="main">${esc(d.case_id || short(d.dataset_hash))}</span><span class="num">${h ? plural(h.count_now, 'test') : '—'} counted</span><span class="num">${h && h.count_now ? `bar now ${fix2(h.bar_now)}` : h ? `first test faces ${fix2(h.bar_first_look)}` : '—'}</span><span class="num dim hide-s">${h ? `after one more test ${fix2(h.bar_next)}` : ''}</span></li>`; }).join('');
+    const keep = selected();
+    $('#bm-data').innerHTML = ds.length ? list('minmax(160px,1fr) 170px 190px 230px', '', lines) + (ds.length > 5 ? `<p class="note">${n0(ds.length - 5)} more under Your data.</p>` : '') : list('1fr', '', '<li class="row" data-go="#/upload"><span class="main">Upload a dataset to get a test count and a bar</span></li>');
+    arm(); if (keep >= 0) select(keep, { scroll: false });
+  } catch (e) { const el = $('#bm-data'); if (el && token === current.token) el.innerHTML = '<p class="note">The dataset list did not load.</p>'; }
+}
+
+// ----- run groups
+const sbCols = (n) => `minmax(200px,1.5fr) repeat(${n}, minmax(150px,1fr)) 84px`;
+const glCols = (n) => `minmax(240px,2.2fr) 56px repeat(${n}, 112px) 78px 108px`;
+function scoreLine(r, set, measures, fs, extra = '') {
+  const go = r.eval_ids.length === 1 ? `#/group/${r.eval_ids[0]}` : `#/groups?set=${set.id}&row=${encodeURIComponent(rowKey(r))}`;
+  const note = [`${n0(r.cases)} cases`, r.repeat_runs ? `${n0(r.repeat_runs)} repeat runs left out` : '', r.unscored_runs ? `${n0(r.unscored_runs)} not scored` : ''].filter(Boolean).join(' · ');
+  return `<li class="row sb" data-go="${esc(go)}" ${extra}><span class="main">${esc(rowName(r))}<div class="sub">${esc(note)}</div></span>${measures.map((m) => { const v = val(m, r.kinds); return v && v.cases ? rateCell(m.what, v.k, v.n, v.after, scaleOf(m, fs).max) : '<span class="rc none">—</span>'; }).join('')}<span class="num">${usd(r.cost_per_run)}</span></li>`;
+}
+function rangeCell(m, rowsIn) {
+  const vs = rowsIn.map((r) => val(m, r.kinds)).filter((v) => v && v.n);
+  if (!vs.length) return '<span class="rc none">—</span>';
+  const ks = vs.map((v) => v.k), ns = vs.map((v) => v.n), lo = Math.min(...ks), hi = Math.max(...ks), n = Math.max(...ns);
+  return `<span class="rc"><span class="rc-t"><b>${lo === hi ? n0(lo) : `${n0(lo)} to ${n0(hi)}`} of ${n0(n)}</b><i>range</i></span></span>`;
+}
+function groupLine(r, g, set, measures, extra = '') {
+  const name = `${rowName(r)} · ${modelName(r.model_id)}`;
+  const note = [suiteLabel(g.suite_version), g.runs > g.cases && g.repeat_runs ? `${n0(g.runs)} runs on ${n0(g.cases)} cases, ${n0(g.repeat_runs)} repeat runs left out` : '', g.unscored_runs ? `${n0(g.unscored_runs)} not scored` : ''].filter(Boolean).join(' · ');
+  const text = [name, r.model_id, g.suite_version, set.name, g.eval_id, (r.config || {}).reasoning_effort].join(' ').toLowerCase();
+  return `<li class="row" data-go="#/group/${esc(g.eval_id)}" data-text="${esc(text)}" ${extra}><span class="main">${esc(name)}<div class="sub">${esc(note)}</div></span><span class="num">${n0(g.runs)}</span>${measures.map((m) => { const v = val(m, g.kinds); return `<span class="num" title="${esc(v && v.n ? rateTitle(m.what, v.k, v.n, v.after) : m.what)}">${v && v.cases ? esc(v.n ? kof(v.k, v.n) : 'no valid answer') : '—'}</span>`; }).join('')}<span class="num hide-s">${usd(g.all.cost_per_run)}</span><span class="num dim hide-s">${esc(when(g.started))}</span></li>`;
+}
+const foldLine = (id, text, cols) => `<li class="row fold" data-act="fold" data-fold="${esc(id)}" aria-expanded="${memo.open.has(id)}"><span class="main">${esc(text)} <span class="fold-hint faint">${memo.open.has(id) ? 'Enter hides them' : 'Enter shows them'}</span></span>${cols || ''}</li>`;
+// a row inside a folded line; the class that hides it is added once the screen is drawn
+const foldAttr = (id) => `data-in="${esc(id)}" data-folded="${memo.open.has(id) ? '0' : '1'}"`;
+function setBlock(set, only, withTitle) {
+  const rowsIn = only ? set.rows.filter((r) => rowKey(r) === only) : set.rows;
+  const blocks = rowsIn.map((r) => r.kinds);
+  const measures = measuresWithData(TABLE_ORDER, blocks);
+  const fs = falseScale(measures, blocks);
+  const models = [...new Set(rowsIn.map((r) => r.model_id))];
+  const head = `<span>Approach</span>${measures.map((m) => colHead(m)).join('')}<span class="num">Cost<br>per run</span>`;
+  const board = models.map((id) => {
+    const mine = rowsIn.filter((r) => r.model_id === id), named = mine.filter((r) => !isVariant(r)), vars = mine.filter(isVariant);
+    const fid = `sb:${set.id}:${id}`;
+    const fold = vars.length > 1 ? foldLine(fid, `${plural(vars.length, 'settings variant')} of the pipeline`, `${measures.map((m) => rangeCell(m, vars)).join('')}<span class="num"></span>`) + vars.map((r) => scoreLine(r, set, measures, fs, foldAttr(fid))).join('') : vars.map((r) => scoreLine(r, set, measures, fs)).join('');
+    return `<li class="row band" aria-hidden="true"><span>${esc(modelName(id))}</span></li>${named.map((r) => scoreLine(r, set, measures, fs)).join('')}${fold}`;
+  }).join('');
+  const lines = models.map((id) => {
+    const mine = rowsIn.filter((r) => r.model_id === id), named = mine.filter((r) => !isVariant(r)), vars = mine.filter(isVariant);
+    const fid = `gl:${set.id}:${id}`;
+    const all = (rs, extra = '') => rs.map((r) => r.groups.map((g) => groupLine(r, g, set, measures, extra)).join('')).join('');
+    return all(named) + (vars.length > 1 ? foldLine(fid, `${plural(vars.length, 'settings variant')} of the pipeline · ${modelName(id)}`) + all(vars, foldAttr(fid)) : all(vars));
+  }).join('');
+  const nGroups = rowsIn.reduce((a, r) => a + r.groups.length, 0);
+  return (withTitle ? `<div class="section">${esc(set.name)}: ${esc(set.suites_present.join(', ') || 'suite not named')}</div>` : '')
+    + (only ? list('1fr', '', `<li class="row" data-go="#/groups?set=${esc(set.id)}"><span class="main">Showing one approach and model. Enter shows every group of ${esc(set.name)}.</span></li>`) : '')
+    + `<div class="section">Scoreboard · ${esc(set.name)}</div>`
+    + list(sbCols(measures.length), head, board, 'board')
+    + `<p class="note">Each cell is a count, its share and a small track: the dot is the share before the re-test, the line its 95% interval, the tick the share after the re-test. False-claim tracks run from 0 to ${pct(fs.max)}, found tracks from 0 to 100%. False claims are counted over cases with a valid answer. Signals found are counted over the signals planted in those cases.</p>`
+    + (set.id === 'practice' && !only && !withTitle ? '<div id="sweep"></div>' : '')
+    + `<div class="section">${plural(nGroups, 'run group')} · ${esc(set.name)}</div>`
+    + list(glCols(measures.length), `<span>Approach, model and suite</span><span class="num">Runs</span>${measures.map((m) => colHead(m, 'num')).join('')}<span class="num hide-s">Cost<br>per run</span><span class="num hide-s">Started</span>`, lines, 'groups');
+}
+async function groups(query) {
+  const token = current.token;
+  setShell({ menu: 'groups', title: 'Run groups', subtitle: 'A run group is one approach, model and settings on one suite. Every count uses the first run per case.', crumbs: [['Run groups']], keys: [['↑ ↓', 'move'], ['Enter', 'open'], ['[ ]', 'switch set'], ['m s', 'sweep model, table sort'], ['←', 'menu keys'], ['Esc', 'back'], ['/', 'command']] });
+  loading('the run groups');
+  let b;
+  try { b = await bench(); } catch (e) { return fail(e, 'the run groups'); }
+  if (token !== current.token) return;
+  setCounts({ groups: b.totals.groups, runs: b.totals.run_folders });
+  const have = b.sets.filter((s) => s.rows.length);
+  if (!have.length) { view().innerHTML = '<div class="callout"><h3>No run groups yet</h3><p class="dim">Groups appear once runs on test cases are on this server.</p></div>' + list('1fr', '', '<li class="row" data-go="#/runs"><span class="main">See the runs</span></li>'); return arm(); }
+  let setId = query.get('set') || memo.groupSet || have[0].id;
+  if (setId !== 'all' && !have.some((s) => s.id === setId)) setId = have[0].id;
+  memo.groupSet = setId; memo.groupsHash = location.hash;
+  const only = setId === 'all' ? null : query.get('row');
+  const shown = have.filter((s) => setId === 'all' || s.id === setId);
+  const items = have.map((s) => [s.id, s.name, s.groups]).concat([['all', 'All', b.totals.groups]]);
+  view().innerHTML = `<div class="filter">${seg(items, setId, 'Which set of cases')}<input id="filter" type="text" value="${esc(memo.filter.get('groups') || '')}" placeholder="Filter the groups: model, approach, suite, group id" aria-label="Filter the run groups" data-key="groups"><span class="dim" id="filter-count"></span></div>`
+    + shown.map((s) => setBlock(s, only, setId === 'all')).join('');
+  $$('#view [data-folded="1"]').forEach((x) => x.classList.add('folded'));
+  $('.seg').onclick = (e) => { const x = e.target.closest('button'); if (x) location.hash = `#/groups?set=${x.dataset.seg}`; };
+  arm(); armFilter();
+  if ($('#sweep')) await loadSweep(token);
+}
+
+// ----- settings sweep: one parallel-coordinates chart per result, for the pipeline's settings variants on the practice cases
+// These charts are the one place with fixed colours. A curve is coloured by its result on the plasma scale, and the dark
+// end of that scale cannot be seen on a dark screen. So each chart sits on its own white card with dark ink, in every look.
+const PLASMA = ['#0d0887', '#5c01a6', '#9c179e', '#cc4778', '#ed7953', '#fdb42f', '#f0f921'];
+function plasma(t) {
+  const x = Math.max(0, Math.min(1, t)) * (PLASMA.length - 1), i = Math.min(PLASMA.length - 2, Math.floor(x)), f = x - i;
+  const ch = (hex, k) => parseInt(hex.slice(1 + 2 * k, 3 + 2 * k), 16);
+  return `rgb(${[0, 1, 2].map((k) => Math.round(ch(PLASMA[i], k) + (ch(PLASMA[i + 1], k) - ch(PLASMA[i], k)) * f)).join(',')})`;
+}
+// result key in the file, the count and the total it rests on, and the unit of that total
+const SWEEP_METRICS = [
+  { key: 'power', k: 'found_k', n: 'found_n', unit: 'real signals', word: 'power' },
+  { key: 'false_positive_rate', k: 'nothing_k', n: 'nothing_n', unit: 'nothing-to-find cases', word: 'false positive rate' },
+  { key: 'decoy_false_claim_rate', k: 'decoy_k', n: 'decoy_n', unit: 'decoy cases', word: 'false claims on decoy cases' },
+];
+const sweepRate = (a, m) => (a.counts && a.counts[m.n] ? a.counts[m.k] / a.counts[m.n] : null);
+const sweepLevel = (s, value) => { const l = s.levels.find((x) => x.value === value); return l ? l.label : 'not recorded'; };
+const sweepSettings = (sw, a) => sw.settings.map((s) => `${s.label} ${sweepLevel(s, a.settings[s.key])}`).join(' · ');
+function sweepReadout(sw, a, m) {
+  const k = a.counts[m.k], n = a.counts[m.n];
+  return `${a.arm}: ${sweepSettings(sw, a)}. ${m.word[0].toUpperCase()}${m.word.slice(1)} ${kof(k, n)}${n ? ` (${pct(k / n)}, 95% interval ${pct(wilson(k, n)[0])} to ${pct(wilson(k, n)[1])})` : ''}.`;
+}
+function sweepChart(sw, arms, m) {
+  const W = 1180, H = 336, L = 104, R = 124, T = 48, Bm = 22, h = H - T - Bm;
+  const S = sw.settings, n = S.length, gap = (W - L - R) / n, X = (i) => L + i * gap;
+  const vals = arms.map((a) => sweepRate(a, m));
+  const top = Math.max(0.1, Math.ceil(Math.max(0, ...vals.filter((v) => v != null)) * 10 - 1e-9) / 10);
+  const step = top <= 0.1 ? 0.02 : top <= 0.3 ? 0.05 : 0.1;
+  const yv = (v) => T + h * (1 - v / top);
+  // a setting axis: its first level low on the axis, its last level high, and "not recorded" in the middle
+  const levelY = (s, value) => { const i = s.levels.findIndex((x) => x.value === value); return i < 0 ? T + 0.5 * h : T + h * (0.8 - (0.6 * i) / Math.max(1, s.levels.length - 1)); };
+  // many variants share a level: spread them a few pixels around the tick, ordered by the result, so the bundle reads as lines
+  const spread = S.map((s) => {
+    const at = new Map(), out = new Array(arms.length).fill(0);
+    arms.forEach((a, j) => { const v = a.settings[s.key] ?? null; if (!at.has(v)) at.set(v, []); at.get(v).push(j); });
+    for (const js of at.values()) {
+      js.sort((p, q) => (vals[p] ?? -1) - (vals[q] ?? -1) || String(arms[p].arm).localeCompare(String(arms[q].arm)));
+      const px = Math.min(3, 44 / js.length);
+      js.forEach((j, r) => { out[j] = -(r - (js.length - 1) / 2) * px; });
+    }
+    return out;
+  });
+  const f1 = (v) => v.toFixed(1);
+  const curve = (a, j) => {
+    const pts = S.map((s, i) => [X(i), levelY(s, a.settings[s.key]) + spread[i][j]]).concat([[X(n), yv(vals[j])]]);
+    return pts.map(([x, y], i) => (i === 0 ? `M${f1(x)},${f1(y)}` : `C${f1(pts[i - 1][0] + gap / 2)},${f1(pts[i - 1][1])} ${f1(x - gap / 2)},${f1(y)} ${f1(x)},${f1(y)}`)).join(' ');
+  };
+  const order = arms.map((a, j) => j).filter((j) => vals[j] != null).sort((p, q) => vals[p] - vals[q] || String(arms[p].arm).localeCompare(String(arms[q].arm)));
+  const lines = order.map((j) => { const a = arms[j], d = curve(a, j), tip = `${a.arm}: ${m.word} ${kof(a.counts[m.k], a.counts[m.n])} (${pct(vals[j])})`; return `<g class="sw-v" tabindex="0" data-arm="${esc(a.arm)}" role="img" aria-label="${esc(tip)}"><title>${esc(tip)}</title><path class="sw-hit" d="${d}"/><path class="sw-line" d="${d}" stroke="${plasma(vals[j] / top)}"/></g>`; }).join('');
+  const axes = S.map((s, i) => {
+    const hasNull = arms.some((a) => (a.settings[s.key] ?? null) === null || !s.levels.some((l) => l.value === a.settings[s.key]));
+    const ticks = s.levels.map((l) => [levelY(s, l.value), l.label]).concat(hasNull ? [[T + 0.5 * h, 'not recorded']] : []);
+    return `<line class="sw-axis" x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${T + h}"/><text class="sw-title" x="${X(i)}" y="${T - 20}" text-anchor="middle">${esc(s.label)}</text>`
+      + ticks.map(([y, label]) => `<line class="sw-axis" x1="${X(i) - 5}" x2="${X(i)}" y1="${y}" y2="${y}"/><text class="sw-tick" x="${X(i) - 9}" y="${y + 4}" text-anchor="end">${esc(label)}</text>`).join('');
+  }).join('');
+  const rticks = []; for (let v = 0; v <= top + 1e-9; v += step) rticks.push(Math.round(v * 100) / 100);
+  const gid = `sw-grad-${m.key}`;
+  const result = `<defs><linearGradient id="${gid}" x1="0" y1="1" x2="0" y2="0">${PLASMA.map((c, i) => `<stop offset="${(100 * i / (PLASMA.length - 1)).toFixed(1)}%" stop-color="${c}"/>`).join('')}</linearGradient></defs>`
+    + `<line class="sw-axis" x1="${X(n)}" x2="${X(n)}" y1="${T}" y2="${T + h}"/><text class="sw-title" x="${X(n)}" y="${T - 20}" text-anchor="middle">${esc(sw.metrics[m.key].label)}</text>`
+    + `<rect x="${X(n) + 12}" y="${T}" width="12" height="${h}" fill="url(#${gid})"/>`
+    + rticks.map((v) => `<line class="sw-axis" x1="${X(n)}" x2="${X(n) + 12}" y1="${yv(v)}" y2="${yv(v)}"/><text class="sw-tick" x="${X(n) + 31}" y="${yv(v) + 4}" text-anchor="start">${pct(v)}</text>`).join('');
+  return `<svg class="sweep" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(`${sw.metrics[m.key].label} of each settings variant, drawn as one line across the seven settings`)}">${axes}${lines}${(axes.match(/<text[^>]*>[^<]*<\/text>/g) || []).join('')}${result}</svg>`;
+}
+function sweepHot(arm) {
+  const box = $('#sweep'), st = memo.sweep;
+  if (!box || !st || !st.sw) return;
+  const arms = st.sw.models[st.model].arms, a = arm ? arms.find((x) => x.arm === arm) : null;
+  $$('.sweep', box).forEach((svg) => svg.classList.toggle('dim', !!a));
+  $$('.sw-v', box).forEach((g) => g.classList.toggle('hot', !!a && g.dataset.arm === arm));
+  SWEEP_METRICS.forEach((m) => { const el = $(`#sweep-read-${m.key}`); if (el) el.textContent = a ? sweepReadout(st.sw, a, m) : 'Point at a line, or move to a line of the table below, to read its settings and its count.'; });
+}
+function drawSweep() {
+  const box = $('#sweep'), st = memo.sweep;
+  if (!box || !st) return;
+  if (!st.sw) { box.innerHTML = `<div class="section">Settings sweep</div><p class="note">${esc(st.error || 'Loading the settings sweep.')}</p>`; return; }
+  const sw = st.sw, ids = Object.keys(sw.models).sort((a, b) => (/haiku/.test(b) - /haiku/.test(a)) || a.localeCompare(b));
+  if (!ids.includes(st.model)) st.model = ids[0];
+  const model = sw.models[st.model], arms = model.arms, N = arms.length;
+  const hand = arms.filter((a) => !a.in_screen).length;
+  const missing = sw.settings.map((s) => [s, arms.filter((a) => (a.settings[s.key] ?? null) === null).length]).filter(([, c]) => c);
+  const what = hand === N ? `These are ${plural(N, 'variant')} run by hand.` : `${plural(N, 'variant')}: ${n0(N - hand)} from the screen and ${n0(hand)} run by hand.`;
+  const gaps = missing.map(([s, c]) => `The ${s.label.toLowerCase()} was not recorded for ${n0(c)} of ${n0(N)}.`).join(' ');
+  const per = (m) => { const ns = [...new Set(arms.map((a) => a.counts[m.n]))]; return ns.length === 1 ? `${n0(ns[0])} ${m.unit}` : `${n0(Math.min(...ns))} to ${n0(Math.max(...ns))} ${m.unit}`; };
+  const charts = SWEEP_METRICS.map((m) => {
+    const zero = arms.filter((a) => a.counts[m.k] === 0).length, ns = [...new Set(arms.map((a) => a.counts[m.n]))], of = ns.length === 1 ? ` 0 of ${n0(ns[0])}` : ' a count of 0';
+    const flat = m.key === 'false_positive_rate' && zero >= N - 2 ? ` ${zero === N ? 'Every variant has' : `${n0(zero)} of ${n0(N)} variants have`}${of}, so this chart is ${zero === N ? 'flat' : 'nearly flat'}.` : '';
+    return `<figure class="sweep-card"><figcaption><b>${esc(sw.metrics[m.key].label)}</b> ${esc(sw.metrics[m.key].about)} · ${esc(model.name)}</figcaption>${sweepChart(sw, arms, m)}<p class="sweep-read" id="sweep-read-${m.key}" aria-live="polite"></p></figure>`
+      + `<p class="fig-key">Each line is one settings variant of the pipeline, drawn across its seven settings to its result. The colour is the result, from dark blue at the low end to yellow at the high end. Each rate rests on ${esc(per(m))} per variant.${esc(flat)}</p>`;
+  }).join('');
+  // the same variants as a table, so the keyboard can reach each line: moving over a row lights its curve in the three charts
+  const sort = SWEEP_METRICS.find((m) => m.key === st.sort) || SWEEP_METRICS[0], better = sw.metrics[sort.key].better === 'lower' ? 1 : -1;
+  const sorted = [...arms].sort((a, b) => better * ((sweepRate(a, sort) ?? 9) - (sweepRate(b, sort) ?? 9)) || String(a.arm).localeCompare(String(b.arm)));
+  const fid = `sweep:${st.model}`;
+  const cell = (a, m) => `<span class="num" title="${esc(rateTitle(sw.metrics[m.key].label, a.counts[m.k], a.counts[m.n], null))}">${esc(kof(a.counts[m.k], a.counts[m.n]))}</span>`;
+  const tableRows = sorted.map((a) => `<li class="row" data-arm="${esc(a.arm)}" ${foldAttr(fid)}><span class="main mono">${esc(a.arm)}</span><span class="main dim">${esc(sw.settings.map((s) => sweepLevel(s, a.settings[s.key])).join(' · '))}</span>${SWEEP_METRICS.map((m) => cell(a, m)).join('')}<span class="num">${usd(a.cost_per_run)}</span></li>`).join('');
+  box.innerHTML = '<div class="section">Settings sweep</div>'
+    + `<div class="filter">${seg(ids.map((id) => [id, sw.models[id].name, sw.models[id].arms.length]), st.model, 'Which model')}<span class="dim">${esc(what)} ${esc(gaps)} Key <kbd>m</kbd> switches the model.</span></div>`
+    + charts
+    + list('minmax(120px,0.8fr) minmax(300px,3fr) 96px 96px 96px 90px', `<span>Variant</span><span>${esc(sw.settings.map((s) => s.label).join(' · '))}</span><span class="num">Power</span><span class="num">False pos.</span><span class="num">Decoy false</span><span class="num">Cost per run</span>`,
+      foldLine(fid, `${plural(N, 'variant')} as a table, sorted by ${sort.word}. Key s changes the sort.`) + tableRows, 'sweep-table')
+    + `<p class="note">${esc(sw.about || '')}</p>`;
+  $$('[data-folded="1"]', box).forEach((x) => x.classList.add('folded'));
+  $('.seg', box).onclick = (e) => { const x = e.target.closest('button'); if (x) { st.model = x.dataset.seg; drawSweep(); arm(); } };
+  sweepHot(null);
+}
+function sweepKey(k) {
+  const st = memo.sweep;
+  if (!$('#sweep') || !st || !st.sw) return false;
+  if (k === 'm') { const ids = $$('#sweep .seg button').map((x) => x.dataset.seg); st.model = ids[(ids.indexOf(st.model) + 1) % ids.length]; say(`Settings sweep: ${st.sw.models[st.model].name}`, 'ok'); }
+  if (k === 's') { const at = SWEEP_METRICS.findIndex((m) => m.key === st.sort); st.sort = SWEEP_METRICS[(Math.max(0, at) + 1) % SWEEP_METRICS.length].key; say(`Table sorted by ${SWEEP_METRICS.find((m) => m.key === st.sort).word}`, 'ok'); }
+  drawSweep(); arm();
+  return true;
+}
+async function loadSweep(token) {
+  memo.sweep = memo.sweep || { model: null, sort: 'power', sw: null, error: null };
+  const st = memo.sweep;
+  drawSweep();
+  if (!st.sw) {
+    try { st.sw = await api('/static/data/sweep.json'); st.error = null; } catch (e) { st.error = 'The settings sweep file is not on this server.'; }
+    if (token !== current.token || !$('#sweep')) return;
+    drawSweep(); arm();
+  }
+  const box = $('#sweep');
+  // pointing at a curve, or focusing it, lights the same variant in the three charts
+  const on = (e) => { const g = e.target.closest ? e.target.closest('.sw-v') : null; if (g) sweepHot(g.dataset.arm); };
+  const offNow = (e) => { if (e.target.closest && e.target.closest('.sw-v')) { const r = $(`${ROW}.sel`); sweepHot(r && r.dataset.arm ? r.dataset.arm : null); } };
+  box.addEventListener('mouseover', on); box.addEventListener('focusin', on);
+  box.addEventListener('mouseout', offNow); box.addEventListener('focusout', offNow);
+}
+
+function groupSentence(g) {
+  const k = g.kinds, out = [];
+  if (k.nothing) out.push(k.nothing.valid ? `On ${plural(k.nothing.valid, 'nothing-to-find case')} it made a false claim on ${n0(k.nothing.false_before)}.` : 'No nothing-to-find case got a valid answer.');
+  if (k.one_signal && k.one_signal.signals) out.push(`It found ${kof(k.one_signal.found_before, k.one_signal.signals)} single real signals.`);
+  if (k.decoy && k.decoy.valid) out.push(`On ${plural(k.decoy.valid, 'decoy case')} it made a false claim on ${n0(k.decoy.false_before)} and found ${kof(k.decoy.found_before, k.decoy.signals)} real signals.`);
+  if (k.two_signals && k.two_signals.valid) out.push(`On ${plural(k.two_signals.valid, 'two-signal case')} it made a false claim on ${n0(k.two_signals.false_before)} and found ${kof(k.two_signals.found_before, k.two_signals.signals)} signals.`);
+  const a = g.all;
+  if (a.after_known) out.push(`After the re-test, ${plural(a.false_after, 'case')} with a false claim ${a.false_after === 1 ? 'remains' : 'remain'}${a.signals ? ` and ${kof(a.found_after, a.signals)} signals are kept` : ''}.`);
+  return out.join(' ');
+}
+async function group(id) {
+  const token = current.token;
+  setShell({ menu: 'groups', title: 'Run group', crumbs: [['Run groups', memo.groupsHash], [id]] });
+  loading('the run group');
+  let b, g;
+  try { [b, g] = await Promise.all([bench(), api(`/evaluation/${encodeURIComponent(id)}`)]); } catch (e) { return fail(e, e.status === 404 ? `group ${id}: no run group has that id` : 'this run group'); }
+  if (token !== current.token) return;
+  const k = g.key || {}, hit = b.byEval.get(id);
+  const name = hit ? rowName(hit.row) : approachName(k.harness_level, k.brief_framing);
+  const title = `${name} · ${modelName(k.model_id)} · ${suiteLabel(k.suite_version)}`;
+  setShell({ menu: 'groups', title, subtitle: `${plural(g.n_runs, 'run')} on ${plural(g.n_distinct_cases, 'case')}${hit && hit.group.repeat_runs ? `. ${plural(hit.group.repeat_runs, 'repeat run')} left out of the counts` : ''}${g.n_unscored ? `. ${n0(g.n_unscored)} not scored` : ''}.`, crumbs: [['Run groups', memo.groupsHash], [`${hit ? hit.row.approach.name : name} · ${modelName(k.model_id)} · ${k.suite_version || 'suite not named'}`]] });
+  (g.cases || []).forEach((c) => memo.groupOfRun.set(c.run_id, id));
+  // the first scored run of a case is the one counted; a later one is a repeat run
+  const seen = new Set(), repeat = new Set();
+  [...(g.cases || [])].filter((c) => c.scored).sort((x, y) => String(x.started || '').localeCompare(String(y.started || '')) || String(x.run_id).localeCompare(String(y.run_id))).forEach((c) => { if (seen.has(c.case_id)) repeat.add(c.run_id); else seen.add(c.case_id); });
+  let top = '<div class="callout"><h3>This group is left out of the benchmark</h3><p class="dim">It was run with a stand-in model or on uploaded data, so it has no counts here. Its runs are listed below.</p></div>';
+  let neighbours = '';
+  if (hit) {
+    const me = hit.group, a = me.all;
+    const tiers = Object.entries(me.tiers);
+    const fig = tiers.length ? list(figCols(2, 250), `<span>Tier</span>${['Cases with a false claim', 'Real signals found'].map((t) => `<span class="pc-head"><b>${t}</b><span class="pc"><span class="pc-plot">${axis(FOUND_SCALE.ticks, 1)}</span><span class="pc-n"></span></span></span>`).join('')}`,
+      tiers.map(([t, s]) => `<li class="row fig" data-act="tier" data-tier="${esc(t)}" aria-label="Tier ${esc(t)}"><span class="main">${esc(tierWord(t))}<div class="sub">${n0(s.cases)} cases${s.valid < s.cases ? ` · ${n0(s.cases - s.valid)} with no valid answer` : ''}</div></span>${panelCell(`Tier ${t}, cases with a false claim`, s.false_before, s.valid, s.after_known ? s.false_after : null, FOUND_SCALE, 'no valid answer')}${s.signals ? panelCell(`Tier ${t}, real signals found`, s.found_before, s.signals, s.after_known ? s.found_after : null, FOUND_SCALE) : panelCell(`Tier ${t}`, 0, 0, null, FOUND_SCALE, 'no signal planted')}</li>`).join(''), 'figure')
+      + figureKey('Enter on a tier filters the run list below to it.') : '<p class="note">No run in this group has been scored.</p>';
+    top = `<p class="lead">${esc(groupSentence(me) || 'No run in this group has been scored.')}</p>`
+      + `<div class="stats"><div class="stat"><div class="k">Cases counted</div><div class="v">${n0(me.cases)}</div><div class="n">${n0(a.valid)} with a valid answer</div></div><div class="stat"><div class="k">Runs</div><div class="v">${n0(me.runs)}</div><div class="n">${me.repeat_runs ? `${n0(me.repeat_runs)} repeat runs, left out` : 'one per case'}</div></div><div class="stat"><div class="k">Cost per run</div><div class="v">${usd(a.cost_per_run)}</div><div class="n">${usd(me.cost_usd)} for the group</div></div><div class="stat"><div class="k">Time per run</div><div class="v">${secs(a.seconds_per_run)}</div><div class="n">mean of the counted runs</div></div></div>`
+      + `<div class="section">By tier</div>${fig}`;
+    // the other approaches on the same suite and model
+    const others = hit.set.rows.filter((r) => r.model_id === hit.row.model_id).map((r) => [r, r.groups.find((x) => x.suite_version === me.suite_version)]).filter(([, x]) => x);
+    if (others.length > 1) {
+      const blocks = others.map(([, x]) => x.kinds), measures = measuresWithData(TABLE_ORDER, blocks), fs = falseScale(measures, blocks), fid = `nb:${id}`;
+      const line = ([r, x], extra = '') => `<li class="row sb" ${x.eval_id === id ? '' : `data-go="#/group/${esc(x.eval_id)}"`} ${extra}><span class="main">${esc(rowName(r))}${x.eval_id === id ? ` ${tag('this group', 'info')}` : ''}<div class="sub">${n0(x.cases)} cases</div></span>${measures.map((m) => { const v = val(m, x.kinds); return v && v.cases ? rateCell(m.what, v.k, v.n, v.after, scaleOf(m, fs).max) : '<span class="rc none">—</span>'; }).join('')}<span class="num">${usd(x.all.cost_per_run)}</span></li>`;
+      const named = others.filter(([r, x]) => !isVariant(r) || x.eval_id === id), vars = others.filter(([r, x]) => isVariant(r) && x.eval_id !== id);
+      neighbours = `<div class="section">The other approaches on the same cases</div>`
+        + list(sbCols(measures.length), `<span>Approach</span>${measures.map((m) => colHead(m)).join('')}<span class="num">Cost<br>per run</span>`,
+          named.map((o) => line(o)).join('') + (vars.length > 1 ? foldLine(fid, `${plural(vars.length, 'settings variant')} of the pipeline`, `${measures.map((m) => rangeCell(m, vars.map(([, x]) => x))).join('')}<span class="num"></span>`) + vars.map((o) => line(o, foldAttr(fid))).join('') : vars.map((o) => line(o)).join('')), 'board')
+        + `<p class="note">${esc(modelName(hit.row.model_id))} on ${esc(suiteLabel(me.suite_version))}. Each line counts the first run per case. False-claim tracks run from 0 to ${pct(fs.max)}.</p>`;
+    }
+  }
+  const cols = 'minmax(120px,1fr) minmax(150px,1.1fr) minmax(190px,1.5fr) 64px 64px 70px 64px 76px';
+  const order = [...(g.cases || [])].sort((x, y) => (repeat.has(x.run_id) - repeat.has(y.run_id)) || ((x.tier ?? 99) - (y.tier ?? 99)) || String(x.case_id).localeCompare(String(y.case_id)));
+  const runRows = order.map((c) => {
+    const v = runVerdict(c), rep = repeat.has(c.run_id);
+    const text = [c.case_id, c.run_id, `tier${c.tier}`, v.text, v.key, c.status, rep ? 'repeat' : ''].join(' ').toLowerCase();
+    return `<li class="row" data-go="#/run/${esc(c.run_id)}" data-text="${esc(text)}"><span class="main mono">${esc(c.case_id)}</span><span class="main dim">${esc(tierWord(c.tier))}</span><span class="main">${tag(v.text, v.cls)}${rep ? ` ${tag('repeat run')}` : ''}</span><span class="num">${c.scored || c.n_claims != null ? n0(c.n_claims) : '—'}</span><span class="num ${c.false_claims ? 'bad' : ''}">${c.scored ? n0(c.false_claims) : '—'}</span><span class="num">${c.planted ? `${n0(c.detections)} of ${n0(c.planted)}` : '—'}</span><span class="num hide-s">${secs(c.wall_seconds)}</span><span class="num hide-s">${usd(c.cost_usd)}</span></li>`;
+  }).join('');
+  const cfg = (hit && hit.row.config) || {}, hp = cfg.harness_params || {};
+  const settings = `<details class="step"><summary><span class="step-name">Settings and ids</span><span class="step-sum">prompts, answer format, suite build, group id</span></summary><div class="step-body"><dl class="kv"><dt>Approach</dt><dd>${esc(name)}</dd><dt>Reasoning effort</dt><dd>${esc(k.reasoning_effort || '—')}</dd><dt>Prompts and settings</dt><dd>${esc(k.prompt_version || '—')}</dd><dt>Answer format</dt><dd>${esc(k.schema_version || '—')}</dd>${Object.entries(hp).map(([a, v]) => `<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Suite</dt><dd>${esc(k.suite_version || '—')}</dd><dt>Suite build</dt><dd>${esc(k.suite_build_id || '—')}</dd><dt>Group id</dt><dd>${esc(g.eval_id)}</dd></dl></div></details>`;
+  view().innerHTML = top + neighbours
+    + `<div class="section">${plural(order.length, 'run')} in this group</div>`
+    + filterBar(`group:${id}`, 'Filter the runs: a case id, "tier4", "false", "missed", "invalid", "repeat"')
+    + list(cols, '<span>Case</span><span>Tier</span><span>What happened</span><span class="num">Claims</span><span class="num">False</span><span class="num">Found</span><span class="num hide-s">Time</span><span class="num hide-s">Cost</span>', runRows)
+    + settings;
+  $$('#view [data-folded="1"]').forEach((x) => x.classList.add('folded'));
+  arm(); armFilter();
+}
+
+// ----- runs
+const FACETS = [['set', 'Suite'], ['model', 'Model'], ['approach', 'Approach'], ['tier', 'Tier'], ['verdict', 'What happened']];
+const APPROACH_LABEL = { free_agent: 'Free agent', free_agent_rules: 'Free agent with rules', free_agent_other: 'Free agent, other brief', pipeline_full: 'Pipeline, full', pipeline_counting: 'Pipeline, counting only', pipeline_variant: 'Pipeline, settings variant', pipeline: 'Pipeline', other: 'Other' };
+const VERDICT_LABEL = { false: 'false claim', missed: 'missed a signal', correct: 'correct', invalid: 'no valid answer', unscored: 'not scored' };
+const SHORT_TIER = { 0: 'nothing to find', 1: 'strong signal', 2: 'medium signal', 3: 'weak signal', 4: 'signal plus decoy', 5: 'two signals, strong', 6: 'two signals, medium' };
+// the facet values of every real run, built once per load of /runs
+function runIndex(rs, b) {
+  if (memo.runIndex && memo.runIndex.src === rs && memo.runIndex.b === b) return memo.runIndex;
+  // a record of the test counter has no files: it is the count of a pipeline run that is already in the list
+  const real = rs.filter((r) => r.has_files);
+  const items = real.map((r) => {
+    const hit = b && r.eval_id ? b.byEval.get(r.eval_id) : null;
+    const user = String(r.case_id || '').startsWith('u-');
+    const set = user ? 'uploaded' : hit ? hit.set.id : ((b && r.suite_version && b.setOfSuite.get(r.suite_version)) || {}).id || 'other';
+    const approach = hit ? hit.row.approach.id.split(':')[0] : r.harness_level === 'd' ? 'pipeline' : r.harness_level === 'a' ? (!r.brief_framing || r.brief_framing === 'neutral' ? 'free_agent' : r.brief_framing === 'disciplined' ? 'free_agent_rules' : 'free_agent_other') : 'other';
+    const v = runVerdict(r);
+    return { r, v, name: hit ? rowName(hit.row) : approachName(r.harness_level, r.brief_framing), f: { set, model: r.model_id || 'unknown', approach, tier: r.tier == null ? 'none' : String(r.tier), verdict: v.key }, text: `${r.run_id} ${r.case_id}`.toLowerCase() };
+  });
+  const setNames = new Map((b ? b.sets : []).map((s) => [s.id, s.name]).concat([['uploaded', 'Uploaded data'], ['other', 'Other suites']]));
+  const order = { set: [...setNames.keys()], model: [...new Set((b ? b.sets.flatMap((s) => s.models) : []))], approach: Object.keys(APPROACH_LABEL), tier: ['0', '1', '2', '3', '4', '5', '6', 'none'], verdict: Object.keys(VERDICT_LABEL) };
+  const label = { set: (v) => setNames.get(v) || v, model: (v) => modelName(v), approach: (v) => APPROACH_LABEL[v] || v, tier: (v) => (v === 'none' ? 'no tier' : `${v} · ${SHORT_TIER[v] || ''}`), verdict: (v) => VERDICT_LABEL[v] || v };
+  memo.runIndex = { src: rs, b, items, order, label };
+  return memo.runIndex;
+}
+async function allRuns(query) {
+  const token = current.token;
+  setShell({ menu: 'runs', title: 'Runs', subtitle: 'Every run with files on this server, newest first. Pick a value on any line to narrow the list.', crumbs: [['Runs']], keys: [['↑ ↓', 'move'], ['Enter', 'open'], ['f', 'filters'], ['← →', 'next filter'], ['Esc', 'back'], ['/', 'command']] });
+  loading('the runs (this list is large)');
+  let rs, b;
+  try { [rs, b] = await Promise.all([api('/runs'), bench().catch(() => null)]); } catch (e) { return fail(e, 'the runs'); }
+  if (token !== current.token) return;
+  const ix = runIndex(rs, b);
+  setCounts({ runs: ix.items.length });
+  const active = Object.fromEntries(FACETS.map(([f]) => [f, query.get(f)]).filter(([, v]) => v));
+  const hashFor = (f, v) => { const q = new URLSearchParams(Object.entries({ ...active, [f]: active[f] === v ? '' : v }).filter(([, x]) => x)); const s = q.toString(); return `#/runs${s ? `?${s}` : ''}`; };
+  const cols = 'minmax(200px,1.5fr) minmax(190px,1.4fr) minmax(130px,1fr) minmax(170px,1.3fr) 64px 60px 70px 116px';
+  const draw = (words, first) => {
+    const ws = words.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const textOk = (it) => ws.every((w) => it.text.includes(w));
+    const pass = (it, skip) => FACETS.every(([f]) => f === skip || !active[f] || it.f[f] === active[f]);
+    const hits = ix.items.filter((it) => pass(it) && textOk(it));
+    // each chip counts the runs it would leave, given the other choices
+    $('#facets').innerHTML = FACETS.map(([f, title]) => {
+      const counts = new Map();
+      for (const it of ix.items) if (pass(it, f) && textOk(it)) counts.set(it.f[f], (counts.get(it.f[f]) || 0) + 1);
+      const values = ix.order[f].filter((v) => counts.has(v) || active[f] === v).concat([...counts.keys()].filter((v) => !ix.order[f].includes(v)));
+      return `<div class="facet"><span class="facet-name">${esc(title)}</span>${values.map((v) => `<button type="button" class="chip" data-facet="${esc(f)}" data-value="${esc(v)}" aria-pressed="${active[f] === v}">${esc(ix.label[f](v))}<span class="chip-n">${n0(counts.get(v) || 0)}</span></button>`).join('')}</div>`;
+    }).join('');
+    const shown = hits.slice(0, 300);
+    $('#runs-list').innerHTML = shown.length ? list(cols, '<span>Case and run</span><span>Approach and model</span><span>Tier</span><span>What happened</span><span class="num">Claims</span><span class="num">False</span><span class="num">Found</span><span class="num hide-s">Started</span>', shown.map(({ r, v, name, f }) => {
+      const pl = r.planted ?? ({ 1: 1, 2: 1, 3: 1, 4: 1, 5: 2, 6: 2 }[r.tier] || 0);
+      return `<li class="row" data-go="#/run/${esc(r.run_id)}"><span class="main mono">${esc(r.case_id || '—')}<div class="sub">${esc(r.run_id)}</div></span><span class="main">${esc(name)}<div class="sub">${esc(modelName(r.model_id))} · ${esc(f.set === 'uploaded' ? 'uploaded data' : suiteLabel(r.suite_version))}</div></span><span class="main dim">${esc(r.tier == null ? '—' : `${r.tier} · ${SHORT_TIER[r.tier] || ''}`)}</span><span class="main">${tag(v.text, v.cls)}</span><span class="num">${n0(r.n_claims)}</span><span class="num ${r.false_claims ? 'bad' : ''}">${r.scored ? n0(r.false_claims) : '—'}</span><span class="num">${r.scored && pl ? `${n0(r.detections)} of ${n0(pl)}` : '—'}</span><span class="num dim hide-s">${esc(when(r.started))}</span></li>`;
+    }).join('')) : '<div class="callout"><h3>No run matches</h3><p class="dim">Clear a filter above, or clear the search box.</p></div>';
+    $('#filter-count').textContent = `${n0(hits.length)} of ${n0(ix.items.length)} runs${hits.length > 300 ? ', first 300 shown' : ''}`;
+    arm();
+    if (!first) select(0, { scroll: false });
+  };
+  view().innerHTML = `<div class="facets" id="facets"></div><div class="filter"><input id="filter" type="text" value="${esc(memo.filter.get('runs') || '')}" placeholder="Find a case id or a run id" aria-label="Find a case id or a run id" data-key="runs"><span class="dim" id="filter-count"></span>${Object.keys(active).length ? '<a class="btn ghost small" href="#/runs">Clear the filters</a>' : ''}</div><div id="runs-list"></div><p class="note">Records of the test counter are left out: each one is the count of a pipeline run that is already in this list.</p>`;
+  const f = $('#filter');
+  f.oninput = () => { memo.filter.set('runs', f.value); draw(f.value, false); };
+  $('#facets').onclick = (e) => { const c = e.target.closest('.chip'); if (!c) return; memo.focus = `${c.dataset.facet}|${c.dataset.value}`; location.hash = hashFor(c.dataset.facet, c.dataset.value); };
+  draw(f.value, true);
+  if (memo.focus) { const [ff, fv] = memo.focus.split('|'); memo.focus = null; const c = $$('#facets .chip').find((x) => x.dataset.facet === ff && x.dataset.value === fv); if (c) c.focus(); }
+}
+
+// ----- one run
+// the run group id of a run, computed as the server does: the first 12 hex digits of a hash of its key fields
+async function evalIdOf(r) {
+  if (!r || !globalThis.crypto || !crypto.subtle) return null;
+  const canon = ['suite_build_id', 'model_id', 'harness_level', 'brief_framing', 'reasoning_effort', 'prompt_version', 'schema_version'].map((f) => String(r[f] || '')).join('|');
+  try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canon)); return `e-${[...new Uint8Array(d)].slice(0, 6).map((x) => x.toString(16).padStart(2, '0')).join('')}`; } catch (e) { return null; }
+}
+const dirSign = (d) => (d === 'negative' ? -1 : 1);
+const OUTCOME = { detection: ['found a real signal', 'ok'], false_claim: ['false claim', 'bad'], miss: ['missed a real signal', 'warn'], correct_silence: ['correctly left alone', ''] };
+const outcomeTag = (c) => { if (c.claimed && c.wrong_sign) return tag('real signal, claimed in the wrong direction', 'warn'); const [text, cls] = OUTCOME[c.outcome] || [c.outcome || '—', '']; return tag(text, cls); };
+// what the re-test did to one variable. A claim it removed was still made by the run, so it is never "left alone".
+function afterTag(c) {
+  if (c.outcome_after_holdout == null) return '<span class="faint">no re-test</span>';
+  if (c.claimed && c.outcome === 'false_claim') return c.outcome_after_holdout === 'false_claim' ? tag('false claim, kept after the re-test', 'bad') : tag('false claim, removed by the re-test', 'info');
+  if (c.claimed && c.outcome === 'detection') return c.outcome_after_holdout === 'detection' ? tag('real signal, kept after the re-test', 'ok') : tag('real signal, dropped by the re-test', 'warn');
+  const [text, cls] = OUTCOME[c.outcome_after_holdout] || [c.outcome_after_holdout, ''];
+  return tag(text, cls);
+}
+function verdictBlock(d) {
+  const r = d.run || {}, o = d.outcome, claims = (d.claim && d.claim.claims) || [];
+  if (['failed', 'timeout', 'interrupted'].includes(r.status) || r.claim_valid === false || (o && o.valid_claim === false)) {
+    return `<div class="callout bad"><h3>This run gave no valid answer</h3><p class="dim">${esc(r.error || r.claim_error || 'It stopped before it wrote a claim file.')}</p>${o ? `<p class="dim">The case is tier ${esc(o.tier)}: ${esc(TIER[o.tier] || '')}. The run counts as a case with no valid answer and is left out of the rates.</p>` : ''}</div>`;
+  }
+  if (r.status && r.status !== 'done') return `<div class="callout"><h3>This run has not finished</h3><p class="dim">Its status is ${esc(r.status)}.</p></div>`;
+  if (!o) {
+    const user = String(r.case_id || '').startsWith('u-');
+    return `<div class="callout"><h3>${claims.length ? `It reported ${plural(claims.length, 'claim')}: ${esc(claims.map((c) => c.variable).join(', '))}` : 'It reported nothing'}. No known answer to check against.</h3><p class="dim">${user ? 'This run is on uploaded data. Only test-suite cases have a known answer.' : 'The scorer has not compared this run with the known answer.'}</p></div>`;
+  }
+  const per = o.per_candidate || [], planted = per.filter((c) => c.planted).length, fc = o.false_claims || 0, det = o.detections || 0;
+  const cls = fc ? 'bad' : planted && det < planted ? 'warn' : 'ok';
+  const first = fc ? `${plural(fc, 'false claim')}.` : 'No false claim.';
+  const second = !planted ? 'This case had nothing to find.' : det >= planted ? (planted === 1 ? 'It found the real signal.' : `It found all ${planted} real signals.`) : planted === 1 ? 'It missed the real signal.' : `It found ${det} of ${planted} real signals.`;
+  let after = '';
+  if (o.false_claims_after_holdout != null) {
+    const removed = per.filter((c) => c.claimed && c.outcome === 'false_claim' && c.outcome_after_holdout !== 'false_claim').map((c) => c.variable);
+    const dropped = per.filter((c) => c.claimed && c.outcome === 'detection' && c.outcome_after_holdout !== 'detection').map((c) => c.variable);
+    after = `After the re-test on unseen months: ${plural(o.false_claims_after_holdout, 'false claim')}${planted ? (planted === 1 ? (o.detections_after_holdout ? ', the real signal is kept' : ', the real signal is no longer counted as found') : `, ${kof(o.detections_after_holdout, planted)} real signals kept`) : ''}.`
+      + (removed.length ? ` Removed by the re-test: ${removed.join(', ')}.` : '') + (dropped.length ? ` Dropped by the re-test: ${dropped.join(', ')}.` : '');
+  }
+  return `<div class="callout ${cls}"><h3>${esc(first)} ${esc(second)}</h3><p class="dim">Tier ${esc(o.tier)}: ${esc(TIER[o.tier] || '')}. ${esc(after)}</p></div>`;
+}
+// each variable's t-statistic against the bar, in the run and on the unseen months, on one scale
+function tFigure(d, st) {
+  const r = d.run || {}, o = d.outcome, claims = (d.claim && d.claim.claims) || [];
+  const dirOf = new Map(claims.map((c) => [c.variable, c.direction]));
+  const per = new Map(((o && o.per_candidate) || []).map((c) => [c.variable, c]));
+  const s3 = st && st['03_results.json'];
+  const inRun = new Map();
+  let runBar = null, barNote = '';
+  if (s3 && Array.isArray(s3.results)) {
+    // a pipeline: every tested variable, in the direction it stated; either direction counts when the rule is two-sided
+    const two = s3.direction_rule === 'two_sided';
+    for (const x of s3.results) for (const y of ((x.result && x.result.results) || [])) if (y.signed_t != null && !inRun.has(y.variable)) inRun.set(y.variable, two ? Math.abs(y.signed_t) : y.signed_t);
+    runBar = s3.hurdle; barNote = `${fix2(runBar)} in the run, for ${plural(s3.looks_so_far, 'counted test')}`;
+  } else {
+    // a free agent: only its claims were recomputed by the scorer, against the bar for a single test
+    for (const c of per.values()) if (c.claimed && c.recomputed_t != null) { inRun.set(c.variable, c.recomputed_t * dirSign(dirOf.get(c.variable))); if (c.hurdle_applied != null) runBar = c.hurdle_applied; }
+    if (runBar != null) barNote = `${fix2(runBar)} in the run, the bar for one test, since a free agent's tests are not counted`;
+  }
+  const unseen = new Map();
+  for (const c of per.values()) if (c.claimed && c.holdout_t != null) unseen.set(c.variable, c.holdout_t * dirSign(dirOf.get(c.variable)));
+  const vars = [...new Set([...inRun.keys(), ...unseen.keys()])].sort((a, b) => Number(String(a).replace(/\D/g, '')) - Number(String(b).replace(/\D/g, '')) || String(a).localeCompare(String(b)));
+  if (!vars.length) return '';
+  const all = [...inRun.values(), ...unseen.values(), runBar || 0, (o && o.holdout_hurdle) || 0];
+  const lo = Math.max(-4, Math.min(0, Math.floor(Math.min(...all)))), hi = Math.min(8, Math.max(4, Math.ceil(Math.max(...all) + 0.5)));
+  const ticks = []; for (let t = lo; t <= hi; t += (hi - lo > 8 ? 2 : 1)) ticks.push(t);
+  const ax = `<span class="axis" aria-hidden="true">${ticks.map((t) => `<i style="left:${(100 * (t - lo) / (hi - lo)).toFixed(2)}%">${t}</i>`).join('')}</span>`;
+  const cell = (t, bar, claimed, okText, noText, pass) => (t == null ? `<span class="pc none"><span class="pc-plot">${tStrip(null, bar, lo, hi, { ticks })}</span><span class="pc-n"><i>no test on record</i></span></span>`
+    : `<span class="pc" title="${esc(`t ${tnum(t)} against a bar of ${fix2(bar)}`)}"><span class="pc-plot">${tStrip(t, bar, lo, hi, { filled: claimed, ticks })}</span><span class="pc-n"><b>${tnum(t)}</b><i>${pass ? okText : noText}</i></span></span>`);
+  const body = vars.map((v) => {
+    const c = per.get(v) || {}, claimed = dirOf.has(v) || !!c.claimed, t1 = inRun.has(v) ? inRun.get(v) : null, t2 = unseen.has(v) ? unseen.get(v) : null;
+    return `<li class="row fig flat"><span class="main"><b>${esc(v)}</b>${c.planted ? ` ${tag('real predictor', 'info')}` : ''}${claimed ? ` ${tag('claimed')}` : ''}</span>${cell(t1, runBar, claimed, 'above the bar', 'below the bar', runBar != null && t1 > runBar)}${claimed ? cell(t2, o && o.holdout_hurdle, true, 'passes the re-test', 'fails the re-test', c.passes_holdout != null ? c.passes_holdout : (o && t2 > o.holdout_hurdle)) : `<span class="pc none"><span class="pc-plot">${tStrip(null, o && o.holdout_hurdle, lo, hi, { ticks })}</span><span class="pc-n"><i>not claimed</i></span></span>`}</li>`;
+  }).join('');
+  const head = `<span>Variable</span>${['In the run', 'On the unseen months'].map((t) => `<span class="pc-head"><b>${t}: t-statistic</b><span class="pc"><span class="pc-plot">${ax}</span><span class="pc-n"></span></span></span>`).join('')}`;
+  return `<div class="section">Each variable against the bar</div>${list(figCols(2, 250), head, body, 'figure')}`
+    + `<p class="fig-key"><svg width="150" height="14" aria-hidden="true" focusable="false"><line class="bar" x1="20" x2="20" y1="0" y2="14"/><circle class="dot" cx="60" cy="7" r="4.5"/><circle class="dot hollow" cx="100" cy="7" r="4.5"/></svg>The upright line is the bar: ${esc(barNote || 'not on record in the run')}${o && o.holdout_hurdle != null ? `, and ${fix2(o.holdout_hurdle)} on the unseen months, one-sided` : ''}. A filled dot is a variable the run claimed. Every value is in the direction that was tested or claimed. An arrow at an edge is a value beyond the scale.</p>`;
+}
+function answerCheck(d) {
+  const o = d.outcome;
+  if (!o || !(o.per_candidate || []).length) return '';
+  const dirOf = new Map(((d.claim && d.claim.claims) || []).map((c) => [c.variable, c.direction]));
+  const shown = o.per_candidate.filter((c) => c.planted || c.claimed), rest = o.per_candidate.length - shown.length;
+  const hm = o.holdout_months;
+  const body = shown.map((c) => { const s = dirSign(dirOf.get(c.variable)); return `<tr><td><b>${esc(c.variable)}</b></td><td>${c.planted ? tag('yes', 'info') : '<span class="faint">no</span>'}</td><td>${c.claimed ? esc(dirOf.get(c.variable) || 'yes') : '<span class="faint">no</span>'}</td><td>${outcomeTag(c)}</td><td class="num">${tnum(c.reported_t)}</td><td class="num">${c.recomputed_t == null ? '—' : tnum(c.recomputed_t * s)}</td><td class="num">${c.hurdle_applied == null ? '—' : fix2(c.hurdle_applied)}</td><td class="num">${c.holdout_t == null ? '—' : tnum(c.holdout_t * s)}</td><td>${afterTag(c)}</td></tr>`; }).join('');
+  return `<div class="section">Answer check, variable by variable</div>`
+    + (shown.length ? table([['Variable'], ['Real predictor'], ['Claimed'], ['Verdict'], ['t the run reported', 'num'], ['t recomputed', 'num'], ['Scorer’s bar', 'num'], ['t on unseen months', 'num'], ['After the re-test']], body) : '')
+    + `<p class="note">${shown.length ? '' : 'No variable was real and none was claimed. '}${rest ? `${plural(rest, 'other variable')} ${rest === 1 ? 'was' : 'were'} neither real nor claimed. ` : ''}The recomputed and unseen-month values are in the claimed direction. The re-test bar is ${esc(o.holdout_hurdle ?? '—')}, one-sided${hm ? `, on ${esc(ym(hm[0]))} to ${esc(ym(hm[1]))}` : ''}.</p>`;
+}
+function testsTable(tests) {
+  if (!tests || !tests.length) return '';
+  const body = tests.map((t, i) => {
+    const res = (t.result && t.result.results) || [], repeat = !!t.repeat_of, rejected = t.status === 'rejected';
+    return `<tr><td>${esc(t.test_index ?? i + 1)}</td><td>${esc(((t.spec && t.spec.variables) || []).join(', '))}</td><td>${esc((t.spec && t.spec.direction) || '—')}</td><td class="num">${esc(res.map((x) => tnum(x.signed_t)).join(', ') || '—')}</td><td>${tag(rejected ? 'rejected' : repeat ? 'repeat, free' : 'counted', rejected ? 'bad' : repeat ? '' : 'info')}</td><td class="num">${esc(t.family_seq ?? '—')}</td><td class="num">${t.result && t.result.hurdle != null ? fix2(t.result.hurdle) : '—'}</td><td class="dim">${esc(when(t.created))}</td></tr>`;
+  }).join('');
+  return table([['#'], ['Variables'], ['Direction stated'], ['t in that direction', 'num'], ['Counted?'], ['Count after', 'num'], ['Bar after', 'num'], ['When']], body);
+}
+function overviewTab(d, st, gid) {
+  const r = d.run || d.table || {}, o = d.outcome, claims = (d.claim && d.claim.claims) || [];
+  const cost = r.usage && r.usage.cost_usd, cnt = r.counts || {}, free = r.harness_level === 'a';
+  if (!d.run) {
+    // a record in the tests table with no run folder: the count of a pipeline run, kept under its own id
+    return `<div class="callout"><h3>This is a record of the test counter</h3><p class="dim">It holds the tests one pipeline run sent through the counter. It has no transcript, no claim and no score. The run itself is listed under Runs, on case ${esc(r.case_id || '—')}.</p></div>`
+      + `<div class="section">Tests in the order they were counted</div>${testsTable(d.tests) || '<p class="note">No test is on record under this id.</p>'}`
+      + list('1fr', '', `<li class="row" data-go="#/runs"><span class="main">Go to Runs</span></li>`);
+  }
+  const hit = gid && B ? B.byEval.get(gid) : null;
+  const stats = [['Status', statusTag(r.status)], ['Approach', esc(hit ? hit.row.approach.name : approachName(r.harness_level, r.brief_framing)) + (hit && hit.row.variant ? `<div class="n">${esc(hit.row.variant)}</div>` : '')], ['Model', esc(modelName(r.model_id))], ['Case', esc(r.case_id || '—') + (o ? `<div class="n">tier ${esc(o.tier)}: ${esc(TIER[o.tier] || '')}</div>` : '')], ['Time', secs(r.wall_seconds)], ['Model cost', usd(cost)],
+    ['Tests counted', free ? '<span class="faint">none on record</span><div class="n">a free agent’s tests are not counted</div>' : `${n0(r.looks_counted ?? (o ? o.looks_counted : cnt.tests))}${r.hurdle_applied != null ? `<div class="n">added by this run · count after it ${n0(r.looks_so_far)} · bar ${fix2(r.hurdle_applied)}</div>` : ''}`],
+    free ? ['Commands run', n0(cnt.commands)] : ['Model calls', n0(cnt.model_calls)]];
+  const claimTable = claims.length
+    ? table([['Variable'], ['Direction'], ['t it reported', 'num'], ['Test'], ['Reason given']], claims.map((c) => `<tr><td><b>${esc(c.variable)}</b></td><td>${esc(c.direction || '—')}</td><td class="num">${tnum(c.t_stat)}</td><td class="dim">${esc(c.test ? `${c.test.kind || ''} ${c.test.n_groups ? `· ${c.test.n_groups} groups` : ''}` : '—')}</td><td class="wrap dim">${esc(c.rationale || '')}</td></tr>`).join(''))
+    : `<div class="callout"><h3>${d.claim ? 'It reported nothing' : 'No claim on file'}</h3><p class="dim">${d.claim ? 'The run concluded that no candidate predicts returns.' : 'This run left no claim file.'}</p></div>`;
+  const counterId = r.test_interface_run_id && r.test_interface_run_id !== d.run_id ? r.test_interface_run_id : null;
+  const tests = counterId ? `<div class="section">Tests in the order they were counted</div><div id="run-tests" data-counter="${esc(counterId)}"><p class="dim">Loading the counted tests<span class="cursor" aria-hidden="true"></span></p></div>` : (d.tests || []).length ? `<div class="section">Tests in the order they were counted</div>${testsTable(d.tests)}` : '';
+  return verdictBlock(d) + tFigure(d, st) + answerCheck(d)
+    + `<div class="section">What it reported</div>${claimTable}`
+    + `<div class="section">The run</div><div class="stats">${stats.map(([k, v]) => `<div class="stat"><div class="k">${esc(k)}</div><div class="v sm">${v}</div></div>`).join('')}</div>`
+    + tests
+    + (gid ? list('1fr', '', `<li class="row" data-go="#/group/${esc(gid)}"><span class="main">Open its run group${hit ? `: ${esc(rowName(hit.row))} · ${esc(modelName(hit.row.model_id))} · ${esc(suiteLabel(hit.group.suite_version))}` : ''}</span></li>`) : '')
+    + `<div class="section">Run record</div><div class="box"><dl class="kv"><dt>Run id</dt><dd>${esc(d.run_id)}</dd><dt>Started</dt><dd>${esc(when(r.started))}</dd><dt>Reasoning effort</dt><dd>${esc(r.reasoning_effort || '—')}</dd><dt>Code</dt><dd>${esc(short(r.code_commit, 12))}</dd>${counterId ? `<dt>Counter id</dt><dd>${esc(counterId)}</dd>` : ''}</dl></div>`;
+}
+const raw = (obj) => `<details class="raw"><summary>Show the saved file</summary><pre>${esc(JSON.stringify(obj, null, 2))}</pre></details>`;
+const table = (head, body) => `<div class="scroll-x"><table><thead><tr>${head.map((h) => `<th class="${h[1] || ''}">${esc(h[0])}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+const SKIP_WORDS = { 'net_of_claims is off': 'the overlap check is off in this run’s settings' };
+const skipWords = (s) => SKIP_WORDS[s] || s;
+function stepBlock(file, s, open) {
+  const [no, name] = STEP_NAMES[file] || ['', file];
+  let sum = '', body = '';
+  if (file === '01_hypotheses.json') {
+    const h = (s.output && s.output.hypotheses) || [];
+    sum = `${h.length} ideas, written before any data was seen`;
+    body = table([['Variable'], ['Expected direction'], ['Reason']], h.map((x) => `<tr><td><b>${esc(x.variable)}</b></td><td>${esc(x.direction)}</td><td class="wrap dim">${esc(x.reason || '')}</td></tr>`).join(''));
+  } else if (file === '02_design.json') {
+    const t = (s.output && s.output.tests) || [];
+    sum = `${t.length} tests fixed, then frozen`;
+    body = table([['Variable'], ['Direction'], ['Test']], t.map((x) => `<tr><td><b>${esc(x.variable)}</b></td><td>${esc(x.direction)}</td><td class="dim">${esc(x.test ? `${x.test.kind}, ${x.test.n_groups} groups, ${x.test.weighting} weights` : '')}</td></tr>`).join('')) + `<p class="note">Plan fingerprint: ${esc(s.frozen_sha || '—')}</p>`;
+  } else if (file === '03_results.json') {
+    const res = (s.results || []).flatMap((x) => ((x.result && x.result.results) || []).map((y) => ({ ...y, status: x.status, repeat: !!(x.result && x.result.repeat_of) })));
+    const two = s.direction_rule === 'two_sided', bar = Number(s.hurdle);
+    const dirs = new Map((s.directions || []).map((x) => [x.variable, x]));
+    sum = `${n0(s.looks_so_far)} tests counted · bar ${fix2(s.hurdle)}`;
+    // the pipeline's own rule: with stated directions only a result in the stated direction can clear the bar
+    const verdict = (y) => { const t = y.signed_t ?? y.t_stat; if (t == null || Number.isNaN(bar)) return tag('no result'); if ((two ? Math.abs(t) : t) > bar) return tag('above the bar', 'ok'); if (!two && -t > bar) return tag('beyond the bar, wrong direction', 'warn'); return tag('below the bar'); };
+    body = table([['Variable'], ['Direction stated'], ['t in that direction', 'num'], ['Months', 'num'], ['Against the bar']], res.map((y) => `<tr><td><b>${esc(y.variable)}</b></td><td>${esc((dirs.get(y.variable) || {}).stated || '—')}</td><td class="num">${tnum(y.signed_t ?? y.t_stat)}</td><td class="num">${n0(y.n_months)}</td><td>${verdict(y)}${y.repeat ? ` ${tag('repeat, count unchanged')}` : ''}</td></tr>`).join(''))
+      + `<p class="note">${two ? 'In this run a result counts in either direction, so its size is compared with the bar.' : 'In this run a result counts only in the direction stated beforehand, so the signed value is compared with the bar.'} The bar is for ${n0(s.looks_so_far)} tests.</p>`;
+  } else if (file === '04_audit.json') {
+    const v = (s.output && s.output.verdicts) || [];
+    sum = s.skipped_reason ? `skipped: ${skipWords(s.skipped_reason)}` : `${(s.kept || []).length} kept, ${(s.rejected || []).length} rejected`;
+    body = (v.length ? table([['Variable'], ['Verdict'], ['Reason']], v.map((x) => `<tr><td><b>${esc(x.variable)}</b></td><td>${tag(x.verdict, x.verdict === 'keep' ? 'ok' : 'bad')}</td><td class="wrap dim">${esc(x.reason || '')}</td></tr>`).join('')) : '<p class="note">Nothing was above the bar, so there was nothing to audit.</p>') + ((s.ignored_verdicts || []).length ? `<p class="note warn">Software ignored ${s.ignored_verdicts.length} verdict(s) on variables below the bar.</p>` : '');
+  } else if (file === '05_robustness.json') {
+    const dcs = s.decisions || [];
+    sum = s.skipped_reason ? `skipped: ${skipWords(s.skipped_reason)}` : `${(s.survivors || []).length} of ${dcs.length} survive`;
+    body = dcs.length ? table([['Variable'], ['First result', 'num'], ['Checks run', 'num'], ['Check results'], ['Outcome']], dcs.map((x) => `<tr><td><b>${esc(x.variable)}</b></td><td class="num">${tnum(x.signed_t)}</td><td class="num">${n0(x.checks_run)}</td><td class="dim">${esc((x.check_signed_t || []).map((t) => tnum(t)).join(', ') || '—')}</td><td>${tag(x.survives_robustness ? 'survives' : 'dropped: sign flipped', x.survives_robustness ? 'ok' : 'bad')}</td></tr>`).join('')) : '<p class="note">No claim reached this step.</p>';
+  } else if (file === '06_conditional.json') {
+    const dcs = s.decisions || [];
+    const nClaimed = (s.claimed || dcs.filter((x) => x.claimed)).length;
+    sum = `${n0(nClaimed)} claimed · final bar ${s.final_hurdle != null ? fix2(s.final_hurdle) : '—'}${s.skipped_reason ? ` · ${skipWords(s.skipped_reason)}` : ''}`;
+    body = (s.skipped_reason ? `<p class="note">The overlap check did not run: ${esc(skipWords(s.skipped_reason))}.</p>` : '')
+      + (dcs.length ? table([['Variable'], ['Result', 'num'], ['Re-tested net of'], ['Net result'], ['Outcome']], dcs.map((x) => `<tr><td><b>${esc(x.variable)}</b></td><td class="num">${tnum(x.signed_t)}</td><td>${esc((x.net_of || []).join(', ') || '—')}</td><td class="dim">${esc((x.net_signed_t || []).map((t) => tnum(t)).join(', ') || '—')}</td><td>${tag(x.claimed ? 'claimed' : x.passes_final_hurdle === false ? `below the final bar ${s.final_hurdle != null ? fix2(s.final_hurdle) : ''}` : 'dropped', x.claimed ? 'ok' : 'bad')}${x.dropped_reason ? `<div class="dim wrap">${esc(x.dropped_reason)}</div>` : ''}</td></tr>`).join('')) : '<p class="note">No claim reached this step.</p>');
+  } else if (file === '00_params.json') {
+    const p = s.harness_params || {};
+    sum = 'the settings this run used';
+    body = `<dl class="kv">${Object.entries(p).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+  } else if (file === '00_prompts.json') { sum = 'the exact instructions each step was given'; }
+  return `<details class="step"${open ? ' open' : ''}><summary><span class="step-no">${esc(no)}</span><span class="step-name">${esc(name)}</span>${s && s.model_called != null ? tag(s.model_called ? 'model' : 'code', s.model_called ? 'warn' : 'info') : ''}${s && s.attempts > 1 ? tag(`${s.attempts} attempts`) : ''}<span class="step-sum">${esc(sum)}</span></summary><div class="step-body">${body}${raw(s)}</div></details>`;
+}
+function stepsTab(d, st) {
+  const r = d.run || d.table || {};
+  const files = st ? Object.keys(st).sort() : [];
+  if (!files.length) return `<div class="callout"><h3>${r.harness_level === 'a' ? 'A free agent has no fixed steps' : 'No step files for this run'}</h3><p class="dim">${r.harness_level === 'a' ? 'It decides for itself what to do. The Transcript tab shows every command it ran.' : 'Step files are written by pipeline runs. See the Transcript tab.'}</p></div>`;
+  const order = files.filter((f) => !f.startsWith('00_')).concat(files.filter((f) => f.startsWith('00_')));
+  return '<p class="note">The pipeline runs these steps in order. Each one reads only what the step before it saved. Move to a step and press Enter to open or close it.</p>' + order.map((f) => stepBlock(f, st[f] || {}, false)).join('');
+}
+async function transcriptTab(id, query) {
+  const ev = query.get('event');
+  let a;
+  try { a = await api(`/runs/${encodeURIComponent(id)}/activity${ev ? `?event=${encodeURIComponent(ev)}` : ''}`); } catch (e) { return `<div class="callout"><h3>No transcript for this run</h3><p class="dim">${esc(e.message)}</p></div>`; }
+  if (!a.events.length) return '<div class="callout"><h3>No events recorded</h3></div>';
+  const rowsHtml = a.events.map((e) => {
+    const t = eventText(e), open = ev && String(e.index) === String(ev);
+    return `<li class="row event${open ? ' open' : ''}" data-act="toggle" data-event="${esc(e.index)}" aria-expanded="${open}"><span class="num dim">${esc(e.index)}</span><span class="dim hide-s">${esc(clock(e.time))}</span><span>${tag(String(e.kind || '').replace(/^Harness/, '').replace(/Event$/, ''), /Action|Role/.test(e.kind) ? 'warn' : /Observation|Decision/.test(e.kind) ? 'info' : '')}</span><span class="main"><span class="ev-line">${esc(t.line)}</span><div class="ev-text"${open ? '' : ' hidden'}>${esc(t.full)}</div></span></li>`;
+  }).join('');
+  return `<p class="note">${n0(a.total)} events, in order${a.truncated ? ' (the list is cut short)' : ''}. Press Enter on a line to read it in full.</p>` + list('44px 80px 150px 1fr', '<span class="num">#</span><span class="hide-s">Time</span><span>Kind</span><span>What happened</span>', rowsHtml);
+}
+function filesTab(id, d) {
+  const f = d.run ? [['Everything about this run, as one file', `/runs/${id}/export`], ['The full transcript, line by line', `/runs/${id}/transcript`], ['The step files', `/runs/${id}/stages`], ['The run record', `/runs/${id}`]] : [['The record', `/runs/${id}`]];
+  return '<p class="note">These open in a new tab as raw files.</p>' + list('1fr', '', f.map(([t, h]) => `<li class="row" data-href="${esc(h)}"><span class="main">${esc(t)} <span class="faint">${esc(h)} ↗</span></span></li>`).join(''));
+}
+// where a run was opened from, as a breadcrumb
+function runCrumbs(id, gid) {
+  const back = memo.runBack.get(id) || '';
+  if (back.startsWith('#/search')) return [['Search transcripts', back], [id]];
+  if (back.startsWith('#/ledger')) return [['Test counts', back], [id]];
+  if (back.startsWith('#/dataset') || back.startsWith('#/data')) return [['Your data', back], [id]];
+  if (back.startsWith('#/runs')) return [['Runs', back], [id]];
+  const g = back.startsWith('#/group/') ? back.split('/')[2].split('?')[0] : gid;
+  if (g) { const hit = B ? B.byEval.get(g) : null; return [['Run groups', memo.groupsHash], [hit ? `${hit.row.approach.name} · ${modelName(hit.row.model_id)} · ${hit.group.suite_version || 'suite not named'}` : g, `#/group/${g}`], [id]]; }
+  return [['Runs', '#/runs'], [id]];
+}
+async function run(id, tabIn, query, token) {
+  const tab = OLD_TABS[tabIn] || tabIn;
+  const active = RUN_TABS.some(([k]) => k === tab) ? tab : 'overview';
+  let gid = memo.groupOfRun.get(id) || null;
+  const shell = (d) => {
+    const r = (d && (d.run || d.table)) || {}, counter = d && !d.run;
+    const hit = gid && B ? B.byEval.get(gid) : null;
+    setShell({ menu: (memo.runBack.get(id) || '').startsWith('#/runs') || !gid ? 'runs' : 'groups', title: counter ? `Counter record ${id}` : id, subtitle: d ? `${hit ? hit.row.approach.name : approachName(r.harness_level, r.brief_framing)} · ${counter ? 'no run files' : modelName(r.model_id)} · case ${r.case_id || '—'}` : '', crumbs: runCrumbs(id, gid), tabs: { items: counter ? [RUN_TABS[0], RUN_TABS[3]] : RUN_TABS, active, hash: (t) => `#/run/${id}/${t}` }, keys: [['← →', 'switch tab'], ['↑ ↓', 'move'], ['Enter', 'open'], ['Esc', 'back'], ['/', 'command']] });
+  };
+  shell(null); loading('the run');
+  let d;
+  try { d = await api(`/runs/${encodeURIComponent(id)}`); } catch (e) { return fail(e, e.status === 404 ? `run ${id}: no run has that id` : 'this run'); }
+  if (token !== current.token) return;
+  const r = d.run || {};
+  if (d.run && !String(r.case_id || '').startsWith('u-')) {
+    await bench().catch(() => null);
+    if (!gid) { gid = await evalIdOf(r); if (gid && B && !B.byEval.has(gid)) gid = null; if (gid) memo.groupOfRun.set(id, gid); }
+  }
+  if (token !== current.token) return;
+  shell(d);
+  let html = '';
+  const stages = async () => (d.run && r.harness_level !== 'a' ? api(`/runs/${encodeURIComponent(id)}/stages`).catch(() => null) : null);
+  if (active === 'overview') html = overviewTab(d, await stages(), gid);
+  else if (active === 'steps') html = stepsTab(d, await stages());
+  else if (active === 'transcript') html = d.run ? await transcriptTab(id, query) : '<div class="callout"><h3>A counter record has no transcript</h3></div>';
+  else html = filesTab(id, d);
+  if (token !== current.token) return;
+  view().innerHTML = html;
+  arm();
+  const ev = query.get('event');
+  if (active === 'transcript' && ev) { const i = rows().findIndex((x) => x.dataset.event === ev); if (i >= 0) select(i); }
+  // the run's counted tests sit in the tests table under the id it used at the counter
+  const box = $('#run-tests');
+  if (box) {
+    api(`/runs/${encodeURIComponent(id)}/tests`).then((c) => { if (token === current.token && $('#run-tests')) $('#run-tests').innerHTML = testsTable(c.tests) || '<p class="note">No counted test is on record for this run on this server.</p>'; })
+      .catch(() => { if (token === current.token && $('#run-tests')) $('#run-tests').innerHTML = '<p class="note">The counted tests of this run are not on this server.</p>'; });
+  }
+}
+
+// ----- your data
+async function data() {
+  const token = current.token;
+  setShell({ menu: 'data', title: 'Your data', subtitle: 'Datasets uploaded for research. Every test on a dataset is counted, across runs and re-uploads, and the bar rises with the count.', crumbs: [['Your data']] });
+  loading('your datasets');
+  let ds;
+  try { ds = await api('/datasets', { fresh: true }); } catch (e) { return fail(e, 'your datasets'); }
+  if (token !== current.token) return;
+  setCounts({ data: ds.length });
+  const hist = await Promise.all(ds.slice(0, 30).map((d) => api(`/datasets/${d.dataset_hash}/history`, { fresh: true }).catch(() => null)));
+  if (token !== current.token) return;
+  const cols = 'minmax(140px,1fr) 120px 110px 150px 130px minmax(160px,1.3fr) 120px';
+  const body = `<li class="row act" data-go="#/upload"><span class="main">Upload a dataset<div class="sub">One CSV: a row per firm and month, your candidate variables, and the return of the following month.</div></span></li>`
+    + ds.map((d, i) => { const p = d.prepare_manifest || {}, rws = p.rows || {}, sp = p.split || {}, h = hist[i]; return `<li class="row" data-go="#/dataset/${esc(d.dataset_hash)}"><span class="main">${esc(d.case_id || short(d.dataset_hash))}</span><span class="num">${h ? n0(h.count_now) : '—'}</span><span class="num">${h ? (h.count_now ? fix2(h.bar_now) : '—') : '—'}</span><span class="num">${h ? fix2(h.bar_next) : '—'}</span><span class="num hide-s">${n0(rws.train)} + ${n0(rws.holdout)} sealed</span><span class="main dim hide-s">${sp.train ? `${esc(ym(sp.train[0]))} to ${esc(ym(sp.train[1]))}, sealed from ${esc(ym((sp.holdout || [])[0]))}` : 'not prepared yet'}</span><span class="num dim hide-s">${esc(when(d.uploaded_at))}</span></li>`; }).join('');
+  view().innerHTML = list(cols, '<span>Dataset</span><span class="num">Tests counted</span><span class="num">Bar now</span><span class="num">Bar for the next test</span><span class="num hide-s">Rows to search</span><span class="hide-s">Months</span><span class="num hide-s">Uploaded</span>', body)
+    + (ds.length ? '<p class="note">Bar now is the bar the latest counted test faced. A new test raises the count by one and faces the bar in the next column.</p>' : '<p class="note">Nothing uploaded yet. Start with the line above.</p>');
+  arm();
+}
+// the bar against the number of tests counted, with one dataset marked on the curve
+function barCurve(count, barNow, barNext) {
+  const xMax = Math.max(20, Math.ceil((count + 6) / 10) * 10);
+  const pts = []; for (let n = 1; n <= xMax; n += 1) pts.push([n, barAt(n)]);
+  const yMax = Math.ceil(barAt(xMax) * 4) / 4, yTicks = []; for (let t = 2; t <= yMax + 1e-9; t += 0.25) yTicks.push(t);
+  const marks = [];
+  if (count > 0 && barNow != null) marks.push({ x: count, y: barNow, cls: 'dot', label: `this dataset: ${plural(count, 'test')}, bar ${fix2(barNow)}`, title: `${plural(count, 'test')} counted. The latest one faced a bar of ${fix2(barNow)}.`, below: true });
+  if (barNext != null) marks.push({ x: count + 1, y: barNext, cls: 'dot hollow', label: count > 0 ? '' : `the first test faces ${fix2(barNext)}`, title: `One more test would face a bar of ${fix2(barNext)}.` });
+  return xyChart({ xMax, yMin: 1.75, yMax, xTicks: intTicks(xMax), yTicks, xLabel: 'Tests counted on these returns', yLabel: 'Bar: the t-statistic a result must clear', series: [{ points: pts, cls: 'line' }], marks, label: `The bar rises from 1.96 at one test to ${fix2(barAt(xMax))} at ${xMax} tests. This dataset is at ${count}.` });
+}
+async function dataset(hash) {
+  setShell({ menu: 'data', title: 'Dataset', crumbs: [['Your data', '#/data'], [short(hash)]] });
+  loading('the dataset');
+  const token = current.token;
+  let d;
+  try { d = (await api('/datasets', { fresh: true })).find((x) => x.dataset_hash === hash); if (!d) throw Object.assign(new Error('No dataset has that fingerprint.'), { status: 404 }); } catch (e) { return fail(e, 'this dataset'); }
+  const p = d.prepare_manifest || {}, sp = p.split || {}, rws = p.rows || {}, hu = p.hurdles || {};
+  const cands = p.candidates ? Object.entries(p.candidates) : [];
+  setShell({ menu: 'data', title: d.case_id || 'Dataset', subtitle: `Uploaded ${when(d.uploaded_at)} · ${n0(rws.train)} rows to search, ${n0(rws.holdout)} sealed`, crumbs: [['Your data', '#/data'], [d.case_id || short(hash)]] });
+  const split = `<div class="section">How it was split</div><div class="box"><dl class="kv"><dt>Months to search</dt><dd>${sp.train ? `${esc(ym(sp.train[0]))} to ${esc(ym(sp.train[1]))} (${n0(rws.train)} rows)` : '—'}</dd><dt>Gap left out</dt><dd>${sp.embargo ? esc(ym(sp.embargo[0])) : '—'}</dd><dt>Months sealed away</dt><dd>${sp.holdout ? `${esc(ym(sp.holdout[0]))} to ${esc(ym(sp.holdout[1]))} (${n0(rws.holdout)} rows)` : '—'}</dd><dt>Bar for a re-test on sealed months</dt><dd>${esc(hu.holdout_hurdle ?? '—')}${hu.holdout_one_sided ? ', one-sided' : ''}</dd>${cands.length ? `<dt>Candidate variables</dt><dd>${esc(cands.map(([k, v]) => `${k} ${v}`).join(', '))}</dd>` : ''}<dt>Controls</dt><dd>${esc((p.controls || []).join(', ') || '—')}</dd><dt>Fingerprint</dt><dd>${esc(hash)}</dd></dl>${(p.warnings || []).length ? `<p class="note warn">Warnings: ${esc(p.warnings.join('; '))}</p>` : ''}</div>`;
+  view().innerHTML = `${split}<p class="dim">Loading its test count<span class="cursor" aria-hidden="true"></span></p>`;
+  const [h, caps] = await Promise.all([api(`/datasets/${hash}/history`, { fresh: true }).catch(() => null), api('/capabilities').catch(() => null)]);
+  if (token !== current.token) return;
+  let top = '<div class="callout"><h3>The test count did not load</h3><p class="dim">The split below is from the upload record.</p></div>';
+  if (h) {
+    const counted = h.n_calls - h.n_repeats - h.n_rejected;
+    top = `<p class="lead">${h.count_now ? `${plural(h.count_now, 'test')} counted on these returns. A new test would face a bar of ${fix2(h.bar_next)}. The latest counted test faced ${fix2(h.bar_now)}.` : `No test yet on these returns. The first test faces a bar of ${fix2(h.bar_first_look)}.`}</p>`
+      + `<div class="stats"><div class="stat"><div class="k">Tests counted</div><div class="v">${n0(h.count_now)}</div><div class="n">${counted === h.count_now ? 'one per counted request' : `from ${plural(counted, 'counted request')}; a request can test more than one variable`}</div></div>`
+      + `<div class="stat"><div class="k">Requests</div><div class="v">${n0(h.n_calls)}</div><div class="n">${n0(counted)} counted + ${n0(h.n_repeats)} repeats (free) + ${n0(h.n_rejected)} rejected</div></div>`
+      + `<div class="stat"><div class="k">Bar for the next test</div><div class="v">${fix2(h.bar_next)}</div><div class="n">${h.count_now ? `the latest counted test faced ${fix2(h.bar_now)}` : 'the bar for a single test'}</div></div>`
+      + `<div class="stat"><div class="k">Bar at the first test</div><div class="v">${fix2(h.bar_first_look)}</div><div class="n">every counted test raises it</div></div></div>`
+      + `<div class="section">The bar against the number of tests</div>${barCurve(h.count_now, h.bar_now, h.bar_next)}<p class="fig-key">The line is the bar after each number of counted tests. The filled dot is this dataset now. The open dot is where one more test would put it. A repeat of an earlier test is free and does not move the dot.</p>`;
+  }
+  const runsRows = h && h.runs.length ? list('minmax(160px,1.2fr) 110px 110px 90px 90px minmax(120px,1fr) 130px', '<span>Run</span><span class="num">Tests added</span><span class="num">Count after</span><span class="num">Bar after</span><span class="num">Repeats</span><span>It claimed</span><span class="num hide-s">When</span>',
+    h.runs.map((r) => `<li class="row" ${r.claims === null ? '' : `data-go="#/run/${esc(r.run_id)}"`}><span class="main mono">${esc(r.run_id)}${r.claims === null ? '<div class="sub">no run files on this server</div>' : ''}</span><span class="num">${n0(r.looks_added)}</span><span class="num">${n0(r.count_after)}</span><span class="num">${r.bar_after == null ? '—' : fix2(r.bar_after)}</span><span class="num">${n0(r.n_repeats)}</span><span class="main dim">${r.claims === null ? '—' : r.claims.length ? esc(r.claims.join(', ')) : 'nothing'}</span><span class="num dim hide-s">${esc(when(r.last_at))}</span></li>`).join('')) : '<p class="note">No run has tested this dataset yet.</p>';
+  view().innerHTML = top
+    + `<div class="section">Runs that tested it</div>${runsRows}`
+    + (h ? list('1fr', '', `<li class="row" data-go="#/ledger/${esc(h.group_id)}?kind=research"><span class="main">See every request on its counter, in order</span></li>`) : '')
+    + split
+    + `<p class="note">${caps && caps.can_start_run ? 'You can start a run on this dataset from the workspace.' : 'Starting runs is off on this server. You can upload data and review results.'}</p>`;
+  arm();
+}
+const FILE_RULES = ['One row per firm and month.', 'A firm column, a month column and a column with the return of the following month.', 'The month as 201201, 2012-01 or a date.', 'The return as a decimal: 0.05 is 5%. A value above 5 in size is refused.', 'At least 36 months in a row, with no gap.', 'At least 50 firms in every month.', 'Every candidate variable is a number. At most 50 candidates.'];
+async function upload() {
+  setShell({ menu: 'data', title: 'Upload a dataset', subtitle: 'One CSV table: a row per firm and month, your candidate variables, and the return of the following month. Nothing is tested on upload.', crumbs: [['Your data', '#/data'], ['Upload a dataset']], keys: [['Tab', 'next field'], ['Space', 'choose a file'], ['Enter', 'send'], ['Esc', 'back'], ['/', 'command']] });
+  const caps = await api('/capabilities').catch(() => null);
+  view().innerHTML = `<div class="two-col"><form class="form" id="up" novalidate>
+    <div class="field"><label for="f-data">1 · Data file (required)</label><input id="f-data" name="data" type="file" accept=".csv,text/csv" required><span class="help">CSV only. The rules the server checks are listed beside this form.</span></div>
+    <div class="field"><label for="f-dict">2 · Dictionary (optional)</label><input id="f-dict" name="dictionary" type="file" accept=".csv,text/csv"><span class="help">CSV with one line per variable saying what it means. The model reads this to form ideas.</span></div>
+    <div class="field"><label for="f-hyp">3 · Your own hypotheses (optional)</label><input id="f-hyp" name="hypotheses" type="file" accept=".yaml,.yml,.json,text/yaml,application/json"><span class="help">YAML or JSON: a list of variable, direction (positive or negative) and rationale, written before any test.</span></div>
+    <div class="field"><label for="f-by">Your name (optional)</label><input id="f-by" name="uploaded_by" type="text" placeholder="shown in the record"></div>
+    <details class="raw"><summary>My columns have other names</summary><div class="form" style="margin-top:10px">
+      <div class="field"><label for="f-firm">Firm column</label><input id="f-firm" name="firm_col" type="text" placeholder="permno"><span class="help">Found without help when it is called permno, firm, firm_id, id, ticker, gvkey, cusip or stock.</span></div>
+      <div class="field"><label for="f-month">Month column</label><input id="f-month" name="month_col" type="text" placeholder="month"><span class="help">Found without help when it is called month, date, yyyymm or period.</span></div>
+      <div class="field"><label for="f-ret">Next-month return column</label><input id="f-ret" name="return_col" type="text" placeholder="ret_next"><span class="help">Found without help when it is called ret_next, ret_fwd, next_return, return_next or fwd_ret.</span></div></div></details>
+    <div class="actions"><button class="btn" id="up-send" type="submit">Upload and check</button><a class="btn ghost" href="#/data">Cancel</a></div>
+    <p class="note">What happens next: the file is checked and stored, its last 30% of months are sealed away for a re-test, and one month is left out as a gap. The test count belongs to the returns, so the same returns uploaded again keep their count. ${caps && !caps.can_start_run ? 'Starting runs is off on this server, so no run follows the upload.' : ''}</p>
+    ${caps && caps.sample_available ? '<p class="note"><a href="/sample/panel.csv">Download the sample data file</a> · <a href="/sample/dictionary.csv">sample dictionary</a></p>' : ''}
+  </form><aside class="box rules"><h3>What the data file must look like</h3><ul class="plain">${FILE_RULES.map((r) => `<li>${esc(r)}</li>`).join('')}</ul><p class="note">A file that breaks a rule is refused with the list of problems, and nothing is stored.</p></aside></div><div id="up-result" aria-live="polite"></div>`;
+  $('#f-data').focus();
+  $('#up').onsubmit = async (e) => {
+    e.preventDefault();
+    const form = e.target, out = $('#up-result'), btn = $('#up-send');
+    if (!form.data.files.length) { out.innerHTML = '<div class="callout bad"><h3>Choose a data file first</h3><p class="dim">Field 1 is required.</p></div>'; form.data.focus(); return; }
+    const fd = new FormData();
+    fd.append('data', form.data.files[0]);
+    if (form.dictionary.files.length) fd.append('dictionary', form.dictionary.files[0]);
+    if (form.hypotheses.files.length) fd.append('hypotheses', form.hypotheses.files[0]);
+    for (const k of ['uploaded_by', 'firm_col', 'month_col', 'return_col']) if (form[k].value.trim()) fd.append(k, form[k].value.trim());
+    btn.disabled = true; btn.textContent = 'Uploading and checking…'; out.innerHTML = '';
+    let res, body;
+    try { res = await fetch('/datasets', { method: 'POST', body: fd }); body = await res.json().catch(() => ({})); } catch (err) { out.innerHTML = `<div class="callout bad"><h3>The upload did not reach the server</h3><p class="dim">${esc(err.message)}</p></div>`; btn.disabled = false; btn.textContent = 'Upload and check'; return; }
+    btn.disabled = false; btn.textContent = 'Upload and check';
+    const problems = (body.problems || []).map((p) => `<li>${esc(typeof p === 'string' ? p : JSON.stringify(p))}</li>`).join('');
+    if (res.ok) {
+      cache.clear(); B = null;
+      const hash = body.dataset_hash;
+      // the count belongs to the returns, so a new file can arrive with tests already counted
+      const h = hash ? await api(`/datasets/${hash}/history`, { fresh: true }).catch(() => null) : null;
+      const title = body.existing ? 'This exact file was already here' : h && h.count_now ? `New file, same returns as an earlier upload. It carries ${plural(h.count_now, 'counted test')}.` : 'Dataset stored. No test yet.';
+      const line = h ? (h.count_now ? `Tests counted so far: ${n0(h.count_now)}. The latest one faced a bar of ${fix2(h.bar_now)}. A new test would face ${fix2(h.bar_next)}.` : `The first test faces a bar of ${fix2(h.bar_first_look)}.`) : 'Its test count did not load. Open the dataset to see it.';
+      out.innerHTML = `<div class="callout ok"><h3>${esc(title)}</h3><p class="dim">${esc(body.existing ? 'Nothing was stored twice. ' : 'It is checked, split and sealed. ')}${esc(line)}</p></div>`
+        + list('1fr', '', `${hash ? `<li class="row sel" data-go="#/dataset/${esc(hash)}"><span class="main">Open this dataset</span></li>` : ''}<li class="row" data-go="#/data"><span class="main">Back to Your data</span></li>`);
+      arm(); const first = rows()[0]; if (first) first.focus();
+    } else {
+      const title = res.status === 409 ? 'This conflicts with an earlier upload' : res.status === 422 ? 'The file was not accepted' : `The server could not process it (${res.status})`;
+      const advice = res.status === 409 ? 'The same data was uploaded before with different companion files or column names. Upload it with the same ones, or change the data file.'
+        : res.status === 422 ? 'Fix the file and upload again. Nothing was stored.'
+          : 'This is a fault on the server, and your file may be fine. Try again, and if it repeats, report the line above.';
+      out.innerHTML = `<div class="callout bad"><h3>${esc(title)}</h3>${problems ? `<ul class="plain">${problems}</ul>` : `<p class="dim">${esc(body.detail || 'No detail was given.')}</p>`}<p class="dim">${esc(advice)}</p></div>`
+        + (res.status === 409 && body.dataset_hash ? list('1fr', '', `<li class="row" data-go="#/dataset/${esc(body.dataset_hash)}"><span class="main">Open the earlier upload</span></li>`) : '');
+      if (res.status === 409 && body.dataset_hash) arm();
+    }
+    out.scrollIntoView({ block: 'nearest' });
+  };
+}
+
+// ----- test counts
+const LEDGER_KINDS = [['research', 'Your data'], ['eval', 'Test-suite runs'], ['all', 'All']];
+// the bar and every counted result of one counter, in the order the tests were counted
+function counterFigure(g) {
+  const counted = g.tests.filter((t) => t.kind === 'counted' && t.bar_after != null);
+  if (!counted.length) return '';
+  const pts = counted.map((t) => [t.count_after, t.bar_after]);
+  const top = Math.max(...pts.map((p) => p[1]));
+  const yMax = Math.max(4, Math.ceil(top + 1)), xMax = Math.max(g.count_now, 2);
+  const marks = [];
+  for (const t of counted) (t.results || []).forEach((r, i) => { if (r.signed_t != null) marks.push({ x: t.count_after - (t.results.length - 1 - i), y: r.signed_t, cls: r.passes ? 'dot' : 'dot hollow', r: 4, title: `Test ${t.count_after - (t.results.length - 1 - i)}: ${r.variable} t ${tnum(r.signed_t)}, against a bar of ${fix2(t.bar_after)}${r.passes ? ', above it' : ''}` }); });
+  const yTicks = []; for (let v = 0; v <= yMax; v += 1) yTicks.push(v);
+  return `<div class="section">The bar after each counted test</div>${xyChart({ xMax, yMin: 0, yMax, xTicks: intTicks(xMax, 14), yTicks, xLabel: 'Tests counted, in order', yLabel: 't-statistic', yFmt: (t) => String(t), series: [{ points: pts.length > 1 ? pts : [[Math.max(0, pts[0][0] - 1), pts[0][1]], pts[0]], cls: 'line', step: true }], marks, label: `The bar rose from ${fix2(pts[0][1])} to ${fix2(pts[pts.length - 1][1])} over ${plural(g.count_now, 'counted test')}.` })}`
+    + `<p class="fig-key">The stepped line is the bar after each counted test: ${fix2(pts[0][1])} at the first, ${fix2(pts[pts.length - 1][1])} now. Each dot is one result, in the direction that was tested. A filled dot was above the bar at that moment. A triangle at an edge is a result beyond the scale. Repeats are free and are not drawn.</p>`;
+}
+async function ledger(gid, query) {
+  const token = current.token;
+  const kind = query.get('kind') || memo.ledgerKind;
+  memo.ledgerKind = kind;
+  if (!gid) memo.ledgerHash = location.hash;
+  setShell({ menu: 'ledger', title: 'Test counts', subtitle: 'Every request to test something against returns goes through one counter. A repeat of the same test is free. Each new test raises the bar.', crumbs: gid ? [['Test counts', memo.ledgerHash], [gid]] : [['Test counts']], keys: gid ? null : [['↑ ↓', 'move'], ['Enter', 'open'], ['[ ]', 'switch view'], ['←', 'menu keys'], ['Esc', 'back'], ['/', 'command']] });
+  loading('the test counts');
+  let lg;
+  try { lg = await api(`/log?groups=${gid ? 500 : 60}&kind=${kind}`); } catch (e) { return fail(e, 'the test counts'); }
+  if (token !== current.token) return;
+  const folderOf = (g, rid) => (g.run_folders || {})[rid] || null;
+  const counterName = (g) => { const real = (g.run_ids || []).map((rid) => folderOf(g, rid)).filter(Boolean); return g.kind === 'research' ? `Dataset ${g.case_id || '—'}` : `${real[0] || (g.run_ids || [])[0] || '—'}`; };
+  if (gid) {
+    const g = lg.groups.find((x) => x.group_id === gid);
+    if (!g) return fail(new Error('That counter is not among the latest 500 of this kind. Open it from a run or a dataset.'), 'this counter');
+    const counted = g.n_tests - g.n_repeats - g.n_rejected;
+    setShell({ menu: 'ledger', title: counterName(g), subtitle: g.kind === 'research' ? `One counter for this dataset and team, across runs. ${plural(g.n_tests, 'request')}.` : `The counter of one run on test case ${g.case_id || '—'}. ${plural(g.n_tests, 'request')}.`, crumbs: [['Test counts', memo.ledgerHash], [counterName(g)]] });
+    const realRuns = [...new Set((g.run_ids || []).map((rid) => folderOf(g, rid)).filter(Boolean))];
+    view().innerHTML = `<div class="stats"><div class="stat"><div class="k">Tests counted</div><div class="v">${n0(g.count_now)}</div><div class="n">${counted === g.count_now ? 'one per counted request' : `from ${plural(counted, 'counted request')}`}</div></div><div class="stat"><div class="k">Bar now</div><div class="v">${g.count_now && g.bar_now != null ? fix2(g.bar_now) : '—'}</div><div class="n">the bar the latest counted test faced</div></div><div class="stat"><div class="k">Requests</div><div class="v">${n0(g.n_tests)}</div><div class="n">${n0(counted)} counted + ${n0(g.n_repeats)} repeats (free) + ${n0(g.n_rejected)} rejected</div></div><div class="stat"><div class="k">First and latest</div><div class="v sm">${esc(when(g.first_at))}</div><div class="n">latest ${esc(when(g.last_at))}</div></div></div>`
+      + counterFigure(g)
+      + (g.kind === 'eval' && realRuns.length ? list('1fr', '', realRuns.map((rid) => `<li class="row" data-go="#/run/${esc(rid)}"><span class="main">Open the run: <span class="mono">${esc(rid)}</span></span></li>`).join('')) : '')
+      + '<div class="section">Every request, in order</div>'
+      + list('44px minmax(160px,1.3fr) minmax(110px,1fr) 110px 64px 64px 64px minmax(160px,1.6fr)', '<span class="num">#</span><span>Run</span><span>Variables</span><span>Counted?</span><span class="num">Tests</span><span class="num">Count</span><span class="num">Bar</span><span>Results, in the direction tested</span>',
+        g.tests.map((t, i) => { const real = folderOf(g, t.run_id); return `<li class="row" ${real ? `data-go="#/run/${esc(real)}"` : ''}><span class="num dim">${i + 1}</span><span class="main mono">${esc(real || t.run_id || '—')}${real ? '' : '<div class="sub">no run files on this server</div>'}</span><span class="main">${esc((t.variables || []).join(', '))}</span><span>${tag(t.kind === 'repeat' ? 'repeat, free' : t.kind, t.kind === 'counted' ? 'info' : t.kind === 'repeat' ? '' : 'bad')}</span><span class="num">${n0(t.looks)}</span><span class="num">${n0(t.count_after)}</span><span class="num">${t.bar_after != null ? fix2(t.bar_after) : '—'}</span><span class="main dim">${esc((t.results || []).map((r) => `${r.variable} ${tnum(r.signed_t)}${r.passes ? ' above the bar' : ''}`).join(' · ') || t.reason || '')}</span></li>`; }).join(''));
+    return arm();
+  }
+  // the tiles describe the counters listed below, so they follow the switch
+  const gs = lg.groups, sum = (f) => gs.reduce((a, g) => a + (f(g) || 0), 0);
+  const bars = gs.filter((g) => g.count_now && g.bar_now != null).map((g) => g.bar_now);
+  const what = kind === 'research' ? 'uploaded data' : kind === 'eval' ? 'test-suite runs' : 'every kind';
+  const cols = 'minmax(240px,2fr) 90px 90px 90px 90px 90px 130px';
+  view().innerHTML = `<div class="filter">${seg(LEDGER_KINDS, kind, 'Which counters')}<span class="dim">${kind === 'research' ? 'One counter per dataset and team.' : kind === 'eval' ? 'One counter per run and case. The latest 60 are listed.' : 'The latest 60 counters of every kind.'}</span></div>`
+    + `<div class="stats"><div class="stat"><div class="k">Counters listed</div><div class="v">${n0(gs.length)}</div><div class="n">${esc(what)}${lg.counts && lg.counts.families != null ? ` · ${n0(lg.counts.families)} counters of every kind on this server` : ''}</div></div><div class="stat"><div class="k">Tests counted in them</div><div class="v">${n0(sum((g) => g.count_now))}</div><div class="n">each counter has its own count and bar</div></div><div class="stat"><div class="k">Requests in them</div><div class="v">${n0(sum((g) => g.n_tests))}</div><div class="n">${n0(sum((g) => g.n_repeats))} repeats (free), ${n0(sum((g) => g.n_rejected))} rejected</div></div><div class="stat"><div class="k">Highest bar among them</div><div class="v">${bars.length ? fix2(Math.max(...bars)) : '—'}</div><div class="n">${bars.length ? `lowest ${fix2(Math.min(...bars))}` : 'no test counted'}</div></div></div>`
+    + (gs.length ? list(cols, '<span>What is being counted</span><span class="num">Requests</span><span class="num">Counted</span><span class="num">Repeats</span><span class="num">Count now</span><span class="num">Bar now</span><span class="num hide-s">Latest</span>', gs.map((g) => `<li class="row" data-go="#/ledger/${esc(g.group_id)}?kind=${esc(kind)}"><span class="main">${g.kind === 'research' ? esc(counterName(g)) : `<span class="mono">${esc(counterName(g))}</span>`}<div class="sub">${esc(g.kind === 'research' ? `${plural((g.run_ids || []).length, 'run')}, across re-uploads` : `test case ${g.case_id || '—'}${folderOf(g, (g.run_ids || [])[0]) ? '' : ' · no run files on this server'}`)}</div></span><span class="num">${n0(g.n_tests)}</span><span class="num">${n0(g.n_tests - g.n_repeats - g.n_rejected)}</span><span class="num">${n0(g.n_repeats)}</span><span class="num">${n0(g.count_now)}</span><span class="num">${g.count_now && g.bar_now != null ? fix2(g.bar_now) : '—'}</span><span class="num dim hide-s">${esc(when(g.last_at))}</span></li>`).join('')) : `<div class="callout"><h3>Nothing here yet</h3><p class="dim">No test has been counted for ${esc(what)} on this server. Try another view above.</p></div>`);
+  $('.seg').onclick = (e) => { const x = e.target.closest('button'); if (x) { memo.ledgerKind = x.dataset.seg; location.hash = `#/ledger?kind=${x.dataset.seg}`; } };
+  arm();
+}
+
+// ----- search
+// each of these returned passages on the subject when it was run against the index
+const SEARCH_EXAMPLES = ['why the run made no claim', 'Holm adjustment across the ten candidates', 'the run checked the sign of the effect in sub-periods', 'robustness check on a subperiod', 'plan frozen before any test'];
+const STOP = new Set(['the', 'and', 'that', 'this', 'with', 'which', 'what', 'who', 'why', 'how', 'did', 'does', 'was', 'were', 'runs', 'run', 'for', 'its', 'has', 'had', 'than', 'under', 'over', 'more', 'after', 'before', 'every', 'any', 'all', 'from', 'into', 'are', 'not']);
+// closeness is the similarity between the question and a passage. The scale is fixed, so a bar means the same for every question.
+// The cut points were read off questions asked of the index with the text-embedding-3-small model.
+const CLOSE = { lo: 0.15, hi: 0.70, loose: 0.35, close: 0.50 };
+const closeWord = (s) => (s >= CLOSE.close ? 'close' : s >= CLOSE.loose ? 'loose' : 'far');
+// mark the question's own words in a passage, so the eye finds why it matched
+function markWords(text, q) {
+  const words = [...new Set(q.toLowerCase().match(/[a-z0-9_.-]{2,}/g) || [])].filter((w) => !STOP.has(w) && (w.length > 2 || /\d/.test(w)));
+  const safe = esc(text);
+  if (!words.length) return safe;
+  const re = new RegExp(`\\b(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+  return safe.replace(re, '<mark>$1</mark>');
+}
+const kindName = (k) => String(k || '').replace(/^Harness/, '').replace(/Event$/, '') || 'Event';
+// a saved object as a readable line: "role: robustness · attempt: 1 · checks: V3 first_half …"
+function flat(o, depth = 0) {
+  if (o == null) return '';
+  if (typeof o !== 'object') return String(o);
+  if (Array.isArray(o)) return o.map((x) => flat(x, depth + 1)).filter(Boolean).join(depth ? ', ' : ' · ');
+  return Object.entries(o).map(([k, v]) => { const s = flat(v, depth + 1); return s ? `${k}: ${s}` : ''; }).filter(Boolean).join(depth ? ', ' : ' · ');
+}
+// a passage is stored as "action <tool>: {json}", "output of <tool>: text" or "KindEvent: {json}", and may be cut short: give the readable text
+function passage(text) {
+  const s = String(text || '');
+  const loose = (body) => body.replace(/\\u([0-9a-f]{4})/gi, (x, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\n/g, ' ').replace(/[{}\[\]"]/g, '').replace(/\s*,\s*/g, ', ').replace(/\s+/g, ' ').trim();
+  const ev = s.match(/^([A-Za-z]+)Event:\s*([\s\S]*)$/);
+  if (ev) { let body = ev[2]; try { body = flat(JSON.parse(body)); } catch (e) { body = loose(body); } return { tool: '', body }; }
+  const m = s.match(/^(action|output of) ([\w.-]+):\s*([\s\S]*)$/i);
+  if (!m) return { tool: '', body: s };
+  let body = m[3];
+  if (body.startsWith('{')) {
+    try { const o = JSON.parse(body); body = typeof o.message === 'string' ? o.message : typeof o.command === 'string' ? o.command : flat(o); } catch (e) { body = loose(body); }
+  }
+  return { tool: m[2], body };
+}
+// the same sentence often appears twice in a run, once as the action and once as its output: keep the first
+const sameText = (body) => body.replace(/[^a-z0-9]/gi, '').slice(0, 90).toLowerCase();
+async function search(query, token) {
+  const q = (query.get('q') || '').trim();
+  setShell({ menu: 'search', title: 'Search transcripts', subtitle: 'Ask in plain words what past runs did. You get the closest passages from the transcripts that are indexed, grouped by run.', crumbs: [['Search transcripts']], keys: [['Enter', 'search or open'], ['↑ ↓', 'move'], ['↑ at the top', 'edit the question'], ['Esc', 'back'], ['/', 'command']] });
+  view().innerHTML = `<form class="ask" id="ask" role="search"><span class="glyph" aria-hidden="true">?</span><input id="q" type="text" value="${esc(q)}" placeholder="Ask a question about past runs" aria-label="Your question" autocomplete="off" spellcheck="false"><button class="btn" type="submit">Search</button></form><p class="ask-meta" id="cover">&nbsp;</p><div id="hits"></div>`;
+  $('#ask').onsubmit = (e) => { e.preventDefault(); const v = $('#q').value.trim(); if (v.length >= 2) { if (location.hash === `#/search?q=${encodeURIComponent(v)}`) route(); else location.hash = `#/search?q=${encodeURIComponent(v)}`; } };
+  let total = B ? B.totals.run_folders : null;
+  const cover = (c) => { const el = $('#cover'); if (!el || token !== current.token) return; el.textContent = c && c.runs != null ? `Searches the transcripts of ${n0(c.runs)}${total != null ? ` of ${n0(total)}` : ''} runs (${n0(c.passages)} passages). A run that is not indexed cannot be found here.` : 'Searches the runs whose transcripts are indexed.'; };
+  let lastCover = null;
+  bench().then((b) => { total = b.totals.run_folders; if (lastCover) cover(lastCover); }).catch(() => {});
+  const setCover = (c) => { lastCover = c; cover(c); };
+  const exampleRows = (xs) => xs.map((text) => `<li class="row" data-go="#/search?q=${encodeURIComponent(text)}"><span class="main">${esc(text)}</span></li>`).join('');
+  if (!q) {
+    api('/ask/index').then(setCover).catch(() => cover(null));
+    const recent = memo.searches || [];
+    $('#hits').innerHTML = (recent.length ? `<div class="section">Your recent questions</div>${list('1fr', '', exampleRows(recent))}` : '')
+      + `<div class="section">Questions the index can answer</div>${list('1fr', '', exampleRows(SEARCH_EXAMPLES))}`
+      + '<p class="note">The search compares meaning, so the words do not have to match. The passages are a sample of what is closest. They can miss runs.</p>'
+      + list('1fr', '', '<li class="row" data-go="#/runs"><span class="main">For a full list of runs by model, tier or false claims, use the filters on Runs</span></li>');
+    arm(); $('#q').focus();
+    return;
+  }
+  $('#hits').innerHTML = '<p class="dim">Searching<span class="cursor" aria-hidden="true"></span></p>';
+  let a;
+  try { a = await api(`/ask?q=${encodeURIComponent(q)}&k=15`); } catch (e) {
+    if (token === current.token) { cover(null); $('#hits').innerHTML = `<div class="callout bad"><h3>The search did not work</h3><p class="dim">${esc(e.message)}. Search needs indexed transcripts and a working embedding key.</p></div>`; }
+    return;
+  }
+  if (token !== current.token) return;
+  setCover(a.index);
+  memo.searches = [q, ...(memo.searches || []).filter((x) => x !== q)].slice(0, 5);
+  if (!a.hits.length) {
+    $('#hits').innerHTML = `<div class="callout"><h3>${a.index && a.index.runs === 0 ? 'No transcript is indexed on this server' : 'No passage came back'}</h3><p class="dim">Try other words, or one of these.</p></div>` + list('1fr', '', exampleRows(SEARCH_EXAMPLES.slice(0, 3)));
+    arm(); return;
+  }
+  // group the passages by run, keeping the runs in order of their best passage
+  const byRun = new Map();
+  for (const h of a.hits) { if (!byRun.has(h.run_id)) byRun.set(h.run_id, []); byRun.get(h.run_id).push(h); }
+  const best = Math.max(...a.hits.map((h) => h.score));
+  const words = !a.embed_model || a.embed_model === 'text-embedding-3-small';
+  const width = (s) => Math.round(100 * Math.max(0.03, Math.min(1, (s - CLOSE.lo) / (CLOSE.hi - CLOSE.lo))));
+  let nShown = 0;
+  const html = [...byRun].map(([rid, hits]) => {
+    const r = hits[0].run || {};
+    const who = [r.harness_level ? approachName(r.harness_level, r.brief_framing) : null, r.model_id ? modelName(r.model_id) : null, hits[0].case_id ? `case ${hits[0].case_id}` : null].filter(Boolean).join(' · ');
+    const seen = new Map();
+    for (const h of hits.sort((x, y) => Number(x.seq) - Number(y.seq))) {
+      const p = passage(h.text), key = sameText(p.body);
+      if (seen.has(key)) { const first = seen.get(key); first.also.push(h.seq); first.score = Math.max(first.score, h.score); } else seen.set(key, { ...h, ...p, also: [] });
+    }
+    nShown += seen.size;
+    const rowsHtml = [...seen.values()].map((h) => `<li class="row hit" data-go="#/run/${esc(rid)}/transcript?event=${esc(h.seq)}"><span class="step">event ${esc(h.seq)}<br>${tag(`${kindName(h.kind)}${h.tool ? ` · ${h.tool}` : ''}`, /Action|Role/.test(h.kind) ? 'warn' : /Observation|Decision/.test(h.kind) ? 'info' : '')}</span><span><span class="passage">${markWords(h.body.slice(0, 420), q)}</span>${h.also.length ? `<span class="also">Said again at event ${h.also.map(esc).join(', ')}</span>` : ''}</span><span class="sim" title="Similarity between the question and this passage, on a fixed scale from ${CLOSE.lo} to ${CLOSE.hi}"><span class="meter"><i style="width:${width(h.score)}%"></i></span>${Number(h.score).toFixed(2)}${words ? ` ${closeWord(h.score)}` : ''}</span></li>`).join('');
+    return `<div class="hit-run"><a class="rid" href="#/run/${esc(rid)}">${esc(rid)}</a><span class="who">${esc(who)}</span><span class="n">${plural(seen.size, 'passage')}</span></div>${list('9rem minmax(0,1fr) 7rem', '', rowsHtml)}`;
+  }).join('');
+  const far = words && best < CLOSE.loose;
+  $('#hits').innerHTML = (far ? `<div class="callout"><h3>Nothing close</h3><p class="dim">The nearest passage scores ${best.toFixed(2)}. A loose match starts at ${CLOSE.loose.toFixed(2)} and a close one at ${CLOSE.close.toFixed(2)}. The indexed transcripts may not cover this.</p></div><div class="section">Nearest anyway</div>` : '')
+    + `<p class="note">${plural(nShown, 'passage')} from ${plural(byRun.size, 'run')}, best run first. Enter opens the run at that event. The bar is on one fixed scale for every question${words ? `: close is ${CLOSE.close.toFixed(2)} or more, loose is ${CLOSE.loose.toFixed(2)} or more` : ''}.</p>${html}`;
+  arm();
+  view().focus({ preventScroll: true });
+}
+
+function help() {
+  setShell({ menu: 'help', title: 'Help', subtitle: 'How to drive the console, and what the words mean.', crumbs: [['Help']] });
+  const t = (rowsArr) => `<table><tbody>${rowsArr.map(([a, b]) => `<tr><td style="white-space:nowrap">${a}</td><td class="dim">${esc(b)}</td></tr>`).join('')}</tbody></table>`;
+  const k = (...keys) => keys.map((x) => `<kbd>${esc(x)}</kbd>`).join(' ');
+  const row = menuIsRow();
+  view().innerHTML = `<div class="section">Where to look</div>${t(MENU.slice(0, 6).map((m, i) => [`${k(String(i + 1))} <b>${esc(m.label)}</b>`, ['How each approach and model did on the test cases, with counts and intervals.', 'The same results as a scoreboard per set of cases, and every run group behind it.', 'Every run. Narrow the list by suite, model, approach, tier or what happened.', 'Your uploaded datasets: tests counted and the bar. Upload a dataset from there.', 'Every counter: each request, the count and the bar after it.', 'Passages from the indexed transcripts that are closest to a question.'][i]]))}
+    <div class="section">Keys</div>${t([[k('↑', '↓'), 'Move the highlight (j and k also work)'], [k('Enter'), 'Open the highlighted line'], [k('Esc'), 'Go back one level, to the list and line you came from'], [k('←'), row ? 'Go to the menu keys under the screen. There, ← → move, Enter opens, ↑ returns to the screen' : 'Go to the menu. There, ↑ ↓ move, Enter opens, → returns to the screen'], [k('←', '→'), 'On a run: switch tab'], [k('[', ']'), 'On Run groups and Test counts: switch the view'], [k('f'), 'On Runs: go to the filters. There, ← → move, Enter picks, ↓ returns to the list'], [k('m', 's'), 'On Run groups, Practice cases: switch the model of the settings sweep, change the sort of its table'], [`${k('1')} to ${k(String(MENU.length))}`, 'Jump to a menu item'], [k('/'), 'Go to the command line'], [k('?'), 'This page'], [k('Home', 'End'), 'First and last line']])}
+    <div class="section">Commands</div>${t([[MENU.filter((m) => m.key !== 'search').map((m) => `<b>${esc(m.cmd)}</b>`).join(', '), 'Go to that screen'], ['<b>upload</b>', 'Upload a dataset (inside Your data)'], ['<b>open</b> r-…', 'Open a run by its id. Pasting a run id or a group id alone also works'], ['<b>search</b> your question', 'Search transcripts'], ['<b>filter</b> words', 'Filter the list on the screen'], ['<b>results</b>', 'Open the registered results page'], ['<b>v1</b>', 'Open version 1 of the console'], ['<b>looks</b>', 'See the looks side by side and pick one'], ['<b>look</b> name', 'Switch look, for example: look ledger'], ['<b>back</b>', 'Go back one level']])}
+    <div class="section">Words</div>${t([['<b>Test</b>', 'One check of whether a variable predicts next-month returns. Every test is counted.'], ['<b>Bar</b>', 'The t-statistic a result must clear. It starts at 1.96 and rises with every counted test (2.81 at ten).'], ['<b>False claim</b>', 'A variable reported as a predictor when the suite knows it is not one.'], ['<b>Tier</b>', 'What was planted in a test case: nothing (0), one real signal (1 to 3, strong to weak), a real signal plus a decoy (4), two real signals (5 and 6).'], ['<b>Decoy</b>', 'A variable that moves with the real signal and does not predict returns.'], ['<b>Re-test</b>', 'Our scorer tests each claim once on months the run never saw, and drops claims that fail. Figures show the count before it as a dot and after it as a tick.'], ['<b>95% interval</b>', 'The range of rates that fit a count of this size (Wilson interval). On 40 cases one case is 2.5 points.'], ['<b>First run per case</b>', 'Counts use the earliest scored run of each case. Later runs of the same case are repeat runs and are left out.'], ['<b>Free agent</b>', 'A model with a shell and the data, deciding for itself what to test.'], ['<b>Free agent with rules</b>', 'The same, with the counting rules written into its brief.'], ['<b>Pipeline, full</b>', 'Fixed steps: the model proposes ideas, software runs and counts every test, a result counts in either direction, and the overlap check is on.'], ['<b>Pipeline, counting only</b>', 'The same steps with the overlap check off and results counted only in the direction stated beforehand.'], ['<b>Pipeline, settings variant</b>', 'Another combination of the pipeline’s settings, tried on the practice cases.'], ['<b>New cases, Practice cases, Two-signal cases, Pilots</b>', 'Sets of test suites: v3_holdout, v3_null and v3_signal; v3_dev; v3_twin; v1 and v2.'], ['<b>Counter</b>', 'The running count of tests on one dataset, or of one run on one test case.'], ['<b>Settings sweep</b>', 'The pipeline run on the practice cases under many combinations of its seven settings. Each line of a sweep chart is one combination.']])}
+    <div class="section">Go</div>` + list('1fr', '', '<li class="row" data-go="#/"><span class="main">Benchmark</span></li><li class="row" data-href="/results.html"><span class="main">Registered results ↗</span></li><li class="row" data-href="/console.html"><span class="main">Console version 1 ↗</span></li>');
+  arm();
+}
+
+// ---------- router
+function parse() {
+  const raw = location.hash.replace(/^#\/?/, '');
+  const [path, qs] = raw.split('?');
+  const parts = path.split('/').filter(Boolean).map(decodeURIComponent);
+  return { parts, query: new URLSearchParams(qs || '') };
+}
+// where Esc leads: the list, filter and line a run or a group was opened from
+function parent() {
+  const [a, b] = current.parts;
+  if (a === 'run') { if (memo.runBack.has(b)) return memo.runBack.get(b); const g = memo.groupOfRun.get(b); return g ? `#/group/${g}` : '#/runs'; }
+  if (a === 'group') return memo.groupBack.get(b) || memo.groupsHash || '#/groups';
+  if (a === 'groups' && current.query.get('row')) return `#/groups?set=${current.query.get('set') || ''}`;
+  if (a === 'dataset' || a === 'upload') return '#/data';
+  if (a === 'ledger' && b) return memo.ledgerHash || '#/ledger';
+  return '#/';
+}
+async function route() {
+  const { parts, query } = parse();
+  const token = ++current.token;
+  current = { name: parts[0] || 'benchmark', parts, query, token };
+  if (rail >= 0) setRail(-1);
+  say('');
+  try {
+    switch (parts[0]) {
+      case undefined: await benchmarkScreen(); break;
+      case 'groups': await groups(query); break;
+      case 'group': await group(parts[1]); break;
+      case 'runs': await allRuns(query); break;
+      case 'run': await run(parts[1], parts[2], query, token); break;
+      case 'data': await data(); break;
+      case 'dataset': await dataset(parts[1]); break;
+      case 'upload': await upload(); break;
+      case 'ledger': await ledger(parts[1], query); break;
+      case 'search': await search(query, token); break;
+      case 'help': help(); break;
+      default: setShell({ menu: '', title: 'No such screen', crumbs: [[parts.join(' / ')]] }); view().innerHTML = '<div class="callout bad"><h3>That address does not lead anywhere</h3></div>' + list('1fr', '', '<li class="row sel" data-go="#/"><span class="main">Go to Benchmark</span></li>'); arm();
+    }
+  } catch (e) { if (token === current.token) fail(e, 'this screen'); }
+  if (token === current.token && !['upload', 'search'].includes(current.name) && !(document.activeElement && document.activeElement.classList.contains('chip'))) view().focus({ preventScroll: true });
+}
+
+// ---------- commands
+function command(textIn) {
+  const text = textIn.trim();
+  if (!text) return;
+  const [word, ...rest] = text.split(/\s+/), arg = rest.join(' '), w = word.toLowerCase();
+  // each screen answers to the command on its menu key; the names of version 1 still work
+  const go = { ...Object.fromEntries(MENU.map((m) => [m.cmd, m.hash])), home: '#/', upload: '#/upload', ledger: '#/ledger', tests: '#/ledger' };
+  if (w === 'search' || w === 'ask') { if (arg.length < 2) { location.hash = '#/search'; return say('→ Search transcripts', 'ok'); } location.hash = `#/search?q=${encodeURIComponent(arg)}`; return say('Searching…'); }
+  if (go[w]) { location.hash = go[w]; const m = MENU.find((x) => x.hash === go[w]); return say(`→ ${m ? m.label : w}`, 'ok'); }
+  if (w === 'back') { location.hash = parent(); return say('→ back', 'ok'); }
+  if (w === 'results') { window.open('/results.html', '_blank', 'noopener'); return say('Opened the registered results in a new tab', 'ok'); }
+  if (w === 'v1') { location.href = '/console.html'; return say('Opening version 1'); }
+  if (w === 'looks' || (w === 'look' && !arg)) { location.href = '/console-looks.html?v=2'; return say('Opening the looks'); }
+  if (w === 'look') { const l = LOOKS.find((x) => x.id === arg.toLowerCase() || x.name.toLowerCase() === arg.toLowerCase()); if (!l) return say(`No look called “${arg}”. Type looks to see them.`, 'bad'); setLook(l.id, true); return say(`Look: ${l.name}`, 'ok'); }
+  if (w === 'filter') { const f = $('#filter'); if (!f) return say('This screen has no list to filter', 'bad'); f.value = arg; f.dispatchEvent(new Event('input')); return say(arg ? `Filtered by “${arg}”` : 'Filter cleared', 'ok'); }
+  const id = w === 'open' ? arg : text;
+  if (/^r-[\w.-]+$/.test(id)) { location.hash = `#/run/${id}`; return say(`Opening ${id}`); }
+  if (/^e-[0-9a-f]+$/.test(id)) { location.hash = `#/group/${id}`; return say(`Opening ${id}`); }
+  if (w === 'open') return say('Give a run id (r-…) or a group id (e-…)', 'bad');
+  say(`Unknown command “${word}”. Type help.`, 'bad');
+}
+
+// ---------- input
+// rail: which menu key the keyboard is on, or -1 when the keyboard is on the screen
+let rail = -1;
+// true when the look lays the menu keys out in a row (the Deck and Trading Desk looks)
+function menuIsRow() { const s = getComputedStyle($('#menu')); return s.display === 'grid' || s.flexDirection === 'row'; }
+function setRail(i) {
+  rail = i;
+  $$('#menu .menu-item').forEach((el, j) => el.classList.toggle('sel', j === i));
+  document.body.classList.toggle('in-rail', i >= 0);
+  if (i >= 0) say(`Menu: ${MENU[i].label}. Enter to open, ${menuIsRow() ? '↑' : '→'} to go back to the screen.`);
+  else say('');
+}
+// step the switch at the top of a screen (the set of cases, the kind of counter)
+function stepSeg(by) {
+  const first = $('#view .seg'), bs = first ? $$('button', first) : [];
+  if (!bs.length) return false;
+  const at = Math.max(0, bs.findIndex((x) => x.getAttribute('aria-pressed') === 'true'));
+  bs[(at + by + bs.length) % bs.length].click();
+  return true;
+}
+document.addEventListener('mousedown', () => { if (rail >= 0) setRail(-1); });
+document.addEventListener('click', (e) => {
+  const r = e.target.closest(ROW);
+  if (!r || e.target.closest('a, button, summary, input')) return;
+  select(rows().indexOf(r), { scroll: false });
+  if (r.dataset.go && /^#\/group\//.test(r.dataset.go)) noteGroupBack(r.dataset.go);
+  openRow(r);
+});
+// Esc from a group returns to the screen it was first reached from, also after stepping between neighbours
+function noteGroupBack(go) {
+  const id = go.split('/')[2].split('?')[0];
+  memo.groupBack.set(id, current.name === 'group' ? (memo.groupBack.get(current.parts[1]) || memo.groupsHash) : location.hash);
+}
+document.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const el = document.activeElement, tagName = el ? el.tagName : '';
+  // only a field you type words into captures the keys; a file chooser or a checkbox does not
+  const typing = tagName === 'TEXTAREA' || tagName === 'SELECT' || (tagName === 'INPUT' && !['file', 'checkbox', 'radio', 'button', 'submit'].includes(el.type));
+  const inFilter = el && (el.id === 'filter');
+  // the keyboard is on the menu keys: move over them, Enter chooses, Esc returns to the screen
+  if (rail >= 0 && !typing) {
+    const n = MENU.length;
+    // where the keys run in a row under the screen, left and right move along them and up returns to the screen
+    const [next, prev, out] = menuIsRow() ? ['ArrowRight', 'ArrowLeft', 'ArrowUp'] : ['ArrowDown', 'ArrowUp', 'ArrowRight'];
+    if (e.key === next) { e.preventDefault(); setRail((rail + 1) % n); return; }
+    if (e.key === prev) { e.preventDefault(); setRail((rail + n - 1) % n); return; }
+    if (e.key === 'Enter') { e.preventDefault(); const h = MENU[rail].hash; setRail(-1); if (location.hash === h) route(); else location.hash = h; return; }
+    if (e.key === out || e.key === 'Escape') { e.preventDefault(); setRail(-1); return; }
+    if (e.key.startsWith('Arrow')) { e.preventDefault(); return; }
+    setRail(-1);
+  }
+  if (e.key === 'Escape') {
+    if (typing) { el.blur(); view().focus({ preventScroll: true }); if (el.id === 'cmd') return; if (inFilter) return; }
+    if (el && el.classList.contains('chip')) { e.preventDefault(); el.blur(); view().focus({ preventScroll: true }); return; }
+    e.preventDefault(); location.hash = parent(); return;
+  }
+  // a file chooser opens with Enter or Space, as the browser does it
+  if (tagName === 'INPUT' && el.type === 'file' && (e.key === 'Enter' || e.key === ' ')) return;
+  // on a filter chip: left and right move over the chips, Enter picks, down returns to the list
+  if (el && el.classList.contains('chip')) {
+    const chips = $$('#view .chip'), at = chips.indexOf(el);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); chips[(at + (e.key === 'ArrowRight' ? 1 : chips.length - 1)) % chips.length].focus(); return; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); el.blur(); view().focus({ preventScroll: true }); select(Math.max(0, selected())); return; }
+    if (e.key === 'ArrowUp') { e.preventDefault(); return; }
+    if (e.key === 'Enter' || e.key === ' ') return;
+  }
+  if (el && el.id === 'q' && e.key === 'ArrowDown' && rows().length) { e.preventDefault(); el.blur(); view().focus({ preventScroll: true }); select(Math.max(0, selected())); return; }
+  if (typing && !(inFilter && ['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key))) return;
+  if (tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
+  if (tagName === 'SUMMARY' && (e.key === 'Enter' || e.key === ' ')) return;
+  const i = selected();
+  const toChips = () => { const c = $('#view .chip[aria-pressed="true"]') || $('#view .chip'); if (c) { c.focus(); say('Filters: ← → move, Enter picks, ↓ returns to the list.'); } return !!c; };
+  switch (e.key) {
+    case 'ArrowDown': case 'j': e.preventDefault(); select(i + 1); break;
+    case 'ArrowUp': case 'k': e.preventDefault(); if (current.name === 'search' && i <= 0 && $('#q')) { $('#q').focus(); $('#q').select(); break; } if (current.name === 'runs' && i <= 0 && e.key === 'ArrowUp' && toChips()) break; select(i - 1); break;
+    case 'PageDown': e.preventDefault(); select(i + 10); break;
+    case 'PageUp': e.preventDefault(); select(i - 10); break;
+    case 'Home': e.preventDefault(); select(0); break;
+    case 'End': e.preventDefault(); select(rows().length - 1); break;
+    case 'Enter': { if (tagName === 'A') return; e.preventDefault(); const r = rows()[i]; if (r && r.dataset.go && /^#\/group\//.test(r.dataset.go)) noteGroupBack(r.dataset.go); openRow(r); break; }
+    case 'Backspace': e.preventDefault(); location.hash = parent(); break;
+    case 'ArrowLeft':
+      // left goes to the menu keys, except on a run's later tabs, where it goes back one tab
+      if (current.name !== 'run' || (OLD_TABS[current.parts[2]] || current.parts[2] || 'overview') === 'overview') { e.preventDefault(); setRail(Math.max(0, $$('#menu .menu-item').findIndex((m) => m.hasAttribute('aria-current')))); break; }
+    // falls through
+    case 'ArrowRight': {
+      if (current.name !== 'run') break;
+      const tabs = $$('#tabs .tab').map((t) => t.dataset.tab), at = Math.max(0, tabs.indexOf(OLD_TABS[current.parts[2]] || current.parts[2] || 'overview'));
+      if (!tabs.length) break;
+      const next = tabs[(at + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      e.preventDefault(); location.hash = `#/run/${current.parts[1]}/${next}`; break;
+    }
+    case '[': if (stepSeg(-1)) e.preventDefault(); break;
+    case ']': if (stepSeg(1)) e.preventDefault(); break;
+    case 'f': if (current.name === 'runs' && toChips()) e.preventDefault(); break;
+    case 'm': case 's': if (current.name === 'groups' && sweepKey(e.key)) e.preventDefault(); break;
+    case '/': e.preventDefault(); $('#cmd').focus(); break;
+    case '?': e.preventDefault(); location.hash = '#/help'; break;
+    default: if (e.key.length === 1 && e.key >= '1' && e.key <= String(MENU.length)) { e.preventDefault(); location.hash = MENU[Number(e.key) - 1].hash; }
+  }
+});
+$('#cmd-form').addEventListener('submit', (e) => { e.preventDefault(); const c = $('#cmd'); command(c.value); c.value = ''; c.blur(); });
+window.addEventListener('hashchange', route);
+
+// ---------- look: the colour and type set. ?look=name previews one; "Use this look" on the gallery keeps one in this browser
+const params = new URLSearchParams(location.search);
+const EMBED = params.has('embed'); // a small preview inside the gallery: never take the keyboard focus
+if (EMBED) HTMLElement.prototype.focus = () => {};
+function setLook(id, keep) {
+  const look = LOOKS.find((l) => l.id === id) || LOOKS.find((l) => l.id === DEFAULT_LOOK);
+  document.documentElement.dataset.look = look.id;
+  $('#looks').textContent = `Look: ${look.name}`;
+  if (keep) { try { localStorage.setItem(LOOK_KEY, look.id); } catch (e) { /* not kept */ } }
+  return look;
+}
+let savedLook = null;
+try { savedLook = localStorage.getItem(LOOK_KEY); } catch (e) { /* storage is blocked: use the default look */ }
+setLook(params.get('look') || savedLook);
+
+// ---------- clock: New York time
+const tick = () => { $('#clock').textContent = `${new Date().toLocaleTimeString('en-GB', { timeZone: 'America/New_York' })} ET`; };
+tick(); setInterval(tick, 1000);
+
+renderMenu();
+if (!location.hash) history.replaceState(null, '', '#/');
+route();
+// the counts on the keys and in the header: real runs, run groups and datasets
+bench().then((b) => { setCounts({ groups: b.totals.groups, runs: b.totals.run_folders }); leds(true, b.totals, memo.counts.data); }).catch(() => leds(false));
+api('/datasets').then((ds) => { setCounts({ data: ds.length }); if (B) leds(true, B.totals, ds.length); }).catch(() => {});

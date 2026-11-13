@@ -1,0 +1,127 @@
+/* Honest Alpha console, version 2. Loaded after console.css, which holds the tokens, the looks and the frame.
+   Only what version 2 adds is here. Every figure is coloured through the look's variables, so it follows the look. */
+
+/* Deck: seven menu keys in a row, in the order of the number keys */
+:root:is([data-look="deck"], [data-look="deckgraphite"]) #menu { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+
+.lead { font-family: var(--prose); font-size: var(--t-lg); line-height: 1.45; max-width: 115ch; margin: 0 0 1rem; color: var(--ink); }
+.folded { display: none !important; }
+.btn.small { padding: 0.25rem 0.75rem; font-size: var(--t-sm); }
+.row.act .main { font-weight: 600; }
+.row .sub { font-family: var(--prose); }
+.row.flat { cursor: default; }
+.row.flat:hover { background: none; }
+
+/* a heading line inside a list: the model a block of rows belongs to */
+.row.band { display: block; cursor: default; padding: 0.95rem 0.9rem 0.3rem 2.1rem; color: var(--dim); font-weight: 600; font-size: var(--t-sm); letter-spacing: 0.06em; border-bottom: 1px solid var(--line-2); }
+.row.band:hover { background: none; }
+.row.fold .main { color: var(--dim); }
+.row.fold[aria-expanded="true"] .main { color: var(--ink); }
+
+/* ---- figures: marks */
+.v2 svg.strip { display: block; overflow: visible; }
+.v2 svg .g { stroke: var(--line-2); stroke-width: 1; }
+.v2 svg .zero { stroke: var(--faint); stroke-width: 1; }
+.v2 svg .ci { stroke: var(--dim); stroke-width: 3; stroke-linecap: round; }
+/* the share after the re-test is drawn in the accent, so the two states read apart at a glance */
+.v2 svg .after { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+.v2 svg .dot { fill: var(--ink); stroke: var(--panel); stroke-width: 1.5; }
+.v2 svg .dot.hollow { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; }
+.v2 svg .bar { stroke: var(--warn); stroke-width: 2; }
+.fig-key { color: var(--dim); font-family: var(--prose); font-size: var(--t-sm); margin: 0.5rem 0 0.9rem; max-width: 115ch; }
+.fig-key svg { vertical-align: -2px; margin-right: 0.4rem; overflow: visible; }
+.key-item { display: inline-block; margin-right: 1.3rem; white-space: nowrap; color: var(--ink); }
+
+/* ---- dot-plot panels: rows are list rows, so they can be selected; each cell is a strip and its count */
+.list.figure .row.head { align-items: end; }
+.list.figure .row.fig { padding-top: 0.4rem; padding-bottom: 0.4rem; }
+.list.figure .row.fig .main { white-space: normal; }
+.pc { display: grid; grid-template-columns: minmax(0, 1fr) 7.4rem; gap: 0.8rem; align-items: center; min-width: 0; }
+.pc-plot { position: relative; padding: 0 6px; min-width: 0; }
+.pc-n { display: flex; flex-direction: column; line-height: 1.25; white-space: nowrap; }
+.pc-n b { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pc-n i { font-style: normal; color: var(--faint); font-size: var(--t-xs); font-family: var(--prose); }
+.pc.none .pc-n i { color: var(--faint); font-size: var(--t-sm); }
+.pc-head { display: block; min-width: 0; }
+.pc-head b { display: block; margin-bottom: 0.3rem; color: var(--dim); font-weight: 600; }
+.axis { position: relative; display: block; height: 1.05rem; }
+.axis i { position: absolute; top: 0; transform: translateX(-50%); font-style: normal; font-family: var(--mono); font-size: var(--t-xs); letter-spacing: 0; color: var(--faint); white-space: nowrap; }
+
+/* ---- scoreboard cells: a count, its share and a small interval track */
+.rc { display: grid; gap: 0.2rem; min-width: 0; padding-right: 0.8rem; }
+.rc-t { display: flex; align-items: baseline; gap: 0.5rem; white-space: nowrap; }
+.rc-t b { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.rc-t i { font-style: normal; color: var(--dim); font-size: var(--t-xs); }
+.rc svg.strip { width: calc(100% - 10px); max-width: 11rem; margin: 0 5px; }
+.rc.none { color: var(--faint); }
+.list.board .row.sb .main, .list.groups .row .main { white-space: normal; }
+
+/* ---- x-y figures: one y-axis, text in the look's ink */
+.chart { display: block; width: 100%; max-width: 58rem; height: auto; margin: 0.2rem 0 0.3rem; }
+.chart text { font-family: var(--mono); font-size: 11px; fill: var(--dim); }
+.chart .axlab { font-family: var(--prose); fill: var(--faint); }
+.chart .lab { font-family: var(--prose); font-size: 12px; fill: var(--ink); }
+.chart .axisline { stroke: var(--line-2); stroke-width: 1; }
+.v2 svg.chart .g { stroke: var(--line); }
+.chart .line { fill: none; stroke: var(--warn); stroke-width: 2; stroke-linejoin: round; }
+
+/* ---- switches and filter chips */
+.filter .seg button { white-space: nowrap; }
+.seg-n { margin-left: 0.45rem; color: var(--faint); font-family: var(--mono); font-size: var(--t-xs); font-weight: 400; }
+.facets { display: grid; gap: 0.4rem; margin-bottom: 0.8rem; }
+.facet { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.facet-name { width: 8.5rem; flex: none; color: var(--faint); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; }
+.chip { display: inline-flex; align-items: baseline; gap: 0.45rem; background: transparent; border: 1px solid var(--line-2); border-radius: 999px; padding: 0.15rem 0.75rem; cursor: pointer; color: var(--dim); font-size: var(--t-sm); }
+.chip:hover { color: var(--ink); border-color: var(--faint); }
+.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); font-weight: 600; }
+.chip-n { font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); font-weight: 400; }
+
+/* ---- upload: the form beside the file rules */
+.two-col { display: grid; grid-template-columns: minmax(0, 36rem) minmax(0, 27rem); gap: 1.6rem; align-items: start; }
+.rules h3 { margin: 0 0 0.4rem; font-size: var(--t-md); }
+.rules ul.plain { margin-top: 0.2rem; }
+.rules li { margin-bottom: 0.25rem; }
+
+.hit .sim { white-space: nowrap; }
+
+/* ---- column heads: a head wraps onto a second line before it can run into its neighbour */
+.v2 .row.head { align-items: end; }
+.v2 .row.head > span { white-space: normal; line-height: 1.25; min-width: 0; overflow-wrap: break-word; }
+.list.board .row.head, .list.groups .row.head, .list.sweep-table .row.head { text-transform: none; letter-spacing: 0.02em; font-size: var(--t-sm); }
+
+/* ---- Benchmark: the result in counts, one row per model */
+.lead-box { margin-bottom: 0.6rem; }
+.lead-box .lead { margin-bottom: 0.3rem; }
+.lead-table { width: auto; font-family: var(--prose); font-size: var(--t-lg); }
+.lead-table th, .lead-table td { padding: 0.3rem 1.4rem 0.3rem 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+.lead-table thead th { font-size: var(--t-sm); text-transform: none; letter-spacing: 0.02em; color: var(--dim); font-weight: 600; white-space: normal; }
+.lead-table tbody th { color: var(--dim); font-size: var(--t-md); font-weight: 600; text-transform: none; letter-spacing: 0; }
+.lead-table td b { font-family: var(--mono); font-weight: 700; }
+
+/* ---- settings sweep. The one place with fixed colours: a line is coloured by its result on the plasma scale, and the
+   dark end of that scale cannot be seen on a dark screen. Each chart sits on its own white card with dark ink, in every look. */
+.sweep-card { margin: 0.4rem 0 0.2rem; padding: 0.7rem 0.9rem 0.5rem; background: #ffffff; color: #1f2328; border: 1px solid #c9ced6; border-radius: var(--r-md); }
+.sweep-card figcaption { font-family: var(--prose); font-size: var(--t-sm); color: #57606a; margin-bottom: 0.2rem; }
+.sweep-card figcaption b { color: #1f2328; font-size: var(--t-md); margin-right: 0.4rem; }
+svg.sweep { display: block; width: 100%; height: auto; }
+.sweep .sw-axis { stroke: #8c959f; stroke-width: 1; }
+.sweep text { font-family: var(--sans); fill: #1f2328; }
+.sweep .sw-title { font-size: 12.5px; font-weight: 650; }
+.sweep .sw-tick { font-size: 11.5px; font-weight: 600; fill: #1f2328; paint-order: stroke; stroke: #ffffff; stroke-width: 4.5px; stroke-linejoin: round; pointer-events: none; }
+.sweep .sw-title { pointer-events: none; }
+.sweep .sw-line { fill: none; stroke-width: 1.6; opacity: 0.85; stroke-linecap: round; transition: opacity 0.1s; }
+.sweep .sw-hit { fill: none; stroke: transparent; stroke-width: 9; pointer-events: stroke; }
+.sweep .sw-v { cursor: pointer; outline: none; }
+.sweep.dim .sw-v:not(.hot) .sw-line { opacity: 0.1; }
+.sweep .sw-v.hot .sw-line { stroke-width: 3.6; opacity: 1; }
+.sweep .sw-v:focus-visible .sw-line { stroke-width: 3.6; opacity: 1; }
+.sweep-read { margin: 0.2rem 0 0; min-height: 1.5em; font-family: var(--prose); font-size: var(--t-sm); color: #1f2328; }
+.list.sweep-table .row .main { white-space: normal; }
+
+@media (max-width: 900px) {
+  :root:is([data-look="deck"], [data-look="deckgraphite"]) #menu { display: flex; }
+  .two-col { grid-template-columns: 1fr; }
+  .list.figure .row, .list.board .row { grid-template-columns: 1fr; gap: 0.35rem; }
+  .list.figure .row.head .axis { display: none; }
+  .facet-name { width: 100%; }
+}

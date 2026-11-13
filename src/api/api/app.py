@@ -21,9 +21,10 @@ from .config import Settings
 from .db import family_id_for, make_registry
 from .restore import keep_datasets_fresh, restore_from_disk
 from .retrieval import ask, ingest_run, make_chunk_store, make_embedder, index_coverage
+from .benchmark import benchmark
 from .evaluation import case_tiers, evaluation, evaluation_run
 from .log import build_groups, dataset_history, summary_line
-from .runs import get_run, list_runs
+from .runs import get_run, list_runs, run_counted_tests
 from .uploads import Upload, UploadConflict, UploadError, UploadService
 from .workspace import attach_workspace
 
@@ -86,6 +87,11 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
     def console_page():
         """The console interface: the same data as the workspace, as one keyboard-driven screen."""
         return FileResponse(STATIC_DIR / "console.html", media_type="text/html")
+
+    @app.get("/console2.html")
+    def console2_page():
+        """Console v2: the same data as the console, with the benchmark figures first. The console stays as it is."""
+        return FileResponse(STATIC_DIR / "console2.html", media_type="text/html")
 
     @app.get("/console-looks.html")
     def console_looks_page():
@@ -193,13 +199,27 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
             return JSONResponse({"status": "not found", "eval_id": eval_id}, status_code=404)
         return g
 
+    @app.get("/benchmark")
+    def benchmark_view():
+        """How each approach and model did on each set of suites, per kind of case and per tier, counting the
+        first run per case. Read from the run folders, so it is the same with or without the registry."""
+        return benchmark(s.runs_dir, suite_versions())
+
     @app.get("/runs")
     def runs():
-        return list_runs(s.runs_dir, db)
+        return list_runs(s.runs_dir, db, suite_versions())
 
     @app.get("/runs/{run_id}")
     def run(run_id: str):
         out = get_run(s.runs_dir, db, run_id)
+        if out is None:
+            return JSONResponse({"status": "not found", "run_id": run_id}, status_code=404)
+        return out
+
+    @app.get("/runs/{run_id}/tests")
+    def run_tests(run_id: str):
+        """The tests this run sent through the counter, looked up under the id it used there."""
+        out = run_counted_tests(s.runs_dir, db, run_id)
         if out is None:
             return JSONResponse({"status": "not found", "run_id": run_id}, status_code=404)
         return out
