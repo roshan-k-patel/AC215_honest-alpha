@@ -70,6 +70,11 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
     def run_page():
         return FileResponse(STATIC_DIR / "run.html", media_type="text/html")
 
+    @app.get("/console.html")
+    def console_page():
+        """The console interface: the same data as the workspace, as one keyboard-driven screen."""
+        return FileResponse(STATIC_DIR / "console.html", media_type="text/html")
+
     @app.get("/results.html")
     def results_page():
         return FileResponse(STATIC_DIR / "results.html", media_type="text/html")

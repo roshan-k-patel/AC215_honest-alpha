@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Honest Alpha · Console</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131a24'/%3E%3Ctext x='7' y='24' fill='%23f2b84b' font-size='26'%3Eα%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/console.css?v=5">
+  <script type="module" src="/static/console.js?v=5"></script>
+</head>
+<body>
+  <a class="skip" href="#view">Skip to the screen</a>
+  <div class="rig">
+    <header class="rig-top">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">α</span><span class="brand-name">HONEST ALPHA</span><span class="brand-sub">research console</span></div>
+      <div class="leds" id="leds" aria-live="polite"></div>
+    </header>
+
+    <div class="rig-body">
+      <nav class="rail" aria-label="Main menu">
+        <div class="rail-title">MENU</div>
+        <div id="menu"></div>
+        <div class="rail-foot">
+          <a href="/results.html">Results dashboard ↗</a>
+          <a href="/">Classic workspace ↗</a>
+        </div>
+      </nav>
+
+      <section class="screen" aria-label="Screen">
+        <div class="screen-head">
+          <nav class="crumbs" id="crumbs" aria-label="Where you are"></nav>
+          <h1 id="title">Starting…</h1>
+          <p class="subtitle" id="subtitle"></p>
+        </div>
+        <div class="tabs" id="tabs" role="tablist" hidden></div>
+        <main class="view" id="view" tabindex="-1"><p class="dim">Connecting to the workspace…</p></main>
+      </section>
+    </div>
+
+    <footer class="rig-bottom">
+      <form class="cmd" id="cmd-form" autocomplete="off">
+        <label for="cmd" class="prompt" aria-label="Command">&gt;</label>
+        <input id="cmd" name="cmd" type="text" spellcheck="false" placeholder="Type a command or paste a run id. Try: help" aria-describedby="cmd-msg">
+        <span class="cmd-msg" id="cmd-msg" role="status"></span>
+      </form>
+      <div class="keys" id="keys" aria-hidden="true"></div>
+    </footer>
+  </div>
+  <noscript>The console needs JavaScript. The classic workspace is at /.</noscript>
+</body>
+</html>

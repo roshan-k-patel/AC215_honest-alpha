@@ -182,6 +182,8 @@ Two further experiments ran after the tag. They are outside the registered analy
 
 The application has a results dashboard at `/results.html` (linked from the workspace sidebar): filter these results by experiment, model, kind of case and approach, combine models, and download the table. Its data file is rebuilt with `python3 scripts/build_dashboard_data.py`.
 
+A second interface is at `/console.html` (linked from the sidebar as "Console (new)"): the same data as the workspace, laid out as one screen inside a device frame with a fixed menu, driven by the arrow keys, Enter and Esc or by the mouse, with a command line at the bottom. Run groups lead to runs, and a run has tabs for its overview, pipeline steps, activity, score and files. Uploading a dataset, the test ledger and the log search are menu items. The classic workspace at `/` is unchanged.
+
 #### Development runs
 
 Every arm below is 60 runs on suite v3_dev with Claude Opus 5.5 unless stated, and each is one tracked run in W&B. Read these as the record of how the design was chosen. The confirmation above is the test of it.

@@ -109,6 +109,24 @@ def test_same_file_again_is_idempotent(env):
     assert len(mem.datasets) == 1 and len(mem.cases) == 1 and len(mem.families) == 1
 
 
+def test_reupload_of_a_dataset_stored_before_column_roles_were_recorded(env):
+    """A manifest written by an older version has no "columns". Re-uploading the same files must
+    return the existing dataset. It used to fail with a 500 (KeyError: 'columns')."""
+    client, mem, s = env
+    a = client.post("/datasets", files=_files(SAMPLE / "panel.csv"))
+    assert a.status_code == 201
+    manifest_path = s.uploads_dir / a.json()["dataset_hash"] / "upload_manifest.json"
+    old = json.loads(manifest_path.read_text())
+    old.pop("columns")
+    manifest_path.write_text(json.dumps(old))
+    b = client.post("/datasets", files=_files(SAMPLE / "panel.csv"))
+    assert b.status_code == 200, b.text
+    assert b.json()["existing"] is True and len(mem.datasets) == 1
+    # companion files that differ are still a conflict
+    c = client.post("/datasets", files=_files(SAMPLE / "panel.csv", dictionary=None, hypotheses=None))
+    assert c.status_code == 409
+
+
 def test_data_only_upload_works(env):
     client, _, s = env
     r = client.post("/datasets", files=_files(SAMPLE / "panel.csv", dictionary=None, hypotheses=None))

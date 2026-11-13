@@ -94,8 +94,10 @@ class UploadService:
             # Preserve the original preparation instead of silently ignoring new inputs.
             _, cols = self._check_csv(up.data, up)
             submitted_cols = {"return" if role == "ret_next" else role: name for role, name in cols.items()}
-            original_cols = {c["type"]: c["name"] for c in manifest["columns"]
-                             if c["type"] in {"firm_id", "month", "return"}}
+            # a manifest written before column roles were recorded has no "columns": the mapping
+            # then cannot be compared, and its absence is not a reason to refuse the re-upload
+            original_cols = {c["type"]: c["name"] for c in manifest.get("columns") or []
+                             if c.get("type") in {"firm_id", "month", "return"}}
             dictionary = upload_dir / DICTIONARY_FILE
             hypotheses = upload_dir / HYPOTHESES_FILE
             changed = []
@@ -104,7 +106,7 @@ class UploadService:
             if (self._check_hypotheses(up.hypotheses) or []) != (
                     self._check_hypotheses(hypotheses.read_bytes()) if hypotheses.exists() else []):
                 changed.append("hypotheses")
-            if submitted_cols != original_cols:
+            if original_cols and submitted_cols != original_cols:
                 changed.append("column mappings")
             if changed:
                 raise UploadConflict(digest, changed)

@@ -38,3 +38,13 @@ def test_dashboard_data_is_served_and_has_no_case_level_content(tmp_path):
 
 def test_workspace_links_to_the_dashboard(tmp_path):
     assert 'href="/results.html"' in client(tmp_path).get("/").text
+
+
+def test_console_page_is_served_and_the_classic_workspace_is_unchanged(tmp_path):
+    c = client(tmp_path)
+    page = c.get("/console.html")
+    assert page.status_code == 200 and "research console" in page.text
+    for asset in ("/static/console.js", "/static/console.css"):
+        assert c.get(asset).status_code == 200
+    home = c.get("/")
+    assert home.status_code == 200 and "Research workspace" in home.text and 'href="/console.html"' in home.text
