@@ -599,18 +599,22 @@ document.addEventListener('keydown', (e) => {
 $('#cmd-form').addEventListener('submit', (e) => { e.preventDefault(); const c = $('#cmd'); command(c.value); c.value = ''; c.blur(); });
 window.addEventListener('hashchange', route);
 
-// ---------- theme: follows the system until the reader picks one; the choice is kept in this browser
+// ---------- theme: dark unless the reader picks light; the choice is kept in this browser
 function setTheme(t) {
   if (t) document.documentElement.dataset.theme = t;
-  const now = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const now = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
   const b = $('#theme');
   b.textContent = now === 'dark' ? 'Light theme' : 'Dark theme';
   b.dataset.next = now === 'dark' ? 'light' : 'dark';
 }
 let savedTheme = null;
-try { savedTheme = localStorage.getItem('ha-console-theme'); } catch (e) { /* storage is blocked: follow the system */ }
+try { savedTheme = localStorage.getItem('ha-console-theme-2'); } catch (e) { /* storage is blocked: stay dark */ }
 setTheme(savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : null);
-$('#theme').addEventListener('click', (e) => { const t = e.currentTarget.dataset.next; setTheme(t); try { localStorage.setItem('ha-console-theme', t); } catch (err) { /* not kept */ } e.currentTarget.blur(); });
+$('#theme').addEventListener('click', (e) => { const t = e.currentTarget.dataset.next; setTheme(t); try { localStorage.setItem('ha-console-theme-2', t); } catch (err) { /* not kept */ } e.currentTarget.blur(); });
+
+// ---------- clock: New York time
+const tick = () => { $('#clock').textContent = `${new Date().toLocaleTimeString('en-GB', { timeZone: 'America/New_York' })} ET`; };
+tick(); setInterval(tick, 1000);
 
 renderMenu();
 if (!location.hash) history.replaceState(null, '', '#/');

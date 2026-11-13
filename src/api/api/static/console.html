@@ -2,18 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark light">
   <title>Honest Alpha · Console</title>
   <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
-  <link rel="stylesheet" href="/static/console.css?v=6">
-  <script type="module" src="/static/console.js?v=6"></script>
+  <link rel="stylesheet" href="/static/console.css?v=7">
+  <script type="module" src="/static/console.js?v=7"></script>
 </head>
 <body>
   <a class="skip" href="#view">Skip to the screen</a>
   <div class="rig">
     <header class="rig-top">
       <div class="brand"><img class="brand-mark" src="/static/logo.svg" alt="" width="26" height="26"><span class="brand-name">Honest Alpha</span><span class="brand-sub">Research console</span></div>
-      <div class="rig-right"><div class="leds" id="leds" aria-live="polite"></div><button class="theme-btn" id="theme" type="button" title="Switch between the light and dark theme"></button></div>
+      <div class="rig-right"><div class="leds" id="leds" aria-live="polite"></div><span class="clock" id="clock" aria-hidden="true"></span><button class="theme-btn" id="theme" type="button" title="Switch between the light and dark theme"></button></div>
     </header>
 
     <div class="rig-body">
@@ -39,7 +39,7 @@
 
     <footer class="rig-bottom">
       <form class="cmd" id="cmd-form" autocomplete="off">
-        <label for="cmd" class="prompt" aria-label="Command">&gt;</label>
+        <label for="cmd" class="prompt" aria-label="Command"><span class="who">ha</span> <span class="mark">❯</span></label>
         <input id="cmd" name="cmd" type="text" spellcheck="false" placeholder="Type a command or paste a run id. Try: help" aria-describedby="cmd-msg">
         <span class="cmd-msg" id="cmd-msg" role="status"></span>
       </form>
