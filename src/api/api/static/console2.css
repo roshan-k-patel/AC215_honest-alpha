@@ -1377,3 +1377,9 @@ svg.sweep { display: block; width: 100%; height: auto; }
    in console2.js). It is drawn over the cover and the frame's edge line, in the colour of the entry screen's edge. */
 .g-zoom { position: absolute; z-index: 4; box-sizing: border-box; pointer-events: none; border: 1px solid var(--g-edge, var(--accent)); box-shadow: 0 0 0.9rem color-mix(in srgb, var(--g-edge, var(--accent)) 38%, transparent), inset 0 0 0.9rem color-mix(in srgb, var(--g-edge, var(--accent)) 12%, transparent); }
 :root[data-look^="glassoutline"] .rig::before, :root[data-look^="glassoutline"] .rig::after { transition: opacity 0.5s ease, background-color 0.5s ease; }
+
+/* the logo and the name in the top bar are a button that brings the entry screen back, and the screen fades in */
+.v2 .rig-top .brand { cursor: pointer; border-radius: var(--r-sm); }
+.v2 .rig-top .brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+@keyframes gatein { from { opacity: 0; } }
+.gate.g-in { animation: gatein 0.45s ease-out; }

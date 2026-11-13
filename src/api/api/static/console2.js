@@ -2466,6 +2466,22 @@ try { entered = sessionStorage.getItem(ENTERED_KEY) === '1'; } catch (e) { /* st
 let gateName = GATES.includes(params.get('gate')) ? params.get('gate') : null;
 if (!gateName && !params.has('gate') && !entered) gateName = 'vaultreveal';
 if (!EMBED && gateName) { document.addEventListener('keydown', gateKeys, true); showGate(gateName); }
+// the logo and the name in the top bar bring the entry screen back at any time, and it plays as on a first visit
+function replayGate() {
+  if (EMBED || $('#gate') || revealing) return;
+  document.addEventListener('keydown', gateKeys, true);
+  showGate('vaultreveal');
+  const g = $('#gate');
+  if (g && !calm()) g.classList.add('g-in');
+}
+{
+  const brand = $('.brand');
+  if (brand && !EMBED) {
+    brand.setAttribute('role', 'button'); brand.tabIndex = 0; brand.title = 'Show the entry screen';
+    brand.addEventListener('click', replayGate);
+    brand.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); brand.blur(); replayGate(); } });
+  }
+}
 route();
 // the counts on the keys and in the header: case runs, suite runs and datasets
 bench().then((b) => { setCounts({ runs: b.totals.run_folders }); leds(true, b.totals, memo.counts.data); }).catch(() => leds(false));
