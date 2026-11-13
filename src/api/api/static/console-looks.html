@@ -56,7 +56,7 @@
   </header>
   <main class="grid" id="grid"></main>
   <script type="module">
-    import { LOOKS, LOOKS_V2, LOOK_KEY, DEFAULT_LOOK } from '/static/console-looks.js?v=25';
+    import { LOOKS, LOOKS_V2, LOOK_KEY, DEFAULT_LOOK } from '/static/console-looks.js?v=26';
     let saved = null;
     try { saved = localStorage.getItem(LOOK_KEY); } catch (e) { /* storage is blocked */ }
     const grid = document.getElementById('grid');
@@ -71,17 +71,20 @@
     // ?v=2&set=outline shows Outline Aurora (P) and its background variants, U to Z, each on the Home screen
     let outlineSet = version === '2' && params.get('set') === 'outline';
     const OUTLINE = ['glassoutlineaurora', 'glassoutlinegrid', 'glassoutlinesteel', 'glassoutlineiris', 'glassoutlinegraphite', 'glassoutlineplum', 'glassoutlinerail'];
+    // ?v=2&set=matte shows Iris (W) and its four muted variants, AA to AD, each on the Home screen
+    let matteSet = version === '2' && params.get('set') === 'matte';
+    const MATTE = ['glassoutlineiris', 'glassoutlinematte', 'glassoutlinemattegrid', 'glassoutlinemattegraphite', 'glassoutlinemattedusk'];
     const page = () => (version === '2' ? '/console.html' : '/console-v1.html');
     // the looks of the current console are as they always were; version 2 has the Neon Glass variants as well
     const offered = () => (version === '2' ? [...LOOKS, ...LOOKS_V2] : LOOKS);
     const pick = (ids) => ids.map((id) => LOOKS_V2.find((l) => l.id === id)).filter(Boolean);
-    const shown = () => (glassSet ? [LOOKS.find((l) => l.id === 'glass'), ...LOOKS_V2.filter((l) => l.letter.length === 1 && l.letter <= 'J')] : sharpSet ? pick(SHARP) : outlineSet ? pick(OUTLINE) : offered());
+    const shown = () => (glassSet ? [LOOKS.find((l) => l.id === 'glass'), ...LOOKS_V2.filter((l) => l.letter.length === 1 && l.letter <= 'J')] : sharpSet ? pick(SHARP) : outlineSet ? pick(OUTLINE) : matteSet ? pick(MATTE) : offered());
     const current = () => (offered().some((l) => l.id === saved) ? saved : version === '2' ? 'glass' : DEFAULT_LOOK);
     const fit = () => document.querySelectorAll('.shot').forEach((s) => s.style.setProperty('--s', s.clientWidth / 1360));
     function draw() {
-      const now = current(), screen = glassSet ? '#/benchmark' : '#/', inSet = glassSet || sharpSet || outlineSet;
+      const now = current(), screen = glassSet ? '#/benchmark' : '#/', inSet = glassSet || sharpSet || outlineSet || matteSet;
       // version 2 opens on an entry screen. gate=none skips it, so a preview and a "Try it" link of the Outline Aurora set open on Home.
-      const skip = outlineSet ? '&gate=none' : '';
+      const skip = outlineSet || matteSet ? '&gate=none' : '';
       grid.innerHTML = shown().map((l, i) => `<article class="card${l.id === now ? ' current' : ''}">
       <div class="shot"><iframe src="${page()}?look=${l.id}&embed=1${skip}${screen}" title="Preview of the ${l.name} look" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><a href="${page()}?look=${l.id}${skip}" aria-label="Try the ${l.name} look"></a></div>
       <div class="meta"><h2><span class="no">${inSet ? (l.letter || '·') : i + 1}</span>${l.name}${l.id === now ? '<span class="now">in use</span>' : ''}${l.tag ? `<span class="now new">${l.tag}</span>` : ''}${l.v2 && !inSet ? '<span class="now new">v2 only</span>' : ''}</h2>${l.fonts ? `<p class="fonts">Fonts: ${l.fonts}</p>` : glassSet ? '<p class="fonts">Fonts: the system sans-serif</p>' : ''}<p>${l.line}</p>
@@ -89,15 +92,16 @@
       document.getElementById('back').href = page();
       document.querySelectorAll('.which button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === version));
       document.querySelector('.which').hidden = inSet;
-      document.getElementById('heading').textContent = glassSet ? 'Ten variants of Neon Glass' : sharpSet ? 'Console and Outline themes' : outlineSet ? 'Outline Aurora and six backgrounds' : 'Pick a look for the console';
+      document.getElementById('heading').textContent = glassSet ? 'Ten variants of Neon Glass' : sharpSet ? 'Console and Outline themes' : outlineSet ? 'Outline Aurora and six backgrounds' : matteSet ? 'Iris and four muted variants' : 'Pick a look for the console';
       document.getElementById('intro').hidden = glassSet;
       if (sharpSet) document.getElementById('intro').textContent = 'Themes built from G (Console) and from I (Wireframe): G, its roomier twin R, I, then K to Q, and S, which is H inside the frame of G. Each has its own typefaces and its own page background. Every preview is the live Home screen of version 2.';
       if (outlineSet) document.getElementById('intro').textContent = 'Outline Aurora (P), then six variants of it, U to Z. The console opens in W. The type, the unfilled panels, the frame and the cursor effect are the same in all six. What varies is the background inside the frame and, in some, the tone of the outlines and the accent. Every preview is the live Home screen of version 2.';
+      if (matteSet) document.getElementById('intro').textContent = 'Iris (W), which the console opens in, then four muted variants of it, AA to AD. The layout, the cut-corner frame and the entry screen are the same in all five. What varies is the colour inside the frame, the typefaces, which panels are filled, and the main button. Every preview is the live Home screen of version 2.';
       document.getElementById('intro-glass').hidden = !glassSet;
       // the link to the variants shows for version 2 only, so the page for the current console is as it was
       const more = document.getElementById('variants');
       more.hidden = version !== '2';
-      more.innerHTML = inSet ? '<a href="/console-looks.html?v=2">← All looks</a>' : '<a href="/console-looks.html?v=2&set=glass">Ten Neon Glass variants →</a> · <a href="/console-looks.html?v=2&set=sharp">Console and Outline themes →</a> · <a href="/console-looks.html?v=2&set=outline">Outline Aurora backgrounds →</a>';
+      more.innerHTML = inSet ? '<a href="/console-looks.html?v=2">← All looks</a>' : '<a href="/console-looks.html?v=2&set=glass">Ten Neon Glass variants →</a> · <a href="/console-looks.html?v=2&set=sharp">Console and Outline themes →</a> · <a href="/console-looks.html?v=2&set=outline">Outline Aurora backgrounds →</a> · <a href="/console-looks.html?v=2&set=matte">Muted variants of Iris →</a>';
       fit();
     }
     draw(); addEventListener('resize', fit);

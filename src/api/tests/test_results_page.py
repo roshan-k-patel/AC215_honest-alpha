@@ -56,7 +56,7 @@ def test_console_page_is_served_and_the_classic_workspace_is_unchanged(tmp_path)
     assert len(listed) >= 10 and all(f'[data-look="{i}"]' in css for i in listed if i != "amber"), "a look has no styles"
     # a look for version 2 only has its styles in console2.css, and the first console's stylesheet does not know it
     css2 = c.get("/static/console2.css").text
-    assert len(v2_only) == 27 and all(f'[data-look="{i}"]' in css2 and f'[data-look="{i}"]' not in css for i in v2_only), "a v2 look has no styles"
+    assert len(v2_only) == 30 and all(f'[data-look="{i}"]' in css2 and f'[data-look="{i}"]' not in css for i in v2_only), "a v2 look has no styles"
     home = c.get("/")
     assert home.status_code == 200 and "Research workspace" in home.text and 'href="/console.html"' in home.text
 
