@@ -3,7 +3,7 @@
 // Routes live in the URL hash, so Back, Forward and shared links work.
 // Version 1 (console.js) stays as it is. This file started as a copy of it.
 
-import { LOOKS, LOOKS_V2, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=29';
+import { LOOKS, LOOKS_V2, LOOK_KEY, DEFAULT_LOOK } from './console-looks.js?v=30';
 
 // the looks version 2 can wear: the shared ones, and the Neon Glass variants that only version 2 has
 const ALL_LOOKS = [...LOOKS, ...LOOKS_V2];
@@ -2404,8 +2404,8 @@ let savedLook = null;
 try { savedLook = localStorage.getItem(LOOK_KEY); } catch (e) { /* storage is blocked: use the default look */ }
 setLook(params.get('look') || savedLook);
 
-// ---------- the colour scheme switch in the top bar: three looks under plain names. A choice is kept in this browser.
-const SCHEMES = [['glassoutlineiris', 'Chroma'], ['glassoutlinemattedusk', 'Slate'], ['glassoutlinematte', 'Dark Mode']];
+// ---------- the colour scheme switch in the top bar: two looks under plain names. A choice is kept in this browser.
+const SCHEMES = [['glassoutlineiris', 'Chroma'], ['glassoutlinematte', 'Dark Mode']];
 function drawSchemes() {
   const now = document.documentElement.dataset.look;
   $('#scheme').innerHTML = SCHEMES.map(([id, name]) => `<button type="button" data-scheme="${id}" aria-pressed="${id === now}">${name}</button>`).join('');

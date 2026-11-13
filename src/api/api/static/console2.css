@@ -1307,8 +1307,8 @@ svg.sweep { display: block; width: 100%; height: auto; }
 /* numbers and keys in the mono face, with figures of one width */
 :root[data-look^="glassoutlinematte"] :is(.row .num, td.num, .row .mono, .card-facts .fv, kbd, .clock, .led b) { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 /* ---- the entry screen is the one Iris has: the same parts, grid, glow at the top, bright edge line and animation.
-   Slate (AA) and Dusk (AD) show it exactly as Iris does, in its violet and in Geist, so the three colour schemes of the
-   switch in the top bar share one entry screen. AB and AC tint it with their own --g- colours. */
+   Slate (AA) and Dusk (AD) show it exactly as Iris does, in its violet and in Geist, so the colour schemes of the switch
+   in the top bar share one entry screen. AB and AC tint it with their own --g- colours. */
 :root[data-look^="glassoutlinematte"] .gate {
   --panel: transparent; --kbd: transparent; --hover: rgba(255, 255, 255, 0.045);
   --ink: #f0ecff; --dim: #a8a4c6; --faint: #9591b8;
@@ -1354,7 +1354,7 @@ svg.sweep { display: block; width: 100%; height: auto; }
   font-family: var(--ui);
 }
 
-/* ---- the colour scheme switch in the top bar: three small joined buttons, drawn with the tokens of the look in use */
+/* ---- the colour scheme switch in the top bar: small joined buttons, drawn with the tokens of the look in use */
 .scheme { flex: none; display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r-sm); overflow: hidden; }
 .scheme button { background: transparent; border: 0; border-left: 1px solid var(--line-2); padding: 0.22rem 0.7rem; font-family: var(--ui); font-size: var(--t-xs); letter-spacing: 0.03em; color: var(--dim); cursor: pointer; white-space: nowrap; transition: background 0.12s, color 0.12s; }
 .scheme button:first-child { border-left: 0; }
