@@ -464,39 +464,74 @@ svg.sweep { display: block; width: 100%; height: auto; }
 :root[data-look="glasscompact"] .rig-bottom { border-top: 1px solid var(--line-2); }
 :root[data-look="glasscompact"] .keys { background: #100e1d; }
 
-/* ---- G. glasshud, "Console"
-   type: Chakra Petch in capitals for titles and labels (12px labels with 0.12em tracking, titles 1.5rem). Martian Mono for data: it is very wide, so data is 12px and the count columns are the widest of the ten. */
-:root[data-look="glasshud"] {
+/* ---- the Console family: G, and the themes built from it (K to O, and R). Every id starts with "glasshud".
+   What they share is the bezel: cut corners on the outer frame, a thin glowing violet line along its edge (the cut corners
+   included), square panels with cut corners, hairline borders. Each theme sets its own faces and sizes, and its own
+   background, which is drawn inside the frame, behind the top bar, the rail, the screen and the bottom bar. The page outside
+   the frame is one plain near-black. The screen's fill is slightly translucent, so the background shows through a little.
+   The Outline family and S wear the same outer frame.
+   The menu keys and the list lines are not cut, so the cursor is never clipped. */
+:root[data-look^="glasshud"] { --r-rig: 0px; --r-lg: 0px; --r-md: 0px; --r-sm: 0px; }
+:root[data-look^="glasshud"] .row.sel { background: var(--accent-soft); }
+:root[data-look^="glasshud"] .screen { background: rgba(12, 11, 21, 0.86); }
+:root[data-look^="glasshud"] .cur { outline-width: 1px; }
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) .rig { --cut: 1.5rem; position: relative; border: 0; backdrop-filter: none; background: linear-gradient(180deg, #14122b, #0b0a17);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+/* the edge line: a ring one pixel wide that follows the cut outline, and a soft blurred copy of it just inside */
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) .rig::before, :root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) .rig::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; background: var(--accent);
+  clip-path: polygon(evenodd, var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut), var(--cut) 0,
+    calc(var(--cut) + 0.5px) 1.2px, 1.2px calc(var(--cut) + 0.5px), 1.2px calc(100% - 1.2px), calc(100% - var(--cut) - 0.5px) calc(100% - 1.2px), calc(100% - 1.2px) calc(100% - var(--cut) - 0.5px), calc(100% - 1.2px) 1.2px, calc(var(--cut) + 0.5px) 1.2px); }
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) .rig::before { filter: blur(5px); opacity: 0.55; }
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) .rig::after { opacity: 0.8; }
+:root[data-look^="glasshud"] :is(.screen, .stat, .box, .sweep-card, .callout) { clip-path: polygon(0 0, calc(100% - 0.75rem) 0, 100% 0.75rem, 100% 100%, 0.75rem 100%, 0 calc(100% - 0.75rem)); }
+
+/* ---- G. glasshud, "Console", and R. glasshudroomy, "Console, roomier": the same faces, frame, scan lines and background
+   type: Chakra Petch in capitals for titles and labels (12px labels with 0.12em tracking, titles 1.5rem). Martian Mono for data: it is very wide, so data is 12px and the count columns are wide. */
+:root:is([data-look="glasshud"], [data-look="glasshudroomy"]) {
   --sans: "Chakra Petch", "Eurostile", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --scale: 0.96; --lh: 1.5; --t-xl: 1.5rem; --h1-weight: 600; --h1-track: 0.08em; --t-xs: 0.89rem; --label-track: 0.12em; --t-sm: 0.93rem;
   --num-size: 0.89rem; --bar-text: 0.86rem; --row-pad: 0.46rem; --rail-w: 17rem; --count-col: 11.6rem; --count-col-min: 14.1rem;
-  --r-rig: 0px; --r-lg: 0px; --r-md: 0px; --r-sm: 0px; --track: 0.12em;
+  --track: 0.12em; --caps-track: 0.1em;
   --scan: rgba(167, 139, 250, 0.03);
 }
-:root[data-look="glasshud"] :is(h1, .section, .tab, .menu-item, .brand-sub, .seg button, .tog, .sweep-card .sw-name) { text-transform: uppercase; letter-spacing: 0.1em; }
-:root[data-look="glasshud"] .menu-item { font-size: 0.92rem; }
-:root[data-look="glasshud"] :is(.row .mono, .lead-table td b) { font-family: var(--mono); font-size: 0.89rem; }
-:root[data-look="glasshud"] .rc b { font-family: var(--mono); font-weight: 600; }
-:root[data-look="glasshud"] .stat .v { font-family: var(--mono); font-size: 1.25rem; }
-:root[data-look="glasshud"] .row.sel { background: var(--accent-soft); }
-:root[data-look="glasshud"] .cur { outline-width: 1px; }
-/* surround: a bezel. Cut corners on the outer frame, a thin glowing violet line along its edge (the cut corners included),
-   and a very faint scan-line overlay on the screen only. The menu keys and the lines are not cut, so the cursor is never clipped. */
-:root[data-look="glasshud"] body { background: radial-gradient(60rem 30rem at 50% -10%, rgba(88, 60, 190, 0.3), transparent 62%), #050409; }
-:root[data-look="glasshud"] .rig { --cut: 1.5rem; position: relative; border: 0; backdrop-filter: none; background: linear-gradient(180deg, #14122b, #0b0a17);
-  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
-/* the edge line: a ring one pixel wide that follows the cut outline, and a soft blurred copy of it just inside */
-:root[data-look="glasshud"] .rig::before, :root[data-look="glasshud"] .rig::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; background: var(--accent);
-  clip-path: polygon(evenodd, var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut), var(--cut) 0,
-    calc(var(--cut) + 0.5px) 1.2px, 1.2px calc(var(--cut) + 0.5px), 1.2px calc(100% - 1.2px), calc(100% - var(--cut) - 0.5px) calc(100% - 1.2px), calc(100% - 1.2px) calc(100% - var(--cut) - 0.5px), calc(100% - 1.2px) 1.2px, calc(var(--cut) + 0.5px) 1.2px); }
-:root[data-look="glasshud"] .rig::before { filter: blur(5px); opacity: 0.55; }
-:root[data-look="glasshud"] .rig::after { opacity: 0.8; }
-:root[data-look="glasshud"] :is(.screen, .stat, .box, .sweep-card, .callout) { clip-path: polygon(0 0, calc(100% - 0.75rem) 0, 100% 0.75rem, 100% 100%, 0.75rem 100%, 0 calc(100% - 0.75rem)); }
+:root:is([data-look="glasshud"], [data-look="glasshudroomy"]) :is(h1, .section, .tab, .menu-item, .brand-sub, .seg button, .tog, .sweep-card .sw-name) { text-transform: uppercase; letter-spacing: var(--caps-track); }
+:root:is([data-look="glasshud"], [data-look="glasshudroomy"]) .menu-item { font-size: 0.92rem; }
+:root:is([data-look="glasshud"], [data-look="glasshudroomy"]) :is(.row .mono, .lead-table td b) { font-family: var(--mono); font-size: var(--num-size); }
+:root:is([data-look="glasshud"], [data-look="glasshudroomy"]) .rc b { font-family: var(--mono); font-weight: 600; }
+:root:is([data-look="glasshud"], [data-look="glasshudroomy"]) .stat .v { font-family: var(--mono); font-size: 1.25rem; }
+/* surround: the bezel of the family above, a very faint scan-line overlay on the screen only (--scan), and a dim violet glow at the top of the frame's inside. */
+:root:is([data-look="glasshud"], [data-look="glasshudroomy"]) body { background: #050409; }
+:root:is([data-look="glasshud"], [data-look="glasshudroomy"]) .rig { background: radial-gradient(60rem 20rem at 50% 0%, rgba(88, 60, 190, 0.3), transparent 62%), linear-gradient(180deg, #14122b, #0b0a17); }
+
+/* ---- R. glasshudroomy, "Console, roomier": G in every way except its proportions.
+   The interface is about 8% larger. Labels are about 12.5px with less tracking, so the capitals read less spaced out.
+   Titles are larger, data is about 13px, and the count columns follow. Menu keys, switches, chips, tabs and buttons have
+   more padding and a little more space between them, list lines are taller, and the rail is a little wider. */
+:root[data-look="glasshudroomy"] {
+  --scale: 1.04; --t-xl: 1.7rem; --h1-track: 0.06em; --t-xs: 0.86rem; --label-track: 0.08em; --caps-track: 0.07em; --t-sm: 0.92rem;
+  --num-size: 0.89rem; --bar-text: 0.86rem; --row-pad: 0.62rem; --rail-w: 18rem; --count-col: 10.2rem; --count-col-min: 13rem;
+}
+:root[data-look="glasshudroomy"] #menu { gap: 0.45rem; }
+:root[data-look="glasshudroomy"] .menu-item { padding: 0.78rem 0.95rem; }
+:root[data-look="glasshudroomy"] .filter .seg button { padding: 0.55rem 1.15rem; }
+:root[data-look="glasshudroomy"] .tog { padding: 0.5rem 1.15rem; }
+:root[data-look="glasshudroomy"] .togs { gap: 0.7rem; }
+:root[data-look="glasshudroomy"] .chip { padding: 0.3rem 0.95rem; }
+:root[data-look="glasshudroomy"] .facet { gap: 0.5rem; }
+:root[data-look="glasshudroomy"] .facets { gap: 0.55rem; }
+:root[data-look="glasshudroomy"] .tab { padding: 0.65rem 1.3rem 0.7rem; }
+:root[data-look="glasshudroomy"] .tabs { gap: 0.45rem; }
+:root[data-look="glasshudroomy"] .btn { padding: 0.72rem 1.45rem; }
+:root[data-look="glasshudroomy"] .filter { gap: 0.9rem; }
+@media (max-height: 800px) {
+  :root[data-look="glasshudroomy"] { --t-xl: 1.4rem; --row-pad: 0.42rem; }
+  :root[data-look="glasshudroomy"] .tog { padding: 0.36rem 1.1rem; }
+}
 
 /* ---- H. glasssoft, "Calm"
    type: Manrope at 15px with open lines (1.55), titles 1.5rem at weight 700. Pill-shaped switches and keys, a slightly muted violet. */
-:root[data-look="glasssoft"] {
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) {
   --sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --scale: 1.07; --lh: 1.55; --t-xl: 1.5rem; --h1-weight: 700; --h1-track: -0.015em; --t-xs: 0.78rem; --label-track: 0.03em; --label-case: none;
   --num-size: 0.97rem; --bar-text: 0.93rem; --row-pad: 0.52rem; --rail-w: 16rem; --count-col: 10.6rem; --count-col-min: 12.15rem;
@@ -504,26 +539,57 @@ svg.sweep { display: block; width: 100%; height: auto; }
   --accent: #9f8fee; --accent-soft: rgba(159, 143, 238, 0.12); --accent-line: rgba(159, 143, 238, 0.45); --accent-glow: rgba(159, 143, 238, 0.4); --btn: #8573e6;
   --line: #1b1930; --line-2: #2a2742;
 }
-:root[data-look="glasssoft"] :is(.tog, .chip, .tab, kbd, .btn, .tag, .menu-item) { border-radius: 999px; }
-:root[data-look="glasssoft"] .filter .seg { border-radius: 999px; }
-:root[data-look="glasssoft"] .filter .seg button:first-child { border-radius: 999px 0 0 999px; }
-:root[data-look="glasssoft"] .filter .seg button:last-child { border-radius: 0 999px 999px 0; }
-:root[data-look="glasssoft"] .menu-item { padding-left: 1rem; padding-right: 1rem; }
-:root[data-look="glasssoft"] .section { text-transform: none; letter-spacing: 0; font-size: var(--t-md); font-weight: 600; color: var(--dim); }
-:root[data-look="glasssoft"] .btn, :root[data-look="glasssoft"] .row.big.sel::after { background: linear-gradient(90deg, #8573e6, #6f8ee0); border-radius: 999px; }
-:root[data-look="glasssoft"] .brand-name { background: linear-gradient(90deg, #bdb2f5, #8fc4f0); -webkit-background-clip: text; background-clip: text; }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) :is(.tog, .chip, .tab, kbd, .btn, .tag, .menu-item) { border-radius: 999px; }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .filter .seg { border-radius: 999px; }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .filter .seg button:first-child { border-radius: 999px 0 0 999px; }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .filter .seg button:last-child { border-radius: 0 999px 999px 0; }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .menu-item { padding-left: 1rem; padding-right: 1rem; }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .section { text-transform: none; letter-spacing: 0; font-size: var(--t-md); font-weight: 600; color: var(--dim); }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .btn, :root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .row.big.sel::after { background: linear-gradient(90deg, #8573e6, #6f8ee0); border-radius: 999px; }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .brand-name { background: linear-gradient(90deg, #bdb2f5, #8fc4f0); -webkit-background-clip: text; background-clip: text; }
 /* surround: a glass window. A floating rounded window with a soft drop shadow and a translucent, blurred frame, in front of
    two large blurred fields of colour, one violet and one blue. */
-:root[data-look="glasssoft"] body { background: #080714; padding: 1.8rem 2.4rem; }
-:root[data-look="glasssoft"] body::before, :root[data-look="glasssoft"] body::after { content: ""; position: fixed; z-index: -1; pointer-events: none; border-radius: 50%; filter: blur(90px); }
-:root[data-look="glasssoft"] body::before { width: 38rem; height: 38rem; left: -9rem; top: -11rem; background: #7c3aed; opacity: 0.5; }
-:root[data-look="glasssoft"] body::after { width: 36rem; height: 36rem; right: -8rem; bottom: -12rem; background: #2563eb; opacity: 0.42; }
-:root[data-look="glasssoft"] .rig { height: calc(100vh - 3.6rem); background: rgba(22, 19, 44, 0.5); backdrop-filter: blur(30px) saturate(1.25); -webkit-backdrop-filter: blur(30px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 2.2rem 5.5rem rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
-:root[data-look="glasssoft"] .screen { background: rgba(12, 11, 21, 0.72); }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) body { background: #080714; padding: 1.8rem 2.4rem; }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) body::before, :root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) body::after { content: ""; position: fixed; z-index: -1; pointer-events: none; border-radius: 50%; filter: blur(90px); }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) body::before { width: 38rem; height: 38rem; left: -9rem; top: -11rem; background: #7c3aed; opacity: 0.5; }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) body::after { width: 36rem; height: 36rem; right: -8rem; bottom: -12rem; background: #2563eb; opacity: 0.42; }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .rig { height: calc(100vh - 3.6rem); background: rgba(22, 19, 44, 0.5); backdrop-filter: blur(30px) saturate(1.25); -webkit-backdrop-filter: blur(30px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 2.2rem 5.5rem rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .screen { background: rgba(12, 11, 21, 0.72); }
 @media (max-height: 800px) {
-  :root[data-look="glasssoft"] body { padding: 0.8rem 1.6rem; }
-  :root[data-look="glasssoft"] .rig { height: calc(100vh - 1.6rem); }
-  :root[data-look="glasssoft"] { --row-pad: 0.4rem; }
+  :root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) body { padding: 0.8rem 1.6rem; }
+  :root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .rig { height: calc(100vh - 1.6rem); }
+  :root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) { --row-pad: 0.4rem; }
+}
+
+/* ---- the Outline family: I, and the themes built from it (P and Q). Every id starts with "glassoutline".
+   What they share: the screen and every panel have no fill, only a 1px violet-tinted line, and there is a lot of empty
+   space. The outer frame is G's: cut corners and a thin glowing edge line. Each theme sets its own faces and its own
+   background, drawn inside the frame, where it shows through every unfilled panel. The page outside is one plain near-black. */
+:root[data-look^="glassoutline"] {
+  --screen: #0a0913; --case-1: #0a0913; --case-2: #0a0913; --panel: transparent; --kbd: transparent;
+  --line: rgba(167, 139, 250, 0.16); --line-2: rgba(167, 139, 250, 0.34); --edge: rgba(167, 139, 250, 0.34);
+  --r-rig: 16px; --r-lg: 12px; --r-md: 10px; --r-sm: 8px;
+  --row-pad: 0.6rem;
+}
+:root[data-look^="glassoutline"] :is(.stat, .box, .callout, details.step, .sweep-card, .menu-item) { background: transparent; border: 1px solid var(--line-2); }
+:root[data-look^="glassoutline"] .stat::before { display: none; }
+:root[data-look^="glassoutline"] .view { padding: 1.6rem 2.4rem 1.4rem; }
+:root[data-look^="glassoutline"] .screen-head { padding: 1.4rem 2.4rem 1rem; background: none; }
+:root[data-look^="glassoutline"] .section { margin: 2.2rem 0 0.9rem; }
+:root[data-look^="glassoutline"] .row.sel { background: rgba(167, 139, 250, 0.07); }
+/* with no fill behind them, the halo of a chart label and the ring of a dot take the page's colour */
+:root[data-look^="glassoutline"] .sweep text { stroke: var(--screen); }
+:root[data-look^="glassoutline"] svg .dot { stroke: var(--screen); }
+:root[data-look^="glassoutline"] svg .dot.hollow { fill: var(--screen); }
+:root[data-look^="glassoutline"] body { background: #050409; }
+:root[data-look^="glassoutline"] .rig { background: var(--screen); backdrop-filter: none; box-shadow: none; border: 0; }
+:root[data-look^="glassoutline"] .screen { background: transparent; box-shadow: none; border: 1px solid var(--line-2); }
+:root[data-look^="glassoutline"] .cmd { background: transparent; }
+@media (max-height: 800px) {
+  :root[data-look^="glassoutline"] .view { padding-top: 0.8rem; }
+  :root[data-look^="glassoutline"] .screen-head { padding-top: 0.7rem; padding-bottom: 0.6rem; }
+  :root[data-look^="glassoutline"] .section { margin: 1rem 0 0.45rem; }
+  :root[data-look^="glassoutline"] { --row-pad: 0.4rem; }
 }
 
 /* ---- I. glassoutline, "Wireframe"
@@ -533,34 +599,11 @@ svg.sweep { display: block; width: 100%; height: auto; }
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --ui: var(--mono); --display: var(--sans); --prose: var(--sans);
   --scale: 1; --lh: 1.55; --t-xl: 1.45rem; --h1-weight: 600; --h1-track: -0.01em; --t-xs: 0.8rem; --label-track: 0.07em; --t-md: 0.93rem; --t-sm: 0.86rem;
-  --num-size: 0.89rem; --bar-text: 0.89rem; --row-pad: 0.6rem; --rail-w: 17rem; --count-col: 10.15rem;
-  --screen: #0a0913; --case-1: #0a0913; --case-2: #0a0913; --panel: transparent; --kbd: transparent;
-  --line: rgba(167, 139, 250, 0.16); --line-2: rgba(167, 139, 250, 0.34); --edge: rgba(167, 139, 250, 0.34);
-  --r-rig: 16px; --r-lg: 12px; --r-md: 10px; --r-sm: 8px; --track: 0.07em;
+  --num-size: 0.89rem; --bar-text: 0.89rem; --rail-w: 17rem; --count-col: 10.15rem; --track: 0.07em;
 }
 :root[data-look="glassoutline"] .subtitle, :root[data-look="glassoutline"] .note, :root[data-look="glassoutline"] .lead { font-size: 1rem; }
-:root[data-look="glassoutline"] :is(.stat, .box, .callout, details.step, .sweep-card, .menu-item) { background: transparent; border: 1px solid var(--line-2); }
-:root[data-look="glassoutline"] .stat::before { display: none; }
-:root[data-look="glassoutline"] .view { padding: 1.6rem 2.4rem 1.4rem; }
-:root[data-look="glassoutline"] .screen-head { padding: 1.4rem 2.4rem 1rem; background: none; }
-:root[data-look="glassoutline"] .section { margin: 2.2rem 0 0.9rem; }
-:root[data-look="glassoutline"] .row.sel { background: rgba(167, 139, 250, 0.07); }
-/* with no fill behind them, the halo of a chart label and the ring of a dot take the page's colour */
-:root[data-look="glassoutline"] .sweep text { stroke: var(--screen); }
-:root[data-look="glassoutline"] svg .dot { stroke: var(--screen); }
-:root[data-look="glassoutline"] svg .dot.hollow { fill: var(--screen); }
-/* surround: outline only. The outer frame and the screen have no fill, just a 1px violet-tinted line, on a fine dot grid
-   that shows through every unfilled panel. */
-:root[data-look="glassoutline"] body { background: radial-gradient(circle, rgba(167, 139, 250, 0.22) 0.9px, transparent 1.2px) 0 0 / 1.15rem 1.15rem, var(--screen); }
-:root[data-look="glassoutline"] .rig { background: transparent; backdrop-filter: none; box-shadow: none; border: 1px solid var(--line-2); }
-:root[data-look="glassoutline"] .screen { background: transparent; box-shadow: none; border: 1px solid var(--line-2); }
-:root[data-look="glassoutline"] .cmd { background: transparent; }
-@media (max-height: 800px) {
-  :root[data-look="glassoutline"] .view { padding-top: 0.8rem; }
-  :root[data-look="glassoutline"] .screen-head { padding-top: 0.7rem; padding-bottom: 0.6rem; }
-  :root[data-look="glassoutline"] .section { margin: 1rem 0 0.45rem; }
-  :root[data-look="glassoutline"] { --row-pad: 0.4rem; }
-}
+/* surround: the frame of the family above, with a fine dot grid inside it. */
+:root[data-look="glassoutline"] .rig { background: radial-gradient(circle, rgba(167, 139, 250, 0.22) 0.9px, transparent 1.2px) 0 0 / 1.15rem 1.15rem, var(--screen); }
 
 /* ---- J. glassbold, "Statement"
    type: Outfit for titles at 1.9rem and weight 700, stat numbers at 2.4rem, Inter body at 14.5px. */
@@ -584,4 +627,98 @@ svg.sweep { display: block; width: 100%; height: auto; }
 @media (max-height: 800px) {
   :root[data-look="glassbold"] { --t-xl: 1.5rem; --row-pad: 0.4rem; }
   :root[data-look="glassbold"] .lead-table { font-size: var(--t-md); }
+}
+
+/* ============================== K to Q: seven more themes, built from G and from I ==============================
+   K to O are in the Console family (ids start with "glasshud"): G's bezel, with other faces and other page backgrounds.
+   P and Q are in the Outline family (ids start with "glassoutline"): I's unfilled panels, with other page backgrounds.
+   Each block sets the faces, a base scale and the background. The sizes are first estimates, not yet fitted per face. */
+
+/* ---- K. glasshudgeist, "Console Geist": Geist text, Geist Mono labels and numbers. Background: a fine square line grid that fades towards the edges. */
+:root[data-look="glasshudgeist"] {
+  --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --scale: 1; --t-xl: 1.5rem; --h1-track: -0.02em; --num-size: 0.97rem; --bar-text: 0.95rem; --row-pad: 0.46rem; --rail-w: 16rem; --count-col: 10.4rem; --count-col-min: 12.2rem;
+}
+:root[data-look="glasshudgeist"] :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title) { font-family: var(--mono); }
+:root[data-look="glasshudgeist"] body { background: #050409; }
+:root[data-look="glasshudgeist"] .rig { background: radial-gradient(ellipse at center, transparent 35%, #0d0c1b 88%), linear-gradient(rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(180deg, #14122b, #0b0a17); }
+
+/* ---- L. glasshudplex, "Console Plex": IBM Plex Sans text, IBM Plex Mono labels and numbers. Background: very faint diagonal hairlines. */
+:root[data-look="glasshudplex"] {
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --scale: 1; --t-xl: 1.45rem; --label-track: 0.06em; --num-size: 0.97rem; --bar-text: 0.95rem; --row-pad: 0.46rem; --rail-w: 16.5rem; --count-col: 10.6rem; --count-col-min: 12.3rem;
+}
+:root[data-look="glasshudplex"] :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title) { font-family: var(--mono); }
+:root[data-look="glasshudplex"] body { background: #050409; }
+:root[data-look="glasshudplex"] .rig { background: repeating-linear-gradient(45deg, rgba(167, 139, 250, 0.08) 0 1px, transparent 1px 15px), linear-gradient(180deg, #14122b, #0b0a17); }
+
+/* ---- M. glasshudmono, "Console Mono": JetBrains Mono throughout. Background: near-black with one soft horizontal band of violet light behind the top of the frame. Scan lines on the screen. */
+:root[data-look="glasshudmono"] {
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: var(--mono); --ui: var(--mono); --display: var(--mono); --prose: var(--mono);
+  --scale: 0.925; --lh: 1.55; --t-xl: 1.35rem; --h1-track: 0; --t-xs: 0.86rem; --label-track: 0.06em; --t-sm: 0.92rem;
+  --num-size: 1rem; --bar-text: 0.94rem; --row-pad: 0.34rem; --rail-w: 16.5rem; --count-col: 11.2rem; --count-col-min: 13.2rem;
+  --scan: rgba(167, 139, 250, 0.03);
+}
+:root[data-look="glasshudmono"] body { background: #040308; }
+:root[data-look="glasshudmono"] .rig { background: radial-gradient(120% 9rem at 50% 0%, rgba(139, 92, 246, 0.4), transparent 70%), linear-gradient(180deg, #100e20, #08070f); }
+
+/* ---- N. glasshudgrotesk, "Console Grotesk": Space Grotesk titles, Inter body, JetBrains Mono numbers, larger titles. Background: faint concentric rings, like a radar. */
+:root[data-look="glasshudgrotesk"] {
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --scale: 1; --t-xl: 1.8rem; --h1-track: -0.02em; --num-size: 0.95rem; --bar-text: 0.93rem; --row-pad: 0.5rem; --rail-w: 16.5rem; --count-col: 10.9rem; --count-col-min: 12.8rem;
+}
+:root[data-look="glasshudgrotesk"] .section { font-family: var(--display); }
+:root[data-look="glasshudgrotesk"] body { background: #050409; }
+:root[data-look="glasshudgrotesk"] .rig { background: repeating-radial-gradient(circle at 50% 50%, transparent 0 4.6rem, rgba(167, 139, 250, 0.09) 4.6rem calc(4.6rem + 1px)), linear-gradient(180deg, #14122b, #0b0a17); }
+
+/* ---- O. glasshudsora, "Console Sora": Sora titles in capitals, Manrope body, DM Mono numbers. Background: sparse vertical hairlines at uneven spacing, fading at the top and the bottom. */
+:root[data-look="glasshudsora"] {
+  --sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: "Sora", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --scale: 1; --t-xl: 1.4rem; --h1-track: 0.06em; --num-size: 1rem; --bar-text: 0.95rem; --row-pad: 0.48rem; --rail-w: 16.5rem; --count-col: 10.6rem; --count-col-min: 12.3rem;
+}
+:root[data-look="glasshudsora"] :is(h1, .section) { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.06em; }
+:root[data-look="glasshudsora"] body { background: #050409; }
+:root[data-look="glasshudsora"] .rig { background: linear-gradient(180deg, #13112a 0%, transparent 28%, transparent 72%, #0b0a17 100%), repeating-linear-gradient(90deg, rgba(167, 139, 250, 0.11) 0 1px, transparent 1px 7.3rem), repeating-linear-gradient(90deg, rgba(167, 139, 250, 0.08) 0 1px, transparent 1px 11.9rem), repeating-linear-gradient(90deg, rgba(124, 196, 255, 0.07) 0 1px, transparent 1px 17.3rem), linear-gradient(180deg, #14122b, #0b0a17); }
+
+/* ---- P. glassoutlineaurora, "Outline Aurora": I's faces. Background: no pattern, a smooth dark field with two very large soft glows, violet at the top left and blue at the bottom right. The glows are dim, so text over an unfilled panel keeps its contrast. */
+:root[data-look="glassoutlineaurora"] {
+  --sans: "Sora", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ui: var(--mono); --display: var(--sans); --prose: var(--sans);
+  --scale: 1; --lh: 1.55; --t-xl: 1.45rem; --t-xs: 0.8rem; --label-track: 0.07em; --t-md: 0.93rem; --t-sm: 0.86rem;
+  --num-size: 0.89rem; --bar-text: 0.89rem; --rail-w: 17rem; --count-col: 10.15rem; --track: 0.07em; --faint: #9591b8;
+}
+:root[data-look="glassoutlineaurora"] .subtitle, :root[data-look="glassoutlineaurora"] .note, :root[data-look="glassoutlineaurora"] .lead { font-size: 1rem; }
+:root[data-look="glassoutlineaurora"] .rig { background: radial-gradient(70rem 46rem at 0% 0%, rgba(124, 58, 237, 0.26), transparent 66%), radial-gradient(70rem 46rem at 100% 100%, rgba(37, 99, 235, 0.22), transparent 66%), #08071a; }
+:root[data-look="glassoutlineaurora"] .row.head { background: rgba(10, 9, 22, 0.86); }
+
+/* ---- Q. glassoutlinenight, "Outline Night": Geist titles and text, Geist Mono labels and numbers. Background: a deep near-black with a soft vignette and one thin horizontal hairline of violet light behind the frame. */
+:root[data-look="glassoutlinenight"] {
+  --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --scale: 1; --lh: 1.5; --t-xl: 1.5rem; --h1-track: -0.02em; --t-xs: 0.8rem; --label-track: 0.07em;
+  --num-size: 0.95rem; --bar-text: 0.93rem; --rail-w: 16rem; --count-col: 10.3rem; --track: 0.05em;
+  --screen: #060510; --case-1: #060510; --case-2: #060510;
+}
+:root[data-look="glassoutlinenight"] :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title) { font-family: var(--mono); }
+:root[data-look="glassoutlinenight"] body { background: #030208; }
+:root[data-look="glassoutlinenight"] .rig { background: linear-gradient(180deg, transparent calc(38% - 1px), rgba(167, 139, 250, 0.4) 38%, transparent calc(38% + 1px)), radial-gradient(90% 6rem at 50% 38%, rgba(139, 92, 246, 0.14), transparent 70%), radial-gradient(ellipse at center, #0c0b18 0%, #060510 58%, #020106 100%); }
+
+/* ---- S. glasscalmframe, "Calm, framed": Glass Calm (H) on the inside, with the Glass Console (G) frame around it.
+   The selectors of H's block and of G's outer frame name this id as well. This block only takes away H's surround: the
+   translucent blurred window, its drop shadow and its two colour fields. The page is G's plain dark colour. No scan lines. */
+:root[data-look="glasscalmframe"] body { background: #050409; padding: 1.1rem; }
+:root[data-look="glasscalmframe"] body::before, :root[data-look="glasscalmframe"] body::after { content: none; }
+:root[data-look="glasscalmframe"] .rig { height: calc(100vh - 2.2rem); border: 0; background: linear-gradient(180deg, #14122b, #0b0a17); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+:root[data-look="glasscalmframe"] .screen { background: var(--screen); }
+@media (max-height: 800px) {
+  :root[data-look="glasscalmframe"] body { padding: 1.1rem; }
+  :root[data-look="glasscalmframe"] .rig { height: calc(100vh - 2.2rem); }
 }

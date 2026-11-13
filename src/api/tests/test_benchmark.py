@@ -216,16 +216,16 @@ def test_neon_glass_variants_are_for_the_second_console_only(client):
     import re
     looks = client.get("/static/console-looks.js").text
     v1_part, v2_part = looks.split("export const LOOKS_V2")
-    ids = re.findall(r"id: '([a-z]+)', v2: true, letter: '([A-J])'", v2_part)
-    assert [letter for _, letter in ids] == list("ABCDEFGHIJ") and all(i.startswith("glass") for i, _ in ids)
+    ids = re.findall(r"id: '([a-z]+)', v2: true, letter: '([A-S])'", v2_part)
+    assert [letter for _, letter in ids] == list("ABCDEFGHIJKLMNOPQRS") and all(i.startswith("glass") for i, _ in ids)
     # the list the first console reads is as it was: fourteen looks, none of them a variant
     v1_ids = re.findall(r"\{ id: '([a-z]+)'", v1_part)
     assert len(v1_ids) == 14 and "glass" in v1_ids and not any(i.startswith("glass") and i != "glass" for i in v1_ids)
     assert "LOOKS_V2" not in client.get("/static/console.js").text and "console-looks.js?v=16" in client.get("/static/console.js").text
     css2, css1 = client.get("/static/console2.css").text, client.get("/static/console.css").text
-    assert ':root[data-look^="glass"]' in css2 and all(f':root[data-look="{i}"]' in css2 and i not in css1 for i, _ in ids)
+    assert ':root[data-look^="glass"]' in css2 and all(f'[data-look="{i}"]' in css2 and i not in css1 for i, _ in ids)
     # the web fonts are linked on the second console's page only
     assert "fonts.googleapis.com/css2?" in client.get("/console2.html").text and "display=swap" in client.get("/console2.html").text
     assert "fonts.googleapis.com" not in client.get("/console.html").text
     gallery = client.get("/console-looks.html").text
-    assert "set=glass" in gallery and "LOOKS_V2" in gallery and "Ten Neon Glass variants" in gallery
+    assert "set=glass" in gallery and "set=sharp" in gallery and "LOOKS_V2" in gallery and "Ten Neon Glass variants" in gallery
