@@ -21,6 +21,13 @@ class Settings:
     embed_model: str = "text-embedding-3-small"
     llm_model: str | None = None            # shown on the page; the baseline reads the same variable
     reasoning_effort: str | None = None
+    # Without Postgres the registry and the search index live in memory. With this on, both are
+    # rebuilt from the files under data_dir at start (api/restore.py), so a restart loses nothing.
+    restore_from_disk: bool = False
+    seed_runs_dir: Path | None = None       # recorded runs copied into runs/ once, when runs/ is empty
+    restore_refresh_seconds: float = 15.0   # how often a dataset listing rescans the disk (several instances)
+    runs_dir_override: Path | None = None  # RUNS_DIR: read runs from this folder in place of data_dir/runs (a read-only set baked into an image)
+    restore_index_dir: Path | None = None  # RESTORE_INDEX_DIR: at start, index only the runs under this folder (default: every run in runs_dir)
 
     @property
     def uploads_dir(self) -> Path:
@@ -32,7 +39,7 @@ class Settings:
 
     @property
     def runs_dir(self) -> Path:
-        return self.data_dir / "runs"
+        return self.runs_dir_override or self.data_dir / "runs"
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -48,4 +55,9 @@ class Settings:
             embed_model=os.environ.get("EMBED_MODEL") or "text-embedding-3-small",
             llm_model=os.environ.get("LLM_MODEL") or None,
             reasoning_effort=os.environ.get("LLM_REASONING_EFFORT") or None,
+            restore_from_disk=(os.environ.get("RESTORE_FROM_DISK") or "").strip().lower() in ("1", "true", "yes"),
+            seed_runs_dir=Path(os.environ["SEED_RUNS_DIR"]) if os.environ.get("SEED_RUNS_DIR") else None,
+            restore_refresh_seconds=float(os.environ.get("RESTORE_REFRESH_SECONDS") or 15.0),
+            runs_dir_override=Path(os.environ["RUNS_DIR"]) if os.environ.get("RUNS_DIR") else None,
+            restore_index_dir=Path(os.environ["RESTORE_INDEX_DIR"]) if os.environ.get("RESTORE_INDEX_DIR") else None,
         )

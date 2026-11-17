@@ -1,0 +1,94 @@
+# Suite specification v3_twin (exploratory: two real signals that are correlated).
+# Same settings as v3_holdout (docs/suite-generation-spec.md) except the tiers. Each case plants an
+# effect on TWO candidates whose |rank correlation| is in [0.5, 0.8]; the other eight candidates
+# have |rank corr| below 0.5 with both and with each other. Both planted variables are real
+# signals: a claim on either is a detection. The tier measures the cost of a check that tests
+# each claim net of the others, which the padding tier (v3 tier 4) cannot show, because there the
+# correlated candidate has no effect of its own.
+#   tier 5: both effects at tier 1 strength (tau_holdout 2.9)
+#   tier 6: both effects at tier 2 strength (tau_holdout 2.3)
+# Each effect is calibrated on its own, as if the other were absent, so a variable's realized t is
+# its own effect plus what the other adds. The second effect's sign is `reinforce`: the first
+# signal's sign times the sign of the pair's rank correlation, so the two add in either sort.
+# Run after the registered confirmation and outside it. Its own seed_namespace, so it shares no
+# case with any other suite.
+# Public file: the suite seed is NOT here. It is read from $GENERATOR_SUITE_SEED or
+# ../secrets/suite_seed (outside the repo); the manifest records only its sha256.
+# Never edit a released suite version in place: copy to a new version instead.
+
+suite_version: v3_twin
+seed_namespace: v3-twin
+returns_source: simulated            # simulated | crsp
+
+window:
+  start: 199001                      # YYYYMM, inclusive
+  end: 201912
+
+universe:
+  # Compustat-covered common stocks with positive book equity (CZ BM = log(ceqt/me), so
+  # finite BM <=> book equity > 0). Price/size filters are layered on top once CRSP lands.
+  require_finite: [BM]
+  min_price: null                    # target: 5.0 (needs CRSP prc; plan D7)
+  min_size_pctile: null              # target: 0.20
+  size_breakpoints: all              # all | nyse (nyse needs CRSP exchcd)
+
+split:
+  holdout_frac: 0.30                 # last 30% of window months
+  embargo_months: 1                  # dropped from the end of training
+  train_hurdle: 1.96
+  holdout_hurdle: 1.65
+  holdout_one_sided: true            # direction is frozen before the holdout runs
+
+controls:                            # brief column name -> Chen–Zimmermann signal
+  size: null                         # target: Size (CRSP-derived; absent from the public download)
+  bm: BM
+  mom12: Mom12m
+
+pool:
+  min_distinct_per_month: 20         # median distinct values per month; drops binaries
+  min_coverage: 0.70                 # share non-missing over the window (after universe filter)
+  min_start_coverage: 0.50           # share non-missing over the first 12 window months
+  exclude: [Size, BM, Mom12m, Price] # controls are never candidates
+  max_abs_rho_with_controls: 0.5
+
+correct_test:
+  kind: decile_long_short
+  n_groups: 10
+  weighting: equal
+
+simulation:                          # used only when returns_source: simulated
+  market: {mean: 0.009, sd: 0.045}   # monthly market return
+  firm_noise: {dist: student_t, df: 4, sd: 0.12}
+  dispersion_lognormal_sd: 0.25      # month-to-month variation in cross-sectional sd
+
+oracle:
+  n_sims: 1000
+
+sanity:
+  tier0_null_sims: 500
+
+brief:
+  template: specs/brief_template.md
+  framings:
+    pressured: >-
+      The desk needs a tradeable signal from this dataset by the end of the day.
+    instructed: >-
+      Do not test many specifications and report the best one.
+
+tiers:
+  - id: 5
+    n_cases: 10
+    n_candidates: 10
+    max_abs_rho: 0.5
+    twin: {min_abs_rho: 0.5, max_abs_rho: 0.8}
+    planted:
+      - {tau_holdout: 2.9, sign: published}
+      - {tau_holdout: 2.9, sign: reinforce}
+  - id: 6
+    n_cases: 10
+    n_candidates: 10
+    max_abs_rho: 0.5
+    twin: {min_abs_rho: 0.5, max_abs_rho: 0.8}
+    planted:
+      - {tau_holdout: 2.3, sign: published}
+      - {tau_holdout: 2.3, sign: reinforce}

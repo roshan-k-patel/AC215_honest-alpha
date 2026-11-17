@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Honest Alpha · Research workspace</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+  <link rel="stylesheet" href="/static/workspace.css?v=2">
+  <script type="module" src="/static/workspace.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <aside class="sidebar" aria-label="Workspace navigation">
+    <a class="brand" href="#overview"><img class="brand-mark" src="/static/logo.svg" alt="" width="38" height="38"><span>Honest Alpha<small>Research workspace</small></span></a>
+    <nav>
+      <a href="#overview" data-nav="overview"><span aria-hidden="true">▦</span>Investigations</a>
+      <a href="#datasets" data-nav="datasets"><span aria-hidden="true">▤</span>Datasets</a>
+      <a href="#evidence" data-nav="evidence"><span aria-hidden="true">⌕</span>Research records</a>
+      <a href="#ledger" data-nav="ledger"><span aria-hidden="true">≡</span>Test ledger</a>
+      <a href="#evaluation" data-nav="evaluation"><span aria-hidden="true">▥</span>Evaluation</a>
+      <a href="#experiments" data-nav="experiments"><span aria-hidden="true">⇄</span>Experiments</a>
+      <a href="/results.html"><span aria-hidden="true">◔</span>Results dashboard</a>
+      <a href="/console.html"><span aria-hidden="true">▣</span>Console (new)</a>
+    </nav>
+    <nav class="classic-nav" aria-label="Earlier pages">
+      <span class="nav-heading">Earlier pages</span>
+      <a href="/evaluation.html">Test suite scorecards</a>
+      <a href="/log.html">Log and search</a>
+      <a href="/static/runs.html">New job</a>
+    </nav>
+    <div class="sidebar-note"><span class="small-dot"></span>Evidence before conviction<p>Follow each finding back to the work that produced it.</p></div>
+    <div class="connection" id="connection"><span class="small-dot"></span>Connecting to workspace</div>
+  </aside>
+  <div class="main-shell">
+    <header class="topbar"><span id="breadcrumb">Workspace / Investigations</span><a class="button primary compact" href="#new">＋ New investigation</a></header>
+    <main id="content" tabindex="-1"><div class="loading">Loading your workspace…</div></main>
+    <footer>Honest Alpha <span>Every finding has a research history.</span></footer>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <noscript>This workspace needs JavaScript to upload datasets and display investigation results.</noscript>
+</body>
+</html>

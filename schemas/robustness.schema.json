@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "robustness.schema.json",
+  "title": "Robustness checks (harness stage 5)",
+  "description": "v1 (12 Nov): output of the robustness role. Each check is a further test request built by the harness from a fixed menu and sent through the test interface, so it is a counted look. The harness also checks that every variable survived the audit, that every check is on the menu it offered, that no check repeats and that the list is no longer than max_robustness.",
+  "type": "object",
+  "required": ["checks"],
+  "additionalProperties": false,
+  "properties": {
+    "checks": {
+      "type": "array",
+      "description": "Empty means no further test is requested.",
+      "items": {
+        "type": "object",
+        "required": ["variable", "check"],
+        "additionalProperties": false,
+        "properties": {
+          "variable": {"type": "string", "pattern": "^V[0-9]+$"},
+          "check": {
+            "enum": ["five_groups", "first_half", "second_half", "value_weighted"],
+            "description": "five_groups: the same sort with 5 groups (10 if the test used 5). first_half and second_half: the same test on each half of the training months. value_weighted: the same sort with value weights; offered only when the test interface supports it."
+          },
+          "reason": {"type": "string", "maxLength": 800}
+        }
+      }
+    }
+  }
+}

@@ -59,7 +59,8 @@ class Registry(Protocol):
     def list_runs(self) -> list[dict]: ...
     def run_tests(self, run_id: str) -> list[dict]: ...
     def recent_tests(self, limit: int = 50) -> list[dict]: ...
-    def tests_by_family(self, limit_groups: int = 50) -> list[dict]: ...
+    def tests_by_family(self, limit_groups: int = 50, kind: str | None = None) -> list[dict]: ...
+    def family_tests(self, family_id: str) -> list[dict]: ...
     def table_counts(self) -> dict: ...
     def list_suite_versions(self) -> dict[str, str]: ...
     def ping(self) -> bool: ...
@@ -73,6 +74,13 @@ TEST_FIELDS = ("id", "family_id", "run_id", "case_id", "test_index", "family_seq
 
 def family_id_for(return_panel_id: str, team_id: str) -> str:
     return f"{return_panel_id}|{team_id}"
+
+
+RESEARCH_PREFIX = "rp1:"     # a research family id starts with the return panel id; an evaluation family with a run id
+
+
+def is_research_family(family_id: str | None) -> bool:
+    return bool(family_id) and family_id.startswith(RESEARCH_PREFIX)
 
 
 # ---------------------------------------------------------------- memory (tests)
@@ -108,13 +116,18 @@ class MemoryRegistry:
     def recent_tests(self, limit: int = 50) -> list[dict]:
         return list(reversed(self.tests))[:limit]
 
-    def tests_by_family(self, limit_groups: int = 50) -> list[dict]:
-        fams = []
+    def tests_by_family(self, limit_groups: int = 50, kind: str | None = None) -> list[dict]:
+        fams: dict = {}                                   # most recent first; a dict keeps the order and tests membership fast
         for t in reversed(self.tests):
-            if t.get("family_id") not in fams:
-                fams.append(t.get("family_id"))
-        keep = set(fams[:limit_groups])
+            fam = t.get("family_id")
+            if kind in ("research", "eval") and is_research_family(fam) != (kind == "research"):
+                continue
+            fams.setdefault(fam, None)
+        keep = set(list(fams)[:limit_groups])
         return [t for t in self.tests if t.get("family_id") in keep]
+
+    def family_tests(self, family_id: str) -> list[dict]:
+        return [t for t in self.tests if t.get("family_id") == family_id]
 
     def table_counts(self) -> dict:
         return {"datasets": len(self.datasets), "cases": len(self.cases), "families": len(self.families), "runs": 0,
@@ -189,10 +202,17 @@ class PostgresRegistry:
     def recent_tests(self, limit: int = 50) -> list[dict]:
         return self._select(f"select {', '.join(TEST_FIELDS)} from tests order by id desc limit %s", (limit,))
 
-    def tests_by_family(self, limit_groups: int = 50) -> list[dict]:
+    def tests_by_family(self, limit_groups: int = 50, kind: str | None = None) -> list[dict]:
+        # the kind filter sits inside the grouping query, so asking for the research groups does not
+        # read the evaluation rows (hundreds of families after a suite run)
+        where = {"research": "where family_id like %s ", "eval": "where family_id not like %s "}.get(kind or "", "")
+        params = ((RESEARCH_PREFIX + "%",) if where else ()) + (limit_groups,)
         return self._select(
             f"select {', '.join('t.' + f for f in TEST_FIELDS)} from tests t join (select family_id, max(id) as last_id from tests "
-            "group by family_id order by last_id desc limit %s) g on g.family_id = t.family_id order by t.family_id, t.id", (limit_groups,))
+            f"{where}group by family_id order by last_id desc limit %s) g on g.family_id = t.family_id order by t.family_id, t.id", params)
+
+    def family_tests(self, family_id: str) -> list[dict]:
+        return self._select(f"select {', '.join(TEST_FIELDS)} from tests where family_id = %s order by id", (family_id,))
 
     def table_counts(self) -> dict:
         tables = ("datasets", "cases", "families", "runs", "tests", "holdout_looks", "events", "event_chunks", "claims", "outcomes")

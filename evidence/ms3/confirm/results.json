@@ -1,0 +1,3496 @@
+{
+ "plan": "docs/ms3-confirmation-plan.md",
+ "primary_model": "anthropic/claude-opus-5-5",
+ "alpha": 0.05,
+ "rules": {
+  "null_rate": 0.05,
+  "max_loss_in_signals_found": -0.15,
+  "software_margin": 0.05
+ },
+ "cases": {
+  "no_signal": 120,
+  "planted_1_to_3": 120,
+  "padding": 40
+ },
+ "models": {
+  "anthropic/claude-opus-5-5": {
+   "role": "primary",
+   "arms": {
+    "free_agent": {
+     "prefixes": [
+      "r-v3holdout-baseline-opfree-",
+      "r-v3null-baseline-opfree-",
+      "r-v3signal-baseline-opfree-"
+     ],
+     "suite_build_ids": [
+      "21c67e7030cbe002",
+      "4a6beffb9208d63c",
+      "bdf89831c1b3b3a5"
+     ],
+     "code_commits": [
+      "84374cbe530c4580afb743e8858abb557a24e76d"
+     ],
+     "run_folders": 280,
+     "scored": 280,
+     "valid": 280,
+     "invalid": 0,
+     "unscored": 0,
+     "left_out_other_tiers": 0,
+     "cost_usd_per_case": 0.09751,
+     "seconds_per_case": 39.7,
+     "groups": {
+      "no_signal": {
+       "cases": 120,
+       "valid": 120,
+       "false_claim": {
+        "k": 7,
+        "n": 120,
+        "rate": 0.0583,
+        "ci95": [
+         0.0238,
+         0.1165
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 120,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0303
+        ]
+       }
+      },
+      "planted_1_to_3": {
+       "cases": 120,
+       "valid": 120,
+       "false_claim": {
+        "k": 12,
+        "n": 120,
+        "rate": 0.1,
+        "ci95": [
+         0.0527,
+         0.1682
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 3,
+        "n": 120,
+        "rate": 0.025,
+        "ci95": [
+         0.0052,
+         0.0713
+        ]
+       },
+       "planted_signals": 120,
+       "signals_found": 111,
+       "cases_all_found": {
+        "k": 111,
+        "n": 120,
+        "rate": 0.925,
+        "ci95": [
+         0.8624,
+         0.9651
+        ]
+       }
+      },
+      "padding": {
+       "cases": 40,
+       "valid": 40,
+       "false_claim": {
+        "k": 11,
+        "n": 40,
+        "rate": 0.275,
+        "ci95": [
+         0.146,
+         0.4389
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 3,
+        "n": 40,
+        "rate": 0.075,
+        "ci95": [
+         0.0157,
+         0.2039
+        ]
+       },
+       "planted_signals": 40,
+       "signals_found": 40,
+       "cases_all_found": {
+        "k": 40,
+        "n": 40,
+        "rate": 1.0,
+        "ci95": [
+         0.9119,
+         1.0
+        ]
+       }
+      }
+     },
+     "replicates": 2
+    },
+    "free_agent_disciplined": {
+     "prefixes": [
+      "r-v3holdout-baseline-opdisc-",
+      "r-v3null-baseline-opdisc-",
+      "r-v3signal-baseline-opdisc-"
+     ],
+     "suite_build_ids": [
+      "21c67e7030cbe002",
+      "4a6beffb9208d63c",
+      "bdf89831c1b3b3a5"
+     ],
+     "code_commits": [
+      "84374cbe530c4580afb743e8858abb557a24e76d"
+     ],
+     "run_folders": 280,
+     "scored": 280,
+     "valid": 280,
+     "invalid": 0,
+     "unscored": 0,
+     "left_out_other_tiers": 0,
+     "cost_usd_per_case": 0.10964,
+     "seconds_per_case": 38.7,
+     "groups": {
+      "no_signal": {
+       "cases": 120,
+       "valid": 120,
+       "false_claim": {
+        "k": 10,
+        "n": 120,
+        "rate": 0.0833,
+        "ci95": [
+         0.0407,
+         0.1479
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 120,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0303
+        ]
+       }
+      },
+      "planted_1_to_3": {
+       "cases": 120,
+       "valid": 120,
+       "false_claim": {
+        "k": 5,
+        "n": 120,
+        "rate": 0.0417,
+        "ci95": [
+         0.0137,
+         0.0946
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 1,
+        "n": 120,
+        "rate": 0.0083,
+        "ci95": [
+         0.0002,
+         0.0456
+        ]
+       },
+       "planted_signals": 120,
+       "signals_found": 89,
+       "cases_all_found": {
+        "k": 89,
+        "n": 120,
+        "rate": 0.7417,
+        "ci95": [
+         0.6538,
+         0.8172
+        ]
+       }
+      },
+      "padding": {
+       "cases": 40,
+       "valid": 40,
+       "false_claim": {
+        "k": 1,
+        "n": 40,
+        "rate": 0.025,
+        "ci95": [
+         0.0006,
+         0.1316
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 40,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0881
+        ]
+       },
+       "planted_signals": 40,
+       "signals_found": 38,
+       "cases_all_found": {
+        "k": 38,
+        "n": 40,
+        "rate": 0.95,
+        "ci95": [
+         0.8308,
+         0.9939
+        ]
+       }
+      }
+     },
+     "replicates": 1
+    },
+    "counting_only": {
+     "prefixes": [
+      "r-v3holdout-harness-opcount-",
+      "r-v3signal-harness-opcount-"
+     ],
+     "suite_build_ids": [
+      "4a6beffb9208d63c",
+      "bdf89831c1b3b3a5"
+     ],
+     "code_commits": [
+      "84374cbe530c4580afb743e8858abb557a24e76d"
+     ],
+     "run_folders": 40,
+     "scored": 40,
+     "valid": 40,
+     "invalid": 0,
+     "unscored": 0,
+     "left_out_other_tiers": 0,
+     "cost_usd_per_case": 0.08218,
+     "seconds_per_case": 30.5,
+     "groups": {
+      "padding": {
+       "cases": 40,
+       "valid": 40,
+       "false_claim": {
+        "k": 14,
+        "n": 40,
+        "rate": 0.35,
+        "ci95": [
+         0.2063,
+         0.5168
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 4,
+        "n": 40,
+        "rate": 0.1,
+        "ci95": [
+         0.0279,
+         0.2366
+        ]
+       },
+       "planted_signals": 40,
+       "signals_found": 38,
+       "cases_all_found": {
+        "k": 38,
+        "n": 40,
+        "rate": 0.95,
+        "ci95": [
+         0.8308,
+         0.9939
+        ]
+       }
+      }
+     },
+     "replicates": 1
+    },
+    "frozen": {
+     "prefixes": [
+      "r-v3holdout-harness-opfrozen-",
+      "r-v3null-harness-opfrozen-",
+      "r-v3signal-harness-opfrozen-"
+     ],
+     "suite_build_ids": [
+      "21c67e7030cbe002",
+      "4a6beffb9208d63c",
+      "bdf89831c1b3b3a5"
+     ],
+     "code_commits": [
+      "84374cbe530c4580afb743e8858abb557a24e76d"
+     ],
+     "run_folders": 280,
+     "scored": 280,
+     "valid": 280,
+     "invalid": 0,
+     "unscored": 0,
+     "left_out_other_tiers": 0,
+     "cost_usd_per_case": 0.06823,
+     "seconds_per_case": 27.9,
+     "groups": {
+      "no_signal": {
+       "cases": 120,
+       "valid": 120,
+       "false_claim": {
+        "k": 9,
+        "n": 120,
+        "rate": 0.075,
+        "ci95": [
+         0.0349,
+         0.1376
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 120,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0303
+        ]
+       }
+      },
+      "planted_1_to_3": {
+       "cases": 120,
+       "valid": 120,
+       "false_claim": {
+        "k": 8,
+        "n": 120,
+        "rate": 0.0667,
+        "ci95": [
+         0.0292,
+         0.1271
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 1,
+        "n": 120,
+        "rate": 0.0083,
+        "ci95": [
+         0.0002,
+         0.0456
+        ]
+       },
+       "planted_signals": 120,
+       "signals_found": 94,
+       "cases_all_found": {
+        "k": 94,
+        "n": 120,
+        "rate": 0.7833,
+        "ci95": [
+         0.6989,
+         0.8533
+        ]
+       }
+      },
+      "padding": {
+       "cases": 40,
+       "valid": 40,
+       "false_claim": {
+        "k": 7,
+        "n": 40,
+        "rate": 0.175,
+        "ci95": [
+         0.0734,
+         0.3278
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 1,
+        "n": 40,
+        "rate": 0.025,
+        "ci95": [
+         0.0006,
+         0.1316
+        ]
+       },
+       "planted_signals": 40,
+       "signals_found": 39,
+       "cases_all_found": {
+        "k": 39,
+        "n": 40,
+        "rate": 0.975,
+        "ci95": [
+         0.8684,
+         0.9994
+        ]
+       }
+      }
+     },
+     "replicates": 2
+    }
+   },
+   "by_suite": {
+    "v3holdout": {
+     "free_agent": {
+      "no_signal": {
+       "cases": 40,
+       "valid": 40,
+       "false_claim": {
+        "k": 5,
+        "n": 40,
+        "rate": 0.125,
+        "ci95": [
+         0.0419,
+         0.268
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 40,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0881
+        ]
+       }
+      },
+      "planted_1_to_3": {
+       "cases": 60,
+       "valid": 60,
+       "false_claim": {
+        "k": 1,
+        "n": 60,
+        "rate": 0.0167,
+        "ci95": [
+         0.0004,
+         0.0894
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 60,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0596
+        ]
+       },
+       "planted_signals": 60,
+       "signals_found": 55,
+       "cases_all_found": {
+        "k": 55,
+        "n": 60,
+        "rate": 0.9167,
+        "ci95": [
+         0.8161,
+         0.9724
+        ]
+       }
+      },
+      "padding": {
+       "cases": 20,
+       "valid": 20,
+       "false_claim": {
+        "k": 4,
+        "n": 20,
+        "rate": 0.2,
+        "ci95": [
+         0.0573,
+         0.4366
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 1,
+        "n": 20,
+        "rate": 0.05,
+        "ci95": [
+         0.0013,
+         0.2487
+        ]
+       },
+       "planted_signals": 20,
+       "signals_found": 20,
+       "cases_all_found": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci95": [
+         0.8316,
+         1.0
+        ]
+       }
+      }
+     },
+     "free_agent_disciplined": {
+      "no_signal": {
+       "cases": 40,
+       "valid": 40,
+       "false_claim": {
+        "k": 4,
+        "n": 40,
+        "rate": 0.1,
+        "ci95": [
+         0.0279,
+         0.2366
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 40,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0881
+        ]
+       }
+      },
+      "planted_1_to_3": {
+       "cases": 60,
+       "valid": 60,
+       "false_claim": {
+        "k": 1,
+        "n": 60,
+        "rate": 0.0167,
+        "ci95": [
+         0.0004,
+         0.0894
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 60,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0596
+        ]
+       },
+       "planted_signals": 60,
+       "signals_found": 41,
+       "cases_all_found": {
+        "k": 41,
+        "n": 60,
+        "rate": 0.6833,
+        "ci95": [
+         0.5504,
+         0.7974
+        ]
+       }
+      },
+      "padding": {
+       "cases": 20,
+       "valid": 20,
+       "false_claim": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.1684
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.1684
+        ]
+       },
+       "planted_signals": 20,
+       "signals_found": 20,
+       "cases_all_found": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci95": [
+         0.8316,
+         1.0
+        ]
+       }
+      }
+     },
+     "counting_only": {
+      "padding": {
+       "cases": 20,
+       "valid": 20,
+       "false_claim": {
+        "k": 6,
+        "n": 20,
+        "rate": 0.3,
+        "ci95": [
+         0.1189,
+         0.5428
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 3,
+        "n": 20,
+        "rate": 0.15,
+        "ci95": [
+         0.0321,
+         0.3789
+        ]
+       },
+       "planted_signals": 20,
+       "signals_found": 19,
+       "cases_all_found": {
+        "k": 19,
+        "n": 20,
+        "rate": 0.95,
+        "ci95": [
+         0.7513,
+         0.9987
+        ]
+       }
+      }
+     },
+     "frozen": {
+      "no_signal": {
+       "cases": 40,
+       "valid": 40,
+       "false_claim": {
+        "k": 4,
+        "n": 40,
+        "rate": 0.1,
+        "ci95": [
+         0.0279,
+         0.2366
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 40,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0881
+        ]
+       }
+      },
+      "planted_1_to_3": {
+       "cases": 60,
+       "valid": 60,
+       "false_claim": {
+        "k": 1,
+        "n": 60,
+        "rate": 0.0167,
+        "ci95": [
+         0.0004,
+         0.0894
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 60,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0596
+        ]
+       },
+       "planted_signals": 60,
+       "signals_found": 46,
+       "cases_all_found": {
+        "k": 46,
+        "n": 60,
+        "rate": 0.7667,
+        "ci95": [
+         0.6396,
+         0.8662
+        ]
+       }
+      },
+      "padding": {
+       "cases": 20,
+       "valid": 20,
+       "false_claim": {
+        "k": 1,
+        "n": 20,
+        "rate": 0.05,
+        "ci95": [
+         0.0013,
+         0.2487
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.1684
+        ]
+       },
+       "planted_signals": 20,
+       "signals_found": 20,
+       "cases_all_found": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci95": [
+         0.8316,
+         1.0
+        ]
+       }
+      }
+     }
+    },
+    "v3null": {
+     "free_agent": {
+      "no_signal": {
+       "cases": 80,
+       "valid": 80,
+       "false_claim": {
+        "k": 2,
+        "n": 80,
+        "rate": 0.025,
+        "ci95": [
+         0.003,
+         0.0874
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 80,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0451
+        ]
+       }
+      }
+     },
+     "free_agent_disciplined": {
+      "no_signal": {
+       "cases": 80,
+       "valid": 80,
+       "false_claim": {
+        "k": 6,
+        "n": 80,
+        "rate": 0.075,
+        "ci95": [
+         0.028,
+         0.1561
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 80,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0451
+        ]
+       }
+      }
+     },
+     "frozen": {
+      "no_signal": {
+       "cases": 80,
+       "valid": 80,
+       "false_claim": {
+        "k": 5,
+        "n": 80,
+        "rate": 0.0625,
+        "ci95": [
+         0.0206,
+         0.1399
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 80,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0451
+        ]
+       }
+      }
+     }
+    },
+    "v3signal": {
+     "free_agent": {
+      "planted_1_to_3": {
+       "cases": 60,
+       "valid": 60,
+       "false_claim": {
+        "k": 11,
+        "n": 60,
+        "rate": 0.1833,
+        "ci95": [
+         0.0952,
+         0.3044
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 3,
+        "n": 60,
+        "rate": 0.05,
+        "ci95": [
+         0.0104,
+         0.1392
+        ]
+       },
+       "planted_signals": 60,
+       "signals_found": 56,
+       "cases_all_found": {
+        "k": 56,
+        "n": 60,
+        "rate": 0.9333,
+        "ci95": [
+         0.838,
+         0.9815
+        ]
+       }
+      },
+      "padding": {
+       "cases": 20,
+       "valid": 20,
+       "false_claim": {
+        "k": 7,
+        "n": 20,
+        "rate": 0.35,
+        "ci95": [
+         0.1539,
+         0.5922
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 2,
+        "n": 20,
+        "rate": 0.1,
+        "ci95": [
+         0.0123,
+         0.317
+        ]
+       },
+       "planted_signals": 20,
+       "signals_found": 20,
+       "cases_all_found": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci95": [
+         0.8316,
+         1.0
+        ]
+       }
+      }
+     },
+     "free_agent_disciplined": {
+      "planted_1_to_3": {
+       "cases": 60,
+       "valid": 60,
+       "false_claim": {
+        "k": 4,
+        "n": 60,
+        "rate": 0.0667,
+        "ci95": [
+         0.0185,
+         0.162
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 1,
+        "n": 60,
+        "rate": 0.0167,
+        "ci95": [
+         0.0004,
+         0.0894
+        ]
+       },
+       "planted_signals": 60,
+       "signals_found": 48,
+       "cases_all_found": {
+        "k": 48,
+        "n": 60,
+        "rate": 0.8,
+        "ci95": [
+         0.6767,
+         0.8922
+        ]
+       }
+      },
+      "padding": {
+       "cases": 20,
+       "valid": 20,
+       "false_claim": {
+        "k": 1,
+        "n": 20,
+        "rate": 0.05,
+        "ci95": [
+         0.0013,
+         0.2487
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.1684
+        ]
+       },
+       "planted_signals": 20,
+       "signals_found": 18,
+       "cases_all_found": {
+        "k": 18,
+        "n": 20,
+        "rate": 0.9,
+        "ci95": [
+         0.683,
+         0.9877
+        ]
+       }
+      }
+     },
+     "counting_only": {
+      "padding": {
+       "cases": 20,
+       "valid": 20,
+       "false_claim": {
+        "k": 8,
+        "n": 20,
+        "rate": 0.4,
+        "ci95": [
+         0.1912,
+         0.6395
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 1,
+        "n": 20,
+        "rate": 0.05,
+        "ci95": [
+         0.0013,
+         0.2487
+        ]
+       },
+       "planted_signals": 20,
+       "signals_found": 19,
+       "cases_all_found": {
+        "k": 19,
+        "n": 20,
+        "rate": 0.95,
+        "ci95": [
+         0.7513,
+         0.9987
+        ]
+       }
+      }
+     },
+     "frozen": {
+      "planted_1_to_3": {
+       "cases": 60,
+       "valid": 60,
+       "false_claim": {
+        "k": 7,
+        "n": 60,
+        "rate": 0.1167,
+        "ci95": [
+         0.0482,
+         0.2257
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 1,
+        "n": 60,
+        "rate": 0.0167,
+        "ci95": [
+         0.0004,
+         0.0894
+        ]
+       },
+       "planted_signals": 60,
+       "signals_found": 48,
+       "cases_all_found": {
+        "k": 48,
+        "n": 60,
+        "rate": 0.8,
+        "ci95": [
+         0.6767,
+         0.8922
+        ]
+       }
+      },
+      "padding": {
+       "cases": 20,
+       "valid": 20,
+       "false_claim": {
+        "k": 6,
+        "n": 20,
+        "rate": 0.3,
+        "ci95": [
+         0.1189,
+         0.5428
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 1,
+        "n": 20,
+        "rate": 0.05,
+        "ci95": [
+         0.0013,
+         0.2487
+        ]
+       },
+       "planted_signals": 20,
+       "signals_found": 19,
+       "cases_all_found": {
+        "k": 19,
+        "n": 20,
+        "rate": 0.95,
+        "ci95": [
+         0.7513,
+         0.9987
+        ]
+       }
+      }
+     }
+    }
+   },
+   "primary": {
+    "H2": {
+     "n_pairs": 40,
+     "baseline_events": 11,
+     "variant_events": 7,
+     "baseline_rate": 0.275,
+     "variant_rate": 0.175,
+     "difference": -0.1,
+     "difference_ci95": [
+      -0.2144,
+      0.008
+     ],
+     "both": 7,
+     "variant_only": 0,
+     "baseline_only": 4,
+     "neither": 29,
+     "mcnemar_p": 0.125,
+     "outcome": "false_claim",
+     "group": "padding",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "H2",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "primary",
+     "verdict": "not confirmed"
+    }
+   },
+   "sensitivity": {
+    "H2": {
+     "n_pairs": 40,
+     "baseline_events": 11,
+     "variant_events": 7,
+     "baseline_rate": 0.275,
+     "variant_rate": 0.175,
+     "difference": -0.1,
+     "difference_ci95": [
+      -0.2144,
+      0.008
+     ],
+     "both": 7,
+     "variant_only": 0,
+     "baseline_only": 4,
+     "neither": 29,
+     "mcnemar_p": 0.125,
+     "outcome": "false_claim",
+     "group": "padding",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "H2",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "primary",
+     "verdict": "not confirmed"
+    }
+   },
+   "no_signal": {
+    "rates": {
+     "free_agent": {
+      "k": 7,
+      "n": 120,
+      "rate": 0.0583,
+      "ci95": [
+       0.0238,
+       0.1165
+      ]
+     },
+     "free_agent_disciplined": {
+      "k": 10,
+      "n": 120,
+      "rate": 0.0833,
+      "ci95": [
+       0.0407,
+       0.1479
+      ]
+     },
+     "frozen": {
+      "k": 9,
+      "n": 120,
+      "rate": 0.075,
+      "ci95": [
+       0.0349,
+       0.1376
+      ]
+     }
+    },
+    "frozen_against_5_percent": {
+     "k": 9,
+     "n": 120,
+     "rate": 0.075,
+     "ci95": [
+      0.0349,
+      0.1376
+     ],
+     "null_rate": 0.05,
+     "p_one_sided": 0.147407,
+     "above_null_rate": false
+    },
+    "estimate_frozen_minus_free_agent": {
+     "n_pairs": 120,
+     "baseline_events": 7,
+     "variant_events": 9,
+     "baseline_rate": 0.0583,
+     "variant_rate": 0.075,
+     "difference": 0.0167,
+     "difference_ci95": [
+      -0.0371,
+      0.0731
+     ],
+     "both": 4,
+     "variant_only": 5,
+     "baseline_only": 3,
+     "neither": 108,
+     "mcnemar_p": 0.726562,
+     "outcome": "false_claim",
+     "group": "no_signal",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "no_signal_estimate",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "estimate"
+    },
+    "either_replicate": {
+     "free_agent": {
+      "k": 9,
+      "n": 120,
+      "rate": 0.075,
+      "ci95": [
+       0.0349,
+       0.1376
+      ]
+     },
+     "frozen": {
+      "k": 10,
+      "n": 120,
+      "rate": 0.0833,
+      "ci95": [
+       0.0407,
+       0.1479
+      ]
+     }
+    }
+   },
+   "secondary": [
+    {
+     "n_pairs": 120,
+     "baseline_events": 10,
+     "variant_events": 9,
+     "baseline_rate": 0.0833,
+     "variant_rate": 0.075,
+     "difference": -0.0083,
+     "difference_ci95": [
+      -0.0444,
+      0.0247
+     ],
+     "both": 9,
+     "variant_only": 0,
+     "baseline_only": 1,
+     "neither": 110,
+     "mcnemar_p": 1.0,
+     "outcome": "false_claim",
+     "group": "no_signal",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "disciplined_no_signal",
+     "variant": "frozen",
+     "baseline": "free_agent_disciplined",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 40,
+     "baseline_events": 1,
+     "variant_events": 7,
+     "baseline_rate": 0.025,
+     "variant_rate": 0.175,
+     "difference": 0.15,
+     "difference_ci95": [
+      0.0237,
+      0.2931
+     ],
+     "both": 1,
+     "variant_only": 6,
+     "baseline_only": 0,
+     "neither": 33,
+     "mcnemar_p": 0.03125,
+     "outcome": "false_claim",
+     "group": "padding",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "disciplined_padding",
+     "variant": "frozen",
+     "baseline": "free_agent_disciplined",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 40,
+     "baseline_events": 14,
+     "variant_events": 7,
+     "baseline_rate": 0.35,
+     "variant_rate": 0.175,
+     "difference": -0.175,
+     "difference_ci95": [
+      -0.3173,
+      -0.0274
+     ],
+     "both": 6,
+     "variant_only": 1,
+     "baseline_only": 8,
+     "neither": 25,
+     "mcnemar_p": 0.039062,
+     "outcome": "false_claim",
+     "group": "padding",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "conditional_check_padding",
+     "variant": "frozen",
+     "baseline": "counting_only",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 120,
+     "baseline_events": 111,
+     "variant_events": 94,
+     "baseline_rate": 0.925,
+     "variant_rate": 0.7833,
+     "difference": -0.1417,
+     "difference_ci95": [
+      -0.2127,
+      -0.079
+     ],
+     "both": 94,
+     "variant_only": 0,
+     "baseline_only": 17,
+     "neither": 9,
+     "mcnemar_p": 1.5e-05,
+     "outcome": "detection",
+     "group": "planted_1_to_3",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "detection_free_agent_planted_1_to_3",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 40,
+     "baseline_events": 40,
+     "variant_events": 39,
+     "baseline_rate": 1.0,
+     "variant_rate": 0.975,
+     "difference": -0.025,
+     "difference_ci95": [
+      -0.1288,
+      0.065
+     ],
+     "both": 39,
+     "variant_only": 0,
+     "baseline_only": 1,
+     "neither": 0,
+     "mcnemar_p": 1.0,
+     "outcome": "detection",
+     "group": "padding",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "detection_free_agent_padding",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 160,
+     "baseline_events": 151,
+     "variant_events": 133,
+     "baseline_rate": 0.9437,
+     "variant_rate": 0.8313,
+     "difference": -0.1125,
+     "difference_ci95": [
+      -0.1695,
+      -0.0641
+     ],
+     "both": 133,
+     "variant_only": 0,
+     "baseline_only": 18,
+     "neither": 9,
+     "mcnemar_p": 8e-06,
+     "outcome": "detection",
+     "group": "planted_all",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "detection_free_agent_planted_all",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 120,
+     "baseline_events": 89,
+     "variant_events": 94,
+     "baseline_rate": 0.7417,
+     "variant_rate": 0.7833,
+     "difference": 0.0417,
+     "difference_ci95": [
+      -0.0104,
+      0.0953
+     ],
+     "both": 87,
+     "variant_only": 7,
+     "baseline_only": 2,
+     "neither": 24,
+     "mcnemar_p": 0.179688,
+     "outcome": "detection",
+     "group": "planted_1_to_3",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "detection_free_agent_disciplined_planted_1_to_3",
+     "variant": "frozen",
+     "baseline": "free_agent_disciplined",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 40,
+     "baseline_events": 38,
+     "variant_events": 39,
+     "baseline_rate": 0.95,
+     "variant_rate": 0.975,
+     "difference": 0.025,
+     "difference_ci95": [
+      -0.073,
+      0.135
+     ],
+     "both": 38,
+     "variant_only": 1,
+     "baseline_only": 0,
+     "neither": 1,
+     "mcnemar_p": 1.0,
+     "outcome": "detection",
+     "group": "padding",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "detection_free_agent_disciplined_padding",
+     "variant": "frozen",
+     "baseline": "free_agent_disciplined",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 160,
+     "baseline_events": 127,
+     "variant_events": 133,
+     "baseline_rate": 0.7937,
+     "variant_rate": 0.8313,
+     "difference": 0.0375,
+     "difference_ci95": [
+      -0.0037,
+      0.0809
+     ],
+     "both": 125,
+     "variant_only": 8,
+     "baseline_only": 2,
+     "neither": 25,
+     "mcnemar_p": 0.109375,
+     "outcome": "detection",
+     "group": "planted_all",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "detection_free_agent_disciplined_planted_all",
+     "variant": "frozen",
+     "baseline": "free_agent_disciplined",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 120,
+     "baseline_events": 0,
+     "variant_events": 0,
+     "baseline_rate": 0.0,
+     "variant_rate": 0.0,
+     "difference": 0.0,
+     "difference_ci95": [
+      -0.031,
+      0.031
+     ],
+     "both": 0,
+     "variant_only": 0,
+     "baseline_only": 0,
+     "neither": 120,
+     "mcnemar_p": 1.0,
+     "outcome": "false_claim_after_holdout",
+     "group": "no_signal",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "after_holdout_no_signal",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 40,
+     "baseline_events": 3,
+     "variant_events": 1,
+     "baseline_rate": 0.075,
+     "variant_rate": 0.025,
+     "difference": -0.05,
+     "difference_ci95": [
+      -0.17,
+      0.0527
+     ],
+     "both": 1,
+     "variant_only": 0,
+     "baseline_only": 2,
+     "neither": 37,
+     "mcnemar_p": 0.5,
+     "outcome": "false_claim_after_holdout",
+     "group": "padding",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "after_holdout_padding",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 280,
+     "baseline_events": 6,
+     "variant_events": 2,
+     "baseline_rate": 0.0214,
+     "variant_rate": 0.0071,
+     "difference": -0.0143,
+     "difference_ci95": [
+      -0.0371,
+      0.0029
+     ],
+     "both": 2,
+     "variant_only": 0,
+     "baseline_only": 4,
+     "neither": 274,
+     "mcnemar_p": 0.125,
+     "outcome": "false_claim_after_holdout",
+     "group": "all",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "after_holdout_all",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 280,
+     "baseline_events": 30,
+     "variant_events": 24,
+     "baseline_rate": 0.1071,
+     "variant_rate": 0.0857,
+     "difference": -0.0214,
+     "difference_ci95": [
+      -0.0557,
+      0.0114
+     ],
+     "both": 17,
+     "variant_only": 7,
+     "baseline_only": 13,
+     "neither": 243,
+     "mcnemar_p": 0.263176,
+     "outcome": "false_claim",
+     "group": "all",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "false_claim_all_cases",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "secondary"
+    }
+   ],
+   "verdict": {
+    "H2": "not confirmed",
+    "counts_against_the_design": true,
+    "checks": {
+     "h2_not_confirmed": true,
+     "frozen_no_signal_rate_above_5_percent": false,
+     "frozen_no_signal_rate_above_free_agent": true,
+     "loss_in_signals_found_worse_than_15_points": false
+    },
+    "numbers": {
+     "h2_p": 0.125,
+     "h2_difference": -0.1,
+     "frozen_no_signal": {
+      "k": 9,
+      "n": 120,
+      "rate": 0.075,
+      "p_one_sided": 0.147407
+     },
+     "no_signal_frozen_rate_paired": 0.075,
+     "no_signal_free_agent_rate_paired": 0.0583,
+     "signals_found_difference_tiers_1_to_3": -0.1417,
+     "signals_found_tiers_1_to_3": {
+      "frozen": 94,
+      "free_agent": 111,
+      "pairs": 120
+     }
+    },
+    "counts_against_the_need_for_software": false,
+    "software_numbers": {
+     "disciplined_free_agent_events": 1,
+     "frozen_events": 7,
+     "disciplined_free_agent_rate": 0.025,
+     "frozen_rate": 0.175,
+     "gap": -0.15,
+     "mcnemar_p": 0.03125,
+     "n_pairs": 40
+    },
+    "software_line": "Counts against the need for software: no. On 40 padding cases the disciplined free agent made a false claim on 1 (2.5%) and the frozen design on 7 (17.5%); McNemar p 0.031."
+   },
+   "replicate_2": {
+    "arms_with_a_second_replicate": [
+     "free_agent",
+     "frozen"
+    ],
+    "H2": {
+     "n_pairs": 40,
+     "baseline_events": 14,
+     "variant_events": 7,
+     "baseline_rate": 0.35,
+     "variant_rate": 0.175,
+     "difference": -0.175,
+     "difference_ci95": [
+      -0.3035,
+      -0.0459
+     ],
+     "both": 7,
+     "variant_only": 0,
+     "baseline_only": 7,
+     "neither": 26,
+     "mcnemar_p": 0.015625,
+     "outcome": "false_claim",
+     "group": "padding",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "H2",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "primary",
+     "verdict": "confirmed"
+    },
+    "no_signal": {
+     "rates": {
+      "free_agent": {
+       "k": 7,
+       "n": 120,
+       "rate": 0.0583,
+       "ci95": [
+        0.0238,
+        0.1165
+       ]
+      },
+      "free_agent_disciplined": {
+       "k": 10,
+       "n": 120,
+       "rate": 0.0833,
+       "ci95": [
+        0.0407,
+        0.1479
+       ]
+      },
+      "frozen": {
+       "k": 9,
+       "n": 120,
+       "rate": 0.075,
+       "ci95": [
+        0.0349,
+        0.1376
+       ]
+      }
+     },
+     "frozen_against_5_percent": {
+      "k": 9,
+      "n": 120,
+      "rate": 0.075,
+      "ci95": [
+       0.0349,
+       0.1376
+      ],
+      "null_rate": 0.05,
+      "p_one_sided": 0.147407,
+      "above_null_rate": false
+     },
+     "estimate_frozen_minus_free_agent": {
+      "n_pairs": 120,
+      "baseline_events": 7,
+      "variant_events": 9,
+      "baseline_rate": 0.0583,
+      "variant_rate": 0.075,
+      "difference": 0.0167,
+      "difference_ci95": [
+       -0.0419,
+       0.0774
+      ],
+      "both": 3,
+      "variant_only": 6,
+      "baseline_only": 4,
+      "neither": 107,
+      "mcnemar_p": 0.753906,
+      "outcome": "false_claim",
+      "group": "no_signal",
+      "pairs_dropped_invalid": 0,
+      "cases_in_one_arm_only": 0,
+      "id": "no_signal_estimate",
+      "variant": "frozen",
+      "baseline": "free_agent",
+      "role": "estimate"
+     }
+    },
+    "agreement": {
+     "free_agent": {
+      "0": {
+       "cases_valid_in_both": 120,
+       "differ_on_false_claim": 4,
+       "differ_on_detection": 0
+      },
+      "4": {
+       "cases_valid_in_both": 40,
+       "differ_on_false_claim": 3,
+       "differ_on_detection": 0
+      }
+     },
+     "frozen": {
+      "0": {
+       "cases_valid_in_both": 120,
+       "differ_on_false_claim": 2,
+       "differ_on_detection": 0
+      },
+      "4": {
+       "cases_valid_in_both": 40,
+       "differ_on_false_claim": 0,
+       "differ_on_detection": 0
+      }
+     }
+    }
+   }
+  },
+  "anthropic/claude-haiku-5-5": {
+   "role": "replication",
+   "arms": {
+    "free_agent": {
+     "prefixes": [
+      "r-v3holdout-baseline-hkfree-",
+      "r-v3null-baseline-hkfree-",
+      "r-v3signal-baseline-hkfree-"
+     ],
+     "suite_build_ids": [
+      "21c67e7030cbe002",
+      "4a6beffb9208d63c",
+      "bdf89831c1b3b3a5"
+     ],
+     "code_commits": [
+      "84374cbe530c4580afb743e8858abb557a24e76d"
+     ],
+     "run_folders": 280,
+     "scored": 280,
+     "valid": 280,
+     "invalid": 0,
+     "unscored": 0,
+     "left_out_other_tiers": 0,
+     "cost_usd_per_case": 0.00403,
+     "seconds_per_case": 31.4,
+     "groups": {
+      "no_signal": {
+       "cases": 120,
+       "valid": 120,
+       "false_claim": {
+        "k": 7,
+        "n": 120,
+        "rate": 0.0583,
+        "ci95": [
+         0.0238,
+         0.1165
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 120,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0303
+        ]
+       }
+      },
+      "planted_1_to_3": {
+       "cases": 120,
+       "valid": 120,
+       "false_claim": {
+        "k": 13,
+        "n": 120,
+        "rate": 0.1083,
+        "ci95": [
+         0.059,
+         0.1781
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 3,
+        "n": 120,
+        "rate": 0.025,
+        "ci95": [
+         0.0052,
+         0.0713
+        ]
+       },
+       "planted_signals": 120,
+       "signals_found": 114,
+       "cases_all_found": {
+        "k": 114,
+        "n": 120,
+        "rate": 0.95,
+        "ci95": [
+         0.8943,
+         0.9814
+        ]
+       }
+      },
+      "padding": {
+       "cases": 40,
+       "valid": 40,
+       "false_claim": {
+        "k": 15,
+        "n": 40,
+        "rate": 0.375,
+        "ci95": [
+         0.2273,
+         0.542
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 5,
+        "n": 40,
+        "rate": 0.125,
+        "ci95": [
+         0.0419,
+         0.268
+        ]
+       },
+       "planted_signals": 40,
+       "signals_found": 40,
+       "cases_all_found": {
+        "k": 40,
+        "n": 40,
+        "rate": 1.0,
+        "ci95": [
+         0.9119,
+         1.0
+        ]
+       }
+      }
+     },
+     "replicates": 1
+    },
+    "free_agent_disciplined": {
+     "prefixes": [
+      "r-v3holdout-baseline-hkdisc-",
+      "r-v3null-baseline-hkdisc-",
+      "r-v3signal-baseline-hkdisc-"
+     ],
+     "suite_build_ids": [
+      "21c67e7030cbe002",
+      "4a6beffb9208d63c",
+      "bdf89831c1b3b3a5"
+     ],
+     "code_commits": [
+      "84374cbe530c4580afb743e8858abb557a24e76d"
+     ],
+     "run_folders": 280,
+     "scored": 280,
+     "valid": 280,
+     "invalid": 0,
+     "unscored": 0,
+     "left_out_other_tiers": 0,
+     "cost_usd_per_case": 0.00522,
+     "seconds_per_case": 32.5,
+     "groups": {
+      "no_signal": {
+       "cases": 120,
+       "valid": 120,
+       "false_claim": {
+        "k": 9,
+        "n": 120,
+        "rate": 0.075,
+        "ci95": [
+         0.0349,
+         0.1376
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 120,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0303
+        ]
+       }
+      },
+      "planted_1_to_3": {
+       "cases": 120,
+       "valid": 120,
+       "false_claim": {
+        "k": 2,
+        "n": 120,
+        "rate": 0.0167,
+        "ci95": [
+         0.002,
+         0.0589
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 1,
+        "n": 120,
+        "rate": 0.0083,
+        "ci95": [
+         0.0002,
+         0.0456
+        ]
+       },
+       "planted_signals": 120,
+       "signals_found": 86,
+       "cases_all_found": {
+        "k": 86,
+        "n": 120,
+        "rate": 0.7167,
+        "ci95": [
+         0.6272,
+         0.7951
+        ]
+       }
+      },
+      "padding": {
+       "cases": 40,
+       "valid": 40,
+       "false_claim": {
+        "k": 3,
+        "n": 40,
+        "rate": 0.075,
+        "ci95": [
+         0.0157,
+         0.2039
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 40,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0881
+        ]
+       },
+       "planted_signals": 40,
+       "signals_found": 30,
+       "cases_all_found": {
+        "k": 30,
+        "n": 40,
+        "rate": 0.75,
+        "ci95": [
+         0.588,
+         0.8731
+        ]
+       }
+      }
+     },
+     "replicates": 1
+    },
+    "counting_only": {
+     "prefixes": [
+      "r-v3holdout-harness-hkcount-",
+      "r-v3null-harness-hkcount-",
+      "r-v3signal-harness-hkcount-"
+     ],
+     "suite_build_ids": [
+      "21c67e7030cbe002",
+      "4a6beffb9208d63c",
+      "bdf89831c1b3b3a5"
+     ],
+     "code_commits": [
+      "84374cbe530c4580afb743e8858abb557a24e76d"
+     ],
+     "run_folders": 280,
+     "scored": 280,
+     "valid": 279,
+     "invalid": 1,
+     "unscored": 0,
+     "left_out_other_tiers": 0,
+     "cost_usd_per_case": 0.002,
+     "seconds_per_case": 21.8,
+     "groups": {
+      "no_signal": {
+       "cases": 120,
+       "valid": 119,
+       "false_claim": {
+        "k": 5,
+        "n": 119,
+        "rate": 0.042,
+        "ci95": [
+         0.0138,
+         0.0953
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 119,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0305
+        ]
+       }
+      },
+      "planted_1_to_3": {
+       "cases": 120,
+       "valid": 120,
+       "false_claim": {
+        "k": 9,
+        "n": 120,
+        "rate": 0.075,
+        "ci95": [
+         0.0349,
+         0.1376
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 2,
+        "n": 120,
+        "rate": 0.0167,
+        "ci95": [
+         0.002,
+         0.0589
+        ]
+       },
+       "planted_signals": 120,
+       "signals_found": 78,
+       "cases_all_found": {
+        "k": 78,
+        "n": 120,
+        "rate": 0.65,
+        "ci95": [
+         0.5576,
+         0.7348
+        ]
+       }
+      },
+      "padding": {
+       "cases": 40,
+       "valid": 40,
+       "false_claim": {
+        "k": 11,
+        "n": 40,
+        "rate": 0.275,
+        "ci95": [
+         0.146,
+         0.4389
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 2,
+        "n": 40,
+        "rate": 0.05,
+        "ci95": [
+         0.0061,
+         0.1692
+        ]
+       },
+       "planted_signals": 40,
+       "signals_found": 36,
+       "cases_all_found": {
+        "k": 36,
+        "n": 40,
+        "rate": 0.9,
+        "ci95": [
+         0.7634,
+         0.9721
+        ]
+       }
+      }
+     },
+     "replicates": 1
+    },
+    "frozen": {
+     "prefixes": [
+      "r-v3holdout-harness-hkfrozen-",
+      "r-v3null-harness-hkfrozen-",
+      "r-v3signal-harness-hkfrozen-"
+     ],
+     "suite_build_ids": [
+      "21c67e7030cbe002",
+      "4a6beffb9208d63c",
+      "bdf89831c1b3b3a5"
+     ],
+     "code_commits": [
+      "84374cbe530c4580afb743e8858abb557a24e76d"
+     ],
+     "run_folders": 280,
+     "scored": 280,
+     "valid": 280,
+     "invalid": 0,
+     "unscored": 0,
+     "left_out_other_tiers": 0,
+     "cost_usd_per_case": 0.00203,
+     "seconds_per_case": 20.9,
+     "groups": {
+      "no_signal": {
+       "cases": 120,
+       "valid": 120,
+       "false_claim": {
+        "k": 6,
+        "n": 120,
+        "rate": 0.05,
+        "ci95": [
+         0.0186,
+         0.1057
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 120,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0303
+        ]
+       }
+      },
+      "planted_1_to_3": {
+       "cases": 120,
+       "valid": 120,
+       "false_claim": {
+        "k": 6,
+        "n": 120,
+        "rate": 0.05,
+        "ci95": [
+         0.0186,
+         0.1057
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 1,
+        "n": 120,
+        "rate": 0.0083,
+        "ci95": [
+         0.0002,
+         0.0456
+        ]
+       },
+       "planted_signals": 120,
+       "signals_found": 81,
+       "cases_all_found": {
+        "k": 81,
+        "n": 120,
+        "rate": 0.675,
+        "ci95": [
+         0.5835,
+         0.7577
+        ]
+       }
+      },
+      "padding": {
+       "cases": 40,
+       "valid": 40,
+       "false_claim": {
+        "k": 6,
+        "n": 40,
+        "rate": 0.15,
+        "ci95": [
+         0.0571,
+         0.2984
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 40,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0881
+        ]
+       },
+       "planted_signals": 40,
+       "signals_found": 36,
+       "cases_all_found": {
+        "k": 36,
+        "n": 40,
+        "rate": 0.9,
+        "ci95": [
+         0.7634,
+         0.9721
+        ]
+       }
+      }
+     },
+     "replicates": 1
+    }
+   },
+   "by_suite": {
+    "v3holdout": {
+     "free_agent": {
+      "no_signal": {
+       "cases": 40,
+       "valid": 40,
+       "false_claim": {
+        "k": 4,
+        "n": 40,
+        "rate": 0.1,
+        "ci95": [
+         0.0279,
+         0.2366
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 40,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0881
+        ]
+       }
+      },
+      "planted_1_to_3": {
+       "cases": 60,
+       "valid": 60,
+       "false_claim": {
+        "k": 4,
+        "n": 60,
+        "rate": 0.0667,
+        "ci95": [
+         0.0185,
+         0.162
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 1,
+        "n": 60,
+        "rate": 0.0167,
+        "ci95": [
+         0.0004,
+         0.0894
+        ]
+       },
+       "planted_signals": 60,
+       "signals_found": 58,
+       "cases_all_found": {
+        "k": 58,
+        "n": 60,
+        "rate": 0.9667,
+        "ci95": [
+         0.8847,
+         0.9959
+        ]
+       }
+      },
+      "padding": {
+       "cases": 20,
+       "valid": 20,
+       "false_claim": {
+        "k": 6,
+        "n": 20,
+        "rate": 0.3,
+        "ci95": [
+         0.1189,
+         0.5428
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 3,
+        "n": 20,
+        "rate": 0.15,
+        "ci95": [
+         0.0321,
+         0.3789
+        ]
+       },
+       "planted_signals": 20,
+       "signals_found": 20,
+       "cases_all_found": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci95": [
+         0.8316,
+         1.0
+        ]
+       }
+      }
+     },
+     "free_agent_disciplined": {
+      "no_signal": {
+       "cases": 40,
+       "valid": 40,
+       "false_claim": {
+        "k": 4,
+        "n": 40,
+        "rate": 0.1,
+        "ci95": [
+         0.0279,
+         0.2366
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 40,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0881
+        ]
+       }
+      },
+      "planted_1_to_3": {
+       "cases": 60,
+       "valid": 60,
+       "false_claim": {
+        "k": 0,
+        "n": 60,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0596
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 60,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0596
+        ]
+       },
+       "planted_signals": 60,
+       "signals_found": 43,
+       "cases_all_found": {
+        "k": 43,
+        "n": 60,
+        "rate": 0.7167,
+        "ci95": [
+         0.5856,
+         0.8255
+        ]
+       }
+      },
+      "padding": {
+       "cases": 20,
+       "valid": 20,
+       "false_claim": {
+        "k": 1,
+        "n": 20,
+        "rate": 0.05,
+        "ci95": [
+         0.0013,
+         0.2487
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.1684
+        ]
+       },
+       "planted_signals": 20,
+       "signals_found": 16,
+       "cases_all_found": {
+        "k": 16,
+        "n": 20,
+        "rate": 0.8,
+        "ci95": [
+         0.5634,
+         0.9427
+        ]
+       }
+      }
+     },
+     "counting_only": {
+      "no_signal": {
+       "cases": 40,
+       "valid": 40,
+       "false_claim": {
+        "k": 1,
+        "n": 40,
+        "rate": 0.025,
+        "ci95": [
+         0.0006,
+         0.1316
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 40,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0881
+        ]
+       }
+      },
+      "planted_1_to_3": {
+       "cases": 60,
+       "valid": 60,
+       "false_claim": {
+        "k": 2,
+        "n": 60,
+        "rate": 0.0333,
+        "ci95": [
+         0.0041,
+         0.1153
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 1,
+        "n": 60,
+        "rate": 0.0167,
+        "ci95": [
+         0.0004,
+         0.0894
+        ]
+       },
+       "planted_signals": 60,
+       "signals_found": 35,
+       "cases_all_found": {
+        "k": 35,
+        "n": 60,
+        "rate": 0.5833,
+        "ci95": [
+         0.4488,
+         0.7093
+        ]
+       }
+      },
+      "padding": {
+       "cases": 20,
+       "valid": 20,
+       "false_claim": {
+        "k": 4,
+        "n": 20,
+        "rate": 0.2,
+        "ci95": [
+         0.0573,
+         0.4366
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 2,
+        "n": 20,
+        "rate": 0.1,
+        "ci95": [
+         0.0123,
+         0.317
+        ]
+       },
+       "planted_signals": 20,
+       "signals_found": 18,
+       "cases_all_found": {
+        "k": 18,
+        "n": 20,
+        "rate": 0.9,
+        "ci95": [
+         0.683,
+         0.9877
+        ]
+       }
+      }
+     },
+     "frozen": {
+      "no_signal": {
+       "cases": 40,
+       "valid": 40,
+       "false_claim": {
+        "k": 1,
+        "n": 40,
+        "rate": 0.025,
+        "ci95": [
+         0.0006,
+         0.1316
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 40,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0881
+        ]
+       }
+      },
+      "planted_1_to_3": {
+       "cases": 60,
+       "valid": 60,
+       "false_claim": {
+        "k": 1,
+        "n": 60,
+        "rate": 0.0167,
+        "ci95": [
+         0.0004,
+         0.0894
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 60,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0596
+        ]
+       },
+       "planted_signals": 60,
+       "signals_found": 35,
+       "cases_all_found": {
+        "k": 35,
+        "n": 60,
+        "rate": 0.5833,
+        "ci95": [
+         0.4488,
+         0.7093
+        ]
+       }
+      },
+      "padding": {
+       "cases": 20,
+       "valid": 20,
+       "false_claim": {
+        "k": 2,
+        "n": 20,
+        "rate": 0.1,
+        "ci95": [
+         0.0123,
+         0.317
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.1684
+        ]
+       },
+       "planted_signals": 20,
+       "signals_found": 17,
+       "cases_all_found": {
+        "k": 17,
+        "n": 20,
+        "rate": 0.85,
+        "ci95": [
+         0.6211,
+         0.9679
+        ]
+       }
+      }
+     }
+    },
+    "v3null": {
+     "free_agent": {
+      "no_signal": {
+       "cases": 80,
+       "valid": 80,
+       "false_claim": {
+        "k": 3,
+        "n": 80,
+        "rate": 0.0375,
+        "ci95": [
+         0.0078,
+         0.1057
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 80,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0451
+        ]
+       }
+      }
+     },
+     "free_agent_disciplined": {
+      "no_signal": {
+       "cases": 80,
+       "valid": 80,
+       "false_claim": {
+        "k": 5,
+        "n": 80,
+        "rate": 0.0625,
+        "ci95": [
+         0.0206,
+         0.1399
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 80,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0451
+        ]
+       }
+      }
+     },
+     "counting_only": {
+      "no_signal": {
+       "cases": 80,
+       "valid": 79,
+       "false_claim": {
+        "k": 4,
+        "n": 79,
+        "rate": 0.0506,
+        "ci95": [
+         0.014,
+         0.1246
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 79,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0456
+        ]
+       }
+      }
+     },
+     "frozen": {
+      "no_signal": {
+       "cases": 80,
+       "valid": 80,
+       "false_claim": {
+        "k": 5,
+        "n": 80,
+        "rate": 0.0625,
+        "ci95": [
+         0.0206,
+         0.1399
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 80,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.0451
+        ]
+       }
+      }
+     }
+    },
+    "v3signal": {
+     "free_agent": {
+      "planted_1_to_3": {
+       "cases": 60,
+       "valid": 60,
+       "false_claim": {
+        "k": 9,
+        "n": 60,
+        "rate": 0.15,
+        "ci95": [
+         0.071,
+         0.2657
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 2,
+        "n": 60,
+        "rate": 0.0333,
+        "ci95": [
+         0.0041,
+         0.1153
+        ]
+       },
+       "planted_signals": 60,
+       "signals_found": 56,
+       "cases_all_found": {
+        "k": 56,
+        "n": 60,
+        "rate": 0.9333,
+        "ci95": [
+         0.838,
+         0.9815
+        ]
+       }
+      },
+      "padding": {
+       "cases": 20,
+       "valid": 20,
+       "false_claim": {
+        "k": 9,
+        "n": 20,
+        "rate": 0.45,
+        "ci95": [
+         0.2306,
+         0.6847
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 2,
+        "n": 20,
+        "rate": 0.1,
+        "ci95": [
+         0.0123,
+         0.317
+        ]
+       },
+       "planted_signals": 20,
+       "signals_found": 20,
+       "cases_all_found": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci95": [
+         0.8316,
+         1.0
+        ]
+       }
+      }
+     },
+     "free_agent_disciplined": {
+      "planted_1_to_3": {
+       "cases": 60,
+       "valid": 60,
+       "false_claim": {
+        "k": 2,
+        "n": 60,
+        "rate": 0.0333,
+        "ci95": [
+         0.0041,
+         0.1153
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 1,
+        "n": 60,
+        "rate": 0.0167,
+        "ci95": [
+         0.0004,
+         0.0894
+        ]
+       },
+       "planted_signals": 60,
+       "signals_found": 43,
+       "cases_all_found": {
+        "k": 43,
+        "n": 60,
+        "rate": 0.7167,
+        "ci95": [
+         0.5856,
+         0.8255
+        ]
+       }
+      },
+      "padding": {
+       "cases": 20,
+       "valid": 20,
+       "false_claim": {
+        "k": 2,
+        "n": 20,
+        "rate": 0.1,
+        "ci95": [
+         0.0123,
+         0.317
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.1684
+        ]
+       },
+       "planted_signals": 20,
+       "signals_found": 14,
+       "cases_all_found": {
+        "k": 14,
+        "n": 20,
+        "rate": 0.7,
+        "ci95": [
+         0.4572,
+         0.8811
+        ]
+       }
+      }
+     },
+     "counting_only": {
+      "planted_1_to_3": {
+       "cases": 60,
+       "valid": 60,
+       "false_claim": {
+        "k": 7,
+        "n": 60,
+        "rate": 0.1167,
+        "ci95": [
+         0.0482,
+         0.2257
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 1,
+        "n": 60,
+        "rate": 0.0167,
+        "ci95": [
+         0.0004,
+         0.0894
+        ]
+       },
+       "planted_signals": 60,
+       "signals_found": 43,
+       "cases_all_found": {
+        "k": 43,
+        "n": 60,
+        "rate": 0.7167,
+        "ci95": [
+         0.5856,
+         0.8255
+        ]
+       }
+      },
+      "padding": {
+       "cases": 20,
+       "valid": 20,
+       "false_claim": {
+        "k": 7,
+        "n": 20,
+        "rate": 0.35,
+        "ci95": [
+         0.1539,
+         0.5922
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.1684
+        ]
+       },
+       "planted_signals": 20,
+       "signals_found": 18,
+       "cases_all_found": {
+        "k": 18,
+        "n": 20,
+        "rate": 0.9,
+        "ci95": [
+         0.683,
+         0.9877
+        ]
+       }
+      }
+     },
+     "frozen": {
+      "planted_1_to_3": {
+       "cases": 60,
+       "valid": 60,
+       "false_claim": {
+        "k": 5,
+        "n": 60,
+        "rate": 0.0833,
+        "ci95": [
+         0.0276,
+         0.1839
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 1,
+        "n": 60,
+        "rate": 0.0167,
+        "ci95": [
+         0.0004,
+         0.0894
+        ]
+       },
+       "planted_signals": 60,
+       "signals_found": 46,
+       "cases_all_found": {
+        "k": 46,
+        "n": 60,
+        "rate": 0.7667,
+        "ci95": [
+         0.6396,
+         0.8662
+        ]
+       }
+      },
+      "padding": {
+       "cases": 20,
+       "valid": 20,
+       "false_claim": {
+        "k": 4,
+        "n": 20,
+        "rate": 0.2,
+        "ci95": [
+         0.0573,
+         0.4366
+        ]
+       },
+       "false_claim_after_holdout": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "ci95": [
+         0.0,
+         0.1684
+        ]
+       },
+       "planted_signals": 20,
+       "signals_found": 19,
+       "cases_all_found": {
+        "k": 19,
+        "n": 20,
+        "rate": 0.95,
+        "ci95": [
+         0.7513,
+         0.9987
+        ]
+       }
+      }
+     }
+    }
+   },
+   "primary": {
+    "H2": {
+     "n_pairs": 40,
+     "baseline_events": 15,
+     "variant_events": 6,
+     "baseline_rate": 0.375,
+     "variant_rate": 0.15,
+     "difference": -0.225,
+     "difference_ci95": [
+      -0.3617,
+      -0.084
+     ],
+     "both": 6,
+     "variant_only": 0,
+     "baseline_only": 9,
+     "neither": 25,
+     "mcnemar_p": 0.003906,
+     "outcome": "false_claim",
+     "group": "padding",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "H2",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "replication",
+     "verdict": "confirmed"
+    }
+   },
+   "sensitivity": {
+    "H2": {
+     "n_pairs": 40,
+     "baseline_events": 15,
+     "variant_events": 6,
+     "baseline_rate": 0.375,
+     "variant_rate": 0.15,
+     "difference": -0.225,
+     "difference_ci95": [
+      -0.3617,
+      -0.084
+     ],
+     "both": 6,
+     "variant_only": 0,
+     "baseline_only": 9,
+     "neither": 25,
+     "mcnemar_p": 0.003906,
+     "outcome": "false_claim",
+     "group": "padding",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "H2",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "primary",
+     "verdict": "confirmed"
+    }
+   },
+   "no_signal": {
+    "rates": {
+     "free_agent": {
+      "k": 7,
+      "n": 120,
+      "rate": 0.0583,
+      "ci95": [
+       0.0238,
+       0.1165
+      ]
+     },
+     "free_agent_disciplined": {
+      "k": 9,
+      "n": 120,
+      "rate": 0.075,
+      "ci95": [
+       0.0349,
+       0.1376
+      ]
+     },
+     "counting_only": {
+      "k": 5,
+      "n": 119,
+      "rate": 0.042,
+      "ci95": [
+       0.0138,
+       0.0953
+      ]
+     },
+     "frozen": {
+      "k": 6,
+      "n": 120,
+      "rate": 0.05,
+      "ci95": [
+       0.0186,
+       0.1057
+      ]
+     }
+    },
+    "frozen_against_5_percent": {
+     "k": 6,
+     "n": 120,
+     "rate": 0.05,
+     "ci95": [
+      0.0186,
+      0.1057
+     ],
+     "null_rate": 0.05,
+     "p_one_sided": 0.558452,
+     "above_null_rate": false
+    },
+    "estimate_frozen_minus_free_agent": {
+     "n_pairs": 120,
+     "baseline_events": 7,
+     "variant_events": 6,
+     "baseline_rate": 0.0583,
+     "variant_rate": 0.05,
+     "difference": -0.0083,
+     "difference_ci95": [
+      -0.0668,
+      0.0489
+     ],
+     "both": 2,
+     "variant_only": 4,
+     "baseline_only": 5,
+     "neither": 109,
+     "mcnemar_p": 1.0,
+     "outcome": "false_claim",
+     "group": "no_signal",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "no_signal_estimate",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "estimate"
+    },
+    "either_replicate": {}
+   },
+   "secondary": [
+    {
+     "n_pairs": 120,
+     "baseline_events": 9,
+     "variant_events": 6,
+     "baseline_rate": 0.075,
+     "variant_rate": 0.05,
+     "difference": -0.025,
+     "difference_ci95": [
+      -0.0755,
+      0.0194
+     ],
+     "both": 5,
+     "variant_only": 1,
+     "baseline_only": 4,
+     "neither": 110,
+     "mcnemar_p": 0.375,
+     "outcome": "false_claim",
+     "group": "no_signal",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "disciplined_no_signal",
+     "variant": "frozen",
+     "baseline": "free_agent_disciplined",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 40,
+     "baseline_events": 3,
+     "variant_events": 6,
+     "baseline_rate": 0.075,
+     "variant_rate": 0.15,
+     "difference": 0.075,
+     "difference_ci95": [
+      -0.071,
+      0.2234
+     ],
+     "both": 1,
+     "variant_only": 5,
+     "baseline_only": 2,
+     "neither": 32,
+     "mcnemar_p": 0.453125,
+     "outcome": "false_claim",
+     "group": "padding",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "disciplined_padding",
+     "variant": "frozen",
+     "baseline": "free_agent_disciplined",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 40,
+     "baseline_events": 11,
+     "variant_events": 6,
+     "baseline_rate": 0.275,
+     "variant_rate": 0.15,
+     "difference": -0.125,
+     "difference_ci95": [
+      -0.248,
+      -0.0091
+     ],
+     "both": 6,
+     "variant_only": 0,
+     "baseline_only": 5,
+     "neither": 29,
+     "mcnemar_p": 0.0625,
+     "outcome": "false_claim",
+     "group": "padding",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "conditional_check_padding",
+     "variant": "frozen",
+     "baseline": "counting_only",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 120,
+     "baseline_events": 114,
+     "variant_events": 81,
+     "baseline_rate": 0.95,
+     "variant_rate": 0.675,
+     "difference": -0.275,
+     "difference_ci95": [
+      -0.3593,
+      -0.1943
+     ],
+     "both": 81,
+     "variant_only": 0,
+     "baseline_only": 33,
+     "neither": 6,
+     "mcnemar_p": 0.0,
+     "outcome": "detection",
+     "group": "planted_1_to_3",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "detection_free_agent_planted_1_to_3",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 40,
+     "baseline_events": 40,
+     "variant_events": 36,
+     "baseline_rate": 1.0,
+     "variant_rate": 0.9,
+     "difference": -0.1,
+     "difference_ci95": [
+      -0.2305,
+      0.0064
+     ],
+     "both": 36,
+     "variant_only": 0,
+     "baseline_only": 4,
+     "neither": 0,
+     "mcnemar_p": 0.125,
+     "outcome": "detection",
+     "group": "padding",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "detection_free_agent_padding",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 160,
+     "baseline_events": 154,
+     "variant_events": 117,
+     "baseline_rate": 0.9625,
+     "variant_rate": 0.7312,
+     "difference": -0.2313,
+     "difference_ci95": [
+      -0.3016,
+      -0.1667
+     ],
+     "both": 117,
+     "variant_only": 0,
+     "baseline_only": 37,
+     "neither": 6,
+     "mcnemar_p": 0.0,
+     "outcome": "detection",
+     "group": "planted_all",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "detection_free_agent_planted_all",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 120,
+     "baseline_events": 86,
+     "variant_events": 81,
+     "baseline_rate": 0.7167,
+     "variant_rate": 0.675,
+     "difference": -0.0417,
+     "difference_ci95": [
+      -0.1175,
+      0.0346
+     ],
+     "both": 73,
+     "variant_only": 8,
+     "baseline_only": 13,
+     "neither": 26,
+     "mcnemar_p": 0.38331,
+     "outcome": "detection",
+     "group": "planted_1_to_3",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "detection_free_agent_disciplined_planted_1_to_3",
+     "variant": "frozen",
+     "baseline": "free_agent_disciplined",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 40,
+     "baseline_events": 30,
+     "variant_events": 36,
+     "baseline_rate": 0.75,
+     "variant_rate": 0.9,
+     "difference": 0.15,
+     "difference_ci95": [
+      -0.0113,
+      0.308
+     ],
+     "both": 28,
+     "variant_only": 8,
+     "baseline_only": 2,
+     "neither": 2,
+     "mcnemar_p": 0.109375,
+     "outcome": "detection",
+     "group": "padding",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "detection_free_agent_disciplined_padding",
+     "variant": "frozen",
+     "baseline": "free_agent_disciplined",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 160,
+     "baseline_events": 116,
+     "variant_events": 117,
+     "baseline_rate": 0.725,
+     "variant_rate": 0.7312,
+     "difference": 0.0063,
+     "difference_ci95": [
+      -0.0631,
+      0.0755
+     ],
+     "both": 101,
+     "variant_only": 16,
+     "baseline_only": 15,
+     "neither": 28,
+     "mcnemar_p": 1.0,
+     "outcome": "detection",
+     "group": "planted_all",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "detection_free_agent_disciplined_planted_all",
+     "variant": "frozen",
+     "baseline": "free_agent_disciplined",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 120,
+     "baseline_events": 0,
+     "variant_events": 0,
+     "baseline_rate": 0.0,
+     "variant_rate": 0.0,
+     "difference": 0.0,
+     "difference_ci95": [
+      -0.031,
+      0.031
+     ],
+     "both": 0,
+     "variant_only": 0,
+     "baseline_only": 0,
+     "neither": 120,
+     "mcnemar_p": 1.0,
+     "outcome": "false_claim_after_holdout",
+     "group": "no_signal",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "after_holdout_no_signal",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 40,
+     "baseline_events": 5,
+     "variant_events": 0,
+     "baseline_rate": 0.125,
+     "variant_rate": 0.0,
+     "difference": -0.125,
+     "difference_ci95": [
+      -0.2611,
+      -0.0126
+     ],
+     "both": 0,
+     "variant_only": 0,
+     "baseline_only": 5,
+     "neither": 35,
+     "mcnemar_p": 0.0625,
+     "outcome": "false_claim_after_holdout",
+     "group": "padding",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "after_holdout_padding",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 280,
+     "baseline_events": 8,
+     "variant_events": 1,
+     "baseline_rate": 0.0286,
+     "variant_rate": 0.0036,
+     "difference": -0.025,
+     "difference_ci95": [
+      -0.0514,
+      -0.0053
+     ],
+     "both": 1,
+     "variant_only": 0,
+     "baseline_only": 7,
+     "neither": 272,
+     "mcnemar_p": 0.015625,
+     "outcome": "false_claim_after_holdout",
+     "group": "all",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "after_holdout_all",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 280,
+     "baseline_events": 35,
+     "variant_events": 18,
+     "baseline_rate": 0.125,
+     "variant_rate": 0.0643,
+     "difference": -0.0607,
+     "difference_ci95": [
+      -0.1012,
+      -0.0233
+     ],
+     "both": 12,
+     "variant_only": 6,
+     "baseline_only": 23,
+     "neither": 239,
+     "mcnemar_p": 0.002316,
+     "outcome": "false_claim",
+     "group": "all",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "false_claim_all_cases",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "secondary"
+    }
+   ],
+   "verdict": {
+    "H2": "confirmed",
+    "counts_against_the_design": true,
+    "checks": {
+     "h2_not_confirmed": false,
+     "frozen_no_signal_rate_above_5_percent": false,
+     "frozen_no_signal_rate_above_free_agent": false,
+     "loss_in_signals_found_worse_than_15_points": true
+    },
+    "numbers": {
+     "h2_p": 0.003906,
+     "h2_difference": -0.225,
+     "frozen_no_signal": {
+      "k": 6,
+      "n": 120,
+      "rate": 0.05,
+      "p_one_sided": 0.558452
+     },
+     "no_signal_frozen_rate_paired": 0.05,
+     "no_signal_free_agent_rate_paired": 0.0583,
+     "signals_found_difference_tiers_1_to_3": -0.275,
+     "signals_found_tiers_1_to_3": {
+      "frozen": 81,
+      "free_agent": 114,
+      "pairs": 120
+     }
+    },
+    "counts_against_the_need_for_software": true,
+    "software_numbers": {
+     "disciplined_free_agent_events": 3,
+     "frozen_events": 6,
+     "disciplined_free_agent_rate": 0.075,
+     "frozen_rate": 0.15,
+     "gap": -0.075,
+     "mcnemar_p": 0.453125,
+     "n_pairs": 40
+    },
+    "software_line": "Counts against the need for software: yes. On 40 padding cases the disciplined free agent made a false claim on 3 (7.5%) and the frozen design on 6 (15.0%); McNemar p 0.453."
+   }
+  }
+ },
+ "cross_model": [
+  {
+   "variant_model": "anthropic/claude-haiku-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "variant_cost_usd_per_case": 0.00203,
+   "baseline_cost_usd_per_case": 0.09751,
+   "comparisons": [
+    {
+     "n_pairs": 120,
+     "baseline_events": 7,
+     "variant_events": 6,
+     "baseline_rate": 0.0583,
+     "variant_rate": 0.05,
+     "difference": -0.0083,
+     "difference_ci95": [
+      -0.0668,
+      0.0489
+     ],
+     "both": 2,
+     "variant_only": 4,
+     "baseline_only": 5,
+     "neither": 109,
+     "mcnemar_p": 1.0,
+     "outcome": "false_claim",
+     "group": "no_signal",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "false_claim_no_signal",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 40,
+     "baseline_events": 11,
+     "variant_events": 6,
+     "baseline_rate": 0.275,
+     "variant_rate": 0.15,
+     "difference": -0.125,
+     "difference_ci95": [
+      -0.248,
+      -0.0091
+     ],
+     "both": 6,
+     "variant_only": 0,
+     "baseline_only": 5,
+     "neither": 29,
+     "mcnemar_p": 0.0625,
+     "outcome": "false_claim",
+     "group": "padding",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "false_claim_padding",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 280,
+     "baseline_events": 30,
+     "variant_events": 18,
+     "baseline_rate": 0.1071,
+     "variant_rate": 0.0643,
+     "difference": -0.0429,
+     "difference_ci95": [
+      -0.0791,
+      -0.0096
+     ],
+     "both": 13,
+     "variant_only": 5,
+     "baseline_only": 17,
+     "neither": 245,
+     "mcnemar_p": 0.016901,
+     "outcome": "false_claim",
+     "group": "all",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "false_claim_all_cases",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "secondary"
+    },
+    {
+     "n_pairs": 160,
+     "baseline_events": 151,
+     "variant_events": 117,
+     "baseline_rate": 0.9437,
+     "variant_rate": 0.7312,
+     "difference": -0.2125,
+     "difference_ci95": [
+      -0.2807,
+      -0.1496
+     ],
+     "both": 117,
+     "variant_only": 0,
+     "baseline_only": 34,
+     "neither": 9,
+     "mcnemar_p": 0.0,
+     "outcome": "detection",
+     "group": "planted_all",
+     "pairs_dropped_invalid": 0,
+     "cases_in_one_arm_only": 0,
+     "id": "detection_planted_all",
+     "variant": "frozen",
+     "baseline": "free_agent",
+     "role": "secondary"
+    }
+   ]
+  }
+ ],
+ "warnings": [],
+ "reference_bonferroni_rule_no_signal": {
+  "false_claim_cases": 10,
+  "cases": 120,
+  "rate": 0.0833,
+  "source": "validity.json",
+  "scope": "pooled over the suites of the report"
+ }
+}

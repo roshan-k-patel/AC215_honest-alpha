@@ -1,0 +1,79 @@
+{
+ "primary_model": "anthropic/claude-opus-5-5",
+ "models": {
+  "anthropic/claude-opus-5-5": {
+   "free_agent": {
+    "replicates": [
+     [
+      "r-v3holdout-baseline-opfree-",
+      "r-v3null-baseline-opfree-",
+      "r-v3signal-baseline-opfree-"
+     ],
+     [
+      "r-v3holdout-baseline-opfree2-",
+      "r-v3null-baseline-opfree2-",
+      "r-v3signal-baseline-opfree2-"
+     ]
+    ]
+   },
+   "free_agent_disciplined": [
+    "r-v3holdout-baseline-opdisc-",
+    "r-v3null-baseline-opdisc-",
+    "r-v3signal-baseline-opdisc-"
+   ],
+   "counting_only": [
+    "r-v3holdout-harness-opcount-",
+    "r-v3signal-harness-opcount-"
+   ],
+   "frozen": {
+    "replicates": [
+     [
+      "r-v3holdout-harness-opfrozen-",
+      "r-v3null-harness-opfrozen-",
+      "r-v3signal-harness-opfrozen-"
+     ],
+     [
+      "r-v3holdout-harness-opfrozen2-",
+      "r-v3null-harness-opfrozen2-",
+      "r-v3signal-harness-opfrozen2-"
+     ]
+    ]
+   }
+  },
+  "anthropic/claude-haiku-5-5": {
+   "free_agent": [
+    "r-v3holdout-baseline-hkfree-",
+    "r-v3null-baseline-hkfree-",
+    "r-v3signal-baseline-hkfree-"
+   ],
+   "free_agent_disciplined": [
+    "r-v3holdout-baseline-hkdisc-",
+    "r-v3null-baseline-hkdisc-",
+    "r-v3signal-baseline-hkdisc-"
+   ],
+   "counting_only": [
+    "r-v3holdout-harness-hkcount-",
+    "r-v3null-harness-hkcount-",
+    "r-v3signal-harness-hkcount-"
+   ],
+   "frozen": [
+    "r-v3holdout-harness-hkfrozen-",
+    "r-v3null-harness-hkfrozen-",
+    "r-v3signal-harness-hkfrozen-"
+   ]
+  }
+ },
+ "exploratory_twin": {
+  "anthropic/claude-opus-5-5": {
+   "free_agent": [
+    "r-v3twin-baseline-twfree-"
+   ],
+   "counting_only": [
+    "r-v3twin-harness-twcount-"
+   ],
+   "frozen": [
+    "r-v3twin-harness-twfrozen-"
+   ]
+  }
+ }
+}

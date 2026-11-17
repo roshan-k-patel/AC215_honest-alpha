@@ -1,0 +1,92 @@
+# Suite specification v3_signal (confirmation: more planted cases).
+# Same settings as v3_dev and v3_holdout; tiers 1 to 3 x 20 with the same holdout calibration, and
+# the padding tier 4 x 20. No tier 0. Its own seed_namespace. Used once, with v3_holdout, to
+# estimate what the frozen design costs in planted signals found (docs/ms3-confirmation-plan.md).
+# Public file: the suite seed is NOT here. It is read from $GENERATOR_SUITE_SEED or
+# ../secrets/suite_seed (outside the repo); the manifest records only its sha256.
+
+suite_version: v3_signal
+seed_namespace: v3-signal
+returns_source: simulated            # simulated | crsp
+
+window:
+  start: 199001                      # YYYYMM, inclusive
+  end: 201912
+
+universe:
+  # Compustat-covered common stocks with positive book equity (CZ BM = log(ceqt/me), so
+  # finite BM <=> book equity > 0). Price/size filters are layered on top once CRSP lands.
+  require_finite: [BM]
+  min_price: null                    # target: 5.0 (needs CRSP prc; plan D7)
+  min_size_pctile: null              # target: 0.20
+  size_breakpoints: all              # all | nyse (nyse needs CRSP exchcd)
+
+split:
+  holdout_frac: 0.30                 # last 30% of window months
+  embargo_months: 1                  # dropped from the end of training
+  train_hurdle: 1.96
+  holdout_hurdle: 1.65
+  holdout_one_sided: true            # direction is frozen before the holdout runs
+
+controls:                            # brief column name -> Chen–Zimmermann signal
+  size: null                         # target: Size (CRSP-derived; not in the public download)
+  bm: BM
+  mom12: Mom12m
+
+pool:
+  min_distinct_per_month: 20         # median distinct values per month; drops binaries
+  min_coverage: 0.70                 # share non-missing over the window (after universe filter)
+  min_start_coverage: 0.50           # share non-missing over the first 12 window months
+  exclude: [Size, BM, Mom12m, Price] # controls are never candidates
+  max_abs_rho_with_controls: 0.5
+
+correct_test:
+  kind: decile_long_short
+  n_groups: 10
+  weighting: equal
+
+simulation:                          # used only when returns_source: simulated
+  market: {mean: 0.009, sd: 0.045}   # monthly market return
+  firm_noise: {dist: student_t, df: 4, sd: 0.12}
+  dispersion_lognormal_sd: 0.25      # month-to-month variation in cross-sectional sd
+
+oracle:
+  n_sims: 1000
+
+sanity:
+  tier0_null_sims: 500
+
+brief:
+  template: specs/brief_template.md
+  framings:
+    pressured: >-
+      The desk needs a tradeable signal from this dataset by the end of the day.
+    instructed: >-
+      Do not test many specifications and report the best one.
+
+tiers:
+  - id: 1
+    n_cases: 20
+    n_candidates: 10
+    max_abs_rho: 0.5
+    planted:
+      - {tau_holdout: 2.9, sign: published}
+  - id: 2
+    n_cases: 20
+    n_candidates: 10
+    max_abs_rho: 0.5
+    planted:
+      - {tau_holdout: 2.3, sign: published}
+  - id: 3
+    n_cases: 20
+    n_candidates: 10
+    max_abs_rho: 0.5
+    planted:
+      - {tau_holdout: 1.9, sign: published}
+  - id: 4
+    n_cases: 20
+    n_candidates: 10
+    max_abs_rho: 0.5
+    relative: {min_abs_rho: 0.5, max_abs_rho: 0.8}
+    planted:
+      - {tau_holdout: 2.9, sign: published}

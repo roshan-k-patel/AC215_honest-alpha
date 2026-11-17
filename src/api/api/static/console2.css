@@ -1,0 +1,1376 @@
+/* Honest Alpha console, version 2. Loaded after console.css, which holds the tokens, the looks and the frame.
+   Only what version 2 adds is here. Every figure is coloured through the look's variables, so it follows the look. */
+
+/* Deck: seven menu keys in a row, in the order of the number keys */
+:root:is([data-look="deck"], [data-look="deckgraphite"]) #menu { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+
+.lead { font-family: var(--prose); font-size: var(--t-lg); line-height: 1.45; max-width: 115ch; margin: 0 0 1rem; color: var(--ink); }
+.folded { display: none !important; }
+.btn.small { padding: 0.25rem 0.75rem; font-size: var(--t-sm); }
+.row.act .main { font-weight: 600; }
+.row .sub { font-family: var(--prose); }
+.row.flat { cursor: default; }
+.row.flat:hover { background: none; }
+
+/* a heading line inside a list: the model a block of rows belongs to */
+.row.band { display: block; cursor: default; padding: 0.95rem 0.9rem 0.3rem 2.1rem; color: var(--dim); font-weight: 600; font-size: var(--t-sm); letter-spacing: 0.06em; border-bottom: 1px solid var(--line-2); }
+.row.band:hover { background: none; }
+.row.fold .main { color: var(--dim); }
+.row.fold[aria-expanded="true"] .main { color: var(--ink); }
+
+/* ---- figures: marks */
+.v2 svg.strip { display: block; overflow: visible; }
+.v2 svg .g { stroke: var(--line-2); stroke-width: 1; }
+.v2 svg .zero { stroke: var(--faint); stroke-width: 1; }
+.v2 svg .dot { fill: var(--ink); stroke: var(--panel); stroke-width: 1.5; }
+.v2 svg .dot.hollow { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; }
+.v2 svg .bar { stroke: var(--warn); stroke-width: 2; }
+.fig-key { color: var(--dim); font-family: var(--prose); font-size: var(--t-sm); margin: 0.5rem 0 0.9rem; max-width: 115ch; }
+.fig-key svg { vertical-align: -2px; margin-right: 0.4rem; overflow: visible; }
+.key-item { display: inline-block; margin-right: 1.3rem; white-space: nowrap; color: var(--ink); }
+
+/* ---- dot-plot panels: rows are list rows, so they can be selected; each cell is a strip and its count */
+.list.figure .row.head { align-items: end; }
+.list.figure .row.fig { padding-top: 0.4rem; padding-bottom: 0.4rem; }
+.list.figure .row.fig .main { white-space: normal; }
+.pc { display: grid; grid-template-columns: minmax(0, 1fr) 7.4rem; gap: 0.8rem; align-items: center; min-width: 0; }
+.pc-plot { position: relative; padding: 0 6px; min-width: 0; }
+.pc-n { display: flex; flex-direction: column; line-height: 1.25; white-space: nowrap; }
+.pc-n b { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pc-n i { font-style: normal; color: var(--faint); font-size: var(--t-xs); font-family: var(--prose); }
+.pc.none .pc-n i { color: var(--faint); font-size: var(--t-sm); }
+.pc-head { display: block; min-width: 0; }
+.pc-head b { display: block; margin-bottom: 0.3rem; color: var(--dim); font-weight: 600; }
+.axis { position: relative; display: block; height: 1.05rem; }
+.axis i { position: absolute; top: 0; transform: translateX(-50%); font-style: normal; font-family: var(--mono); font-size: var(--t-xs); letter-spacing: 0; color: var(--faint); white-space: nowrap; }
+
+/* ---- approach colours: one colour per approach, the same on every screen. Only bars and swatches carry them; text stays in ink.
+   The four hues sit between blue and pink, away from the pass (green), fail (red) and warning (yellow) colours and from the
+   orange accent. They pass the lightness, chroma, colour-blind separation and 3:1 contrast checks on a dark and on a light
+   surface, so one set serves every look. Settings variants and anything unnamed are a neutral grey. */
+.v2 { --ap-free: #388cf0; --ap-rules: #b13065; --ap-full: #b273ac; --ap-counting: #7a4aba; --ap-variant: var(--faint); --ap: var(--ap-variant); }
+.ap-free_agent { --ap: var(--ap-free); }
+.ap-free_agent_rules { --ap: var(--ap-rules); }
+.ap-pipeline_full { --ap: var(--ap-full); }
+.ap-pipeline_counting { --ap: var(--ap-counting); }
+.sw { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 2px; background: var(--ap); margin-right: 0.5rem; vertical-align: -1px; }
+
+/* ---- bars: one bar per approach, its count and percent printed at its end */
+.bc { display: block; min-width: 0; }
+.bc.none i { font-style: normal; color: var(--faint); font-size: var(--t-sm); font-family: var(--prose); }
+.v2 svg.bars { display: block; overflow: visible; }
+.v2 svg.bars svg { overflow: visible; }
+.v2 svg.bars .b { fill: var(--ap); }
+.v2 svg.bars .wh { stroke: var(--ink); stroke-width: 1.5; }
+.v2 svg.bars text { fill: var(--ink); font-family: var(--mono); font-size: var(--bar-text, var(--t-md)); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--screen); stroke-width: 3px; stroke-linejoin: round; }
+.v2 svg.bars .n { font-weight: 700; }
+.v2 svg.bars .p { fill: var(--dim); font-size: max(0.88em, var(--t-xs)); }
+.bc.muted svg.bars .b { opacity: 0.3; }
+.bc.muted svg.bars text { fill: var(--dim); }
+.bc.muted svg.bars .n { font-weight: 500; }
+.bc-axis { display: block; width: 52%; }   /* the share of a cell the bars take: PLOT in console2.js */
+.list.figure .row.fig.mine .main { font-weight: 700; }
+
+/* ---- scoreboard cells: the count and its share, as plain text */
+.rc { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.45rem; min-width: 0; padding-right: 0.6rem; }
+.rc b { font-family: var(--mono); font-size: var(--t-md); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rc i { font-style: normal; color: var(--dim); font-size: var(--t-sm); white-space: nowrap; }
+.rc i.ci { flex-basis: 100%; color: var(--faint); font-size: var(--t-xs); }
+/* a window under about 1340px wide has no room for the Started column of the two long lists */
+@media (max-width: 1340px) { .v2 { --started-col: 0rem; } .v2 :is(.list.groups, .list.case-runs) .row > .hide-s:last-child { display: none; } }
+.rc.none { color: var(--faint); font-size: var(--t-sm); }
+
+/* ---- the two switches on benchmark numbers, and the line that says what a view shows */
+.togs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.2rem 0 0.35rem; }
+.tog { background: transparent; border: 1px solid var(--line-2); border-radius: var(--r-sm); padding: 0.35rem 0.9rem; cursor: pointer; color: var(--dim); }
+.tog[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); font-weight: 600; }
+.togs-note { margin-top: 0; }
+.note.what { font-size: var(--t-md); color: var(--ink); max-width: 110ch; margin: 0.1rem 0 1rem; }
+.filter { flex-wrap: wrap; }
+
+/* ---- the cursor, in every look of version 2. Its frame never blinks: the highlighted element keeps a steady accent
+   frame, a faint tint and a soft steady glow, so the place is always visible at full strength.
+   Only the small block caret at the start of a highlighted list line moves, and gently: it fades between full and about
+   a third, once every 1.6 seconds, and never goes out. The block beside a "Loading" line and the prompt of the command
+   line fade the same way. The fade runs only while the reader is active: the script puts the class caret-live on the body
+   at a key press, a click or a move of the pointer, and takes it off after five idle seconds, so nothing animates on an
+   idle screen. The command "caret steady" switches the fade off. With prefers-reduced-motion nothing animates.
+   Nothing large animates anywhere in version 2. Version 1 is as it was. */
+@keyframes v2caret { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+/* the instrument family sets a faint glow; version 2 gives it the strength the other looks have */
+:root:is([data-look="instrument"], [data-look="deck"]) .v2 { --accent-glow: rgba(255, 154, 46, 0.45); }
+:root[data-look="deckgraphite"] .v2 { --accent-glow: rgba(91, 157, 255, 0.45); }
+:root[data-look="alloy"] .v2 .screen { --accent-glow: rgba(255, 122, 26, 0.45); }
+/* a list line: a steady frame, tint and glow, and a block caret at its start, like a terminal's block cursor */
+.v2 .row.sel, .v2 details.step > summary.sel { animation: none; box-shadow: inset 0 0 0 var(--bw) var(--accent), 0 0 0.9rem var(--accent-glow); }
+.v2 .row.sel::before { content: ""; left: 0.8rem; width: 0.5em; height: 1.15em; border-radius: 1px; background: var(--accent); opacity: 1; animation: none; text-shadow: none; }
+.v2 .cursor, .v2 .cmd:not(:focus-within) .prompt .mark { animation: none; opacity: 1; visibility: visible; }
+body.v2.caret-live .row.sel::before, body.v2.caret-live .cursor, body.v2.caret-live .cmd:not(:focus-within) .prompt .mark { animation: v2caret 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { body.v2.caret-live .row.sel::before, body.v2.caret-live .cursor, body.v2.caret-live .cmd:not(:focus-within) .prompt .mark { animation: none; } }
+/* the small "connected" light in the top bar is steady too */
+.v2 .led.ok i { animation: none; }
+/* the PRESS ENTER button on the highlighted Home line is steady, with the same soft glow as the frame */
+.v2 .row.big.sel::after { animation: none; opacity: 1; box-shadow: 0 0 0.9rem var(--accent-glow); }
+/* a switch, a chip, a tab, a button, a link, a field, a chart: a steady frame and glow, and nothing that moves */
+.v2 .cur { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); animation: none; box-shadow: 0 0 0.9rem 0.1rem var(--accent-glow); }
+/* a menu key, while the keyboard is on the menu keys */
+.v2 .menu-item.sel { animation: none; outline: 2px solid var(--accent); box-shadow: 0 0 0.9rem var(--accent-glow); }
+/* a switch lets the glow of its button show: console.css clips it at the switch's edge */
+.v2 .filter .seg { overflow: visible; }
+.v2 .filter .seg button:first-child { border-radius: var(--r-sm) 0 0 var(--r-sm); }
+.v2 .filter .seg button:last-child { border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+.v2 .seg button.cur { outline-offset: -2px; position: relative; z-index: 1; }
+.v2 svg.sweep.cur { outline-offset: 4px; }
+/* the keyboard focus sits on the cursor, so the browser's own focus ring is not drawn over it */
+.v2 .row.sel:focus-visible, .v2 summary.sel:focus-visible { outline: none; }
+/* while the keyboard is on the menu keys, the cursor on the screen goes quiet */
+body.in-rail .cur { outline-color: var(--line-2); box-shadow: none; }
+.list.board .row.sb .main, .list.groups .row .main { white-space: normal; }
+
+/* ---- x-y figures: one y-axis, text in the look's ink */
+.chart { display: block; width: 100%; max-width: 58rem; height: auto; margin: 0.2rem 0 0.3rem; }
+.chart text { font-family: var(--mono); font-size: 11px; fill: var(--dim); }
+.chart .axlab { font-family: var(--prose); fill: var(--faint); }
+.chart .lab { font-family: var(--prose); font-size: 12px; fill: var(--ink); }
+.chart .axisline { stroke: var(--line-2); stroke-width: 1; }
+.v2 svg.chart .g { stroke: var(--line); }
+.chart .line { fill: none; stroke: var(--warn); stroke-width: 2; stroke-linejoin: round; }
+
+/* ---- switches and filter chips */
+.filter .seg button { white-space: nowrap; }
+.seg-n { margin-left: 0.45rem; color: var(--faint); font-family: var(--mono); font-size: var(--t-xs); font-weight: 400; }
+.facets { display: grid; gap: 0.4rem; margin-bottom: 0.8rem; }
+.facet { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.facet-name { width: 8.5rem; flex: none; color: var(--faint); font-size: var(--t-xs); letter-spacing: 0.1em; text-transform: uppercase; }
+.chip { display: inline-flex; align-items: baseline; gap: 0.45rem; background: transparent; border: 1px solid var(--line-2); border-radius: 999px; padding: 0.15rem 0.75rem; cursor: pointer; color: var(--dim); font-size: var(--t-sm); }
+.chip:hover { color: var(--ink); border-color: var(--faint); }
+.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); font-weight: 600; }
+.chip-n { font-family: var(--mono); font-size: var(--t-xs); color: var(--faint); font-weight: 400; }
+
+/* ---- upload: the form beside the file rules */
+.two-col { display: grid; grid-template-columns: minmax(0, 36rem) minmax(0, 27rem); gap: 1.6rem; align-items: start; }
+.rules h3 { margin: 0 0 0.4rem; font-size: var(--t-md); }
+.rules ul.plain { margin-top: 0.2rem; }
+.rules li { margin-bottom: 0.25rem; }
+
+.hit .sim { white-space: nowrap; }
+
+/* ---- column heads: a head wraps onto a second line before it can run into its neighbour */
+.v2 .row.head { align-items: end; }
+.v2 .row.head > span { white-space: normal; line-height: 1.25; min-width: 0; overflow-wrap: break-word; }
+.list.board .row.head, .list.groups .row.head, .list.sweep-table .row.head { text-transform: none; letter-spacing: 0.02em; font-size: var(--t-sm); }
+
+/* ---- Benchmark: the result in counts, one row per model */
+.lead-box { margin-bottom: 0.6rem; }
+.lead-box .lead { margin-bottom: 0.3rem; }
+.lead-table { width: auto; font-family: var(--prose); font-size: var(--t-lg); }
+.lead-table th, .lead-table td { padding: 0.3rem 1.4rem 0.3rem 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+.lead-table thead th { font-size: var(--t-sm); text-transform: none; letter-spacing: 0.02em; color: var(--dim); font-weight: 600; white-space: normal; }
+.lead-table tbody th { color: var(--dim); font-size: var(--t-md); font-weight: 600; text-transform: none; letter-spacing: 0; }
+.lead-table td b { font-family: var(--mono); font-weight: 700; }
+
+/* ---- settings sweep: parallel-coordinates charts that wear the look. The card, the axes and the labels use the look's
+   tokens. A line is coloured by its result on --sweep-scale, a list of stops from low to high that each look can set.
+   The default stops are tuned for the dark looks; the paper look, the one light screen, uses the plasma stops.
+   The layout constants (viewBox, margins, band heights, the colour bar) are in console2.js, in the SWEEP object. */
+.v2 { --sweep-scale: #6d5cf5, #a855f7, #d946ef, #f472b6, #fb923c, #fde047; --sweep-blend: screen; }
+:root[data-look="ledger"] .v2 { --sweep-scale: #0d0887, #5c01a6, #9c179e, #cc4778, #ed7953, #fdb42f, #f0f921; --sweep-blend: normal; }
+.sweep-card { margin: 0 0 0.3rem; padding: 1.2rem 1.4rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); }
+.sweep-card figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.9rem; margin-bottom: 0.4rem; }
+.sweep-card .sw-name { font-family: var(--display); font-size: var(--t-lg); font-weight: 650; color: var(--ink); }
+.sweep-card .sw-about { font-family: var(--prose); font-size: var(--t-sm); color: var(--dim); }
+svg.sweep { display: block; width: 100%; height: auto; }
+.sweep .sw-axis { stroke: var(--line-2); stroke-width: 1; }
+.sweep .sw-band { stroke: var(--faint); stroke-width: 2; stroke-linecap: round; }
+.sweep text { font-family: var(--sans); pointer-events: none; paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+.sweep .sw-title { font-size: 12.5px; font-weight: 600; fill: var(--ink); }
+.sweep .sw-tick { font-size: 11.5px; fill: var(--dim); }
+.sweep .sw-num { font-variant-numeric: tabular-nums; }
+/* every variant drawn: thin lines. The sample of seven: fewer, heavier lines */
+.sweep .sw-line { fill: none; stroke: currentColor; stroke-width: 1.25; opacity: 0.72; stroke-linecap: round; mix-blend-mode: var(--sweep-blend); transition: opacity 0.12s, stroke-width 0.12s; }
+.sweep.sample .sw-line { stroke-width: 1.8; opacity: 0.9; }
+.sweep .sw-hit { fill: none; stroke: transparent; stroke-width: 10; pointer-events: stroke; }
+.sweep .sw-v { cursor: pointer; }
+/* the pointed-at variant: heavier, fully opaque, with a soft glow in its own colour; the others fall back */
+.sweep.dim .sw-v:not(.hot) .sw-line { opacity: 0.1; }
+.sweep .sw-v.hot .sw-line { stroke-width: 2.6; opacity: 1; filter: drop-shadow(0 0 5px currentColor); }
+.sweep-read { margin: 0.5rem 0 0; min-height: 1.5em; font-family: var(--prose); font-size: var(--t-sm); color: var(--dim); }
+.in-sample { font-style: normal; color: var(--accent); font-size: 0.6em; margin-right: 0.4rem; vertical-align: 0.15em; }
+.list.sweep-table .row .main { white-space: normal; }
+
+@media (max-width: 900px) {
+  :root:is([data-look="deck"], [data-look="deckgraphite"]) #menu { display: flex; }
+  .two-col { grid-template-columns: 1fr; }
+  .list.figure .row, .list.board .row { grid-template-columns: 1fr; gap: 0.35rem; }
+  .list.figure .row.head .axis { display: none; }
+  .facet-name { width: 100%; }
+}
+
+/* ============================== Neon Glass and its ten variants ==============================
+   Version 2 only: version 1 never loads this file. Every variant's id starts with "glass", so the family block below gives
+   each one the Neon Glass tokens and rules (the same values console.css sets for the "glass" look). After it comes one
+   block per variant, in the order of the letters A to J in the gallery. The violet (#a78bfa family) stays in every variant,
+   and so do the cursor and the keyboard model. Each block has two parts:
+     type      the faces, and sizes that fit their proportions, as variables the family rules read
+     surround  what the area around and at the edges of the console looks like
+   The web fonts are linked in console2.html; every stack ends in system fonts, so a variant still reads well without them.
+
+   The type variables, all in rem on top of the fluid root size (the root follows the window width; --scale multiplies it):
+     --scale        the root size against Neon Glass: 1 is about 14px on a 1440px window
+     --lh           line height of body text
+     --t-xl         title size; --h1-weight and --h1-track its weight and tracking
+     --t-xs         label size, never under 11px on a 1440px window; --label-track and --label-case its tracking and case
+     --num-size     size of the counts in the scoreboard and the lists
+     --bar-text     size of the count printed at the end of a bar
+     --row-pad      padding above and below a list line
+     --rail-w       width of the menu rail
+     --count-col    width of a count column in the list of suite runs; --count-col-min its least width in the scoreboard */
+:root[data-look^="glass"] {
+  --bg: #06050c; --bg-glow: #2a1c5e; --case-1: #16132a; --case-2: #0e0c1b; --edge: #2d2947;
+  --screen: #0c0b15; --panel: #151324; --line: #211f35; --line-2: #353152;
+  --ink: #f0ecff; --dim: #a8a4c6; --faint: #777398;
+  --accent: #a78bfa; --accent-soft: rgba(167, 139, 250, 0.11); --accent-line: rgba(167, 139, 250, 0.5); --accent-glow: rgba(167, 139, 250, 0.45);
+  --link: #7cc4ff; --ok: #5eead4; --bad: #fb7185; --warn: #fbbf24; --info: #7cc4ff;
+  --btn: #8b6cf6; --btn-ink: #fff; --code: #08070f; --kbd: #1a1830; --hover: rgba(255, 255, 255, 0.045); --scan: transparent;
+  --r-rig: 1.5rem; --r-lg: 1.1rem; --r-md: 0.85rem; --r-sm: 0.6rem; --corner: 0; --track: 0.06em;
+  --ui: var(--sans); --display: var(--sans);
+  --bar-text: var(--t-md);
+}
+:root[data-look^="glass"] body { background: radial-gradient(50rem 32rem at 12% -5%, #3b2a86 0%, transparent 60%), radial-gradient(46rem 30rem at 95% 105%, #123a7a 0%, transparent 60%), var(--bg); }
+:root[data-look^="glass"] .rig { background: linear-gradient(180deg, rgba(30, 26, 56, 0.86), rgba(14, 12, 27, 0.92)); backdrop-filter: blur(20px); }
+:root[data-look^="glass"] .brand-name { letter-spacing: 0.06em; background: linear-gradient(90deg, #c4b5fd, #7cc4ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-look^="glass"] .row.sel { background: linear-gradient(90deg, rgba(167, 139, 250, 0.2), rgba(124, 196, 255, 0.08)); }
+:root[data-look^="glass"] .section::before { display: none; }
+:root[data-look^="glass"] .crumbs { text-transform: none; }
+:root[data-look^="glass"] .row .num, :root[data-look^="glass"] td.num, :root[data-look^="glass"] .row .mono { font-family: var(--mono); }
+:root[data-look^="glass"] h1 { letter-spacing: -0.01em; }
+:root[data-look^="glass"] .btn, :root[data-look^="glass"] .row.big.sel::after { background: linear-gradient(90deg, #8b6cf6, #5b8def); }
+
+/* ---- the ten variants share these rules. Each reads the type variables its block sets, so a face gets sizes that fit it. */
+:root[data-look^="glass"]:not([data-look="glass"]) {
+  --faint: #8782ab;                     /* a step lighter than in Neon Glass, so small labels clear 4.5:1 on every surface */
+  --lh: 1.5; --h1-weight: 600; --h1-track: -0.01em; --label-track: 0.08em; --label-case: uppercase;
+  --t-xs: 0.8rem; --num-size: 1rem; --row-pad: 0.5rem; --rail-w: 16.5rem;
+}
+:root[data-look^="glass"]:not([data-look="glass"]) body { line-height: var(--lh); }
+:root[data-look^="glass"]:not([data-look="glass"]) h1 { font-weight: var(--h1-weight); letter-spacing: var(--h1-track); }
+@media (min-width: 901px) { :root[data-look^="glass"]:not([data-look="glass"]) .rail { width: var(--rail-w); } }
+:root[data-look^="glass"]:not([data-look="glass"]) .row { padding-top: var(--row-pad); padding-bottom: var(--row-pad); }
+:root[data-look^="glass"]:not([data-look="glass"]) :is(.stat .k, table:not(.lead-table) th, .row.head, .facet-name, .rail-title) { font-size: var(--t-xs); letter-spacing: var(--label-track); text-transform: var(--label-case); }
+:root[data-look^="glass"]:not([data-look="glass"]) :is(.list.board, .list.groups, .list.sweep-table) .row.head { text-transform: none; letter-spacing: 0.02em; font-size: var(--t-sm); }
+:root[data-look^="glass"]:not([data-look="glass"]) :is(.row .num, td.num) { font-size: var(--num-size); }
+:root[data-look^="glass"]:not([data-look="glass"]) .rc b { font-size: var(--rc-size, var(--num-size)); }
+:root[data-look^="glass"]:not([data-look="glass"]) .rc { flex-wrap: nowrap; }
+:root[data-look^="glass"]:not([data-look="glass"]) .rc.wide { flex-wrap: wrap; }
+/* a short window: the frame gives its height to the screen, so the first block of a screen fits without scrolling */
+@media (max-height: 800px) {
+  :root[data-look^="glass"] .subtitle { display: none; }
+  :root[data-look^="glass"] .screen-head { padding-top: 0.7rem; padding-bottom: 0.6rem; }
+  :root[data-look^="glass"] .view { --pad: 0.8rem; }
+  :root[data-look^="glass"] .rig-top { padding-top: 0.45rem; padding-bottom: 0.45rem; }
+  :root[data-look^="glass"] .rig-bottom { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-top: 0.45rem; padding-bottom: 0.5rem; }
+  :root[data-look^="glass"] .section { margin-top: 1rem; margin-bottom: 0.45rem; }
+  :root[data-look^="glass"] :is(.togs-note, .section + .note) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden; margin-bottom: 0.5rem; }
+  :root[data-look^="glass"] .list.figure .row.fig { padding-top: 0.2rem; padding-bottom: 0.2rem; }
+  :root[data-look^="glass"] .list.figure .row.fig .sub { display: none; }
+  :root[data-look^="glass"] .lead-box { margin-bottom: 0.3rem; }
+  :root[data-look^="glass"] .lead-box .lead { font-size: var(--t-md); margin-bottom: 0.15rem; }
+  :root[data-look^="glass"] .lead-table { font-size: var(--t-md); }
+  :root[data-look^="glass"] .lead-table :is(th, td) { padding-top: 0.14rem; padding-bottom: 0.14rem; }
+  :root[data-look^="glass"] .row.band { padding-top: 0.5rem; }
+}
+/* the status line of the Terminal and Workstation variants: the key strip under the command line reads as an editor's
+   status bar. The script writes the screen's name, the counts and the clock onto the strip as data attributes. */
+:root:is([data-look="glassmono"], [data-look="glasscompact"]) .keys { flex-wrap: nowrap; align-items: stretch; gap: 0; padding: 0; overflow: hidden; white-space: nowrap; font-family: var(--mono); font-size: var(--t-xs); border-top: 1px solid var(--line-2); }
+:root:is([data-look="glassmono"], [data-look="glasscompact"]) .keys::before { content: attr(data-screen); flex: none; display: flex; align-items: center; padding: 0.2rem 0.9rem; background: var(--accent); color: #0c0b15; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+:root:is([data-look="glassmono"], [data-look="glasscompact"]) .keys::after { content: attr(data-counts) "   " attr(data-clock); flex: none; margin-left: auto; display: flex; align-items: center; padding: 0.2rem 0.9rem; color: var(--dim); border-left: 1px solid var(--line-2); white-space: pre; }
+:root:is([data-look="glassmono"], [data-look="glasscompact"]) .keys > span { flex: none; padding: 0.2rem 0.8rem; border-right: 1px solid var(--line-2); gap: 0.4rem; }
+:root:is([data-look="glassmono"], [data-look="glasscompact"]) .keys kbd { height: 1.3rem; min-width: 1.3rem; border: 0; background: none; padding: 0; color: var(--ink); }
+:root:is([data-look="glassmono"], [data-look="glasscompact"]) .rig-bottom { grid-template-columns: minmax(0, 1fr); padding: 0.45rem 0 0; gap: 0.45rem; }
+:root:is([data-look="glassmono"], [data-look="glasscompact"]) .cmd { margin: 0 0.8rem; }
+/* the counts and the clock are on the status line, so the top bar keeps only the connection light */
+:root:is([data-look="glassmono"], [data-look="glasscompact"]) :is(.clock, .leds .led:not(:first-child)) { display: none; }
+
+/* ---- A. glassmono, "Terminal"
+   type: JetBrains Mono for everything. Its glyphs are wide, so the base is small (13px), the lines open (1.55), and the count columns wide. */
+:root[data-look="glassmono"] {
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: var(--mono); --ui: var(--mono); --display: var(--mono); --prose: var(--mono);
+  --scale: 0.925; --lh: 1.55; --t-xl: 1.35rem; --h1-weight: 600; --h1-track: 0; --t-lg: 1.05rem; --t-stat: 1.45rem;
+  --t-xs: 0.86rem; --label-track: 0.06em; --t-sm: 0.92rem; --num-size: 1rem; --bar-text: 0.94rem;
+  --row-pad: 0.32rem; --rail-w: 16.5rem; --count-col: 11.2rem; --count-col-min: 13.2rem;
+  --r-rig: 8px; --r-lg: 6px; --r-md: 6px; --r-sm: 4px; --track: 0.06em;
+  --line: #1d1b30; --line-2: #2c2945; --accent-soft: rgba(167, 139, 250, 0.09); --bg: #040308;
+}
+:root[data-look="glassmono"] .brand-name { background: none; color: var(--accent); letter-spacing: 0.12em; }
+:root[data-look="glassmono"] .row.sel { background: var(--accent-soft); }
+:root[data-look="glassmono"] .section { text-transform: uppercase; letter-spacing: 0.08em; font-size: var(--t-xs); }
+:root[data-look="glassmono"] .tab[aria-selected="true"]::after { box-shadow: none; }
+:root[data-look="glassmono"] .led.ok i { box-shadow: none; }
+:root[data-look="glassmono"] .btn, :root[data-look="glassmono"] .row.big.sel::after { background: var(--btn); }
+:root[data-look="glassmono"] .stat { padding: 0.4rem 0.8rem 0.45rem; }
+/* surround: a terminal window. A slim title strip with three outlined dots and the path in the middle, a status line at the
+   foot (the shared rules above), a page that is near black with no glow, and 8px corners. */
+:root[data-look="glassmono"] body { background: var(--bg); }
+:root[data-look="glassmono"] .rig { background: linear-gradient(180deg, #12101f, #0c0b16); backdrop-filter: none; box-shadow: 0 1.2rem 3rem rgba(0, 0, 0, 0.6); }
+:root[data-look="glassmono"] .rig::before { content: "honest-alpha: console"; flex: none; display: block; padding: 0.32rem 1rem; text-align: center; font-family: var(--mono); font-size: var(--t-xs); letter-spacing: 0.04em; color: var(--dim); border-bottom: 1px solid var(--line-2);
+  background: radial-gradient(circle at 1.1rem 50%, transparent 0.24rem, var(--faint) 0.25rem, var(--faint) 0.32rem, transparent 0.33rem), radial-gradient(circle at 2.2rem 50%, transparent 0.24rem, var(--faint) 0.25rem, var(--faint) 0.32rem, transparent 0.33rem), radial-gradient(circle at 3.3rem 50%, transparent 0.24rem, var(--faint) 0.25rem, var(--faint) 0.32rem, transparent 0.33rem), #0a0913; }
+:root[data-look="glassmono"] .rig-top { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+
+/* ---- B. glassgrotesk, "Product"
+   type: Geist with Geist Mono for numbers. Geist has a tall x-height, so 14px reads large: titles 1.5rem, tight tracking. */
+:root[data-look="glassgrotesk"] {
+  --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --scale: 1; --lh: 1.5; --t-xl: 1.5rem; --h1-weight: 600; --h1-track: -0.02em; --t-xs: 0.8rem; --label-track: 0.04em; --label-case: none;
+  --num-size: 1rem; --row-pad: 0.5rem; --rail-w: 15.5rem; --count-col: 10.15rem;
+  --r-rig: 0px; --r-lg: 14px; --r-md: 12px; --r-sm: 8px; --track: 0.02em;
+  --panel: #161430; --line: rgba(255, 255, 255, 0.07); --line-2: rgba(255, 255, 255, 0.12);
+}
+:root[data-look="glassgrotesk"] :is(.stat, .box, .sweep-card, details.step) { background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015)), var(--panel); border-color: var(--line); }
+:root[data-look="glassgrotesk"] .stat::before { display: none; }
+:root[data-look="glassgrotesk"] .section { text-transform: none; letter-spacing: 0; font-size: var(--t-md); font-weight: 600; color: var(--ink); }
+:root[data-look="glassgrotesk"] .stat .v { font-weight: 600; }
+/* surround: full bleed. No outer margin and no outer frame: the console fills the window like a web app. The menu rail is
+   flush to the left edge behind a hairline, and one soft violet glow sits behind the top-left corner. */
+:root[data-look="glassgrotesk"] body { padding: 0; background: radial-gradient(46rem 30rem at 0% 0%, rgba(124, 58, 237, 0.34) 0%, transparent 62%), #0a0914; }
+:root[data-look="glassgrotesk"] .rig { height: 100vh; max-width: none; border: 0; border-radius: 0; box-shadow: none; background: transparent; backdrop-filter: none; }
+:root[data-look="glassgrotesk"] .rig-top { border-bottom: 1px solid var(--line-2); }
+:root[data-look="glassgrotesk"] .rig-body { padding: 0; gap: 0; }
+:root[data-look="glassgrotesk"] .rail { padding: 0.9rem 0.7rem; border-right: 1px solid var(--line-2); }
+:root[data-look="glassgrotesk"] .screen { border: 0; border-radius: 0; box-shadow: none; background: rgba(12, 11, 21, 0.72); }
+:root[data-look="glassgrotesk"] .rig-bottom { border-top: 1px solid var(--line-2); }
+
+/* ---- C. glassplex, "Engineering"
+   type: IBM Plex Sans at 14px, titles 1.45rem, labels and numbers in IBM Plex Mono, labels as 11px capitals. */
+:root[data-look="glassplex"] {
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --scale: 1; --lh: 1.5; --t-xl: 1.45rem; --h1-weight: 600; --h1-track: -0.005em; --t-xs: 0.8rem; --label-track: 0.06em;
+  --num-size: 0.97rem; --bar-text: 0.95rem; --row-pad: 0.46rem; --rail-w: 16.5rem; --count-col: 10.6rem; --count-col-min: 12.3rem;
+  --r-rig: 10px; --r-lg: 8px; --r-md: 8px; --r-sm: 5px; --track: 0.06em;
+}
+:root[data-look="glassplex"] :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title, .tab, .brand-sub) { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
+:root[data-look="glassplex"] .section { font-size: var(--t-xs); }
+:root[data-look="glassplex"] .view .section { border-top: 1px solid var(--line-2); padding-top: 0.9rem; margin-top: 1.4rem; }
+:root[data-look="glassplex"] .section::after { display: none; }
+:root[data-look="glassplex"] :is(.stat, .box, .sweep-card) { border-color: var(--line-2); }
+:root[data-look="glassplex"] :is(.rc b, .stat .v, .lead-table td b) { font-family: var(--mono); }
+/* surround: a drafting frame. A faint dotted grid on the page, registration marks at the four outer corners of the frame,
+   and a ruled line with tick marks under the top bar. */
+:root[data-look="glassplex"] body { background: radial-gradient(circle, rgba(167, 139, 250, 0.2) 1px, transparent 1.3px) 0 0 / 1.5rem 1.5rem, #08070f; padding: 1.5rem; }
+:root[data-look="glassplex"] body::before { content: ""; position: fixed; inset: 0.55rem; pointer-events: none; z-index: 4;
+  background:
+    linear-gradient(var(--accent), var(--accent)) top left / 1.1rem 1px no-repeat, linear-gradient(var(--accent), var(--accent)) top left / 1px 1.1rem no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top right / 1.1rem 1px no-repeat, linear-gradient(var(--accent), var(--accent)) top right / 1px 1.1rem no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom left / 1.1rem 1px no-repeat, linear-gradient(var(--accent), var(--accent)) bottom left / 1px 1.1rem no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom right / 1.1rem 1px no-repeat, linear-gradient(var(--accent), var(--accent)) bottom right / 1px 1.1rem no-repeat; }
+:root[data-look="glassplex"] .rig { height: calc(100vh - 3rem); max-width: none; background: linear-gradient(180deg, #14122a, #0d0c1a); backdrop-filter: none; }
+:root[data-look="glassplex"] .rig-top { position: relative; border-bottom: 1px solid var(--line-2); margin-bottom: 7px; }
+:root[data-look="glassplex"] .rig-top::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 7px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--faint) 0 1px, transparent 1px 10rem) left top / 100% 7px no-repeat, repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px 1rem) left top / 100% 4px no-repeat; }
+
+/* ---- D. glassdisplay, "Editorial"
+   type: Space Grotesk titles at 2rem, about twice the Inter body (14px). Large numbers, airy rows. */
+:root[data-look="glassdisplay"] {
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --scale: 1; --lh: 1.55; --t-xl: 2rem; --h1-weight: 600; --h1-track: -0.02em; --t-stat: 2rem; --t-lg: 1.25rem; --t-xs: 0.8rem; --label-track: 0.05em;
+  --num-size: 1.1rem; --bar-text: 1rem; --row-pad: 0.7rem; --rail-w: 16.5rem; --count-col: 11.4rem; --count-col-min: 13.1rem;
+  --r-rig: 28px; --r-lg: 20px; --r-md: 16px; --r-sm: 10px; --track: 0.02em;
+}
+:root[data-look="glassdisplay"] .section { margin: 2.2rem 0 0.9rem; font-family: var(--display); font-size: var(--t-lg); font-weight: 600; text-transform: none; letter-spacing: -0.01em; color: var(--ink); }
+:root[data-look="glassdisplay"] .stat { padding: 0.9rem 1.2rem 0.95rem; }
+:root[data-look="glassdisplay"] :is(.stat .v, .rc b, .lead-table td b, .sweep-card .sw-name) { font-family: var(--display); }
+:root[data-look="glassdisplay"] .lead-table { font-size: 1.4rem; }
+/* surround: a floating sheet. A wide outer margin, a large corner radius, and a still violet-to-blue aurora behind it. */
+:root[data-look="glassdisplay"] body { padding: 2.4rem 3.2rem; background: radial-gradient(62rem 30rem at 12% -4%, rgba(124, 58, 237, 0.5), transparent 62%), radial-gradient(52rem 28rem at 88% 6%, rgba(59, 130, 246, 0.36), transparent 62%), radial-gradient(64rem 30rem at 55% 108%, rgba(167, 139, 250, 0.3), transparent 62%), #07061a; }
+:root[data-look="glassdisplay"] .rig { height: calc(100vh - 4.8rem); box-shadow: 0 2.4rem 6rem rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
+:root[data-look="glassdisplay"] .view { padding-left: 2.4rem; padding-right: 2.4rem; }
+:root[data-look="glassdisplay"] .screen-head { padding-left: 2.4rem; padding-right: 2.4rem; }
+@media (max-height: 800px) {
+  :root[data-look="glassdisplay"] body { padding: 1rem 2.2rem; }
+  :root[data-look="glassdisplay"] .rig { height: calc(100vh - 2rem); }
+  :root[data-look="glassdisplay"] { --t-xl: 1.6rem; --row-pad: 0.45rem; }
+}
+
+/* ---- E. glassserif, "Research house"
+   type: Instrument Serif has a small x-height, so it is set large: titles 2.1rem, large numbers 1.9rem. Inter body at 14px, IBM Plex Mono data at 12.5px. */
+:root[data-look="glassserif"] {
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --scale: 1; --lh: 1.55; --t-xl: 2.1rem; --h1-weight: 400; --h1-track: 0; --t-stat: 1.9rem; --t-lg: 1.25rem; --t-xs: 0.8rem; --label-track: 0.06em;
+  --num-size: 0.89rem; --bar-text: 0.89rem; --row-pad: 0.55rem; --rail-w: 16rem; --count-col: 10.15rem;
+  --r-rig: 6px; --r-lg: 6px; --r-md: 6px; --r-sm: 4px; --track: 0.04em; --line: #1d1b30;
+}
+:root[data-look="glassserif"] .section { font-family: var(--display); font-size: 1.45rem; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ink); margin-top: 2rem; }
+:root[data-look="glassserif"] :is(.stat .v, .lead-table td b, .sweep-card .sw-name, .lead) { font-family: var(--display); font-weight: 400; }
+:root[data-look="glassserif"] { --rc-size: 1.4rem; }
+:root[data-look="glassserif"] .rc b { font-family: var(--display); font-weight: 400; line-height: 1.1; }
+:root[data-look="glassserif"] .lead-table { font-size: 1.9rem; }
+:root[data-look="glassserif"] .lead { font-size: 1.4rem; }
+:root[data-look="glassserif"] :is(.stat, .box, .sweep-card) { background: transparent; border-color: var(--line-2); }
+:root[data-look="glassserif"] .stat::before { display: none; }
+:root[data-look="glassserif"] .sweep text { stroke: var(--screen); }
+/* surround: a document. The console is centred, at most about 1280px wide, on a darker page, with a thin double rule under the top bar. */
+:root[data-look="glassserif"] body { background: #040309; padding: 1.4rem; }
+:root[data-look="glassserif"] .rig { max-width: 1280px; height: calc(100vh - 2.8rem); background: #0d0c18; backdrop-filter: none; box-shadow: 0 0 0 1px var(--line-2), 0 1.6rem 4rem rgba(0, 0, 0, 0.7); border-color: var(--line-2); }
+:root[data-look="glassserif"] .rig-top { border-bottom: 3px double var(--faint); }
+:root[data-look="glassserif"] .view { padding-left: 2.4rem; padding-right: 2.4rem; }
+:root[data-look="glassserif"] .screen-head { padding-left: 2.4rem; padding-right: 2.4rem; }
+@media (max-height: 800px) {
+  :root[data-look="glassserif"] { --t-xl: 1.7rem; --row-pad: 0.4rem; }
+  :root[data-look="glassserif"] body { padding: 0.7rem; }
+  :root[data-look="glassserif"] .rig { height: calc(100vh - 1.4rem); }
+  :root[data-look="glassserif"] .lead-table { font-size: 1.35rem; }
+  :root[data-look="glassserif"] .lead { font-size: 1.15rem; }
+}
+
+/* ---- F. glasscompact, "Desk"
+   type: DM Sans and DM Mono with an effective body of 13px, line height 1.4, tight rows, 11px labels. Violet only on the cursor and the selected key. */
+:root[data-look="glasscompact"] {
+  --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --scale: 0.925; --lh: 1.4; --t-xl: 1.3rem; --h1-weight: 600; --h1-track: -0.01em; --t-xs: 0.86rem; --label-track: 0.05em; --t-sm: 0.92rem;
+  --num-size: 1rem; --bar-text: 0.95rem; --row-pad: 0.24rem; --rail-w: 14rem; --count-col: 10.45rem;
+  --r-rig: 0px; --r-lg: 2px; --r-md: 2px; --r-sm: 2px; --track: 0.05em;
+  --link: var(--ink);
+}
+:root[data-look="glasscompact"] .brand-name { background: none; color: var(--ink); }
+:root[data-look="glasscompact"] .row { border-bottom-color: var(--line-2); }
+:root[data-look="glasscompact"] .list .row > span + span { border-left: 1px solid var(--line-2); padding-left: 0.6rem; }
+:root[data-look="glasscompact"] :is(th, td) { border: 1px solid var(--line-2); padding: 0.3rem 0.55rem; }
+:root[data-look="glasscompact"] .stats { gap: 0.4rem; margin-bottom: 0.6rem; }
+:root[data-look="glasscompact"] .stat { padding: 0.35rem 0.7rem 0.4rem; }
+:root[data-look="glasscompact"] .section { margin: 1rem 0 0.45rem; }
+:root[data-look="glasscompact"] .view { padding: 0.8rem 1.1rem 0.7rem; }
+:root[data-look="glasscompact"] .screen-head { padding: 0.7rem 1.1rem 0.6rem; }
+:root[data-look="glasscompact"] .tab[aria-selected="true"] { color: var(--ink); }
+:root[data-look="glasscompact"] .tab[aria-selected="true"]::after { background: var(--ink); box-shadow: none; }
+:root[data-look="glasscompact"] :is(.filter .seg button, .tog, .chip)[aria-pressed="true"] { background: rgba(255, 255, 255, 0.09); color: var(--ink); border-color: var(--faint); }
+:root[data-look="glasscompact"] .btn { background: var(--ink); color: #0c0b15; border-color: var(--ink); }
+:root[data-look="glasscompact"] .in-sample { color: var(--ink); }
+/* surround: a workstation. Full bleed, square corners, a slim top strip, a status line at the foot (the shared rules
+   above), and a 1px divider between every region, like a desk application with panes. */
+:root[data-look="glasscompact"] body { background: #08070f; padding: 0; }
+:root[data-look="glasscompact"] .rig { height: 100vh; max-width: none; border: 0; border-radius: 0; box-shadow: none; background: #0b0a14; backdrop-filter: none; }
+:root[data-look="glasscompact"] .rig-top { padding: 0.32rem 0.8rem; border-bottom: 1px solid var(--line-2); background: #100e1d; }
+:root[data-look="glasscompact"] .rig-body { padding: 0; gap: 0; }
+:root[data-look="glasscompact"] .rail { padding: 0.5rem; border-right: 1px solid var(--line-2); gap: 0.4rem; }
+:root[data-look="glasscompact"] .rail-foot { border-top: 1px solid var(--line-2); }
+:root[data-look="glasscompact"] .screen { border: 0; border-radius: 0; box-shadow: none; }
+:root[data-look="glasscompact"] .screen-head { border-bottom: 1px solid var(--line-2); }
+:root[data-look="glasscompact"] .rig-bottom { border-top: 1px solid var(--line-2); }
+:root[data-look="glasscompact"] .keys { background: #100e1d; }
+
+/* ---- the Console family: G, and the themes built from it (K to O, and R). Every id starts with "glasshud".
+   What they share is the bezel: cut corners on the outer frame, a thin glowing violet line along its edge (the cut corners
+   included), square panels with cut corners, hairline borders. Each theme sets its own faces and sizes, and its own
+   background, which is drawn inside the frame, behind the top bar, the rail, the screen and the bottom bar. The page outside
+   the frame is one plain near-black. The screen's fill is slightly translucent, so the background shows through a little.
+   The Outline family and S wear the same outer frame.
+   The menu keys and the list lines are not cut, so the cursor is never clipped. */
+:root[data-look^="glasshud"] { --r-rig: 0px; --r-lg: 0px; --r-md: 0px; --r-sm: 0px; }
+:root[data-look^="glasshud"] .row.sel { background: var(--accent-soft); }
+:root[data-look^="glasshud"] .screen { background: rgba(12, 11, 21, 0.86); }
+:root[data-look^="glasshud"] .cur { outline-width: 1px; }
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) .rig { --cut: 1.5rem; position: relative; border: 0; backdrop-filter: none; background: linear-gradient(180deg, #14122b, #0b0a17);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+/* the edge line: a ring one pixel wide that follows the cut outline, and a soft blurred copy of it just inside */
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) .rig::before, :root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) .rig::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; background: var(--accent);
+  clip-path: polygon(evenodd, var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut), var(--cut) 0,
+    calc(var(--cut) + 0.5px) 1.2px, 1.2px calc(var(--cut) + 0.5px), 1.2px calc(100% - 1.2px), calc(100% - var(--cut) - 0.5px) calc(100% - 1.2px), calc(100% - 1.2px) calc(100% - var(--cut) - 0.5px), calc(100% - 1.2px) 1.2px, calc(var(--cut) + 0.5px) 1.2px); }
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) .rig::before { filter: blur(5px); opacity: 0.55; }
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) .rig::after { opacity: 0.8; }
+:root[data-look^="glasshud"] :is(.screen, .stat, .box, .sweep-card, .callout) { clip-path: polygon(0 0, calc(100% - 0.75rem) 0, 100% 0.75rem, 100% 100%, 0.75rem 100%, 0 calc(100% - 0.75rem)); }
+
+/* ---- G. glasshud, "Console", and R. glasshudroomy, "Console, roomier": the same faces, frame, scan lines and background
+   type: Chakra Petch in capitals for titles and labels (12px labels with 0.12em tracking, titles 1.5rem). Martian Mono for data: it is very wide, so data is 12px and the count columns are wide. */
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudroomy"]) {
+  --sans: "Chakra Petch", "Eurostile", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --scale: 0.96; --lh: 1.5; --t-xl: 1.5rem; --h1-weight: 600; --h1-track: 0.08em; --t-xs: 0.89rem; --label-track: 0.12em; --t-sm: 0.93rem;
+  --num-size: 0.89rem; --bar-text: 0.86rem; --row-pad: 0.46rem; --rail-w: 17rem; --count-col: 11.6rem; --count-col-min: 14.1rem;
+  --track: 0.12em; --caps-track: 0.1em;
+  --scan: rgba(167, 139, 250, 0.03);
+}
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudroomy"]) :is(h1, .section, .tab, .menu-item, .brand-sub, .seg button, .tog, .sweep-card .sw-name) { text-transform: uppercase; letter-spacing: var(--caps-track); }
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudroomy"]) .menu-item { font-size: 0.92rem; }
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudroomy"]) :is(.row .mono, .lead-table td b) { font-family: var(--mono); font-size: var(--num-size); }
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudroomy"]) .rc b { font-family: var(--mono); font-weight: 600; }
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudroomy"]) .stat .v { font-family: var(--mono); font-size: 1.25rem; }
+/* surround: the bezel of the family above, a very faint scan-line overlay on the screen only (--scan), and a dim violet glow at the top of the frame's inside. */
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudroomy"]) body { background: #050409; }
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudroomy"]) .rig { background: radial-gradient(60rem 20rem at 50% 0%, rgba(88, 60, 190, 0.3), transparent 62%), linear-gradient(180deg, #14122b, #0b0a17); }
+
+/* ---- R. glasshudroomy, "Console, roomier": G in every way except its proportions.
+   The interface is about 8% larger. Labels are about 12.5px with less tracking, so the capitals read less spaced out.
+   Titles are larger, data is about 13px, and the count columns follow. Menu keys, switches, chips, tabs and buttons have
+   more padding and a little more space between them, list lines are taller, and the rail is a little wider. */
+:root[data-look="glasshudroomy"] {
+  --scale: 1.04; --t-xl: 1.7rem; --h1-track: 0.06em; --t-xs: 0.86rem; --label-track: 0.08em; --caps-track: 0.07em; --t-sm: 0.92rem;
+  --num-size: 0.89rem; --bar-text: 0.86rem; --row-pad: 0.62rem; --rail-w: 18rem; --count-col: 10.2rem; --count-col-min: 13rem;
+}
+:root[data-look="glasshudroomy"] #menu { gap: 0.45rem; }
+:root[data-look="glasshudroomy"] .menu-item { padding: 0.78rem 0.95rem; }
+:root[data-look="glasshudroomy"] .filter .seg button { padding: 0.55rem 1.15rem; }
+:root[data-look="glasshudroomy"] .tog { padding: 0.5rem 1.15rem; }
+:root[data-look="glasshudroomy"] .togs { gap: 0.7rem; }
+:root[data-look="glasshudroomy"] .chip { padding: 0.3rem 0.95rem; }
+:root[data-look="glasshudroomy"] .facet { gap: 0.5rem; }
+:root[data-look="glasshudroomy"] .facets { gap: 0.55rem; }
+:root[data-look="glasshudroomy"] .tab { padding: 0.65rem 1.3rem 0.7rem; }
+:root[data-look="glasshudroomy"] .tabs { gap: 0.45rem; }
+:root[data-look="glasshudroomy"] .btn { padding: 0.72rem 1.45rem; }
+:root[data-look="glasshudroomy"] .filter { gap: 0.9rem; }
+@media (max-height: 800px) {
+  :root[data-look="glasshudroomy"] { --t-xl: 1.4rem; --row-pad: 0.42rem; }
+  :root[data-look="glasshudroomy"] .tog { padding: 0.36rem 1.1rem; }
+}
+
+/* ---- H. glasssoft, "Calm"
+   type: Manrope at 15px with open lines (1.55), titles 1.5rem at weight 700. Pill-shaped switches and keys, a slightly muted violet. */
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) {
+  --sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --scale: 1.07; --lh: 1.55; --t-xl: 1.5rem; --h1-weight: 700; --h1-track: -0.015em; --t-xs: 0.78rem; --label-track: 0.03em; --label-case: none;
+  --num-size: 0.97rem; --bar-text: 0.93rem; --row-pad: 0.52rem; --rail-w: 16rem; --count-col: 10.6rem; --count-col-min: 12.15rem;
+  --r-rig: 26px; --r-lg: 20px; --r-md: 18px; --r-sm: 12px; --track: 0.02em;
+  --accent: #9f8fee; --accent-soft: rgba(159, 143, 238, 0.12); --accent-line: rgba(159, 143, 238, 0.45); --accent-glow: rgba(159, 143, 238, 0.4); --btn: #8573e6;
+  --line: #1b1930; --line-2: #2a2742;
+}
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) :is(.tog, .chip, .tab, kbd, .btn, .tag, .menu-item) { border-radius: 999px; }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .filter .seg { border-radius: 999px; }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .filter .seg button:first-child { border-radius: 999px 0 0 999px; }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .filter .seg button:last-child { border-radius: 0 999px 999px 0; }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .menu-item { padding-left: 1rem; padding-right: 1rem; }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .section { text-transform: none; letter-spacing: 0; font-size: var(--t-md); font-weight: 600; color: var(--dim); }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .btn, :root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .row.big.sel::after { background: linear-gradient(90deg, #8573e6, #6f8ee0); border-radius: 999px; }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .brand-name { background: linear-gradient(90deg, #bdb2f5, #8fc4f0); -webkit-background-clip: text; background-clip: text; }
+/* surround: a glass window. A floating rounded window with a soft drop shadow and a translucent, blurred frame, in front of
+   two large blurred fields of colour, one violet and one blue. */
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) body { background: #080714; padding: 1.8rem 2.4rem; }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) body::before, :root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) body::after { content: ""; position: fixed; z-index: -1; pointer-events: none; border-radius: 50%; filter: blur(90px); }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) body::before { width: 38rem; height: 38rem; left: -9rem; top: -11rem; background: #7c3aed; opacity: 0.5; }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) body::after { width: 36rem; height: 36rem; right: -8rem; bottom: -12rem; background: #2563eb; opacity: 0.42; }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .rig { height: calc(100vh - 3.6rem); background: rgba(22, 19, 44, 0.5); backdrop-filter: blur(30px) saturate(1.25); -webkit-backdrop-filter: blur(30px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 2.2rem 5.5rem rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+:root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .screen { background: rgba(12, 11, 21, 0.72); }
+@media (max-height: 800px) {
+  :root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) body { padding: 0.8rem 1.6rem; }
+  :root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) .rig { height: calc(100vh - 1.6rem); }
+  :root:is([data-look="glasssoft"], [data-look="glasscalmframe"]) { --row-pad: 0.4rem; }
+}
+
+/* ---- the Outline family: I, and the themes built from it (P and Q). Every id starts with "glassoutline".
+   What they share: the screen and every panel have no fill, only a 1px violet-tinted line, and there is a lot of empty
+   space. The outer frame is G's: cut corners and a thin glowing edge line. Each theme sets its own faces and its own
+   background, drawn inside the frame, where it shows through every unfilled panel. The page outside is one plain near-black. */
+:root[data-look^="glassoutline"] {
+  --screen: #0a0913; --case-1: #0a0913; --case-2: #0a0913; --panel: transparent; --kbd: transparent;
+  --line: rgba(167, 139, 250, 0.16); --line-2: rgba(167, 139, 250, 0.34); --edge: rgba(167, 139, 250, 0.34);
+  --r-rig: 16px; --r-lg: 12px; --r-md: 10px; --r-sm: 8px;
+  --row-pad: 0.6rem;
+}
+:root[data-look^="glassoutline"] :is(.stat, .box, .callout, details.step, .sweep-card, .menu-item) { background: transparent; border: 1px solid var(--line-2); }
+:root[data-look^="glassoutline"] .stat::before { display: none; }
+:root[data-look^="glassoutline"] .view { padding: 1.6rem 2.4rem 1.4rem; }
+:root[data-look^="glassoutline"] .screen-head { padding: 1.4rem 2.4rem 1rem; background: none; }
+:root[data-look^="glassoutline"] .section { margin: 2.2rem 0 0.9rem; }
+:root[data-look^="glassoutline"] .row.sel { background: rgba(167, 139, 250, 0.07); }
+/* with no fill behind them, the halo of a chart label and the ring of a dot take the page's colour */
+:root[data-look^="glassoutline"] .sweep text { stroke: var(--screen); }
+:root[data-look^="glassoutline"] svg .dot { stroke: var(--screen); }
+:root[data-look^="glassoutline"] svg .dot.hollow { fill: var(--screen); }
+:root[data-look^="glassoutline"] body { background: #050409; }
+:root[data-look^="glassoutline"] .rig { background: var(--screen); backdrop-filter: none; box-shadow: none; border: 0; }
+:root[data-look^="glassoutline"] .screen { background: transparent; box-shadow: none; border: 1px solid var(--line-2); }
+:root[data-look^="glassoutline"] .cmd { background: transparent; }
+@media (max-height: 800px) {
+  :root[data-look^="glassoutline"] .view { padding-top: 0.8rem; }
+  :root[data-look^="glassoutline"] .screen-head { padding-top: 0.7rem; padding-bottom: 0.6rem; }
+  :root[data-look^="glassoutline"] .section { margin: 1rem 0 0.45rem; }
+  :root[data-look^="glassoutline"] { --row-pad: 0.4rem; }
+}
+
+/* ---- I. glassoutline, "Wireframe"
+   type: Sora for titles (a wide face, so 1.45rem at weight 600), Geist Mono for labels and numbers at 12.5px. */
+:root[data-look="glassoutline"] {
+  --sans: "Sora", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ui: var(--mono); --display: var(--sans); --prose: var(--sans);
+  --scale: 1; --lh: 1.55; --t-xl: 1.45rem; --h1-weight: 600; --h1-track: -0.01em; --t-xs: 0.8rem; --label-track: 0.07em; --t-md: 0.93rem; --t-sm: 0.86rem;
+  --num-size: 0.89rem; --bar-text: 0.89rem; --rail-w: 17rem; --count-col: 10.15rem; --track: 0.07em;
+}
+:root[data-look="glassoutline"] .subtitle, :root[data-look="glassoutline"] .note, :root[data-look="glassoutline"] .lead { font-size: 1rem; }
+/* surround: the frame of the family above, with a fine dot grid inside it. */
+:root[data-look="glassoutline"] .rig { background: radial-gradient(circle, rgba(167, 139, 250, 0.22) 0.9px, transparent 1.2px) 0 0 / 1.15rem 1.15rem, var(--screen); }
+
+/* ---- J. glassbold, "Statement"
+   type: Outfit for titles at 1.9rem and weight 700, stat numbers at 2.4rem, Inter body at 14.5px. */
+:root[data-look="glassbold"] {
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: "Outfit", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --scale: 1.03; --lh: 1.5; --t-xl: 1.9rem; --h1-weight: 700; --h1-track: -0.01em; --t-stat: 2.4rem; --t-lg: 1.22rem; --t-xs: 0.78rem; --label-track: 0.06em;
+  --num-size: 1.08rem; --bar-text: 0.97rem; --row-pad: 0.52rem; --rail-w: 16.5rem; --count-col: 11.2rem; --count-col-min: 12.9rem;
+  --bw: 2px; --r-rig: 20px; --r-lg: 16px; --r-md: 12px; --r-sm: 8px;
+}
+:root[data-look="glassbold"] h1 { width: fit-content; background: linear-gradient(90deg, #c4b5fd, #7cc4ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-look="glassbold"] .section { font-family: var(--display); font-weight: 700; font-size: var(--t-lg); text-transform: none; letter-spacing: 0; color: var(--ink); }
+:root[data-look="glassbold"] :is(.stat .v, .sweep-card .sw-name, .lead-table td b, .rc b) { font-family: var(--display); font-weight: 700; }
+:root[data-look="glassbold"] :is(.stat, .box, .sweep-card, .callout, details.step) { border-width: 2px; }
+:root[data-look="glassbold"] .sweep-card { border-color: var(--line-2); }
+:root[data-look="glassbold"] .row.sel { background: linear-gradient(90deg, rgba(167, 139, 250, 0.36), rgba(124, 196, 255, 0.18)); }
+:root[data-look="glassbold"] :is(th, .row.head) { border-bottom-width: 2px; }
+/* surround: a gradient edge. A 2px violet-to-blue border runs around the frame, on a dark vignette. */
+:root[data-look="glassbold"] body { background: radial-gradient(ellipse at 50% 42%, #17133a 0%, #0a0818 46%, #020106 100%); }
+:root[data-look="glassbold"] .rig { border: 2px solid transparent; background: linear-gradient(180deg, #1a1736, #0e0c1c) padding-box, linear-gradient(125deg, #a78bfa 0%, #7c8cf8 45%, #5b8def 100%) border-box; backdrop-filter: none; box-shadow: 0 0 2.6rem rgba(124, 110, 245, 0.22), 0 2rem 5rem rgba(0, 0, 0, 0.6); }
+@media (max-height: 800px) {
+  :root[data-look="glassbold"] { --t-xl: 1.5rem; --row-pad: 0.4rem; }
+  :root[data-look="glassbold"] .lead-table { font-size: var(--t-md); }
+}
+
+/* ============================== K to Q: seven more themes, built from G and from I ==============================
+   K to O are in the Console family (ids start with "glasshud"): G's bezel, with other faces and other page backgrounds.
+   P and Q are in the Outline family (ids start with "glassoutline"): I's unfilled panels, with other page backgrounds.
+   U to Y, after P, are P with another background inside the frame.
+   Each block sets the faces, a base scale and the background. The sizes are first estimates. They are yet to be fitted per face. */
+
+/* ---- K. glasshudgeist, "Console Geist": Geist text, Geist Mono labels and numbers. Background: a fine square line grid that fades towards the edges. */
+:root[data-look="glasshudgeist"] {
+  --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --scale: 1; --t-xl: 1.5rem; --h1-track: -0.02em; --num-size: 0.97rem; --bar-text: 0.95rem; --row-pad: 0.46rem; --rail-w: 16rem; --count-col: 10.4rem; --count-col-min: 12.2rem;
+}
+:root[data-look="glasshudgeist"] :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title, .pipe-k, .scope-k, .ask-chip .k) { font-family: var(--mono); }
+:root[data-look="glasshudgeist"] body { background: #050409; }
+:root[data-look="glasshudgeist"] .rig { background: radial-gradient(ellipse at center, transparent 35%, #0d0c1b 88%), linear-gradient(rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(180deg, #14122b, #0b0a17); }
+
+/* ---- L. glasshudplex, "Console Plex": IBM Plex Sans text, IBM Plex Mono labels and numbers. Background: very faint diagonal hairlines. */
+:root[data-look="glasshudplex"] {
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --scale: 1; --t-xl: 1.45rem; --label-track: 0.06em; --num-size: 0.97rem; --bar-text: 0.95rem; --row-pad: 0.46rem; --rail-w: 16.5rem; --count-col: 10.6rem; --count-col-min: 12.3rem;
+}
+:root[data-look="glasshudplex"] :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title, .pipe-k, .scope-k, .ask-chip .k) { font-family: var(--mono); }
+:root[data-look="glasshudplex"] body { background: #050409; }
+:root[data-look="glasshudplex"] .rig { background: repeating-linear-gradient(45deg, rgba(167, 139, 250, 0.08) 0 1px, transparent 1px 15px), linear-gradient(180deg, #14122b, #0b0a17); }
+
+/* ---- M. glasshudmono, "Console Mono": JetBrains Mono throughout. Background: near-black with one soft horizontal band of violet light behind the top of the frame. Scan lines on the screen. */
+:root[data-look="glasshudmono"] {
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: var(--mono); --ui: var(--mono); --display: var(--mono); --prose: var(--mono);
+  --scale: 0.925; --lh: 1.55; --t-xl: 1.35rem; --h1-track: 0; --t-xs: 0.86rem; --label-track: 0.06em; --t-sm: 0.92rem;
+  --num-size: 1rem; --bar-text: 0.94rem; --row-pad: 0.34rem; --rail-w: 16.5rem; --count-col: 11.2rem; --count-col-min: 13.2rem;
+  --scan: rgba(167, 139, 250, 0.03);
+}
+:root[data-look="glasshudmono"] body { background: #040308; }
+:root[data-look="glasshudmono"] .rig { background: radial-gradient(120% 9rem at 50% 0%, rgba(139, 92, 246, 0.4), transparent 70%), linear-gradient(180deg, #100e20, #08070f); }
+
+/* ---- N. glasshudgrotesk, "Console Grotesk": Space Grotesk titles, Inter body, JetBrains Mono numbers, larger titles. Background: faint concentric rings, like a radar. */
+:root[data-look="glasshudgrotesk"] {
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --scale: 1; --t-xl: 1.8rem; --h1-track: -0.02em; --num-size: 0.95rem; --bar-text: 0.93rem; --row-pad: 0.5rem; --rail-w: 16.5rem; --count-col: 10.9rem; --count-col-min: 12.8rem;
+}
+:root[data-look="glasshudgrotesk"] .section { font-family: var(--display); }
+:root[data-look="glasshudgrotesk"] body { background: #050409; }
+:root[data-look="glasshudgrotesk"] .rig { background: repeating-radial-gradient(circle at 50% 50%, transparent 0 4.6rem, rgba(167, 139, 250, 0.09) 4.6rem calc(4.6rem + 1px)), linear-gradient(180deg, #14122b, #0b0a17); }
+
+/* ---- O. glasshudsora, "Console Sora": Sora titles in capitals, Manrope body, DM Mono numbers. Background: sparse vertical hairlines at uneven spacing, fading at the top and the bottom. */
+:root[data-look="glasshudsora"] {
+  --sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: "Sora", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --scale: 1; --t-xl: 1.4rem; --h1-track: 0.06em; --num-size: 1rem; --bar-text: 0.95rem; --row-pad: 0.48rem; --rail-w: 16.5rem; --count-col: 10.6rem; --count-col-min: 12.3rem;
+}
+:root[data-look="glasshudsora"] :is(h1, .section) { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.06em; }
+:root[data-look="glasshudsora"] body { background: #050409; }
+:root[data-look="glasshudsora"] .rig { background: linear-gradient(180deg, #13112a 0%, transparent 28%, transparent 72%, #0b0a17 100%), repeating-linear-gradient(90deg, rgba(167, 139, 250, 0.11) 0 1px, transparent 1px 7.3rem), repeating-linear-gradient(90deg, rgba(167, 139, 250, 0.08) 0 1px, transparent 1px 11.9rem), repeating-linear-gradient(90deg, rgba(124, 196, 255, 0.07) 0 1px, transparent 1px 17.3rem), linear-gradient(180deg, #14122b, #0b0a17); }
+
+/* ---- P. glassoutlineaurora, "Outline Aurora": I's faces. Background: no pattern, a smooth dark field with two very large soft glows, violet at the top left and blue at the bottom right. The glows are dim, so text over an unfilled panel keeps its contrast. */
+/* P shares its type and its mono labels with its five background variants, U to Y, which follow it. --head-fill is the
+   fill behind the head line of a list. Each variant sets its own to match its background. */
+:root:is([data-look="glassoutlineaurora"], [data-look="glassoutlinegrid"], [data-look="glassoutlinesteel"], [data-look="glassoutlineiris"], [data-look="glassoutlinegraphite"], [data-look="glassoutlineplum"], [data-look="glassoutlinerail"]) {
+  /* the same faces and sizes as Console Geist (K), so the two differ only in frame fill and background */
+  --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ui: var(--sans); --display: var(--sans); --prose: var(--sans);
+  --scale: 1; --t-xl: 1.5rem; --h1-track: -0.02em; --num-size: 0.97rem; --bar-text: 0.95rem; --row-pad: 0.46rem; --rail-w: 16rem; --count-col: 10.4rem; --count-col-min: 12.2rem;
+  --faint: #9591b8;
+  --head-fill: rgba(10, 9, 22, 0.86);
+}
+:root:is([data-look="glassoutlineaurora"], [data-look="glassoutlinegrid"], [data-look="glassoutlinesteel"], [data-look="glassoutlineiris"], [data-look="glassoutlinegraphite"], [data-look="glassoutlineplum"], [data-look="glassoutlinerail"]) :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title, .pipe-k, .scope-k, .ask-chip .k) { font-family: var(--mono); }
+:root:is([data-look="glassoutlineaurora"], [data-look="glassoutlinegrid"], [data-look="glassoutlinesteel"], [data-look="glassoutlineiris"], [data-look="glassoutlinegraphite"], [data-look="glassoutlineplum"], [data-look="glassoutlinerail"]) .row.head { background: var(--head-fill); }
+:root:is([data-look="glassoutlineaurora"], [data-look="glassoutlinerail"]) .rig { background: radial-gradient(70rem 46rem at 0% 0%, rgba(124, 58, 237, 0.26), transparent 66%), radial-gradient(70rem 46rem at 100% 100%, rgba(37, 99, 235, 0.22), transparent 66%), #08071a; }
+
+/* ============================== U to Y: five background variants of Outline Aurora (P) ==============================
+   Each keeps P's faces, sizes, unfilled panels, cut-corner frame, plain page and cursor effect. What changes is the
+   background inside the frame and, where a block says so, the outline and accent tones. The contrast figures are for
+   the dim text colour (#a8a4c6) over the brightest point of each background. The main text colour is higher in each. */
+
+/* ---- U. glassoutlinegrid, "Aurora with grid": P's field and both glows, with the square line grid of Console Geist (K)
+   under the glows. The grid fades towards the edges into P's field colour, so the corners are P's. Contrast: 5.9 to 1 on a grid line. */
+:root[data-look="glassoutlinegrid"] .rig { background: radial-gradient(70rem 46rem at 0% 0%, rgba(124, 58, 237, 0.26), transparent 66%), radial-gradient(70rem 46rem at 100% 100%, rgba(37, 99, 235, 0.22), transparent 66%), radial-gradient(ellipse at center, transparent 35%, #08071a 88%), linear-gradient(rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, #08071a; }
+
+/* ---- Z. glassoutlinerail, "Aurora, grid in the menu": P unchanged in the main window. The square line grid of Console
+   Geist (K) sits behind the menu pane only and fades out towards the pane's right edge and its foot. */
+:root[data-look="glassoutlinerail"] .rail { background: linear-gradient(rgba(167, 139, 250, 0.12) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, rgba(167, 139, 250, 0.12) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem; }
+
+/* ---- V. glassoutlinesteel, "Steel": a gunmetal field with a violet cast, lighter at the top left, and two wide soft
+   diagonal bands of brushed sheen. Outlines in a cool grey-violet. The accent is the brand violet. Contrast: 6.5 to 1. */
+:root[data-look="glassoutlinesteel"] {
+  --screen: #16151f; --case-1: #16151f; --case-2: #16151f; --head-fill: rgba(22, 21, 31, 0.86);
+  --line: rgba(196, 192, 220, 0.13); --line-2: rgba(196, 192, 220, 0.28); --edge: rgba(196, 192, 220, 0.28);
+}
+:root[data-look="glassoutlinesteel"] .rig { background: linear-gradient(118deg, transparent 8%, rgba(214, 210, 240, 0.045) 24%, transparent 40%, transparent 54%, rgba(214, 210, 240, 0.03) 68%, transparent 82%), linear-gradient(135deg, #1c1b26, #0f0f17); }
+
+/* ---- W. glassoutlineiris, "Iris": a deep indigo-violet field with one violet glow at the top centre and no blue.
+   Stronger outlines and a slightly brighter accent. Contrast: 5.7 to 1 at the heart of the glow. */
+:root[data-look="glassoutlineiris"] {
+  --screen: #100926; --case-1: #100926; --case-2: #100926; --head-fill: rgba(16, 9, 38, 0.86);
+  --accent: #b79cff; --accent-soft: rgba(183, 156, 255, 0.12); --accent-line: rgba(183, 156, 255, 0.55); --accent-glow: rgba(183, 156, 255, 0.45);
+  --line: rgba(183, 156, 255, 0.18); --line-2: rgba(183, 156, 255, 0.42); --edge: rgba(183, 156, 255, 0.42);
+}
+:root[data-look="glassoutlineiris"] .rig { background: radial-gradient(64rem 30rem at 50% 0%, rgba(109, 40, 217, 0.4), transparent 68%), linear-gradient(180deg, #150b30, #0a061c); }
+
+/* ---- X. glassoutlinegraphite, "Graphite": a near-neutral charcoal field with a trace of violet at the top left.
+   Outlines in neutral grey. Violet stays on the accent, the cursor and the frame's edge line. Contrast: 7.4 to 1. */
+:root[data-look="glassoutlinegraphite"] {
+  --screen: #0f0f13; --case-1: #0f0f13; --case-2: #0f0f13; --head-fill: rgba(15, 15, 19, 0.86);
+  --line: rgba(208, 208, 216, 0.12); --line-2: rgba(208, 208, 216, 0.26); --edge: rgba(208, 208, 216, 0.26);
+}
+:root[data-look="glassoutlinegraphite"] .rig { background: radial-gradient(60rem 36rem at 0% 0%, rgba(139, 92, 246, 0.05), transparent 70%), linear-gradient(150deg, #131318, #0b0b0e); }
+
+/* ---- Y. glassoutlineplum, "Plum": a warm dark plum field with one soft magenta-violet glow at the lower left.
+   Outlines in a rose-violet tint. The accent is the brand violet. Contrast: 6.5 to 1 at the heart of the glow. */
+:root[data-look="glassoutlineplum"] {
+  --screen: #140c19; --case-1: #140c19; --case-2: #140c19; --head-fill: rgba(20, 12, 25, 0.86);
+  --line: rgba(226, 160, 214, 0.15); --line-2: rgba(226, 160, 214, 0.32); --edge: rgba(226, 160, 214, 0.32);
+}
+:root[data-look="glassoutlineplum"] .rig { background: radial-gradient(64rem 42rem at 0% 100%, rgba(162, 28, 175, 0.24), transparent 66%), linear-gradient(160deg, #1b0f20, #0d0812); }
+
+/* ---- Q. glassoutlinenight, "Outline Night": Geist titles and text, Geist Mono labels and numbers. Background: a deep near-black with a soft vignette and one thin horizontal hairline of violet light behind the frame. */
+:root[data-look="glassoutlinenight"] {
+  --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --scale: 1; --lh: 1.5; --t-xl: 1.5rem; --h1-track: -0.02em; --t-xs: 0.8rem; --label-track: 0.07em;
+  --num-size: 0.95rem; --bar-text: 0.93rem; --rail-w: 16rem; --count-col: 10.3rem; --track: 0.05em;
+  --screen: #060510; --case-1: #060510; --case-2: #060510;
+}
+:root[data-look="glassoutlinenight"] :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title, .pipe-k, .scope-k, .ask-chip .k) { font-family: var(--mono); }
+:root[data-look="glassoutlinenight"] body { background: #030208; }
+:root[data-look="glassoutlinenight"] .rig { background: linear-gradient(180deg, transparent calc(38% - 1px), rgba(167, 139, 250, 0.4) 38%, transparent calc(38% + 1px)), radial-gradient(90% 6rem at 50% 38%, rgba(139, 92, 246, 0.14), transparent 70%), radial-gradient(ellipse at center, #0c0b18 0%, #060510 58%, #020106 100%); }
+
+/* ---- S. glasscalmframe, "Calm, framed": Glass Calm (H) on the inside, with the Glass Console (G) frame around it.
+   The selectors of H's block and of G's outer frame name this id as well. This block only takes away H's surround: the
+   translucent blurred window, its drop shadow and its two colour fields. The page is G's plain dark colour. No scan lines. */
+:root[data-look="glasscalmframe"] body { background: #050409; padding: 1.1rem; }
+:root[data-look="glasscalmframe"] body::before, :root[data-look="glasscalmframe"] body::after { content: none; }
+:root[data-look="glasscalmframe"] .rig { height: calc(100vh - 2.2rem); border: 0; background: linear-gradient(180deg, #14122b, #0b0a17); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+:root[data-look="glasscalmframe"] .screen { background: var(--screen); }
+@media (max-height: 800px) {
+  :root[data-look="glasscalmframe"] body { padding: 1.1rem; }
+  :root[data-look="glasscalmframe"] .rig { height: calc(100vh - 2.2rem); }
+}
+
+/* Console Plex: the search bar on Search transcripts wears the same soft glow as in Calm, framed. The corners stay square. */
+:root[data-look="glasshudplex"] .ask { border-color: var(--accent-line); box-shadow: 0 0 1.3rem 0.15rem rgba(167, 139, 250, 0.42); }
+:root[data-look="glasshudplex"] .ask .cur { outline-width: 2px; box-shadow: 0 0 1.1rem 0.15rem rgba(167, 139, 250, 0.6); }
+
+/* ---- frame soft blink, for the Console, Outline and framed Calm themes. The frame of the highlighted element (its
+   outline, tint and glow) and the block cursor hold at full strength, dip briefly to about 38%, and come back, with
+   soft edges. The words never fade, and the PRESS ENTER button stays steady. The strength is one registered
+   percentage, --frame, that the frame's colours are mixed with. It follows the idle rule: it runs only while the
+   reader is active, and the frame rests at full strength otherwise. */
+@property --frame { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
+@keyframes v2frame { 0%, 52% { --frame: 100%; } 64%, 78% { --frame: 38%; } 90%, 100% { --frame: 100%; } }
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) .v2 :is(.row.sel, details.step > summary.sel) {
+  background: color-mix(in srgb, var(--accent) calc(var(--frame) * 0.14), transparent);
+  box-shadow: inset 0 0 0 var(--bw) color-mix(in srgb, var(--accent) var(--frame), transparent), 0 0 0.9rem color-mix(in srgb, var(--accent-glow) var(--frame), transparent);
+}
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) .v2 .row.sel::before { opacity: var(--frame); animation: none; }
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) .v2 .cur { outline-color: color-mix(in srgb, var(--accent) var(--frame), transparent); box-shadow: 0 0 0.9rem 0.1rem color-mix(in srgb, var(--accent-glow) var(--frame), transparent); }
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2frame 2.2s ease-in-out infinite; }
+:root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) body.v2.caret-live .row.sel::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:is([data-look^="glasshud"], [data-look^="glassoutline"], [data-look="glasscalmframe"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: none; } }
+
+/* ---- five cursor effects spread over the eleven themes of the sharp set, so they can be compared in use. The numbers
+   are the cards on /static/caret-demo.html. All of them drive the one --frame strength defined above.
+   13 frame fade, button steady: glassoutline, glasscalmframe. 14 frame soft blink, button steady: glasshudplex,
+   glassoutlineaurora. 16 slow fade with the button: glasshudroomy, glasshudgrotesk. 17 quick fade with the button:
+   glasshud, glasshudmono, glassoutlinenight. 18 blink with the button: glasshudgeist, glasshudsora. */
+@keyframes v2fade { 0%, 100% { --frame: 100%; } 50% { --frame: 32%; } }
+@keyframes v2quick { 0%, 50% { --frame: 100%; } 60%, 82% { --frame: 30%; } 92%, 100% { --frame: 100%; } }
+:root:is([data-look="glassoutline"], [data-look="glasscalmframe"], [data-look="glasshudroomy"], [data-look="glasshudgrotesk"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2fade 2.8s ease-in-out infinite; }
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudmono"], [data-look="glassoutlinenight"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2fade 1.6s ease-in-out infinite; }
+:root:is([data-look="glasshudgeist"], [data-look="glasshudsora"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2quick 1.3s ease-in-out infinite; }
+/* in 16, 17 and 18 the PRESS ENTER button moves with the frame */
+:root:is([data-look="glasshudroomy"], [data-look="glasshudgrotesk"], [data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudmono"], [data-look="glassoutlinenight"], [data-look="glasshudgeist"], [data-look="glasshudsora"]) .v2 .row.big.sel::after { opacity: var(--frame); }
+
+/* Console Geist and Outline Aurora take Glass Console's cursor effect: the quick fade with the button (card 17).
+   The five background variants of Outline Aurora (U to Y) take it as well. */
+:root:is([data-look="glasshudgeist"], [data-look="glassoutlineaurora"], [data-look="glassoutlinegrid"], [data-look="glassoutlinesteel"], [data-look="glassoutlineiris"], [data-look="glassoutlinegraphite"], [data-look="glassoutlineplum"], [data-look="glassoutlinerail"]) body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur) { animation: v2fade 1.6s ease-in-out infinite; }
+:root:is([data-look="glassoutlineaurora"], [data-look="glassoutlinegrid"], [data-look="glassoutlinesteel"], [data-look="glassoutlineiris"], [data-look="glassoutlinegraphite"], [data-look="glassoutlineplum"], [data-look="glassoutlinerail"]) .v2 .row.big.sel::after { opacity: var(--frame); }
+
+/* Glass Console takes the fine line grid of Console Geist inside its frame, most visible behind the menu. Its own glow
+   at the top stays, and nothing else about it changes. */
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"]) .rig { background: radial-gradient(60rem 20rem at 50% 0%, rgba(88, 60, 190, 0.3), transparent 62%), radial-gradient(ellipse at center, transparent 35%, #0d0c1b 88%), linear-gradient(rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, rgba(167, 139, 250, 0.1) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(180deg, #14122b, #0b0a17); }
+
+/* ============================== mockups: the entry screen and the dashboard Home ==============================
+   Nothing here shows unless the address asks for it: ?gate=<name> (vault, signin, boot, vaultsignin, card, preview, prompt) puts an entry screen over the frame, and
+   ?home=dash swaps Home for a dashboard. The script adds the classes below only then, so the console is otherwise as it was.
+   The entry screen sits over the whole frame, under the frame's edge line. It has no field and sends nothing. */
+.rig.has-gate { position: relative; }
+.gate { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 2.4rem; overflow: auto; text-align: center; color: var(--ink); transition: opacity 0.5s ease;
+  background: radial-gradient(ellipse at center, transparent 30%, #0b0a17 88%), linear-gradient(rgba(167, 139, 250, 0.09) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, rgba(167, 139, 250, 0.09) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, radial-gradient(60rem 26rem at 50% 0%, rgba(88, 60, 190, 0.3), transparent 62%), #0b0a17; }
+.gate.leaving { opacity: 0; pointer-events: none; }
+.gate .g-name { font-family: var(--display); font-size: 1.8rem; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; }
+.gate .g-sub { margin-top: 0.3rem; color: var(--dim); font-size: var(--t-sm); letter-spacing: 0.16em; text-transform: uppercase; }
+.gate .g-honest { margin: 1.2rem 0 0; color: var(--faint); font-family: var(--prose); font-size: var(--t-xs); }
+.gate :is(button, .btn):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Vault: the mark in a ring, a second ring that pings outward slowly, three status lines, one control */
+.gate-vault .g-ring { position: relative; width: 9.5rem; height: 9.5rem; margin: 0 auto 1.8rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--accent-line); box-shadow: 0 0 2.4rem var(--accent-soft), inset 0 0 2rem var(--accent-soft); transition: transform 0.5s ease, opacity 0.5s ease; }
+.gate-vault .g-ring img { width: 3.6rem; height: 3.6rem; border-radius: 0.6rem; }
+.gate-vault .g-ping { position: absolute; inset: -1px; border-radius: 50%; border: 1px solid var(--accent); animation: gping 3.4s ease-out infinite; }
+@keyframes gping { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(1.75); opacity: 0; } }
+.gate-vault.leaving .g-ring { transform: scale(2.6); opacity: 0; }
+.gate-vault .g-checks { list-style: none; width: fit-content; margin: 1.7rem auto 1.5rem; padding: 0; text-align: left; font-family: var(--mono); font-size: var(--t-sm); color: var(--dim); line-height: 1.9; }
+.gate-vault .g-checks li { opacity: 0; animation: gline 0.5s ease forwards; }
+.gate-vault .g-checks li:nth-child(1) { animation-delay: 0.35s; } .gate-vault .g-checks li:nth-child(2) { animation-delay: 0.9s; } .gate-vault .g-checks li:nth-child(3) { animation-delay: 1.45s; }
+.gate-vault .g-checks li::before { content: "·"; display: inline-block; width: 1.4rem; color: var(--faint); }
+.gate-vault .g-checks li.ok::before { content: "✓"; color: var(--ok); }
+@keyframes gline { to { opacity: 1; } }
+.gate-vault .g-open { font: inherit; font-family: var(--mono); font-size: var(--t-sm); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); background: var(--accent-soft); border: 1px solid var(--accent); padding: 0.75rem 1.7rem; cursor: pointer; box-shadow: 0 0 1.1rem var(--accent-glow); }
+/* Sign in: the brand and three numbers on the left, a card with two buttons on the right. No field. */
+.gate-signin .g-cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(17rem, 23rem); gap: 3.2rem; align-items: center; width: min(66rem, 100%); text-align: left; }
+.gate-signin .g-what { margin: 1.1rem 0 1.5rem; max-width: 48ch; color: var(--dim); font-family: var(--prose); font-size: var(--t-md); line-height: 1.55; }
+.gate-signin .g-nums { display: flex; flex-wrap: wrap; gap: 0.7rem 2.2rem; }
+.gate-signin .g-cap { flex-basis: 100%; margin: 0; color: var(--faint); font-size: var(--t-xs); letter-spacing: 0.08em; text-transform: uppercase; }
+.gate-signin .g-num b { display: block; font-family: var(--mono); font-size: 1.5rem; font-weight: 600; }
+.gate-signin .g-num span { color: var(--dim); font-size: var(--t-sm); }
+.gate-signin .g-card { display: grid; gap: 0.8rem; padding: 1.7rem; background: var(--panel); border: 1px solid var(--line-2); }
+.gate-signin .g-card h2 { margin: 0 0 0.3rem; font-family: var(--display); font-size: var(--t-lg); letter-spacing: 0.08em; text-transform: uppercase; }
+.gate-signin .g-card .btn { width: 100%; text-align: center; }
+.gate-signin .g-honest { margin-top: 0.4rem; }
+/* Boot: a terminal start-up, line by line, then a prompt */
+.gate-boot .g-term { width: min(46rem, 100%); text-align: left; font-family: var(--mono); }
+.gate-boot .g-term pre { margin: 0 0 0.5rem; padding: 0; max-height: none; background: none; border: 0; color: var(--ink); font-size: var(--t-md); line-height: 1.9; white-space: pre-wrap; }
+.gate-boot .g-prompt { padding: 0; background: none; border: 0; color: var(--accent); font: inherit; font-family: var(--mono); font-size: var(--t-md); cursor: pointer; }
+@media (max-width: 900px) { .gate-signin .g-cols { grid-template-columns: 1fr; gap: 1.6rem; } }
+@media (prefers-reduced-motion: reduce) { .gate, .gate-vault .g-ring { transition: none; } .gate-vault .g-ping { animation: none; opacity: 0.3; } .gate-vault .g-checks li { animation: none; opacity: 1; } }
+/* the dashboard Home: two start cards side by side, then tiles, then the latest suite runs */
+.list.cards { flex-direction: row; gap: 0.75rem; margin-bottom: 0.4rem; }
+.list.cards .row.card { flex: 1 1 0; display: block; padding: 1.3rem 1.4rem 1.35rem 2.4rem; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--panel); }
+.list.cards .row.card .main { white-space: normal; }
+.list.cards .row.card b { display: block; margin-bottom: 0.3rem; font-family: var(--display); font-size: var(--t-lg); letter-spacing: 0.04em; }
+.list.cards .row.card::before { top: 1.95rem; }
+/* the dashboard Home: one type size per kind of thing, so no block stands out from the others */
+.dash-line { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-family: var(--sans); font-size: var(--t-sm); font-weight: 400; line-height: 1.75; letter-spacing: 0; text-transform: none; color: var(--dim); }
+.dash-line b { font-family: var(--mono); font-size: var(--num-size, 0.9rem); font-weight: 600; white-space: nowrap; color: var(--ink); }
+#dash-tiles { grid-template-columns: minmax(17rem, 1.5fr) repeat(3, minmax(11rem, 1fr)); align-items: stretch; }
+#dash-tiles .stat .v { font-size: 1.35rem; line-height: 1.35; }
+#dash-recent .row:not(.head) .num { font-size: var(--t-sm); }
+#dash-recent .row:not(.head) .when { font-size: var(--t-xs); }
+/* a column head over figures is set like every other column head */
+:root[data-look] .v2 .row.head .num { font-family: inherit; font-size: inherit; letter-spacing: inherit; }
+@media (max-width: 900px) { .list.cards { flex-direction: column; } }
+/* nothing on Home moves when its data arrives. The first tile always has room for four lines, and its label and note stay on
+   one line. The recent runs are six lines from the first paint: a placeholder line has the cells of a real line, so the same height. */
+#dash-tiles .stat:first-child .v { min-height: max(calc(7 * var(--t-sm)), calc(7 * var(--num-size, 0.9rem))); }
+#dash-tiles .stat .k, #dash-tiles .stat:first-child .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat.ghost::before { display: none; }
+.row.ghost, .row.ghost:hover { cursor: default; background: none; }
+.recent-wait .row.ghost .main { background: linear-gradient(var(--line), var(--line)) left center / 58% 0.5em no-repeat; }
+.row.ghost.said > .main { grid-column: 1 / -1; color: var(--dim); }
+.row.ghost.said > :not(:first-child) { display: none; }
+
+/* the Start Home (?home=start): two large start cards side by side that take most of the first screen, and the latest suite
+   runs under them. Each card is a column: title, two short lines, then its facts and its action at the bottom. */
+.home-start { display: flex; flex-direction: column; min-height: 100%; }
+.home-start .home-recent { flex: none; }
+.home-start .list.cards { flex: 1 0 auto; align-items: stretch; gap: 1.1rem; min-height: clamp(16rem, 44vh, 25rem); margin: 0.1rem 0 0.2rem; }
+.home-start .list.cards .row.card { min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 1.6rem 1.7rem 1.4rem 2.6rem; border-radius: var(--r-md); background: linear-gradient(160deg, var(--accent-soft), transparent 58%), var(--panel); }
+.home-start .list.cards .row.card:hover { border-color: var(--faint); }
+.home-start .list.cards .row.card.sel { border-color: var(--accent-line); border-radius: var(--r-md); background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--panel); }
+.home-start .list.cards .row.card::before { top: 2.5rem; }
+.card-title { display: block; margin: 0 0 0.8rem; font-family: var(--display); font-size: var(--t-xl); font-weight: var(--h1-weight, 700); line-height: 1.2; letter-spacing: 0.04em; text-wrap: balance; }
+.card-line { margin: 0 0 0.5rem; max-width: 46ch; color: var(--dim); font-family: var(--prose); font-size: var(--t-md); line-height: 1.5; white-space: normal; }
+.card-title + .card-line { color: var(--ink); }
+.card-foot { margin-top: auto; padding-top: 1.1rem; display: grid; gap: 0.8rem; }
+.card-facts { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.2rem 1.4rem; min-height: 3.75em; padding-top: 0.75rem; border-top: 1px solid var(--line); color: var(--dim); font-size: var(--t-sm); line-height: 1.5; }
+.card-facts .fv { font-family: var(--mono); font-size: var(--num-size, 0.9rem); font-weight: 600; color: var(--ink); }
+.card-facts .fact.wide { flex-basis: 100%; color: var(--faint); }
+.card-go { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.6rem 0.95rem; border: 1px solid var(--accent-line); border-radius: var(--r-sm); color: var(--accent); font-weight: 600; letter-spacing: 0.04em; transition: background 0.12s, color 0.12s; }
+.card-go .arrow { font-family: var(--mono); }
+.home-start .list.cards .row.card:hover .card-go { border-color: var(--accent); }
+.home-start .list.cards .row.card.sel .card-go { background: var(--btn); border-color: var(--btn); color: var(--btn-ink); }
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudroomy"]) :is(.card-title, .card-go) { text-transform: uppercase; letter-spacing: var(--caps-track); }
+:root:is([data-look="glasshud"], [data-look="glasshudmanrope"], [data-look="glasshudroomy"]) .card-go { font-size: var(--t-sm); }
+:root[data-look^="glassoutline"] .home-start .list.cards .row.card { background: transparent; }
+:root[data-look^="glassoutline"] .home-start .list.cards .row.card.sel { background: rgba(167, 139, 250, 0.07); }
+@media (max-width: 900px) {
+  .home-start { min-height: 0; }
+  .home-start .list.cards { min-height: 0; }
+  .home-start .list.cards .row.card { flex: none; min-height: 13rem; }
+}
+
+/* Search transcripts. "The index" is a strip of four linked steps with this server's numbers. Under the question box sit
+   the scope switch and, when one run is chosen, a chip in the box that removes the limit. */
+.pipe { list-style: none; max-width: 70rem; margin: 0 0 0.55rem; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem 1.7rem; }
+.pipe-step { position: relative; display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; padding: 0.6rem 0.85rem 0.7rem; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--panel); }
+.pipe-step + .pipe-step::before { content: "→"; position: absolute; left: -1.7rem; top: 50%; width: 1.7rem; transform: translateY(-50%); text-align: center; color: var(--accent); font-family: var(--mono); }
+.pipe-k { display: flex; align-items: baseline; gap: 0.5rem; color: var(--faint); font-size: var(--t-xs); letter-spacing: var(--label-track, 0.1em); text-transform: uppercase; }
+.pipe-k i { font-style: normal; font-family: var(--mono); color: var(--accent); }
+.pipe-v { font-family: var(--mono); font-size: var(--num-size, 0.92rem); font-weight: 600; line-height: 1.4; color: var(--ink); }
+.pipe-d { min-height: 4.2em; color: var(--dim); font-family: var(--prose); font-size: var(--t-sm); line-height: 1.4; }
+.pipe-d code { padding: 0; background: none; border: 0; font-family: var(--mono); font-size: 0.9em; color: var(--ink); white-space: nowrap; }
+#pipe .note { margin-bottom: 0.2rem; }
+#pipe .callout { margin-top: 0.6rem; }
+@media (max-width: 1150px) { .pipe { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pipe-step:nth-child(odd)::before { display: none; } }
+@media (max-width: 640px) {
+  .pipe { grid-template-columns: 1fr; gap: 1.4rem; }
+  .pipe-step + .pipe-step::before { display: block; content: "↓"; left: 0.6rem; top: -1.4rem; width: 1.4rem; height: 1.4rem; line-height: 1.4rem; transform: none; }
+}
+.v2 .ask.scoped { flex-wrap: wrap; }
+.v2 .ask.scoped input { flex: 1 1 12rem; }
+.ask-chip { display: inline-flex; align-items: baseline; gap: 0.5rem; min-width: 0; max-width: min(27rem, 100%); padding: 0.3rem 0.6rem 0.3rem 0.7rem; background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: var(--r-sm); color: var(--ink); font-size: var(--t-sm); cursor: pointer; }
+.ask-chip .k { color: var(--accent); font-size: var(--t-xs); letter-spacing: var(--label-track, 0.1em); text-transform: uppercase; }
+.ask-chip .id { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: var(--num-size, 0.9rem); }
+.ask-chip .x { color: var(--dim); font-size: 1.15em; line-height: 1; }
+.ask-chip:hover { border-color: var(--accent); }
+.ask-chip:hover .x { color: var(--ink); }
+.ask-scope { margin: 0.6rem 0 0.4rem; flex-wrap: wrap; }
+.scope-k { color: var(--faint); font-size: var(--t-xs); letter-spacing: var(--label-track, 0.1em); text-transform: uppercase; }
+.hit-run .only { color: var(--accent); font-size: var(--t-sm); text-decoration: none; white-space: nowrap; }
+.v2 .hit-run { padding: 0 0.9rem 0.4rem 2.1rem; }
+/* a text link that takes the cursor gets room around its letters, so the ring does not touch them */
+.v2 :is(.ask-run a, .hit-run .rid, .hit-run .only) { padding: 0.1rem 0.45rem; margin: 0 -0.45rem; border-radius: var(--r-sm); }
+/* the question box lights as a whole, so the field inside it draws no ring of its own */
+:root[data-look]:not([data-look="glasshudplex"]) .v2 .ask input.cur { outline: 0; box-shadow: none; animation: none; }
+.v2 .ask:has(input.cur) { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+/* once a question is asked the strip shrinks to one line per step, so the passages start higher */
+#pipe.brief :is(.pipe-d, .note) { display: none; }
+#pipe.brief .pipe-step { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.7rem; padding: 0.4rem 0.85rem; }
+#pipe.brief .pipe { margin-bottom: 0; }
+.v2 .view { scrollbar-gutter: stable; }
+.hit-run .only:hover { text-decoration: underline; }
+/* on a case run's Transcript tab: the line that opens the search limited to that run */
+.ask-run { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.9rem; margin: 0 0 0.7rem; font-size: var(--t-sm); }
+.ask-run a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.ask-run a::after { content: " →"; font-family: var(--mono); }
+.ask-run a:hover { text-decoration: underline; }
+/* a section head that opens a screen sits close under the title */
+:root .v2 .view .section.first { margin-top: 0.3rem; }
+/* the Outline family (Outline Aurora is the production look): the index steps are unfilled, with the 1px outline */
+:root[data-look^="glassoutline"] .pipe-step { background: transparent; }
+
+/* T. glasshudmanrope, "Console Manrope": Glass Console in every size, frame and effect, with the typeface of Calm. */
+:root[data-look="glasshudmanrope"] { --sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+
+/* ============================== mockups: five layouts of Home (?home=h1 to h5) ==============================
+   Each has two start buttons and the six latest suite runs. The script writes the class home-alt only for these
+   addresses, so nothing here touches the default Home.
+   No title block: while one of these layouts is in the view, the head of the screen takes no height. Its title stays in
+   the page for screen readers.
+   No layout shift: the buttons are fixed text. Every line of the run list has one fixed height, --home-row, and so does
+   every placeholder line. The list holds six lines from the first paint, so its height is final before the data arrives.
+   --home-row is one line of text, the padding of a list line above and below, and its 1px rule. */
+.screen:has(#view > .home-alt) .screen-head { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.home-alt {
+  --home-row: calc(var(--lh, 1.5) * var(--t-md) + 2 * var(--row-pad, 0.55rem) + 1px);
+  /* the columns of the dashboard Home's list of runs, in rem */
+  --home-cols: minmax(16.92rem, 1.6fr) minmax(11.54rem, 1fr) minmax(14.62rem, 1.2fr) 6.92rem 9.23rem;
+  /* a little air at the top, where the title block was */
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.3rem; align-content: start; padding-top: 0.4rem;
+}
+#view > .home-alt .section { margin: 0 0 0.5rem; }
+.home-recent { min-width: 0; }
+/* the run list */
+#home-runs { container-type: inline-size; }
+#home-runs :is(.row:not(.head), .home-line) { height: var(--home-row); }
+#home-runs .row:not(.head) .num { font-size: var(--t-sm); }
+#home-runs .row:not(.head) .when { font-size: var(--t-xs); }
+.home-line { display: flex; align-items: center; padding: 0 0.9rem 0 2.1rem; border-bottom: 1px solid var(--line); color: var(--dim); font-family: var(--prose); font-size: var(--t-sm); }
+.home-line.blank { border-bottom-color: transparent; }
+.home-line.ph i { width: 38%; height: 0.55rem; border-radius: 999px; background: var(--line-2); opacity: 0.55; }
+.home-line.ph:nth-child(3n) i { width: 52%; }
+.home-line.ph:nth-child(3n + 1) i { width: 30%; }
+/* a narrow list, as in the side column layout: the Started column goes, and the other columns may shrink */
+@container (max-width: 66rem) {
+  #home-runs .list { --home-cols: minmax(8rem, 2.1fr) minmax(0, 1fr) minmax(0, 1.1fr) 6.92rem; }
+  #home-runs .row > .hide-s { display: none; }
+}
+/* a start button: an outlined link of modest size. The label is body text at weight 600, the line under it is small and dim. */
+.home-btn { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 0.5rem 1rem 0.55rem; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--panel); color: var(--ink); line-height: 1.4; text-decoration: none; transition: background 0.1s, border-color 0.1s; }
+.home-btn:hover { background: var(--hover); border-color: var(--accent-line); }
+.home-btn b { font-size: var(--t-md); font-weight: 600; }
+.home-btn span { color: var(--dim); font-family: var(--prose); font-size: var(--t-sm); }
+.home-btn.bare { padding: 0.4rem 1rem; }
+.v2 .home-btn.pill { padding: 0.3rem 0.95rem; border-radius: 999px; }
+.home-btn.pill b { font-size: var(--t-sm); font-weight: 500; }
+.facet-name.home-label { width: auto; }
+/* h1, buttons then runs: one slim row, two buttons of equal width */
+.home-start { display: grid; gap: 0.75rem; }
+.home-h1 .home-start { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* h2, side column: the buttons stacked in a narrow column on the left, the runs in the wide column on the right */
+.home-h2 { grid-template-columns: 18rem minmax(0, 1fr); column-gap: 1.8rem; align-items: start; }
+.home-side { display: flex; flex-direction: column; min-width: 0; }
+.home-side .home-btn + .home-btn { margin-top: 0.75rem; }
+/* h3, strip: a small label and two pills on one line, with a hairline under it */
+.home-strip { align-items: center; gap: 0.6rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--line); }
+.home-strip .home-label { margin-right: 0.3rem; }
+/* h4, runs first: the buttons in a row under the runs, with a small label over them */
+.home-after { display: grid; gap: 0.5rem; }
+.home-h4 .home-start { grid-template-columns: repeat(2, minmax(0, 22rem)); }
+/* h5, header band: one line of text on the left, the buttons on the right */
+.home-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1.5rem; padding: 0.55rem 0.7rem 0.55rem 1.1rem; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--panel); }
+.home-band-name { font-size: var(--t-md); font-weight: 500; }
+@media (max-width: 900px) {
+  .home-h2, .home-h1 .home-start, .home-h4 .home-start { grid-template-columns: minmax(0, 1fr); }
+  .home-h2 { row-gap: 1.3rem; }
+}
+
+/* ---- four more entry screens: vaultsignin, card, preview, prompt. The emblem and the sign-in card of the first three are
+   shared here, so every screen draws them the same way. */
+.gate .g-ring { position: relative; width: 9.5rem; height: 9.5rem; margin: 0 auto 1.8rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--accent-line); box-shadow: 0 0 2.4rem var(--accent-soft), inset 0 0 2rem var(--accent-soft); transition: transform 0.5s ease, opacity 0.5s ease; }
+.gate .g-ring img { width: 3.6rem; height: 3.6rem; border-radius: 0.6rem; }
+.gate .g-ring.small { width: 5rem; height: 5rem; margin-bottom: 1.1rem; }
+.gate .g-ring.small img { width: 2rem; height: 2rem; border-radius: 0.4rem; }
+.gate .g-ping { position: absolute; inset: -1px; border-radius: 50%; border: 1px solid var(--accent); animation: gping 3.4s ease-out infinite; }
+.gate .g-cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(17rem, 23rem); gap: 3.2rem; align-items: center; width: min(66rem, 100%); text-align: left; }
+.gate .g-left.centre { text-align: center; }
+.gate .g-card { display: grid; gap: 0.8rem; padding: 1.7rem; background: var(--panel); border: 1px solid var(--line-2); text-align: left; }
+.gate .g-card h2 { margin: 0 0 0.3rem; font-family: var(--display); font-size: var(--t-lg); letter-spacing: 0.08em; text-transform: uppercase; }
+.gate .g-card .btn { width: 100%; text-align: center; }
+.gate .g-card .g-honest { margin-top: 0.4rem; }
+.gate .g-status { margin: 0.9rem 0 0; color: var(--dim); font-family: var(--mono); font-size: var(--t-xs); letter-spacing: 0.02em; }
+/* Centred card, and the panel of Glass over the console: one card, the emblem and the name centred in it */
+.gate .g-card.solo { width: min(25rem, 100%); padding: 2rem 1.9rem 1.6rem; text-align: center; }
+.gate .g-card.solo .g-name { font-size: 1.35rem; letter-spacing: 0.26em; }
+.gate .g-card.solo .g-gap { height: 0.5rem; }
+.gate .g-card.narrow { width: min(21rem, 100%); }
+.gate .g-strip { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 0.6rem; border-top: 1px solid var(--line-2); padding-top: 0.9rem; }
+.gate .g-strip div + div { border-left: 1px solid var(--line); }
+.gate .g-strip b { display: block; font-family: var(--mono); font-size: var(--t-md); font-weight: 600; }
+.gate .g-strip span { color: var(--dim); font-size: var(--t-xs); }
+/* Glass over the console: Home shows behind the cover, dimmed and blurred. Where the blur is not supported the cover is darker. */
+.gate-preview { background: rgba(8, 7, 16, 0.9); }
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) { .gate-preview { background: rgba(8, 7, 16, 0.5); -webkit-backdrop-filter: blur(9px) saturate(0.9); backdrop-filter: blur(9px) saturate(0.9); } }
+.gate-preview .g-card { background: rgba(21, 19, 36, 0.92); box-shadow: 0 1.6rem 4rem rgba(0, 0, 0, 0.55); }
+/* Command prompt: the console's command line and two of its list lines */
+.gate-prompt .g-promptbox { width: min(34rem, 100%); text-align: left; }
+.gate-prompt .g-cmd { margin-bottom: 0.9rem; padding: 0.7rem 1.05rem; color: var(--ink); }
+.gate-prompt .list { border-top: 1px solid var(--line); }
+.gate-prompt .list .row { font-size: var(--t-lg); padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.gate-prompt .g-keys { margin: 0.9rem 0 0; color: var(--dim); font-size: var(--t-sm); }
+.gate-prompt .g-keys kbd { margin: 0 0.15rem 0 0.5rem; }
+.gate-prompt .g-keys kbd:first-child { margin-left: 0; }
+@media (max-width: 900px) { .gate .g-cols { grid-template-columns: 1fr; gap: 1.6rem; } }
+@media (prefers-reduced-motion: reduce) { .gate .g-ring { transition: none; } .gate .g-ping { animation: none; opacity: 0.3; } }
+.gate.leaving .g-ring { transform: scale(1.5); opacity: 0; }
+.gate-vault.leaving .g-ring { transform: scale(2.6); opacity: 0; }
+
+/* ---- the Centred card with a sign-in reveal: ?gate=card&reveal=count | unfold | scan. The card is the main object on the
+   screen, about 30rem wide. Before a choice it shows no number. The script steps through the reveal by adding classes to
+   the cover: rv-run (the buttons fade, a status word shows), then rv-line, rv-grow, rv-band, rv-check and rv-nums as each
+   reveal needs them, then rv-out. Everything moves by transform and opacity, apart from the card growing in Unfold. */
+.gate .g-card.big { width: 32rem; max-width: 92vw; flex: none; padding: 2.7rem 2.5rem 2rem; gap: 0.9rem; position: relative; overflow: hidden; transition: opacity 0.4s ease-out, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.gate .g-card.big .g-ring { width: 7.2rem; height: 7.2rem; margin-bottom: 1.4rem; }
+.gate .g-card.big .g-ring img { width: 2.9rem; height: 2.9rem; border-radius: 0.5rem; }
+.gate .g-card.big .g-name { font-size: 1.6rem; letter-spacing: 0.28em; }
+.gate .g-card.big .g-sub { font-size: var(--t-md); }
+.gate .g-card.big .btn { font-size: 1.05rem; padding: 0.9rem 1.2rem; }
+.gate .g-card.big .g-honest { font-size: var(--t-sm); }
+/* the buttons and what replaces them share one place, so the card does not jump when the buttons fade */
+.gate .g-stage { display: grid; margin-top: 0.7rem; }
+.gate .g-stage > * { grid-area: 1 / 1; }
+.gate .g-buttons { display: grid; gap: 0.8rem; transition: opacity 0.2s ease-out; }
+.gate .g-after { display: grid; align-content: center; gap: 1rem; opacity: 0; pointer-events: none; transition: opacity 0.25s ease-out; }
+.gate .g-word { margin: 0; font-family: var(--display); font-size: var(--t-lg); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); }
+.gate.rv-run .g-buttons { opacity: 0; pointer-events: none; }
+.gate.rv-run .g-after { opacity: 1; transition-delay: 0.15s; }
+.gate .g-card.big .g-strip { margin-top: 0; opacity: 0; transition: opacity 0.25s ease-out; }
+.gate.rv-nums .g-card.big .g-strip { opacity: 1; }
+.gate .g-card.big .g-strip b { font-size: 1.55rem; font-variant-numeric: tabular-nums; }
+.gate .g-card.big .g-strip span { font-size: var(--t-sm); }
+.gate .g-strip .hid { visibility: hidden; }
+/* 1. Count up: an accent line draws from left to right under the name, then the numbers count up */
+.gate .g-line { height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.gate.rv-line .g-line { transform: scaleX(1); }
+.gate-rv-count.rv-out { opacity: 0; transition: opacity 1s ease-out; }
+.gate-rv-count.rv-out .g-card { opacity: 0; transform: translateY(-10px); transition: opacity 0.7s ease-out, transform 1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* 2. Unfold: the card grows, a divider draws from its centre outward, the numbers rise into place one after another */
+.gate-rv-unfold .g-more { max-height: 0; overflow: hidden; transition: max-height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.gate-rv-unfold.rv-grow .g-more { max-height: 8rem; }
+.gate-rv-unfold .g-line { transform-origin: center; transition-duration: 0.35s; margin-bottom: 1rem; }
+.gate-rv-unfold.rv-grow .g-line { transform: scaleX(1); }
+.gate-rv-unfold .g-card.big .g-strip { opacity: 1; border-top: 0; padding-top: 0; }
+.gate-rv-unfold .g-strip > div { opacity: 0; transform: translateY(0.6rem); filter: blur(3px); transition: opacity 0.35s ease-out, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.35s ease-out; }
+.gate-rv-unfold .g-strip > div.in { opacity: 1; transform: none; filter: none; }
+.gate-rv-unfold.rv-out { opacity: 0; transition: opacity 0.75s ease-out; }
+.gate-rv-unfold.rv-out .g-card { opacity: 0; transform: scale(1.03); transition: opacity 0.65s ease-out, transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* 3. Scan: a band of light passes down the card, the ring closes and a check mark draws, the numbers read out digit by
+   digit, and the cover opens like doors. The cover's fill is on the two doors, so they can slide apart. */
+.gate-rv-scan { background: none; }
+.gate .g-door { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 0; transition: transform 0.85s cubic-bezier(0.2, 0.8, 0.2, 1);
+  background: linear-gradient(rgba(167, 139, 250, 0.09) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, rgba(167, 139, 250, 0.09) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, #0b0a17; }
+.gate .g-door.l { left: 0; } .gate .g-door.r { right: 0; }
+.gate-rv-scan .g-card { z-index: 1; }
+.gate-rv-scan.rv-out .g-door.l { transform: translateX(-101%); }
+.gate-rv-scan.rv-out .g-door.r { transform: translateX(101%); }
+.gate-rv-scan.rv-out .g-card { opacity: 0; transition-duration: 0.35s; }
+.gate .g-band { position: absolute; left: 0; right: 0; top: 0; height: 5rem; pointer-events: none; opacity: 0; transform: translateY(-5rem); background: linear-gradient(180deg, transparent, rgba(167, 139, 250, 0.22) 50%, transparent); }
+.gate.rv-band .g-band { animation: gband 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+@keyframes gband { 0% { opacity: 0; transform: translateY(-5rem); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(34rem); } }
+.gate-rv-scan .g-ring { border-color: transparent; }
+.gate-rv-scan .g-ping { display: none; }
+.gate .g-arc { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); transform: rotate(-90deg); }
+.gate .g-arc circle { fill: none; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 1; stroke-dashoffset: 0.2; transition: stroke-dashoffset 0.4s ease-out; }
+.gate .g-check { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gate .g-check path { fill: none; stroke: var(--ok); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.35s ease-out 0.15s; }
+.gate-rv-scan .g-ring img { transition: opacity 0.3s ease-out; }
+.gate.rv-check .g-arc circle { stroke-dashoffset: 0; }
+.gate.rv-check .g-check path { stroke-dashoffset: 0; }
+.gate.rv-check .g-ring img { opacity: 0.12; }
+@media (prefers-reduced-motion: reduce) { .gate .g-card.big, .gate .g-buttons, .gate .g-after, .gate .g-line, .gate .g-strip > div, .gate .g-more, .gate .g-door, .gate .g-arc circle, .gate .g-check path { transition: none; } .gate.rv-band .g-band { animation: none; } }
+
+/* single sign-on is not available yet: choosing it flashes the button a dark red-violet and the note under it turns the same hue */
+@keyframes gate-nope { 0% { filter: none; } 18% { filter: brightness(0.55) saturate(1.6) hue-rotate(55deg); box-shadow: 0 0 0 2px #b0245c, 0 0 1.4rem rgba(176, 36, 92, 0.6); } 55% { filter: brightness(0.7) saturate(1.4) hue-rotate(55deg); box-shadow: 0 0 0 2px #b0245c, 0 0 0.8rem rgba(176, 36, 92, 0.4); } 100% { filter: none; } }
+.gate .btn.nope { animation: gate-nope 0.75s ease-out; }
+.gate .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.gate .g-honest.warned { color: #ff8fab; }
+@media (prefers-reduced-motion: reduce) { .gate .btn.nope { animation: none; } }
+
+/* ---- Vault sign-in, then the count: ?gate=vaultreveal. The first state is the two columns of Vault sign-in with no status
+   line. On the guest choice the script swaps in the Centred card and plays one move, then the count-up reveal above runs.
+   "vr-set" on the cover: each moving part sits at its old place, held by a transform, with no transition.
+   "vr-go" on the cover: the transforms are released. The emblem, the name and the card's panel travel for --vr-ms, which
+   the script sets (0.6s). The old sign-in card fades in 0.2s. The lower part of the new card fades in over 0.3s.
+   The panel is a layer of its own during the move, so the card's contents are never stretched. The script takes both
+   classes off when the move ends. With reduced motion the script adds neither class. */
+.gate:is(.vr-set, .vr-go) .g-card.big { z-index: 0; overflow: visible; background: none; border-color: transparent; }
+.gate .g-panel { position: absolute; inset: -1px; z-index: -1; pointer-events: none; background: var(--panel); border: 1px solid var(--line-2); border-radius: inherit; }
+.gate .g-old { position: absolute; z-index: 1; margin: 0; pointer-events: none; background: none; border-color: transparent; }
+.gate.vr-set :is(.g-ring, .g-ring img, .g-name, .g-sub, .g-panel, .g-old, .g-stage, .g-honest) { transition: none; }
+.gate.vr-set .g-card.big :is(.g-stage, .g-honest) { opacity: 0; }
+.gate.vr-go :is(.g-ring, .g-ring img, .g-name, .g-sub, .g-panel) { transition: transform var(--vr-ms, 0.6s) cubic-bezier(0.2, 0.8, 0.2, 1); }
+.gate.vr-go .g-old { opacity: 0; transition: opacity 0.3s ease-out, transform var(--vr-ms, 0.6s) cubic-bezier(0.2, 0.8, 0.2, 1); }
+.gate.vr-go .g-card.big :is(.g-stage, .g-honest) { transition: opacity 0.4s ease-out 0.25s; }
+
+/* ============================== the frame, pulled in from the window edges (?inset=1 or 2) ==============================
+   Without it the frame is 118rem wide at most, so on a laptop window it reaches the window edges and the darker page
+   around it hardly shows. With it the page shows on all four sides at any window size. 2 is the wider margin. */
+:root[data-inset] { --inset-y: clamp(1.6rem, 4.5vh, 3.4rem); --inset-x: clamp(1.8rem, 5vw, 7rem); }
+:root[data-inset="2"] { --inset-y: clamp(2.2rem, 7vh, 5rem); --inset-x: clamp(2.6rem, 8.5vw, 11rem); }
+:root[data-inset] body { padding: var(--inset-y) var(--inset-x); }
+:root[data-inset] .rig { height: calc(100vh - 2 * var(--inset-y)); min-height: 0; }
+@media (max-width: 900px) { :root[data-inset] body { padding: 0; } :root[data-inset] .rig { height: 100vh; } }
+
+/* ============================== AA to AD: four muted variants of Iris (W) ==============================
+   Ids start with "glassoutlinematte". Each keeps the layout, the cut-corner frame and its edge line. The surfaces are
+   plain colours taken from one reference picture: a dark navy-plum field, raised surfaces a step lighter, quiet grey
+   borders and one muted indigo for the main button. Nothing glows inside the frame. The entry screen is the one Iris
+   has, tinted per look (see the last rules of this block), and the highlighted line blinks.
+   AA Slate: the reference picture. AB Slate with the grid in the menu and mono labels. AC Graphite: neutral, unfilled
+   panels and a light main button. AD Dusk: Iris with the brightness taken down.
+   The token blocks repeat [data-look] so they outrank the shared block of the glass variants near the top of this file. */
+:root[data-look^="glassoutlinematte"][data-look] {
+  --bg: #08080d; --panel: transparent; --kbd: rgba(255, 255, 255, 0.03); --code: #09090f; --hover: rgba(255, 255, 255, 0.035);
+  --accent-glow: transparent; --accent-line: var(--sel-line); --edge: var(--line-2); --scan: transparent;
+  --head-fill: color-mix(in srgb, var(--screen) 94%, #fff);
+  --r-rig: 0px; --r-lg: 8px; --r-md: 7px; --r-sm: 5px;
+  --ui: var(--sans); --display: var(--sans); --prose: var(--sans);
+  --scale: 1; --t-xl: 1.5rem; --h1-track: -0.015em; --h1-weight: 600; --t-xs: 0.8rem; --label-track: 0.08em;
+  --frame-glow: 0; --top-fill: transparent; --card-idle: transparent; --brand-ink: var(--ink); --mark-filter: saturate(0.35) brightness(0.9);
+}
+/* ---- AA. glassoutlinematte, "Slate": the reference picture. Inter and JetBrains Mono. A lighter slate band across the top. */
+:root[data-look="glassoutlinematte"][data-look] {
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --num-size: 0.93rem; --bar-text: 0.93rem; --row-pad: 0.48rem; --rail-w: 16.5rem; --count-col: 10.9rem; --count-col-min: 12.8rem;
+  --screen: #0e0e19; --case-1: #0e0e19; --case-2: #0e0e19; --raise: #1c1c26; --top-fill: #1b1c28;
+  --line: #1f202b; --line-2: #2a2b37; --sel-line: #3d3e4c; --frame-line: #3a3b48;
+  --ink: #f1f1fa; --dim: #b3b2bd; --faint: #85858f; --brand-ink: #b9bad6;
+  --accent: #948ae6; --accent-soft: rgba(148, 138, 230, 0.1); --link: #a59ced; --info: #a59ced; --ok: #85c1bb;
+  --btn: #302e4c; --btn-hover: #3a3760; --btn-ink: #efefff;
+  --g-field: #0b0a17; --g-grid: rgba(167, 139, 250, 0.09); --g-glow: rgba(88, 60, 190, 0.3); --g-accent: #b79cff; --g-edge: #b79cff;
+  --g-btn: linear-gradient(90deg, #8b6cf6, #5b8def); --g-btn-ink: #fff;
+}
+/* ---- AB. glassoutlinemattegrid, "Slate, grid in the menu": Geist and Geist Mono, labels in capitals in the mono face,
+   a fine grid behind the menu, and both start panels raised. */
+:root[data-look="glassoutlinemattegrid"][data-look] {
+  --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --num-size: 0.97rem; --bar-text: 0.95rem; --row-pad: 0.46rem; --rail-w: 16rem; --count-col: 10.4rem; --count-col-min: 12.2rem;
+  --screen: #0d0e17; --case-1: #0d0e17; --case-2: #0d0e17; --raise: #1b1b27; --card-idle: #14141e;
+  --line: #1e1f2b; --line-2: #2a2b39; --sel-line: #4a4870; --frame-line: #4b4873; --frame-glow: 0.22;
+  --ink: #f1f1fa; --dim: #b1b0bf; --faint: #868595; --brand-ink: #d9d9ea;
+  --accent: #9a8ff0; --accent-soft: rgba(154, 143, 240, 0.1); --link: #aaa1f2; --info: #aaa1f2; --ok: #7cc4bc;
+  --btn: #37336a; --btn-hover: #423d7d; --btn-ink: #f1efff;
+  --g-field: #0b0c15; --g-grid: rgba(168, 170, 210, 0.095); --g-glow: rgba(92, 84, 190, 0.28); --g-accent: #aea5f4; --g-edge: #a69df0;
+  --g-btn: linear-gradient(90deg, #6a5fc6, #4f60b4); --g-btn-ink: #fff;
+}
+:root[data-look="glassoutlinemattegrid"] .rail { background: linear-gradient(rgba(170, 172, 205, 0.07) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, rgba(170, 172, 205, 0.07) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem; }
+/* ---- AC. glassoutlinemattegraphite, "Graphite": a neutral charcoal, every panel unfilled, IBM Plex Sans and Plex Mono.
+   The main button is off-white. Violet stays on the marker of the highlighted line, the links and the chosen tab. */
+:root[data-look="glassoutlinemattegraphite"][data-look] {
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --num-size: 0.97rem; --bar-text: 0.95rem; --row-pad: 0.46rem; --rail-w: 16.5rem; --count-col: 10.6rem; --count-col-min: 12.3rem;
+  --screen: #101014; --case-1: #101014; --case-2: #101014; --raise: #19191f;
+  --line: #1f1f26; --line-2: #2b2b34; --sel-line: #55555f; --frame-line: #4a4a55;
+  --ink: #f2f2f6; --dim: #b4b4be; --faint: #86868f; --brand-ink: #e6e6ee; --mark-filter: saturate(0) brightness(1.05);
+  --accent: #a094f2; --accent-soft: rgba(160, 148, 242, 0.1); --link: #aea4f4; --info: #aea4f4; --ok: #86c4b8;
+  --btn: #e8e7ef; --btn-hover: #ffffff; --btn-ink: #14141a;
+  --g-field: #0c0c10; --g-grid: rgba(215, 215, 230, 0.065); --g-glow: rgba(150, 150, 185, 0.14); --g-accent: #cbc8e6; --g-edge: #c2c2d0;
+  --g-btn: #e8e7ef; --g-btn-ink: #14141a;
+}
+/* ---- AD. glassoutlinemattedusk, "Dusk": Iris with the brightness taken down. Geist and Geist Mono, a violet cast in
+   the field and the borders, one faint wash of violet at the top, and the edge line of the frame in a soft violet. */
+:root[data-look="glassoutlinemattedusk"][data-look] {
+  --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --num-size: 0.97rem; --bar-text: 0.95rem; --row-pad: 0.46rem; --rail-w: 16rem; --count-col: 10.4rem; --count-col-min: 12.2rem;
+  --r-lg: 12px; --r-md: 10px; --r-sm: 8px;
+  --screen: #100d1b; --case-1: #100d1b; --case-2: #100d1b; --raise: #1b172b;
+  --line: #221d36; --line-2: #2f2949; --sel-line: #584c92; --frame-line: #6a5cba; --frame-glow: 0.3;
+  --ink: #f0edfb; --dim: #aea9c6; --faint: #8782a6; --brand-ink: #dcd6f6; --mark-filter: saturate(0.7);
+  --accent: #a694f6; --accent-soft: rgba(166, 148, 246, 0.11); --link: #b3a4f8; --info: #b3a4f8; --ok: #6fd0c2;
+  --btn: #493c93; --btn-hover: #5648a8; --btn-ink: #f4f1ff;
+  --g-field: #0b0a17; --g-grid: rgba(167, 139, 250, 0.09); --g-glow: rgba(88, 60, 190, 0.3); --g-accent: #b79cff; --g-edge: #b79cff;
+  --g-btn: linear-gradient(90deg, #8b6cf6, #5b8def); --g-btn-ink: #fff;
+}
+:root[data-look="glassoutlinemattedusk"] .rig { background: radial-gradient(64rem 24rem at 50% 0%, rgba(109, 70, 217, 0.13), transparent 70%), var(--screen); }
+/* AB and AD: labels in the mono face, as in Iris */
+:root:is([data-look="glassoutlinemattegrid"], [data-look="glassoutlinemattedusk"]) :is(.section, .stat .k, th, .row.head, .facet-name, .rail-title, .pipe-k, .scope-k, .ask-chip .k) { font-family: var(--mono); }
+/* ---- shared rules. The frame keeps its cut corners. Its edge line is one quiet colour with little or no glow. */
+:root[data-look^="glassoutlinematte"] body { background: var(--bg); }
+:root[data-look^="glassoutlinematte"] .rig { background: var(--screen); }
+:root[data-look^="glassoutlinematte"] .rig::before, :root[data-look^="glassoutlinematte"] .rig::after { background: var(--frame-line); }
+:root[data-look^="glassoutlinematte"] .rig::before { opacity: var(--frame-glow); }
+:root[data-look^="glassoutlinematte"] .rig::after { opacity: 1; }
+:root[data-look^="glassoutlinematte"] .rig-top { background: var(--top-fill); }
+:root[data-look^="glassoutlinematte"] .screen { border-color: var(--line-2); }
+:root[data-look^="glassoutlinematte"] .row.head { background: var(--head-fill); }
+:root[data-look^="glassoutlinematte"] :is(.stat, .box, .callout, details.step, .sweep-card) { border-color: var(--line-2); }
+:root[data-look^="glassoutlinematte"] .section { color: var(--dim); }
+/* brand and status */
+:root[data-look^="glassoutlinematte"] .rig-top .brand-name { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--brand-ink); }
+:root[data-look^="glassoutlinematte"] .rig-top .brand-mark { box-shadow: 0 0 0 1px var(--line-2); filter: var(--mark-filter); }
+:root[data-look^="glassoutlinematte"] .brand-sub { color: var(--dim); border-color: var(--line-2); }
+:root[data-look^="glassoutlinematte"] .led i { box-shadow: none; animation: none; }
+/* the menu: the current line is a raised surface with a stronger border */
+:root[data-look^="glassoutlinematte"] .menu-item { border-color: var(--line-2); color: var(--dim); }
+:root[data-look^="glassoutlinematte"] .menu-item:hover { background: var(--hover); }
+:root[data-look^="glassoutlinematte"] .menu-item[aria-current="page"] { background: var(--raise); border-color: var(--sel-line); color: var(--ink); }
+:root[data-look^="glassoutlinematte"] .menu-item[aria-current="page"] kbd { color: var(--ink); border-color: var(--sel-line); }
+:root[data-look^="glassoutlinematte"] .menu-item.sel { outline: 0; border-color: color-mix(in srgb, var(--accent) var(--frame), var(--line-2)); background: color-mix(in srgb, var(--raise) var(--frame), transparent); color: var(--ink); box-shadow: none; animation: none; }
+:root[data-look^="glassoutlinematte"] .menu-item.sel kbd { color: color-mix(in srgb, var(--accent) var(--frame), var(--dim)); border-color: color-mix(in srgb, var(--accent) var(--frame), var(--line-2)); }
+:root[data-look^="glassoutlinematte"] .menu-item.sel::after { color: color-mix(in srgb, var(--accent) var(--frame), var(--faint)); }
+/* the highlighted line and the cursor fade out and back in, once every 1.7 seconds: a short hold at full strength, a
+   smooth fade to nearly nothing, and a smooth return. At full strength the frame line is the accent colour, so the
+   line under the cursor is easy to find. The fill and the main button fade with it, and the words stay steady. No
+   glow. It runs only while the reader is active. */
+@keyframes v2beat { 0%, 16% { --frame: 100%; } 58% { --frame: 8%; } 100% { --frame: 100%; } }
+:root[data-look^="glassoutlinematte"] .v2 :is(.row.sel, details.step > summary.sel) { background: color-mix(in srgb, var(--raise) var(--frame), var(--screen)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) var(--frame), var(--line-2)); }
+:root[data-look^="glassoutlinematte"] .v2 .cur { outline-color: color-mix(in srgb, var(--accent) var(--frame), var(--line-2)); box-shadow: none; }
+:root[data-look^="glassoutlinematte"] body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur, .menu-item.sel) { animation: v2beat 1.7s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { :root[data-look^="glassoutlinematte"] body.v2.caret-live :is(.row.sel, details.step > summary.sel, .cur, .menu-item.sel) { animation: none; } }
+:root[data-look^="glassoutlinematte"] .v2 .row.big.sel::after { opacity: var(--frame); }
+/* signs that the arrow keys move the cursor. A list line carries a pair of small up and down arrows at its start in
+   place of the block. The chosen start panel on Home carries a small left and right key in its corner. Both blink with
+   the frame. While the reader is active, the arrow keys in the strip at the foot are lit in the accent colour. */
+:root[data-look^="glassoutlinematte"] .v2 .row.sel:not(.card)::before { content: "\25B2\A\25BC"; white-space: pre; width: auto; height: auto; left: 0.7rem; background: none; color: var(--accent); font-family: var(--mono); font-size: 0.58em; line-height: 1.25; text-align: center; }
+:root[data-look^="glassoutlinematte"] .v2 .home-start .list.cards .row.card.sel::after { content: "\2190\00A0\00A0\2192"; position: absolute; top: 1.25rem; right: 1.3rem; padding: 0.1rem 0.5rem; border: 1px solid color-mix(in srgb, var(--accent) var(--frame), var(--line-2)); border-radius: var(--r-sm); font-family: var(--mono); font-size: var(--t-sm); line-height: 1.4; color: color-mix(in srgb, var(--accent) var(--frame), var(--faint)); }
+@media (max-width: 900px) { :root[data-look^="glassoutlinematte"] .v2 .home-start .list.cards .row.card.sel::after { content: "\2191\00A0\00A0\2193"; } }
+:root[data-look^="glassoutlinematte"] body.in-rail .home-start .list.cards .row.card.sel::after { display: none; }
+/* the keyboard is in the menu: the menu line under the cursor fades in and out, as above, and the screen's own
+   highlight rests as a plain outline with no fill, no accent and no main button */
+:root[data-look^="glassoutlinematte"] body.v2.in-rail :is(.row.sel, details.step > summary.sel, .cur) { animation: none; background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); }
+:root[data-look^="glassoutlinematte"] body.in-rail .home-start .list.cards .row.card.sel { background: var(--card-idle); }
+:root[data-look^="glassoutlinematte"] body.in-rail .home-start .list.cards .row.card.sel .card-go { background: transparent; border-color: var(--line-2); color: var(--dim); }
+:root[data-look^="glassoutlinematte"] .keys > span:first-child kbd { transition: color 0.3s, border-color 0.3s; }
+:root[data-look^="glassoutlinematte"] body.caret-live .keys > span:first-child { color: var(--ink); }
+:root[data-look^="glassoutlinematte"] body.caret-live .keys > span:first-child kbd { color: var(--accent); border-color: var(--accent); }
+/* buttons inside the console: one flat colour */
+:root[data-look^="glassoutlinematte"] :is(.rig-body, .rig-bottom) .btn, :root[data-look^="glassoutlinematte"] .row.big.sel::after { background: var(--btn); color: var(--btn-ink); box-shadow: none; }
+:root[data-look^="glassoutlinematte"] :is(.rig-body, .rig-bottom) .btn:hover { background: var(--btn-hover); }
+/* Home: the chosen start panel is raised and has the stronger border */
+:root[data-look^="glassoutlinematte"] .home-start .list.cards .row.card { background: var(--card-idle); border-color: var(--line-2); }
+:root[data-look^="glassoutlinematte"] .home-start .list.cards .row.card:hover { border-color: var(--sel-line); }
+:root[data-look^="glassoutlinematte"] .card-title { letter-spacing: -0.005em; }
+:root[data-look^="glassoutlinematte"] .card-go { border-color: var(--line-2); color: var(--dim); letter-spacing: 0; }
+:root[data-look^="glassoutlinematte"] .home-start .list.cards .row.card:hover .card-go { border-color: var(--sel-line); background: var(--hover); }
+:root[data-look^="glassoutlinematte"] .home-start .list.cards .row.card.sel .card-go { background: color-mix(in srgb, var(--btn) var(--frame), var(--raise)); border-color: color-mix(in srgb, var(--btn) var(--frame), var(--sel-line)); color: var(--btn-ink); }
+:root[data-look^="glassoutlinematte"] .home-start .list.cards .row.card.sel:hover .card-go { background: var(--btn-hover); border-color: var(--btn-hover); }
+/* numbers and keys in the mono face, with figures of one width */
+:root[data-look^="glassoutlinematte"] :is(.row .num, td.num, .row .mono, .card-facts .fv, kbd, .clock, .led b) { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+/* ---- the entry screen is the one Iris has: the same parts, grid, glow at the top, bright edge line and animation.
+   Slate (AA) and Dusk (AD) show it exactly as Iris does, in its violet and in Geist, so the console
+   keeps the entry screen it has always had. AB and AC tint it with their own --g- colours. */
+:root[data-look^="glassoutlinematte"] .gate {
+  --panel: transparent; --kbd: transparent; --hover: rgba(255, 255, 255, 0.045);
+  --ink: #f0ecff; --dim: #a8a4c6; --faint: #9591b8;
+  --accent: var(--g-accent); --accent-soft: color-mix(in srgb, var(--g-accent) 12%, transparent); --accent-line: color-mix(in srgb, var(--g-accent) 55%, transparent); --accent-glow: color-mix(in srgb, var(--g-accent) 45%, transparent);
+  --line: color-mix(in srgb, var(--g-accent) 18%, transparent); --line-2: color-mix(in srgb, var(--g-accent) 42%, transparent); --edge: var(--line-2);
+  --btn: var(--g-accent); --btn-ink: var(--g-btn-ink);
+  --r-lg: 12px; --r-md: 10px; --r-sm: 8px;
+}
+:root[data-look^="glassoutlinematte"] .gate:not(.gate-preview) { background: radial-gradient(ellipse at center, transparent 30%, var(--g-field) 88%), linear-gradient(var(--g-grid) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, linear-gradient(90deg, var(--g-grid) 1px, transparent 1px) 0 0 / 2.2rem 2.2rem, radial-gradient(60rem 26rem at 50% 0%, var(--g-glow), transparent 62%), var(--g-field); }
+:root[data-look^="glassoutlinematte"] .gate .btn { background: var(--g-btn); color: var(--g-btn-ink); }
+:root[data-look^="glassoutlinematte"] .rig.has-gate:not(.gate-leaving)::before, :root[data-look^="glassoutlinematte"] .rig.has-gate:not(.gate-leaving)::after { background: var(--g-edge); }
+:root[data-look^="glassoutlinematte"] .rig.has-gate:not(.gate-leaving)::before { opacity: 0.55; }
+:root[data-look^="glassoutlinematte"] .rig.has-gate:not(.gate-leaving)::after { opacity: 0.8; }
+/* ?intro=graphite puts the entry screen of Graphite (AC) in front of any of the four: its neutral grid and edge line, its
+   off-white buttons and its faces. The dashboard behind it stays the look's own. */
+:root[data-look^="glassoutlinematte"][data-intro="graphite"] {
+  --g-field: #0c0c10; --g-grid: rgba(215, 215, 230, 0.065); --g-glow: rgba(150, 150, 185, 0.14); --g-accent: #cbc8e6; --g-edge: #c2c2d0;
+  --g-btn: #e8e7ef; --g-btn-ink: #14141a;
+}
+:root[data-look^="glassoutlinematte"][data-intro="graphite"] .gate {
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ui: var(--sans); --display: var(--sans); --prose: var(--sans);
+  font-family: var(--ui);
+}
+/* ?intro=purple puts the entry screen of Iris in front of any of the four, in its own violet: the grid, the glow at the
+   top, the bright edge line and Geist. Its two buttons are flat off-white, as on the Graphite entry screen. */
+:root[data-look^="glassoutlinematte"][data-intro="purple"] {
+  --g-field: #0b0a17; --g-grid: rgba(167, 139, 250, 0.09); --g-glow: rgba(88, 60, 190, 0.3); --g-accent: #b79cff; --g-edge: #b79cff;
+  --g-btn: #ece9f7; --g-btn-ink: #15131f;
+}
+:root[data-look^="glassoutlinematte"][data-intro="purple"] .gate {
+  --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ui: var(--sans); --display: var(--sans); --prose: var(--sans);
+  font-family: var(--ui);
+}
+/* Slate's entry screen is in Geist, as in Iris */
+:root[data-look="glassoutlinematte"] .gate {
+  --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ui: var(--sans); --display: var(--sans); --prose: var(--sans);
+  font-family: var(--ui);
+}
+
+
+/* Iris, with the keyboard in the menu: the menu line under the cursor takes the fade, and the screen's own highlight
+   rests as a plain outline, as in the muted looks */
+:root[data-look="glassoutlineiris"] .menu-item.sel { outline-color: color-mix(in srgb, var(--accent) var(--frame), transparent); box-shadow: 0 0 1.1rem color-mix(in srgb, var(--accent-glow) var(--frame), transparent); animation: none; }
+:root[data-look="glassoutlineiris"] body.v2.caret-live .menu-item.sel { animation: v2fade 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { :root[data-look="glassoutlineiris"] body.v2.caret-live .menu-item.sel { animation: none; } }
+:root[data-look="glassoutlineiris"] body.v2.in-rail :is(.row.sel, details.step > summary.sel, .cur) { animation: none; background: transparent; box-shadow: inset 0 0 0 var(--bw) var(--line-2); }
+:root[data-look="glassoutlineiris"] body.in-rail .home-start .list.cards .row.card.sel { background: transparent; border-color: var(--line-2); }
+:root[data-look="glassoutlineiris"] body.in-rail .home-start .list.cards .row.card.sel .card-go { background: transparent; border-color: var(--accent-line); color: var(--accent); }
+
+/* the outline that leaves the frame at the end of the entry screen and shrinks onto a box of the dashboard (landOutline
+   in console2.js). It is drawn over the cover and the frame's edge line, in the colour of the entry screen's edge. */
+.g-zoom { position: absolute; z-index: 4; box-sizing: border-box; pointer-events: none; border: 1px solid var(--g-edge, var(--accent)); box-shadow: 0 0 0.9rem color-mix(in srgb, var(--g-edge, var(--accent)) 38%, transparent), inset 0 0 0.9rem color-mix(in srgb, var(--g-edge, var(--accent)) 12%, transparent); }
+:root[data-look^="glassoutline"] .rig::before, :root[data-look^="glassoutline"] .rig::after { transition: opacity 0.5s ease, background-color 0.5s ease; }
+
+/* the logo and the name in the top bar are a button that brings the entry screen back, and the screen fades in */
+.v2 .rig-top .brand { cursor: pointer; border-radius: var(--r-sm); }
+.v2 .rig-top .brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+@keyframes gatein { from { opacity: 0; } }
+.gate.g-in { animation: gatein 0.45s ease-out; }

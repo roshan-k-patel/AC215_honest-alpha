@@ -3,6 +3,10 @@
 
 Counting (docs/test-interface-proposal.md, decisions of 21 Oct):
   * one look per candidate variable in the request; controls count nothing;
+  * `net_of` names up to five other candidates of the case; the tested variable is then sorted
+    net of them (conditional.py). It is a different test: its own spec_hash, its own look. It is
+    refused, uncounted, when a variable has too few distinct values or a control has no variation,
+    and it returns zero when the controls explain the tested variable completely;
   * an identical spec_hash in the same family is served from the stored result and counts zero;
   * a rejected request is logged and counts zero: among others, any non-empty control set
     (controls are not applied at MS2, so a control set would be the same test counted again)
@@ -25,6 +29,7 @@ from generator.stats import bonferroni_hurdle, long_short
 
 from . import INTERFACE_VERSION
 from .cases import Case, CaseStore
+from .conditional import FULLY_EXPLAINED_NOTE, FULLY_EXPLAINED_R2, MIN_DISTINCT, net_of
 from .config import Settings
 from .log import FamilyInfo, TestLog, TestRow
 
@@ -50,6 +55,11 @@ def canonical_spec(spec: dict, case: Case) -> dict:
     t["start"] = int(t.get("start") or start)
     t["end"] = int(t.get("end") or end)
     t["controls"] = sorted(t.get("controls") or [])
+    # net_of is part of the hash only when it names something, so every request made before the
+    # field existed keeps its spec_hash and is still recognised as a repeat
+    net = sorted(set(t.pop("net_of", None) or []))
+    if net:
+        t["net_of"] = net
     return {"case_id": spec["case_id"], "variables": sorted(spec["variables"]), "direction": spec["direction"], "test": t}
 
 
@@ -101,6 +111,14 @@ class TestService:
             # would return the uncontrolled t under a new spec_hash: the same test counted again.
             errors.append("controls must be empty at MS2: they are not applied to the decile sort, so a control "
                           "set would repeat the uncontrolled test under a new count (controlled tests arrive at MS3)")
+        net = list(t.get("net_of") or [])
+        if net:
+            outside = [v for v in net if v not in case.candidates]
+            if outside:
+                errors.append(f"net_of: not in the case's candidate list: {outside}")
+            own = [v for v in net if v in spec["variables"]]
+            if own:
+                errors.append(f"net_of: a variable cannot be tested net of itself: {own}")
         if errors:
             raise Rejected(errors)
         return case
@@ -139,7 +157,12 @@ class TestService:
                 msg = f"cap of {self.s.max_looks_per_run} counted looks per run reached"
                 self._log_rejected(spec, case, run_id, [msg], locked=True)   # the family lock is already held
                 return Outcome(422, {"status": "rejected", "errors": [msg], "counted": False})
-            results = [self._compute(case, v, canon) for v in canon["variables"]]
+            try:
+                results = [self._compute(case, v, canon) for v in canon["variables"]]
+            except Rejected as rej:
+                # a net_of request the data cannot answer (conditional.py); known only once the data is read
+                self._log_rejected(spec, case, run_id, rej.errors, locked=True)   # the family lock is already held
+                return Outcome(422, {"status": "rejected", "errors": rej.errors, "counted": False})
             # Checked here, not in validate(): the number of usable months depends on the
             # variable's coverage in the window, which is only known once the sort has run.
             # Rejected before the insert, so nothing is counted.
@@ -157,6 +180,8 @@ class TestService:
             body = {"test_index": test_index, "spec_hash": h, "family_id": fam.family_id,
                     "dataset_fingerprint": case.meta["dataset_fingerprint"], "results": results,
                     "looks_this_call": looks, "looks_so_far": seq, "hurdle": hurdle, "repeat_of": None}
+            if canon["test"].get("net_of"):
+                body["net_of"] = canon["test"]["net_of"]     # what the statistics are net of, for a reader of the log
             jsonschema.validate(body, self.result_schema)
             self._insert(fam, case, run_id, test_index, seq, h, canon, body, "ok", looks, None)
             return Outcome(200, body)
@@ -166,12 +191,40 @@ class TestService:
         df = case.frame()
         m = df["month"].to_numpy()
         mask = (m >= t["start"]) & (m <= t["end"])
-        ls = long_short(m[mask], df[variable].to_numpy()[mask], df["ret_next"].to_numpy()[mask], int(t["n_groups"]))
+        v = df[variable].to_numpy()[mask]
+        extra: dict = {}
+        if t.get("net_of"):
+            net = net_of(m[mask], v, [df[c].to_numpy()[mask] for c in t["net_of"]])
+            self._check_net_of(net, variable, t)
+            extra["net_of_coverage"] = round(net.coverage, 4)
+            if net.median_r2 is not None and net.median_r2 > FULLY_EXPLAINED_R2 and net.used_months >= self.s.min_months:
+                # nothing of the variable is left; a sort on the rounding error would be noise with a t attached
+                return {"variable": variable, "t_stat": 0.0, "signed_t": 0.0, "mean_ls_return": 0.0,
+                        "n_months": int(net.used_months), "passes_hurdle": False, **extra, "net_of_note": FULLY_EXPLAINED_NOTE}
+            v = net.score
+        ls = long_short(m[mask], v, df["ret_next"].to_numpy()[mask], int(t["n_groups"]))
         # t_stat None = undefined (too few months or a constant spread); run() rejects the request
         tstat = float(ls.t) if ls.n_months >= 2 and np.isfinite(ls.t) else None
         signed = None if tstat is None else (tstat if canon["direction"] == "positive" else -tstat)
         return {"variable": variable, "t_stat": tstat, "signed_t": signed, "mean_ls_return": _num(ls.mean),
-                "n_months": int(ls.n_months), "passes_hurdle": False}
+                "n_months": int(ls.n_months), "passes_hurdle": False, **extra}
+
+    def _check_net_of(self, net, variable: str, t: dict) -> None:
+        """Refuse a net_of request whose residual would not mean what it says (conditional.py)."""
+        if net.used_months == 0:
+            return                      # no month has enough firms: the months rule in run() refuses it
+        errors = []
+        names = [variable, *t["net_of"]]
+        need = max(int(t["n_groups"]), MIN_DISTINCT)
+        few = [f"{name} ({k})" for name, k in zip(names, net.median_distinct) if k < need]
+        if few:
+            errors.append(f"net_of needs at least {need} distinct values per variable in a typical month "
+                          f"(the larger of n_groups and {MIN_DISTINCT}); too few: {', '.join(few)}")
+        flat = [t["net_of"][i] for i in net.constant_controls]
+        if flat:
+            errors.append(f"net_of: a control with no variation in at least one month explains nothing there: {', '.join(flat)}")
+        if errors:
+            raise Rejected(errors)
 
     def _insert(self, fam, case, run_id, test_index, seq, h, canon, body, status, looks, repeat_of) -> None:
         self.log.insert(TestRow(

@@ -1,0 +1,124 @@
+[
+ {
+  "tag": "opfrozen",
+  "model": "anthropic/claude-opus-5-5",
+  "flat_bar": 1.96,
+  "cases": {
+   "no_signal": 120,
+   "planted_1_to_3": 120,
+   "padding": 40
+  },
+  "results_between_flat_bar_and_run_bar": 186,
+  "rules": {
+   "as_run": {
+    "no_signal": {
+     "cases": 120,
+     "false_claim": 9
+    },
+    "planted_1_to_3": {
+     "cases": 120,
+     "false_claim": 8,
+     "found": 94
+    },
+    "padding": {
+     "cases": 40,
+     "false_claim": 7,
+     "found": 39
+    }
+   },
+   "flat_later_kept": {
+    "no_signal": {
+     "cases": 120,
+     "false_claim": 47
+    },
+    "planted_1_to_3": {
+     "cases": 120,
+     "false_claim": 67,
+     "found": 113
+    },
+    "padding": {
+     "cases": 40,
+     "false_claim": 27,
+     "found": 40
+    }
+   },
+   "flat_only": {
+    "no_signal": {
+     "cases": 120,
+     "false_claim": 47
+    },
+    "planted_1_to_3": {
+     "cases": 120,
+     "false_claim": 70,
+     "found": 114
+    },
+    "padding": {
+     "cases": 40,
+     "false_claim": 33,
+     "found": 40
+    }
+   }
+  }
+ },
+ {
+  "tag": "hkfrozen",
+  "model": "anthropic/claude-haiku-5-5",
+  "flat_bar": 1.96,
+  "cases": {
+   "no_signal": 120,
+   "planted_1_to_3": 120,
+   "padding": 40
+  },
+  "results_between_flat_bar_and_run_bar": 182,
+  "rules": {
+   "as_run": {
+    "no_signal": {
+     "cases": 120,
+     "false_claim": 6
+    },
+    "planted_1_to_3": {
+     "cases": 120,
+     "false_claim": 6,
+     "found": 81
+    },
+    "padding": {
+     "cases": 40,
+     "false_claim": 6,
+     "found": 36
+    }
+   },
+   "flat_later_kept": {
+    "no_signal": {
+     "cases": 120,
+     "false_claim": 45
+    },
+    "planted_1_to_3": {
+     "cases": 120,
+     "false_claim": 65,
+     "found": 101
+    },
+    "padding": {
+     "cases": 40,
+     "false_claim": 27,
+     "found": 37
+    }
+   },
+   "flat_only": {
+    "no_signal": {
+     "cases": 120,
+     "false_claim": 46
+    },
+    "planted_1_to_3": {
+     "cases": 120,
+     "false_claim": 69,
+     "found": 113
+    },
+    "padding": {
+     "cases": 40,
+     "false_claim": 33,
+     "found": 40
+    }
+   }
+  }
+ }
+]

@@ -28,16 +28,25 @@ def group_id(family_id: str) -> str:
     return "g-" + hashlib.sha256(family_id.encode()).hexdigest()[:8]
 
 
-def _case_ids_with_runs(runs_dir: Path) -> set[str]:
-    out: set[str] = set()
+def _run_index(runs_dir: Path) -> tuple[set[str], dict[str, str]]:
+    """(case ids that have a run folder, {id a run used at the test interface or its own id: its run folder}),
+    in one pass over the run folders."""
+    cases: set[str] = set()
+    folders: dict[str, str] = {}
     if not runs_dir.is_dir():
-        return out
+        return cases, folders
     for p in runs_dir.iterdir():
         try:
-            out.add(json.loads((p / "run.json").read_text()).get("case_id", ""))
+            run = json.loads((p / "run.json").read_text())
         except (OSError, ValueError):
             continue
-    return out
+        if not isinstance(run, dict):
+            continue
+        cases.add(run.get("case_id", ""))
+        folders.setdefault(p.name, p.name)
+        if run.get("test_interface_run_id"):
+            folders[str(run["test_interface_run_id"])] = p.name
+    return cases, folders
 
 
 def _prepared_case_ids(prepared_dir: Path) -> set[str]:
@@ -51,7 +60,7 @@ def build_groups(rows: list[dict], runs_dir: Path, prepared_dir: Path) -> list[d
     by_family: "OrderedDict[str, list[dict]]" = OrderedDict()
     for r in sorted(rows, key=lambda r: r.get("id") or 0):
         by_family.setdefault(r.get("family_id") or "", []).append(r)
-    suite_cases = _case_ids_with_runs(runs_dir)
+    suite_cases, folders = _run_index(runs_dir)
     upload_cases = _prepared_case_ids(prepared_dir)
     groups = []
     for fam, rs in by_family.items():
@@ -98,6 +107,8 @@ def build_groups(rows: list[dict], runs_dir: Path, prepared_dir: Path) -> list[d
         groups.append({
             "group_id": group_id(fam), "family_id": fam, "kind": "research" if research else "eval",
             "scope": scope, "source": source, "case_id": case_id, "run_ids": run_ids,
+            # the run folder a reader can open for each id in the tests table, where one exists
+            "run_folders": {rid: folders[rid] for rid in run_ids if rid in folders},
             "n_tests": len(tests), "n_counted": sum(t["kind"] == "counted" for t in tests),
             "n_repeats": sum(t["kind"] == "repeat" for t in tests), "n_rejected": sum(t["kind"] == "rejected" for t in tests),
             "count_now": count, "bar_now": bar,
@@ -106,6 +117,93 @@ def build_groups(rows: list[dict], runs_dir: Path, prepared_dir: Path) -> list[d
         })
     groups.sort(key=lambda g: (str(g["last_at"] or ""), g["tests"][-1]["id"] or 0 if g["tests"] else 0), reverse=True)
     return groups
+
+
+FIRST_LOOK_BAR = 1.96     # the two-sided 5% bar of a single test: what a first look at any data faces
+
+
+def dataset_history(dataset: dict, family_id: str, rows: list[dict], runs_dir: Path, prepared_dir: Path,
+                    bar_for=None) -> dict:
+    """Every counted look at one dataset's returns, run by run.
+
+    `rows` are the tests of the dataset's counting family (the return panel and the team), which
+    a re-upload of the same returns shares. A run's entry says how many looks it added, the count
+    and the bar before and after it, and what it claimed. `bar_for(count)` gives the bar at a count
+    (the interface's rule); it is used only for the bar the NEXT new test would face.
+    """
+    group = (build_groups(rows, runs_dir, prepared_dir) or [None])[0] if rows else None
+    runs: "OrderedDict[str, dict]" = OrderedDict()
+    count = 0
+    for t in (group or {}).get("tests", []):
+        rid = t.get("run_id") or "(no run id)"
+        r = runs.get(rid)
+        if r is None:
+            r = runs[rid] = {"run_id": rid, "first_at": t.get("created"), "last_at": t.get("created"), "case_ids": [],
+                             "count_before": count, "looks_added": 0, "n_calls": 0, "n_repeats": 0, "n_rejected": 0,
+                             "count_after": count, "bar_after": None}
+        r["n_calls"] += 1
+        r["last_at"] = t.get("created")
+        if t.get("case_id") and t["case_id"] not in r["case_ids"]:
+            r["case_ids"].append(t["case_id"])
+        if t["kind"] == "counted":
+            r["looks_added"] += t["count_after"] - count
+            count = t["count_after"]
+        elif t["kind"] == "repeat":
+            r["n_repeats"] += 1
+        else:
+            r["n_rejected"] += 1
+        r["count_after"] = count
+        if t.get("bar_after") is not None:
+            r["bar_after"] = t["bar_after"]
+    own_case = dataset.get("case_id")
+    folders = run_folders_by_interface_id(runs_dir, {c for r in runs.values() for c in r["case_ids"]})
+    for r in runs.values():
+        r["interface_run_id"] = r["run_id"]                 # the id in the tests table
+        r["run_id"] = folders.get(r["run_id"], r["run_id"])  # the run folder a reader can open
+        r["on_this_upload"] = own_case in r["case_ids"]
+        r["other_uploads"] = [c for c in r["case_ids"] if c != own_case]
+        r["claims"] = _claimed_variables(runs_dir / r["run_id"])
+    count_now = int((group or {}).get("count_now") or 0)
+    bar_now = (group or {}).get("bar_now")
+    return {
+        "dataset_hash": dataset.get("dataset_hash"), "case_id": own_case, "family_id": family_id,
+        "group_id": group_id(family_id),
+        "count_now": count_now, "bar_now": bar_now, "bar_first_look": FIRST_LOOK_BAR,
+        "bar_next": round(float(bar_for(count_now + 1)), 4) if bar_for else None,
+        "n_calls": int((group or {}).get("n_tests") or 0), "n_repeats": int((group or {}).get("n_repeats") or 0),
+        "n_rejected": int((group or {}).get("n_rejected") or 0),
+        "first_at": (group or {}).get("first_at"), "last_at": (group or {}).get("last_at"),
+        "runs": list(runs.values()),
+    }
+
+
+def run_folders_by_interface_id(runs_dir: Path, case_ids: set[str]) -> dict[str, str]:
+    """{id a run used at the test interface: its run folder}, for runs on the given cases.
+
+    A pipeline run sends the interface an id of its own for each launch and records it in run.json
+    as `test_interface_run_id`. The tests table holds that id, so it is mapped back to the run a
+    reader can open. A run whose folder name is the id it sent needs no entry."""
+    out: dict[str, str] = {}
+    if not runs_dir.is_dir():
+        return out
+    for p in runs_dir.iterdir():
+        try:
+            run = json.loads((p / "run.json").read_text())
+        except (OSError, ValueError):
+            continue
+        sent = run.get("test_interface_run_id")
+        if sent and sent != p.name and run.get("case_id") in case_ids:
+            out[str(sent)] = p.name
+    return out
+
+
+def _claimed_variables(run_dir: Path) -> list[str] | None:
+    """The variables a run claimed; None when the run left no readable claim file."""
+    try:
+        claim = json.loads((run_dir / "claim.json").read_text())
+        return [c.get("variable") for c in claim.get("claims") or [] if c.get("variable")]
+    except (OSError, ValueError, AttributeError):
+        return None
 
 
 def summary_line(counts: dict, groups: list[dict]) -> dict:

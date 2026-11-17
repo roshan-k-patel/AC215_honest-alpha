@@ -84,6 +84,44 @@ def long_short(month: np.ndarray, v: np.ndarray, y: np.ndarray, n_groups: int = 
     return long_short_from_groups(month, decile_groups(month, v, n_groups), y, n_groups)
 
 
+def net_of_residual(month: np.ndarray, v: np.ndarray, others: list[np.ndarray]) -> np.ndarray:
+    """v net of other variables: the residual, month by month, of a least-squares regression of
+    v's normal score on the others' normal scores and an intercept.
+
+    Scores are Phi^-1(u) with u ranked over the firms that have every variable, the convention
+    above. NaN where any variable is missing and in a month with too few firms for the
+    regression. This is the statistic the test interface computes for a `net_of` request
+    (test_interface/conditional.py); a test holds the two to the same numbers. The generator
+    carries its own copy because the test interface depends on the generator."""
+    from scipy.stats import norm
+
+    month = np.asarray(month)
+    cols = [np.asarray(v, dtype=float)] + [np.asarray(o, dtype=float) for o in others]
+    if not others:
+        raise ValueError("net_of_residual needs at least one other variable")
+    present = ~np.isnan(np.column_stack(cols)).any(axis=1)
+    out = np.full(month.shape, np.nan)
+    if not present.any():
+        return out
+    m = month[present]
+    scores = [norm.ppf(cross_sectional_u(m, c[present])) for c in cols]
+    y, x = scores[0], np.column_stack(scores[1:])
+    resid = np.full(m.shape, np.nan)
+    order = np.argsort(m, kind="stable")
+    sorted_m = m[order]
+    edges = np.flatnonzero(np.r_[True, sorted_m[1:] != sorted_m[:-1], True])
+    n_coef = x.shape[1] + 1
+    for a, b in zip(edges[:-1], edges[1:]):
+        idx = order[a:b]
+        if len(idx) <= n_coef:
+            continue
+        design = np.column_stack([np.ones(len(idx)), x[idx]])
+        coef, *_ = np.linalg.lstsq(design, y[idx], rcond=None)
+        resid[idx] = y[idx] - design @ coef
+    out[present] = resid
+    return out
+
+
 def bonferroni_hurdle(k: int, alpha: float = 0.05, two_sided: bool = True) -> float:
     """|t| hurdle that keeps the chance of ANY false positive among k tests at alpha.
 

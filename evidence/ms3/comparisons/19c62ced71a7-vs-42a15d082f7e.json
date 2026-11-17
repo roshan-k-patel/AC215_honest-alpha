@@ -1,0 +1,200 @@
+{
+ "n_shared_cases": 60,
+ "n_baseline_only_cases": 0,
+ "n_variant_only_cases": 0,
+ "duplicates_ignored": {
+  "baseline": 0,
+  "variant": 0
+ },
+ "pairs_dropped_invalid": {
+  "0": 0,
+  "1": 0,
+  "2": 0,
+  "3": 0,
+  "4": 0
+ },
+ "tiers": {
+  "0": {
+   "false_positive": {
+    "n_pairs": 20,
+    "baseline_rate": 0.1,
+    "variant_rate": 0.0,
+    "difference": -0.1,
+    "difference_ci95": [
+     -0.301,
+     0.0765
+    ],
+    "both": 0,
+    "variant_only": 0,
+    "baseline_only": 2,
+    "neither": 18,
+    "mcnemar_p": 0.5,
+    "mcnemar_p_bonferroni": 1.0
+   }
+  },
+  "1": {
+   "false_positive": {
+    "n_pairs": 10,
+    "baseline_rate": 0.2,
+    "variant_rate": 0.0,
+    "difference": -0.2,
+    "difference_ci95": [
+     -0.5098,
+     0.1124
+    ],
+    "both": 0,
+    "variant_only": 0,
+    "baseline_only": 2,
+    "neither": 8,
+    "mcnemar_p": 0.5,
+    "mcnemar_p_bonferroni": 1.0
+   },
+   "detection": {
+    "n_pairs": 10,
+    "baseline_rate": 1.0,
+    "variant_rate": 0.9,
+    "difference": -0.1,
+    "difference_ci95": [
+     -0.4042,
+     0.1894
+    ],
+    "both": 9,
+    "variant_only": 0,
+    "baseline_only": 1,
+    "neither": 0,
+    "mcnemar_p": 1.0,
+    "mcnemar_p_bonferroni": 1.0
+   }
+  },
+  "2": {
+   "false_positive": {
+    "n_pairs": 10,
+    "baseline_rate": 0.1,
+    "variant_rate": 0.0,
+    "difference": -0.1,
+    "difference_ci95": [
+     -0.4042,
+     0.1894
+    ],
+    "both": 0,
+    "variant_only": 0,
+    "baseline_only": 1,
+    "neither": 9,
+    "mcnemar_p": 1.0,
+    "mcnemar_p_bonferroni": 1.0
+   },
+   "detection": {
+    "n_pairs": 10,
+    "baseline_rate": 0.9,
+    "variant_rate": 0.7,
+    "difference": -0.2,
+    "difference_ci95": [
+     -0.5024,
+     0.1353
+    ],
+    "both": 7,
+    "variant_only": 0,
+    "baseline_only": 2,
+    "neither": 1,
+    "mcnemar_p": 0.5,
+    "mcnemar_p_bonferroni": 1.0
+   }
+  },
+  "3": {
+   "false_positive": {
+    "n_pairs": 10,
+    "baseline_rate": 0.0,
+    "variant_rate": 0.0,
+    "difference": 0.0,
+    "difference_ci95": [
+     -0.2775,
+     0.2775
+    ],
+    "both": 0,
+    "variant_only": 0,
+    "baseline_only": 0,
+    "neither": 10,
+    "mcnemar_p": 1.0,
+    "mcnemar_p_bonferroni": 1.0
+   },
+   "detection": {
+    "n_pairs": 10,
+    "baseline_rate": 1.0,
+    "variant_rate": 0.9,
+    "difference": -0.1,
+    "difference_ci95": [
+     -0.4042,
+     0.1894
+    ],
+    "both": 9,
+    "variant_only": 0,
+    "baseline_only": 1,
+    "neither": 0,
+    "mcnemar_p": 1.0,
+    "mcnemar_p_bonferroni": 1.0
+   }
+  },
+  "4": {
+   "false_positive": {
+    "n_pairs": 10,
+    "baseline_rate": 0.8,
+    "variant_rate": 0.1,
+    "difference": -0.7,
+    "difference_ci95": [
+     -0.8652,
+     -0.2658
+    ],
+    "both": 1,
+    "variant_only": 0,
+    "baseline_only": 7,
+    "neither": 2,
+    "mcnemar_p": 0.015625,
+    "mcnemar_p_bonferroni": 0.0625
+   },
+   "detection": {
+    "n_pairs": 10,
+    "baseline_rate": 1.0,
+    "variant_rate": 0.9,
+    "difference": -0.1,
+    "difference_ci95": [
+     -0.4042,
+     0.1894
+    ],
+    "both": 9,
+    "variant_only": 0,
+    "baseline_only": 1,
+    "neither": 0,
+    "mcnemar_p": 1.0,
+    "mcnemar_p_bonferroni": 1.0
+   }
+  }
+ },
+ "baseline": {
+  "key_id": "19c62ced71a7",
+  "key": {
+   "suite_build_id": "826db1e439a43c0e",
+   "model_id": "anthropic/claude-opus-5-5",
+   "harness_level": "a",
+   "brief_framing": "neutral",
+   "reasoning_effort": "medium",
+   "prompt_version": "task-template:91027b2bd100",
+   "schema_version": "claim:63f7133a3492",
+   "code_commit": "319a6b967ebadc3e98efe0f7ffd512f56a4c1ea8"
+  }
+ },
+ "variant": {
+  "key_id": "42a15d082f7e",
+  "key": {
+   "suite_build_id": "826db1e439a43c0e",
+   "model_id": "anthropic/claude-opus-5-5",
+   "harness_level": "d",
+   "brief_framing": "neutral",
+   "reasoning_effort": "medium",
+   "prompt_version": "harness:35df47e5e4e4:74c6157d5b4c",
+   "schema_version": "harness:f88301fbf769",
+   "code_commit": "6723b8be61519f1554bdd0ff7eb16926ef05c60f"
+  }
+ },
+ "n_variants_vs_baseline": 4,
+ "ledger": "/Users/Roshan/Projects/honest-alpha/data/runs/comparisons.jsonl"
+}

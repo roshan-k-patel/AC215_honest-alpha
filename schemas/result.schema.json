@@ -27,13 +27,20 @@
           "signed_t": {"type": "number", "description": "t_stat in the pre-specified direction."},
           "mean_ls_return": {"type": "number"},
           "n_months": {"type": "integer", "minimum": 1},
-          "passes_hurdle": {"type": "boolean", "description": "signed_t > hurdle."}
+          "passes_hurdle": {"type": "boolean", "description": "signed_t > hurdle."},
+          "net_of_coverage": {"type": "number", "minimum": 0, "maximum": 1, "description": "net_of requests only: the share of the plain test's firm-months (rows where this variable is present) that also have every net_of variable. A low value means the sample changed as well as the question."},
+          "net_of_note": {"type": "string", "description": "net_of requests only: present when the net_of variables explain this variable almost completely (median monthly R squared above 0.999). t_stat is then 0: nothing of the variable is left to test."}
         }
       }
     },
     "looks_this_call": {"type": "integer", "minimum": 0, "description": "Number of variables counted by this call; 0 for a repeat or a rejected call."},
     "looks_so_far": {"type": "integer", "minimum": 0, "description": "The family's running count after this call."},
     "hurdle": {"type": "number", "description": "Two-sided Bonferroni critical t at k = looks_so_far: z at 1 - 0.05/(2k). 1.96 at k = 1, 2.81 at k = 10, 3.02 at k = 20."},
+    "net_of": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^V[0-9]+$"},
+      "description": "Present when the request named `net_of` variables: the candidates the statistics are net of."
+    },
     "repeat_of": {
       "type": ["string", "null"],
       "description": "The id of the earlier tests row with the same spec_hash in this family when this call was served from the stored result; null otherwise."

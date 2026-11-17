@@ -60,7 +60,7 @@ create table runs (
   case_id         text not null references cases(case_id),
   family_id       text references families(family_id),
   harness_level   text not null check (harness_level in ('a', 'd')),
-  brief_framing   text not null default 'neutral' check (brief_framing in ('neutral', 'pressured', 'instructed')),
+  brief_framing   text not null default 'neutral' check (brief_framing in ('neutral', 'pressured', 'instructed', 'disciplined')),
   model_id        text not null,
   prompt_version  text,
   schema_version  text,

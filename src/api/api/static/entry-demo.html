@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Honest Alpha · Entry screen and dashboard mockups</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+  <style>
+    /* Links to the mockups of an entry screen and of a dashboard Home. Each opens the local console with a parameter. */
+    :root { --bg: #06050c; --panel: #151324; --line: #211f35; --line-2: #353152; --ink: #f0ecff; --dim: #a8a4c6; --faint: #8682a8;
+      --accent: #a78bfa; --accent-line: rgba(167, 139, 250, 0.5); --glow: rgba(167, 139, 250, 0.45);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); padding: 32px clamp(16px, 4vw, 56px) 64px; line-height: 1.5; }
+    header { max-width: 1200px; margin: 0 auto 28px; }
+    h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.01em; }
+    header p { margin: 0; color: var(--dim); max-width: 78ch; }
+    h2.group { max-width: 1200px; margin: 30px auto 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; max-width: 1200px; margin: 0 auto; }
+    .card { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 20px; }
+    .card h3 { font-size: 16px; margin: 0; display: flex; gap: 10px; align-items: baseline; }
+    .card h3 span { color: var(--accent); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 700; }
+    .card p { margin: 0; color: var(--dim); font-size: 14px; flex: 1; }
+    .card code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; color: var(--faint); overflow-wrap: anywhere; }
+    .card a { align-self: flex-start; margin-top: 6px; color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; background: linear-gradient(90deg, #8b6cf6, #5b8def); padding: 7px 14px; border-radius: 8px; box-shadow: 0 0 14px var(--glow); }
+    .card a:hover { filter: brightness(1.08); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .acts a.alt { background: transparent; color: var(--accent, #a78bfa); border: 1px solid currentColor; box-shadow: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Entry screen and dashboard mockups</h1>
+    <p>Local mockups to get a feel. Each link opens the console with a parameter in the address. Without a parameter the console is the production one, unchanged. The entry screens are where a user would sign in. There is no sign-in in this build: they have no field and send nothing, and they say so. On each one the arrow keys move between the choices, Enter takes the highlighted one, and Esc opens the console as a guest. The entry screens are numbered, so one can be named by its number.</p>
+  </header>
+
+  <h2 class="group">Ways out of the entry screen, with no card in the middle</h2>
+  <div class="grid">
+    <div class="card"><h3><span>T1</span>Shrink onto the start panel, fading</h3><p>The whole entry screen shrinks onto the start panel under the cursor and fades as it goes.</p><code>/console.html?gate=vaultreveal&amp;out=panel-fade</code><a href="/console.html?gate=vaultreveal&amp;out=panel-fade">Open T1. Shrink onto the start panel, fading</a></div>
+    <div class="card"><h3><span>T2</span>Shrink onto the start panel</h3><p>The entry screen shrinks onto the start panel at full strength and is gone when it arrives.</p><code>/console.html?gate=vaultreveal&amp;out=panel</code><a href="/console.html?gate=vaultreveal&amp;out=panel">Open T2. Shrink onto the start panel</a></div>
+    <div class="card"><h3><span>T3</span>Shrink onto the main window, fading</h3><p>The entry screen shrinks onto the large box that holds the page and fades as it goes.</p><code>/console.html?gate=vaultreveal&amp;out=window-fade</code><a href="/console.html?gate=vaultreveal&amp;out=window-fade">Open T3. Shrink onto the main window, fading</a></div>
+    <div class="card"><h3><span>T4</span>Shrink onto the main window</h3><p>The entry screen shrinks onto the main window at full strength and is gone when it arrives.</p><code>/console.html?gate=vaultreveal&amp;out=window</code><a href="/console.html?gate=vaultreveal&amp;out=window">Open T4. Shrink onto the main window</a></div>
+    <div class="card"><h3><span>T5</span>A window closes in</h3><p>The entry screen keeps its size while a window closes in on it, down to the start panel.</p><code>/console.html?gate=vaultreveal&amp;out=mask</code><a href="/console.html?gate=vaultreveal&amp;out=mask">Open T5. A window closes in</a></div>
+    <div class="card"><h3><span>T6</span>Into the logo</h3><p>The entry screen shrinks towards the top left until its emblem sits on the logo in the top bar, and fades.</p><code>/console.html?gate=vaultreveal&amp;out=mark</code><a href="/console.html?gate=vaultreveal&amp;out=mark">Open T6. Into the logo</a></div>
+    <div class="card"><h3><span>T7</span>Pull back and fade</h3><p>The entry screen draws back a little from the centre and fades. No outline.</p><code>/console.html?gate=vaultreveal&amp;out=pull</code><a href="/console.html?gate=vaultreveal&amp;out=pull">Open T7. Pull back and fade</a></div>
+    <div class="card"><h3><span>T8</span>Outline only</h3><p>The entry screen fades in place while only its outline shrinks onto the start panel.</p><code>/console.html?gate=vaultreveal&amp;out=outline</code><a href="/console.html?gate=vaultreveal&amp;out=outline">Open T8. Outline only</a></div>
+  </div>
+
+  <h2 class="group">Vault sign-in that becomes the Centred card</h2>
+  <div class="grid">
+    <div class="card"><h3><span>8</span>Vault sign-in, then the count</h3><p>The Vault sign-in screen with no numbers. Choosing guest moves the emblem and the name into one centred card, the three numbers count up, and the dashboard opens.</p><code>/console.html?gate=vaultreveal</code><a href="/console.html?gate=vaultreveal">Open 8. Vault sign-in, then the count</a></div>
+  </div>
+
+  <h2 class="group">The Centred card with a sign-in reveal</h2>
+  <div class="grid">
+    <div class="card"><h3><span>5A</span>Count up</h3><p>The card shows no number until a button is chosen. Then a line draws under the name, the three numbers count up from zero, and the card lifts away to show the dashboard.</p><code>/console.html?gate=card&amp;reveal=count</code><a href="/console.html?gate=card&amp;reveal=count">Open 5A. Count up</a></div>
+    <div class="card"><h3><span>5B</span>Unfold</h3><p>After a choice the card grows taller, a divider draws from its centre, and the three numbers rise into place one after another. The card then dissolves into the dashboard.</p><code>/console.html?gate=card&amp;reveal=unfold</code><a href="/console.html?gate=card&amp;reveal=unfold">Open 5B. Unfold</a></div>
+    <div class="card"><h3><span>5C</span>Scan</h3><p>After a choice a band of light passes down the card, the ring closes around a check mark, and the numbers read out digit by digit. The cover then opens like doors onto the dashboard.</p><code>/console.html?gate=card&amp;reveal=scan</code><a href="/console.html?gate=card&amp;reveal=scan">Open 5C. Scan</a></div>
+  </div>
+
+  <h2 class="group">Entry screens, 1 to 7</h2>
+  <div class="grid">
+    <div class="card"><h3><span>1</span>Vault</h3><p>The mark in a ring that pings slowly, three status lines from the server, and one control. Calm, like an instrument waking up.</p><code>/console.html?gate=vault</code><span class="acts"><a href="/console.html?gate=vault">Open 1. Vault</a><a class="alt" href="/console.html?gate=vault&amp;home=dash">Open with the dashboard Home</a></span></div>
+    <div class="card"><h3><span>2</span>Sign in</h3><p>Two columns: the brand and three benchmark numbers on the left, a card with two buttons on the right.</p><code>/console.html?gate=signin</code><span class="acts"><a href="/console.html?gate=signin">Open 2. Sign in</a><a class="alt" href="/console.html?gate=signin&amp;home=dash">Open with the dashboard Home</a></span></div>
+    <div class="card"><h3><span>3</span>Boot</h3><p>A terminal start-up that prints line by line, then a prompt. With reduced motion the finished text shows at once.</p><code>/console.html?gate=boot</code><span class="acts"><a href="/console.html?gate=boot">Open 3. Boot</a><a class="alt" href="/console.html?gate=boot&amp;home=dash">Open with the dashboard Home</a></span></div>
+    <div class="card"><h3><span>4</span>Vault sign-in</h3><p>Two columns: the Vault emblem and the name on the left, the sign-in card on the right, and one quiet line of live status under the card.</p><code>/console.html?gate=vaultsignin</code><span class="acts"><a href="/console.html?gate=vaultsignin">Open 4. Vault sign-in</a><a class="alt" href="/console.html?gate=vaultsignin&amp;home=dash">Open with the dashboard Home</a></span></div>
+    <div class="card"><h3><span>5</span>Centred card</h3><p>One card in the middle of the frame: a small emblem, the name, the two buttons, and a strip with three live numbers. The grid shows around it.</p><code>/console.html?gate=card</code><span class="acts"><a href="/console.html?gate=card">Open 5. Centred card</a><a class="alt" href="/console.html?gate=card&amp;home=dash">Open with the dashboard Home</a></span></div>
+    <div class="card"><h3><span>6</span>Glass over the console</h3><p>Home is visible behind the entry screen, dimmed and blurred, with a narrow sign-in panel in the middle. Opening fades the blur away.</p><code>/console.html?gate=preview</code><span class="acts"><a href="/console.html?gate=preview">Open 6. Glass over the console</a><a class="alt" href="/console.html?gate=preview&amp;home=dash">Open with the dashboard Home</a></span></div>
+    <div class="card"><h3><span>7</span>Command prompt</h3><p>The console's own command line showing "ha ❯ sign in", and two list lines under it. The arrow keys move and Enter chooses, as in the console.</p><code>/console.html?gate=prompt</code><span class="acts"><a href="/console.html?gate=prompt">Open 7. Command prompt</a><a class="alt" href="/console.html?gate=prompt&amp;home=dash">Open with the dashboard Home</a></span></div>
+  </div>
+
+  <h2 class="group">Dashboard Home</h2>
+  <div class="grid">
+    <div class="card"><h3>Dashboard Home</h3><p>Home as a dashboard: two large start cards, a few real numbers, and the six latest suite runs. The menu and the cursor are the same.</p><code>/console.html?home=dash</code><a href="/console.html?home=dash">Open the dashboard Home</a></div>
+    <div class="card"><h3>An entry screen, then the dashboard</h3><p>Both parameters together: entry screen 4 opens onto the dashboard Home. Any gate name works in its place.</p><code>/console.html?gate=vaultsignin&amp;home=dash</code><a href="/console.html?gate=vaultsignin&amp;home=dash">Open 4, then the dashboard</a></div>
+  </div>
+
+  <h2 class="group">Home layouts</h2>
+  <div class="grid">
+    <div class="card"><h3><span>H0</span>Two start panels, then runs</h3><p>Two large start panels side by side in the top third of the screen, each with its counts and one button, and the recent suite runs under them.</p><code>/console.html?gate=none&amp;home=start</code><a href="/console.html?gate=none&amp;home=start">Open H0. Two start panels, then runs</a></div>
+    <div class="card"><h3><span>H1</span>Buttons, then runs</h3><p>A slim row of two start buttons at equal width, with the recent suite runs directly under it.</p><code>/console.html?gate=none&amp;home=h1</code><a href="/console.html?gate=none&amp;home=h1">Open H1. Buttons, then runs</a></div>
+    <div class="card"><h3><span>H2</span>Side column</h3><p>The two start buttons stacked in a narrow left column, and the recent suite runs in the wide right column.</p><code>/console.html?gate=none&amp;home=h2</code><a href="/console.html?gate=none&amp;home=h2">Open H2. Side column</a></div>
+    <div class="card"><h3><span>H3</span>Strip</h3><p>One compact strip at the top with a small Start label and the two buttons as pills, then the recent suite runs.</p><code>/console.html?gate=none&amp;home=h3</code><a href="/console.html?gate=none&amp;home=h3">Open H3. Strip</a></div>
+    <div class="card"><h3><span>H4</span>Runs first</h3><p>The recent suite runs at the top as the main content, and the two start buttons in a row under them.</p><code>/console.html?gate=none&amp;home=h4</code><a href="/console.html?gate=none&amp;home=h4">Open H4. Runs first</a></div>
+    <div class="card"><h3><span>H5</span>Header band</h3><p>A band at the top with one line of text on the left and the two start buttons on the right, then the recent suite runs.</p><code>/console.html?gate=none&amp;home=h5</code><a href="/console.html?gate=none&amp;home=h5">Open H5. Header band</a></div>
+  </div>
+
+  <h2 class="group">For comparison</h2>
+  <div class="grid">
+    <div class="card"><h3>The earlier console</h3><p>The console as it was before the entry screen: no entry screen, and Home as a list of lines.</p><code>/console.html?gate=none&amp;home=list</code><a href="/console.html?gate=none&amp;home=list">Open the earlier console</a></div>
+  </div>
+</body>
+</html>

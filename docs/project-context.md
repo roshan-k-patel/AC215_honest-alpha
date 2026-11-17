@@ -37,11 +37,13 @@ Plus: the hypothesis role cannot see returns (ideas before evidence). Separating
 **Interfaces between containers.** Each boundary needs: what is passed (a JSON schema), what each container can read and write, and what is logged. Example: Hypothesis → Design passes {variable, expected sign, economic reason}; Design → Execution passes a frozen, hashed spec; Execution → test interface is one call = one logged test.
 
 ## Ownership
-- **Saul:** harness: agent and baseline containers, prompts, tool schemas, model client (validation, rate limiting, retry), retrieval store.
-- **Roshan:** platform: orchestrator, job queue, permission enforcement, Postgres log, API, CI/CD, front end.
+- **Saul:** frontend (current assignment confirmed by Saul, November 2026); earlier harness work: agent and baseline containers, prompts, tool schemas, model client (validation, rate limiting, retry), retrieval store.
+- **Roshan:** platform: orchestrator, job queue, permission enforcement, Postgres log, API, CI/CD. Frontend ownership has moved to Saul.
 - **Brandon:** research core: eval suite (spec, generator, datasheet), `prepare` for user datasets, test-interface statistics and correction, holdout evaluator, scorer, oracle power; fine-tuning later.
 
 ## Milestones
+These are the team's implementation targets, not a complete course rubric. The [10 November course review](frontend/MILESTONE_REVIEW.md) records the official MS3 deployment/integration requirements and MS4 frontend requirements. The team's latest request brings a working frontend demo into the MS3 preparation; it does not make the controlled workflow complete.
+
 - MS2 (Oct 20; delivered as planned plus the scorer and suite v2): generator + eval suites v1 (tiers 0–1, 5 cases per tier) and v2 (tiers 0–3, 10 per tier) + `prepare` for a sample user dataset, test interface with the counting rules and the append-only log, baseline container (the free agent), scorer and scorecards, API with three pages, retrieval over run transcripts. Numbers: free agent on all 50 v2 runs: tier 0 false positive rate 10%, power 100/90/60% at tiers 1/2/3, about $0.08 and 80 s per run. The root README's "Status at milestone 2" is the current list.
 - MS3 (Nov 12): the harness container (four model roles in a fixed-order loop), orchestrator, holdout evaluator + isolation test, level (d) running through the test interface. Number: FPR and power at (a) vs (d) on the same v2 cases, each arm scored both at its own bar and with its claims replayed on the holdout (the scorer does this since 21 Oct), so the holdout's effect is separated from the process's.
 - MS4 (Dec 1): full front end, model registry, CI, vendor model, fine-tune demo (auditor LoRA).

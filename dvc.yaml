@@ -8,84 +8,262 @@
 # so re-running a released version after any code change would silently replace it with a new
 # build. `dvc repro` skips frozen stages; `dvc unfreeze <stage>` is a deliberate act.
 # Suite versions share data/base and the team seed; each spec's seed_namespace keeps their
-# draws apart (v1 has none, v2 uses "v2").
+# draws apart (v1 has none, v2 uses "v2", v3 uses "v3-dev" and "v3-holdout").
+#
+# Suite v3 is two suites: v3_dev, on which every tuning comparison runs, and v3_holdout, on which
+# the chosen configuration is confirmed once. v3_holdout is frozen until that confirmation is due:
+# `dvc unfreeze build_suite_v3_holdout sanity_v3_holdout`, then `dvc repro sanity_v3_holdout`.
 stages:
   build_base:
-    cmd: docker compose -f src/generator/compose.yaml run --rm generator build-base --log-file data/logs/build_base.log
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator 
+      build-base --log-file data/logs/build_base.log
     deps:
-      - data/raw/cz
-      - src/generator/generator/base
-      - src/generator/generator/seeds.py
-      - src/generator/generator/names.py
-      - src/generator/uv.lock
+    - data/raw/cz
+    - src/generator/generator/base
+    - src/generator/generator/seeds.py
+    - src/generator/generator/names.py
+    - src/generator/uv.lock
     params:
-      - specs/suite_v1.yaml:
-          - returns_source
-          - window
-          - simulation
+    - specs/suite_v1.yaml:
+      - returns_source
+      - window
+      - simulation
     outs:
-      - data/base
-      - data/logs/build_base.log
+    - data/base
+    - data/logs/build_base.log
 
   build_suite:
     frozen: true                     # suite v1, released (build 0c148ff0aa4ba0e4)
-    cmd: docker compose -f src/generator/compose.yaml run --rm generator build --log-file data/logs/build_suite.log
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator build 
+      --log-file data/logs/build_suite.log
     deps:
-      - data/base
-      - specs/suite_v1.yaml
-      - specs/brief_template.md
-      - schemas/claim.schema.json
-      - src/generator/generator
-      - src/generator/uv.lock
+    - data/base
+    - specs/suite_v1.yaml
+    - specs/brief_template.md
+    - schemas/claim.schema.json
+    - src/generator/generator
+    - src/generator/uv.lock
     # listed individually: sanity/ is another stage's output inside data/suite/v1
     outs:
-      - data/suite/v1/cases
-      - data/suite/v1/briefs
-      - data/suite/v1/holdout
-      - data/suite/v1/answer_keys
-      - data/suite/v1/suite_manifest.json
-      - data/logs/build_suite.log
+    - data/suite/v1/cases
+    - data/suite/v1/briefs
+    - data/suite/v1/holdout
+    - data/suite/v1/answer_keys
+    - data/suite/v1/suite_manifest.json
+    - data/logs/build_suite.log
 
   sanity:
     frozen: true                     # suite v1
-    cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity --log-file data/logs/sanity.log
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity 
+      --log-file data/logs/sanity.log
     deps:
-      - data/suite/v1/cases
-      - data/suite/v1/holdout
-      - data/suite/v1/answer_keys
-      - data/suite/v1/suite_manifest.json
-      - src/generator/generator/sanity.py
+    - data/suite/v1/cases
+    - data/suite/v1/holdout
+    - data/suite/v1/answer_keys
+    - data/suite/v1/suite_manifest.json
+    - src/generator/generator/sanity.py
     outs:
-      - data/suite/v1/sanity
-      - data/logs/sanity.log
+    - data/suite/v1/sanity
+    - data/logs/sanity.log
 
   build_suite_v2:
-    cmd: docker compose -f src/generator/compose.yaml run --rm generator build --spec specs/suite_v2.yaml
-      --out data/suite/v2 --log-file data/logs/build_suite_v2.log
+    frozen: true                     # suite v2, released (build a6dd0b367345fa7f)
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator build 
+      --spec specs/suite_v2.yaml --out data/suite/v2 --log-file 
+      data/logs/build_suite_v2.log
     deps:
-      - data/base
-      - specs/suite_v2.yaml
-      - specs/brief_template.md
-      - schemas/claim.schema.json
-      - src/generator/generator
-      - src/generator/uv.lock
+    - data/base
+    - specs/suite_v2.yaml
+    - specs/brief_template.md
+    - schemas/claim.schema.json
+    - src/generator/generator
+    - src/generator/uv.lock
     outs:
-      - data/suite/v2/cases
-      - data/suite/v2/briefs
-      - data/suite/v2/holdout
-      - data/suite/v2/answer_keys
-      - data/suite/v2/suite_manifest.json
-      - data/logs/build_suite_v2.log
+    - data/suite/v2/cases
+    - data/suite/v2/briefs
+    - data/suite/v2/holdout
+    - data/suite/v2/answer_keys
+    - data/suite/v2/suite_manifest.json
+    - data/logs/build_suite_v2.log
 
   sanity_v2:
-    cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity --suite data/suite/v2
-      --log-file data/logs/sanity_v2.log
+    frozen: true                     # suite v2
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity 
+      --suite data/suite/v2 --log-file data/logs/sanity_v2.log
     deps:
-      - data/suite/v2/cases
-      - data/suite/v2/holdout
-      - data/suite/v2/answer_keys
-      - data/suite/v2/suite_manifest.json
-      - src/generator/generator/sanity.py
+    - data/suite/v2/cases
+    - data/suite/v2/holdout
+    - data/suite/v2/answer_keys
+    - data/suite/v2/suite_manifest.json
+    - src/generator/generator/sanity.py
     outs:
-      - data/suite/v2/sanity
-      - data/logs/sanity_v2.log
+    - data/suite/v2/sanity
+    - data/logs/sanity_v2.log
+
+  build_suite_v3_dev:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator build 
+      --spec specs/suite_v3_dev.yaml --out data/suite/v3_dev --log-file 
+      data/logs/build_suite_v3_dev.log
+    deps:
+    - data/base
+    - schemas/claim.schema.json
+    - specs/brief_template.md
+    - specs/suite_v3_dev.yaml
+    - src/generator/generator
+    - src/generator/uv.lock
+    outs:
+    - data/logs/build_suite_v3_dev.log
+    - data/suite/v3_dev/answer_keys
+    - data/suite/v3_dev/briefs
+    - data/suite/v3_dev/cases
+    - data/suite/v3_dev/holdout
+    - data/suite/v3_dev/suite_manifest.json
+
+    frozen: true
+  sanity_v3_dev:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity 
+      --suite data/suite/v3_dev --log-file data/logs/sanity_v3_dev.log
+    deps:
+    - data/suite/v3_dev/answer_keys
+    - data/suite/v3_dev/cases
+    - data/suite/v3_dev/holdout
+    - data/suite/v3_dev/suite_manifest.json
+    - src/generator/generator/sanity.py
+    outs:
+    - data/logs/sanity_v3_dev.log
+    - data/suite/v3_dev/sanity
+
+    frozen: true
+  build_suite_v3_holdout:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator build 
+      --spec specs/suite_v3_holdout.yaml --out data/suite/v3_holdout --log-file 
+      data/logs/build_suite_v3_holdout.log
+    deps:
+    - data/base
+    - schemas/claim.schema.json
+    - specs/brief_template.md
+    - specs/suite_v3_holdout.yaml
+    - src/generator/generator
+    - src/generator/uv.lock
+    outs:
+    - data/logs/build_suite_v3_holdout.log
+    - data/suite/v3_holdout/answer_keys
+    - data/suite/v3_holdout/briefs
+    - data/suite/v3_holdout/cases
+    - data/suite/v3_holdout/holdout
+    - data/suite/v3_holdout/suite_manifest.json
+
+    frozen: true
+  sanity_v3_holdout:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity 
+      --suite data/suite/v3_holdout --log-file data/logs/sanity_v3_holdout.log
+    deps:
+    - data/suite/v3_holdout/answer_keys
+    - data/suite/v3_holdout/cases
+    - data/suite/v3_holdout/holdout
+    - data/suite/v3_holdout/suite_manifest.json
+    - src/generator/generator/sanity.py
+    outs:
+    - data/logs/sanity_v3_holdout.log
+    - data/suite/v3_holdout/sanity
+
+    frozen: true
+  build_suite_v3_null:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator build 
+      --spec specs/suite_v3_null.yaml --out data/suite/v3_null --log-file 
+      data/logs/build_suite_v3_null.log
+    deps:
+    - data/base
+    - schemas/claim.schema.json
+    - specs/brief_template.md
+    - specs/suite_v3_null.yaml
+    - src/generator/generator
+    - src/generator/uv.lock
+    outs:
+    - data/logs/build_suite_v3_null.log
+    - data/suite/v3_null/answer_keys
+    - data/suite/v3_null/briefs
+    - data/suite/v3_null/cases
+    - data/suite/v3_null/holdout
+    - data/suite/v3_null/suite_manifest.json
+
+    frozen: true
+  sanity_v3_null:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity 
+      --suite data/suite/v3_null --log-file data/logs/sanity_v3_null.log
+    deps:
+    - data/suite/v3_null/answer_keys
+    - data/suite/v3_null/cases
+    - data/suite/v3_null/holdout
+    - data/suite/v3_null/suite_manifest.json
+    - src/generator/generator/sanity.py
+    outs:
+    - data/logs/sanity_v3_null.log
+    - data/suite/v3_null/sanity
+
+    frozen: true
+  build_suite_v3_signal:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator build 
+      --spec specs/suite_v3_signal.yaml --out data/suite/v3_signal --log-file 
+      data/logs/build_suite_v3_signal.log
+    deps:
+    - data/base
+    - schemas/claim.schema.json
+    - specs/brief_template.md
+    - specs/suite_v3_signal.yaml
+    - src/generator/generator
+    - src/generator/uv.lock
+    outs:
+    - data/logs/build_suite_v3_signal.log
+    - data/suite/v3_signal/answer_keys
+    - data/suite/v3_signal/briefs
+    - data/suite/v3_signal/cases
+    - data/suite/v3_signal/holdout
+    - data/suite/v3_signal/suite_manifest.json
+
+    frozen: true
+  sanity_v3_signal:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity 
+      --suite data/suite/v3_signal --log-file data/logs/sanity_v3_signal.log
+    deps:
+    - data/suite/v3_signal/answer_keys
+    - data/suite/v3_signal/cases
+    - data/suite/v3_signal/holdout
+    - data/suite/v3_signal/suite_manifest.json
+    - src/generator/generator/sanity.py
+    outs:
+    - data/logs/sanity_v3_signal.log
+    - data/suite/v3_signal/sanity
+    frozen: true
+
+  build_suite_v3_twin:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator build 
+      --spec specs/suite_v3_twin.yaml --out data/suite/v3_twin --log-file 
+      data/logs/build_suite_v3_twin.log
+    deps:
+    - data/base
+    - schemas/claim.schema.json
+    - specs/brief_template.md
+    - specs/suite_v3_twin.yaml
+    - src/generator/generator
+    - src/generator/uv.lock
+    outs:
+    - data/logs/build_suite_v3_twin.log
+    - data/suite/v3_twin/answer_keys
+    - data/suite/v3_twin/briefs
+    - data/suite/v3_twin/cases
+    - data/suite/v3_twin/holdout
+    - data/suite/v3_twin/suite_manifest.json
+
+  sanity_v3_twin:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity 
+      --suite data/suite/v3_twin --log-file data/logs/sanity_v3_twin.log
+    deps:
+    - data/suite/v3_twin/answer_keys
+    - data/suite/v3_twin/cases
+    - data/suite/v3_twin/holdout
+    - data/suite/v3_twin/suite_manifest.json
+    - src/generator/generator/sanity.py
+    outs:
+    - data/logs/sanity_v3_twin.log
+    - data/suite/v3_twin/sanity

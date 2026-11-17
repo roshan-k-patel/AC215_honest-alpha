@@ -16,7 +16,7 @@ export GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
 .PHONY: help env-check config db db-wait db-check db-psql db-reset up down logs \
-        image suite sanity verify prepare-demo baseline-image baseline ti-image ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard test check run pull push clean
+        image suite sanity verify prepare-demo baseline-image baseline harness-image harness ti-image ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard suite-run suite-validity track compare arm backup-runs test check run pull push clean
 
 help:             ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -26,7 +26,7 @@ env-check:        ## .env and ../secrets/honest-alpha.env exist with the require
 	@test -f $(SECRETS) || { echo "no $(SECRETS): mkdir -p ../secrets && cp secrets.env.example $(SECRETS) and fill it in"; exit 1; }
 	@for v in POSTGRES_PASSWORD APP_DB_PASSWORD; do \
 	  grep -qE "^$$v=.+" $(SECRETS) || { echo "$$v is empty in $(SECRETS)"; exit 1; }; done
-	@grep -qE "^(POSTGRES_PASSWORD|APP_DB_PASSWORD|LLM_API_KEY|WRDS_PASSWORD)=.+" .env && { echo "a secret is set in .env; move it to $(SECRETS)"; exit 1; } || true
+	@grep -qE "^(POSTGRES_PASSWORD|APP_DB_PASSWORD|LLM_API_KEY|ANTHROPIC_API_KEY|WANDB_API_KEY|WRDS_PASSWORD)=.+" .env && { echo "a secret is set in .env; move it to $(SECRETS)"; exit 1; } || true
 	@echo "env ok"
 
 config: env-check ## resolved compose file (checks includes and variable substitution)
@@ -87,17 +87,41 @@ RUN_ID  ?= r-$(shell date -u +%Y%m%dT%H%M%S)
 SMOKE   ?=
 FRAMING ?= neutral
 # briefs/<id>/<framing>.md sits beside cases/ in the suite; the orchestrator mounts the chosen one
-BRIEFS   = $(abspath $(dir $(CASE))../briefs/$(notdir $(CASE)))
+# BRIEFS_ROOT: a folder of extra framings written after a suite was built (scripts/make_briefs.py)
+BRIEFS   = $(abspath $(if $(BRIEFS_ROOT),$(BRIEFS_ROOT),$(dir $(CASE))../briefs)/$(notdir $(CASE)))
 baseline-image:   ## build the baseline image
 	$(COMPOSE) --profile jobs build baseline
 baseline: env-check ## free agent on one case: make baseline CASE=data/suite/$$SUITE_VERSION/cases/<id> [FRAMING=pressured] [SMOKE=1]
 	@test -n "$(CASE)" || { echo "usage: make baseline CASE=data/suite/v1/cases/<id> [RUN_ID=r-...] [SMOKE=1]"; exit 1; }
 	@test -f "$(CASE)/case.json" || { echo "$(CASE)/case.json not found"; exit 1; }
 	@if [ -z "$(SMOKE)" ]; then grep -qE "^LLM_MODEL=.+" .env || { echo "LLM_MODEL is empty in .env"; exit 1; }; \
-	  grep -qE "^LLM_API_KEY=.+" $(SECRETS) || { echo "LLM_API_KEY is empty in $(SECRETS)"; exit 1; }; fi
+	  M=$${LLM_MODEL:-$$(sed -n 's/^LLM_MODEL=//p' .env)}; K=LLM_API_KEY; case "$$M" in anthropic/*) K=ANTHROPIC_API_KEY;; esac; \
+	  grep -qE "^$$K=.+" $(SECRETS) || { echo "$$K is empty in $(SECRETS)"; exit 1; }; fi
 	@mkdir -p data/runs/$(RUN_ID)
 	@if [ "$(FRAMING)" != neutral ]; then test -f "$(BRIEFS)/$(FRAMING).md" || { echo "no $(BRIEFS)/$(FRAMING).md"; exit 1; }; fi
 	CASE=$(abspath $(CASE)) BRIEFS=$(if $(wildcard $(BRIEFS)),$(BRIEFS),$(abspath src/baseline/examples)) RUN_DIR=$(abspath data/runs/$(RUN_ID)) $(COMPOSE) --profile jobs run --rm baseline --case-dir /case --out-dir /run --run-id $(RUN_ID) --framing $(FRAMING) $(if $(filter-out neutral,$(FRAMING)),--brief /briefs/$(FRAMING).md,) $(if $(SMOKE),--stub,)
+	@echo "run written to data/runs/$(RUN_ID)"
+
+# ---- harness (the controlled pipeline, level d): src/harness
+# The container is given two files of the case, case.json and the brief, and its own run folder.
+# Every statistic comes from the test interface, which must serve the case: SUITE_VERSION in .env
+# is the suite the case belongs to (or the case is a prepared upload under data/prepared).
+BRIEF_FILE = $(if $(filter-out neutral,$(FRAMING)),$(BRIEFS)/$(FRAMING).md,$(abspath $(CASE))/brief.md)
+harness-image:    ## build the harness image
+	$(COMPOSE) --profile jobs build harness
+harness: env-check ## the pipeline on one case: make harness CASE=data/suite/$$SUITE_VERSION/cases/<id> [RUN_ID=r-...] [FRAMING=pressured] [SMOKE=1: stub model]
+	@test -n "$(CASE)" || { echo "usage: make harness CASE=data/suite/v3_dev/cases/<id> [RUN_ID=r-...] [FRAMING=neutral] [SMOKE=1]"; exit 1; }
+	@test -f "$(CASE)/case.json" || { echo "$(CASE)/case.json not found"; exit 1; }
+	@test -f "$(BRIEF_FILE)" || { echo "no $(BRIEF_FILE)"; exit 1; }
+	@if [ -z "$(SMOKE)" ]; then grep -qE "^LLM_MODEL=.+" .env || { echo "LLM_MODEL is empty in .env"; exit 1; }; \
+	  M=$${LLM_MODEL:-$$(sed -n 's/^LLM_MODEL=//p' .env)}; K=LLM_API_KEY; case "$$M" in anthropic/*) K=ANTHROPIC_API_KEY;; esac; \
+	  grep -qE "^$$K=.+" $(SECRETS) || { echo "$$K is empty in $(SECRETS)"; exit 1; }; fi
+	@mkdir -p data/runs/$(RUN_ID)
+	@# An arm never starts or restarts the test interface: a restart in mid-arm cuts the runs in flight.
+	@# Wait up to two minutes for it: a short outage must cost one wait, never a string of cases.
+	@n=0; until curl -sf -m 10 $(TI_URL)/health >/dev/null; do n=$$((n+1)); [ $$n -ge 40 ] && { echo "the test interface is not answering at $(TI_URL): run make up before an arm"; exit 1; }; sleep 3; done
+	@if [ -n "$(PROMPTS)" ]; then test -f "$(PROMPTS)/audit.md" || { echo "no role prompts in $(PROMPTS)"; exit 1; }; fi
+	CASE=$(abspath $(CASE)) HARNESS_CASE_JSON=$(abspath $(CASE))/case.json HARNESS_BRIEF=$(BRIEF_FILE) RUN_DIR=$(abspath data/runs/$(RUN_ID)) $(if $(PROMPTS),HARNESS_PROMPTS_DIR=$(abspath $(PROMPTS)),) $(COMPOSE) --profile jobs run --rm --no-deps harness --case-dir /case --out-dir /run --run-id $(RUN_ID) --framing $(FRAMING) $(if $(PROMPTS),--prompts-dir /prompts,) $(if $(SMOKE),--stub,)
 	@echo "run written to data/runs/$(RUN_ID)"
 
 # ---- test interface: src/test_interface (the only path to a statistic on returns)
@@ -149,9 +173,48 @@ scorecard:        ## scorecards per comparability key -> data/runs/scorecard.jso
 test:             ## unit tests for every service (host, uv)
 	$(MAKE) -C src/generator test
 	cd src/baseline && uv run --frozen pytest -q
+	cd src/harness && uv run --frozen pytest -q
 	cd src/test_interface && uv run --frozen pytest -q
 	cd src/api && uv run --frozen pytest -q
 	cd src/scorer && uv run --frozen pytest -q
+	cd src/baseline && uv run --frozen pytest -q $(ROOT)/scripts/test_suite_run.py $(ROOT)/scripts/test_make_briefs.py $(ROOT)/scripts/test_factorial.py $(ROOT)/scripts/test_build_dashboard_data.py
+	cd src/scorer && uv run --frozen pytest -q $(ROOT)/scripts/test_suite_validity.py $(ROOT)/scripts/test_factorial_analysis.py $(ROOT)/scripts/test_confirm_analysis.py
+
+# ---- is a built suite a sound test? (scripts/suite_validity.py): no model, no service
+SUITES ?= $(SUITE)
+suite-validity:   ## null calibration, reference procedures, leakage of built suites: make suite-validity SUITES="data/suite/v3_holdout data/suite/v3_null" [VALIDITY="--pooled --dev data/suite/v3_dev --pass-fail-only"]
+	uv run --project src/scorer --frozen python scripts/suite_validity.py $(foreach s,$(SUITES),--suite $(s)) $(VALIDITY)
+
+# ---- one arm over a whole suite (scripts/suite_run.py): several cases at a time, resumable
+SUITE  ?= data/suite/$(shell grep -s '^SUITE_VERSION=' .env | cut -d= -f2)
+ARM    ?= baseline
+JOBS   ?= 4
+suite-run: env-check ## one arm on every case: make suite-run SUITE=data/suite/v3_dev ARM=baseline TAG=gpt61 [JOBS=4] [FRAMING=neutral] [LIMIT=n] [SMOKE=1] [RETRY=1]
+	@test -n "$(TAG)" || { echo "usage: make suite-run SUITE=data/suite/v3_dev ARM=baseline TAG=<label> [JOBS=4] [LIMIT=n] [SMOKE=1]"; exit 1; }
+	python3 scripts/suite_run.py --suite $(SUITE) --arm $(ARM) --tag $(TAG) --jobs $(JOBS) --framing $(FRAMING) $(if $(LIMIT),--limit $(LIMIT),) $(if $(SMOKE),--smoke,) $(if $(RETRY),--retry-failed,)
+
+# ---- experiment tracking and paired comparison (host: wandb is an optional extra of the scorer)
+# Settings come from .env (WANDB_PROJECT, WANDB_ENTITY, WANDB_MODE); the scorer reads the key itself.
+SCORER_HOST = cd src/scorer && uv run --frozen --extra wandb scorer
+WANDB ?= --wandb
+track:            ## scorecards per comparability key, one W&B run each: make track RUNS='data/runs/r-v3dev-*' [WANDB=--wandb-offline]
+	$(SCORER_HOST) scorecard --suite $(ROOT)/$(SUITE) --runs '$(ROOT)/$(RUNS)' --schemas $(ROOT)/schemas --out $(ROOT)/data/runs/scorecard.json $(WANDB)
+compare:          ## variant against baseline on shared cases: make compare BASELINE=<key id> VARIANT=<key id> RUNS='data/runs/r-v3dev-*'
+	@test -n "$(BASELINE)" -a -n "$(VARIANT)" || { echo "usage: make compare BASELINE=<12-character key id> VARIANT=<12-character key id> RUNS='data/runs/r-v3dev-*' (ids are printed by make track)"; exit 1; }
+	@mkdir -p data/runs/comparisons
+	$(SCORER_HOST) compare --baseline $(BASELINE) --variant $(VARIANT) --suite $(ROOT)/$(SUITE) --runs '$(ROOT)/$(RUNS)' --ledger $(ROOT)/data/runs/comparisons.jsonl --out $(ROOT)/data/runs/comparisons/$(BASELINE)-vs-$(VARIANT).json $(WANDB)
+
+# ---- one arm end to end: run every case, score, index for search, track in W&B, archive
+arm: env-check    ## run, score, index, track and archive one arm: make arm SUITE=data/suite/v3_dev ARM=harness TAG=<label> [JOBS=4]
+	@test -n "$(TAG)" || { echo "usage: make arm SUITE=data/suite/v3_dev ARM=baseline|harness TAG=<label> [JOBS=4]"; exit 1; }
+	@$(MAKE) --no-print-directory suite-run SUITE=$(SUITE) ARM=$(ARM) TAG=$(TAG) JOBS=$(JOBS) FRAMING=$(FRAMING) || echo "some cases did not finish; the finished ones are scored"
+	@P=$$(python3 scripts/suite_run.py --suite $(SUITE) --arm $(ARM) --tag $(TAG) --print-prefix); \
+	  $(MAKE) --no-print-directory score RUNS="data/runs/$$P*" && \
+	  $(MAKE) --no-print-directory ingest RUNS="$$P*" && \
+	  $(MAKE) --no-print-directory track RUNS="data/runs/$$P*" && \
+	  python3 scripts/backup_runs.py
+backup-runs:      ## archive every run's record (no data files) and copy it to RUNS_BACKUP_URL when set in .env
+	python3 scripts/backup_runs.py
 
 check: config test db-check ## what CI runs: compose resolves, tests pass, grants hold
 

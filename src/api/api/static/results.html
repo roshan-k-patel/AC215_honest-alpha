@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Honest Alpha · Results dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+  <link rel="stylesheet" href="/static/results.css?v=3">
+  <script type="module" src="/static/results.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <a class="back" href="/">← Workspace</a>
+      <h1>Results dashboard</h1>
+      <p class="lead">Compare the three approaches by model, by kind of case and by measure. Every number is a count over cases with a known answer.</p>
+    </div>
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+  </header>
+
+  <section class="controls" aria-label="Filters">
+    <div class="control"><span class="control-label">Experiment</span><div class="seg" id="ctl-exp" role="group" aria-label="Experiment"></div></div>
+    <div class="control"><span class="control-label">Models</span><div class="chips" id="ctl-models" role="group" aria-label="Models"></div>
+      <label class="check"><input type="checkbox" id="ctl-combine"> Combine the selected models</label></div>
+    <div class="control"><span class="control-label">Kind of case (tier) <button class="info" id="tiers-open" type="button" aria-haspopup="dialog">What are the tiers?</button></span><div class="seg" id="ctl-group" role="group" aria-label="Kind of case"></div></div>
+    <div class="control"><span class="control-label">Approaches</span><div class="chips" id="ctl-arms" role="group" aria-label="Approaches"></div></div>
+    <div class="control"><span class="control-label">Our re-test on unseen data</span><div class="seg" id="ctl-check" role="group" aria-label="Our re-test on unseen data"></div>
+      <span class="hint">After the agent finishes, our software tests each of its picks once on 9 years of data it never saw, and drops the picks that fail.</span></div>
+  </section>
+
+  <p class="note" id="scope-note"></p>
+
+  <p class="note strong" id="tiles-caption"></p>
+  <section class="tiles" id="tiles" aria-label="Pipeline against free agent"></section>
+
+  <section class="grid">
+    <article class="panel"><h2 id="t-false">Cases with a false claim</h2><p class="sub" id="s-false"></p><div class="chart" id="chart-false"></div></article>
+    <article class="panel"><h2 id="t-found">Cases with every real signal found</h2><p class="sub" id="s-found"></p><div class="chart" id="chart-found"></div></article>
+    <article class="panel"><h2>The trade: false claims against signals found</h2><p class="sub">Each point is one approach on one model. Up and to the left is better.</p><div class="chart" id="chart-trade"></div></article>
+    <article class="panel"><h2>Cost per case</h2><p class="sub">Model cost in US dollars, averaged over the selected cases.</p><div class="chart" id="chart-cost"></div></article>
+  </section>
+  <div class="legend" id="legend" aria-label="Legend"></div>
+
+  <section class="panel wide">
+    <h2>What our re-test changes</h2>
+    <p class="sub">Each approach’s own picks, and what is left after our software re-tests every pick on unseen data. The re-test removes false claims and also some real signals, because a real but modest signal can fail a single test on fewer months.</p>
+    <div class="table-wrap"><table id="retest"></table></div>
+  </section>
+
+  <section class="panel wide">
+    <div class="panel-head"><h2>The numbers behind the charts</h2><button class="btn" id="csv" type="button">Download CSV</button></div>
+    <p class="sub">Click a column heading to sort. Intervals are 95% Wilson intervals computed in the page.</p>
+    <div class="table-wrap"><table id="tbl"></table></div>
+  </section>
+
+  <section class="panel wide">
+    <h2>Paired tests from the registered analysis</h2>
+    <p class="sub">The pipeline against another approach on the same cases. These rows are copied from the analysis output and are never recomputed here. “Clear” means p below 0.05.</p>
+    <div class="table-wrap"><table id="cmp"></table></div>
+  </section>
+
+  <details class="panel wide" id="d-screen"><summary>Which settings matter (32 variants on Haiku, practice cases, exploratory)</summary>
+    <div class="control inline"><span class="control-label">Measure</span><div class="seg" id="ctl-screen" role="group" aria-label="Screen measure"></div></div>
+    <p class="sub">Change when each setting is switched on, in percentage points, with a 95% interval. Averaged over all the other settings.</p>
+    <div class="chart" id="chart-screen"></div>
+  </details>
+
+  <details class="panel wide" id="d-replay"><summary>What the rising bar does (replay of saved runs with a fixed bar of 1.96)</summary>
+    <p class="sub">The same pipeline runs, re-scored from their saved test results. Results under the original bar never went through the later steps, so fixed-bar false claims are upper bounds.</p>
+    <div class="table-wrap"><table id="replay"></table></div>
+  </details>
+
+  <details class="panel wide" id="d-audit"><summary>Did the free agents cheat? (scan of every transcript)</summary>
+    <p class="sub">Counted automatically from each run’s terminal commands and their output. A test tried inside a script and never printed is not seen.</p>
+    <div class="table-wrap"><table id="audit"></table></div>
+  </details>
+
+  <footer class="foot" id="foot"></footer>
+  <dialog id="tiers-dialog" aria-labelledby="tiers-title">
+    <div class="dialog-head"><h2 id="tiers-title">The tiers: what each kind of case tests</h2><button class="btn" id="tiers-close" type="button">Close</button></div>
+    <p class="sub">Every case is a dataset of 10 candidate variables and real stock returns in which we control the answer. A tier says what was planted. Hover over a kind of case in the filters for a one-line reminder.</p>
+    <div class="table-wrap"><table id="tiers-table"></table></div>
+    <p class="sub" id="tiers-foot"></p>
+  </dialog>
+  <div id="tip" class="tip" role="status" hidden></div>
+  <noscript>This dashboard needs JavaScript.</noscript>
+</body>
+</html>

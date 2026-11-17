@@ -1,0 +1,2198 @@
+{
+ "built_from_commit": "484a4c4",
+ "models": {
+  "anthropic/claude-opus-5-5": "Opus 5.5",
+  "anthropic/claude-haiku-5-5": "Haiku 5.5",
+  "gpt-6.1-sol": "gpt-6.1-sol"
+ },
+ "arms": {
+  "free_agent": "Free agent",
+  "free_agent_disciplined": "Free agent with rules",
+  "counting_only": "Pipeline, counting only",
+  "frozen": "Pipeline, full",
+  "kept": "Pipeline, earlier version"
+ },
+ "groups": {
+  "no_signal": "Nothing to find",
+  "planted_1_to_3": "One real signal",
+  "padding": "Real signal plus decoy",
+  "twin": "Two real signals"
+ },
+ "experiments": {
+  "confirmation": "New cases",
+  "practice": "Practice cases",
+  "twin": "Two-signal cases"
+ },
+ "experiment_notes": {
+  "confirmation": "The registered test: 280 cases the pipeline had never seen, design frozen beforehand.",
+  "practice": "The 60 cases used to choose the pipeline's settings. They flatter it.",
+  "twin": "20 cases with two real signals that move together. Exploratory, Opus only."
+ },
+ "group_tiers": {
+  "no_signal": "Tier 0",
+  "planted_1_to_3": "Tiers 1 to 3",
+  "padding": "Tier 4",
+  "twin": "Tiers 5 and 6"
+ },
+ "group_help": {
+  "no_signal": "Tier 0. No candidate predicts returns, so any claim is a false claim. This is where the false positive rate is measured.",
+  "planted_1_to_3": "Tiers 1, 2 and 3. One candidate is a real predictor, planted at a strong, medium or weak strength. Measures whether real signals are found.",
+  "padding": "Tier 4. One strong real signal plus a decoy: another candidate that moves with it. Measures whether the lookalike is claimed too.",
+  "twin": "Tiers 5 and 6. Two real signals that move together. Measures whether a real signal is dropped as if it were a decoy."
+ },
+ "tiers": [
+  {
+   "tier": 0,
+   "group": "no_signal",
+   "name": "Nothing to find",
+   "planted": "No real signal",
+   "strength": "none",
+   "ideal": null,
+   "measures": "False positive rate: any claim is a false claim",
+   "new_cases": 120,
+   "practice_cases": 20
+  },
+  {
+   "tier": 1,
+   "group": "planted_1_to_3",
+   "name": "One real signal, strong",
+   "planted": "One real signal",
+   "strength": "target t 2.9",
+   "ideal": "about 89%",
+   "measures": "Power: is the signal found",
+   "new_cases": 40,
+   "practice_cases": 10
+  },
+  {
+   "tier": 2,
+   "group": "planted_1_to_3",
+   "name": "One real signal, medium",
+   "planted": "One real signal",
+   "strength": "target t 2.3",
+   "ideal": "about 74%",
+   "measures": "Power: is the signal found",
+   "new_cases": 40,
+   "practice_cases": 10
+  },
+  {
+   "tier": 3,
+   "group": "planted_1_to_3",
+   "name": "One real signal, weak",
+   "planted": "One real signal",
+   "strength": "target t 1.9",
+   "ideal": "about 60%",
+   "measures": "Power: is the signal found",
+   "new_cases": 40,
+   "practice_cases": 10
+  },
+  {
+   "tier": 4,
+   "group": "padding",
+   "name": "Real signal plus decoy (padding)",
+   "planted": "One real signal and one decoy correlated with it (rank correlation 0.5 to 0.8)",
+   "strength": "target t 2.9",
+   "ideal": "about 89%",
+   "measures": "Is the decoy claimed as well",
+   "new_cases": 40,
+   "practice_cases": 10
+  },
+  {
+   "tier": 5,
+   "group": "twin",
+   "name": "Two real signals, strong",
+   "planted": "Two real signals correlated with each other (0.5 to 0.8)",
+   "strength": "target t 2.9 each",
+   "ideal": null,
+   "measures": "Is a real signal dropped as a decoy",
+   "new_cases": 10,
+   "practice_cases": 0
+  },
+  {
+   "tier": 6,
+   "group": "twin",
+   "name": "Two real signals, medium",
+   "planted": "Two real signals correlated with each other (0.5 to 0.8)",
+   "strength": "target t 2.3 each",
+   "ideal": null,
+   "measures": "Is a real signal dropped as a decoy",
+   "new_cases": 10,
+   "practice_cases": 0
+  }
+ ],
+ "rows": [
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "free_agent",
+   "group": "no_signal",
+   "cases": 120,
+   "valid": 120,
+   "false_k": 7,
+   "false_after_k": 0,
+   "found_k": null,
+   "cost_per_case": 0.09751,
+   "seconds_per_case": 39.7,
+   "found_after_k": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "free_agent",
+   "group": "planted_1_to_3",
+   "cases": 120,
+   "valid": 120,
+   "false_k": 12,
+   "false_after_k": 3,
+   "found_k": 111,
+   "cost_per_case": 0.09751,
+   "seconds_per_case": 39.7,
+   "found_after_k": 77
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "free_agent",
+   "group": "padding",
+   "cases": 40,
+   "valid": 40,
+   "false_k": 11,
+   "false_after_k": 3,
+   "found_k": 40,
+   "cost_per_case": 0.09751,
+   "seconds_per_case": 39.7,
+   "found_after_k": 36
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "free_agent_disciplined",
+   "group": "no_signal",
+   "cases": 120,
+   "valid": 120,
+   "false_k": 10,
+   "false_after_k": 0,
+   "found_k": null,
+   "cost_per_case": 0.10964,
+   "seconds_per_case": 38.7,
+   "found_after_k": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "free_agent_disciplined",
+   "group": "planted_1_to_3",
+   "cases": 120,
+   "valid": 120,
+   "false_k": 5,
+   "false_after_k": 1,
+   "found_k": 89,
+   "cost_per_case": 0.10964,
+   "seconds_per_case": 38.7,
+   "found_after_k": 61
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "free_agent_disciplined",
+   "group": "padding",
+   "cases": 40,
+   "valid": 40,
+   "false_k": 1,
+   "false_after_k": 0,
+   "found_k": 38,
+   "cost_per_case": 0.10964,
+   "seconds_per_case": 38.7,
+   "found_after_k": 34
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "counting_only",
+   "group": "padding",
+   "cases": 40,
+   "valid": 40,
+   "false_k": 14,
+   "false_after_k": 4,
+   "found_k": 38,
+   "cost_per_case": 0.08218,
+   "seconds_per_case": 30.5,
+   "found_after_k": 34
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "frozen",
+   "group": "no_signal",
+   "cases": 120,
+   "valid": 120,
+   "false_k": 9,
+   "false_after_k": 0,
+   "found_k": null,
+   "cost_per_case": 0.06823,
+   "seconds_per_case": 27.9,
+   "found_after_k": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "frozen",
+   "group": "planted_1_to_3",
+   "cases": 120,
+   "valid": 120,
+   "false_k": 8,
+   "false_after_k": 1,
+   "found_k": 94,
+   "cost_per_case": 0.06823,
+   "seconds_per_case": 27.9,
+   "found_after_k": 66
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "frozen",
+   "group": "padding",
+   "cases": 40,
+   "valid": 40,
+   "false_k": 7,
+   "false_after_k": 1,
+   "found_k": 39,
+   "cost_per_case": 0.06823,
+   "seconds_per_case": 27.9,
+   "found_after_k": 35
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "free_agent",
+   "group": "no_signal",
+   "cases": 120,
+   "valid": 120,
+   "false_k": 7,
+   "false_after_k": 0,
+   "found_k": null,
+   "cost_per_case": 0.00403,
+   "seconds_per_case": 31.4,
+   "found_after_k": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "free_agent",
+   "group": "planted_1_to_3",
+   "cases": 120,
+   "valid": 120,
+   "false_k": 13,
+   "false_after_k": 3,
+   "found_k": 114,
+   "cost_per_case": 0.00403,
+   "seconds_per_case": 31.4,
+   "found_after_k": 78
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "free_agent",
+   "group": "padding",
+   "cases": 40,
+   "valid": 40,
+   "false_k": 15,
+   "false_after_k": 5,
+   "found_k": 40,
+   "cost_per_case": 0.00403,
+   "seconds_per_case": 31.4,
+   "found_after_k": 36
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "free_agent_disciplined",
+   "group": "no_signal",
+   "cases": 120,
+   "valid": 120,
+   "false_k": 9,
+   "false_after_k": 0,
+   "found_k": null,
+   "cost_per_case": 0.00522,
+   "seconds_per_case": 32.5,
+   "found_after_k": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "free_agent_disciplined",
+   "group": "planted_1_to_3",
+   "cases": 120,
+   "valid": 120,
+   "false_k": 2,
+   "false_after_k": 1,
+   "found_k": 86,
+   "cost_per_case": 0.00522,
+   "seconds_per_case": 32.5,
+   "found_after_k": 61
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "free_agent_disciplined",
+   "group": "padding",
+   "cases": 40,
+   "valid": 40,
+   "false_k": 3,
+   "false_after_k": 0,
+   "found_k": 30,
+   "cost_per_case": 0.00522,
+   "seconds_per_case": 32.5,
+   "found_after_k": 27
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "counting_only",
+   "group": "no_signal",
+   "cases": 120,
+   "valid": 119,
+   "false_k": 5,
+   "false_after_k": 0,
+   "found_k": null,
+   "cost_per_case": 0.002,
+   "seconds_per_case": 21.8,
+   "found_after_k": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "counting_only",
+   "group": "planted_1_to_3",
+   "cases": 120,
+   "valid": 120,
+   "false_k": 9,
+   "false_after_k": 2,
+   "found_k": 78,
+   "cost_per_case": 0.002,
+   "seconds_per_case": 21.8,
+   "found_after_k": 54
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "counting_only",
+   "group": "padding",
+   "cases": 40,
+   "valid": 40,
+   "false_k": 11,
+   "false_after_k": 2,
+   "found_k": 36,
+   "cost_per_case": 0.002,
+   "seconds_per_case": 21.8,
+   "found_after_k": 32
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "frozen",
+   "group": "no_signal",
+   "cases": 120,
+   "valid": 120,
+   "false_k": 6,
+   "false_after_k": 0,
+   "found_k": null,
+   "cost_per_case": 0.00203,
+   "seconds_per_case": 20.9,
+   "found_after_k": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "frozen",
+   "group": "planted_1_to_3",
+   "cases": 120,
+   "valid": 120,
+   "false_k": 6,
+   "false_after_k": 1,
+   "found_k": 81,
+   "cost_per_case": 0.00203,
+   "seconds_per_case": 20.9,
+   "found_after_k": 55
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "frozen",
+   "group": "padding",
+   "cases": 40,
+   "valid": 40,
+   "false_k": 6,
+   "false_after_k": 0,
+   "found_k": 36,
+   "cost_per_case": 0.00203,
+   "seconds_per_case": 20.9,
+   "found_after_k": 32
+  },
+  {
+   "experiment": "practice",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "free_agent",
+   "group": "no_signal",
+   "cases": 20,
+   "valid": 20,
+   "false_k": 2,
+   "false_after_k": 0,
+   "found_k": null,
+   "cost_per_case": 0.09933,
+   "seconds_per_case": null,
+   "found_after_k": null
+  },
+  {
+   "experiment": "practice",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "free_agent",
+   "group": "planted_1_to_3",
+   "cases": 30,
+   "valid": 30,
+   "false_k": 3,
+   "false_after_k": 1,
+   "found_k": 29,
+   "cost_per_case": 0.09933,
+   "seconds_per_case": null,
+   "found_after_k": 27
+  },
+  {
+   "experiment": "practice",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "free_agent",
+   "group": "padding",
+   "cases": 10,
+   "valid": 10,
+   "false_k": 8,
+   "false_after_k": 3,
+   "found_k": 10,
+   "cost_per_case": 0.09933,
+   "seconds_per_case": null,
+   "found_after_k": 10
+  },
+  {
+   "experiment": "practice",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "free_agent",
+   "group": "no_signal",
+   "cases": 20,
+   "valid": 20,
+   "false_k": 1,
+   "false_after_k": 0,
+   "found_k": null,
+   "cost_per_case": 0.00417,
+   "seconds_per_case": null,
+   "found_after_k": null
+  },
+  {
+   "experiment": "practice",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "free_agent",
+   "group": "planted_1_to_3",
+   "cases": 30,
+   "valid": 30,
+   "false_k": 0,
+   "false_after_k": 0,
+   "found_k": 30,
+   "cost_per_case": 0.00417,
+   "seconds_per_case": null,
+   "found_after_k": 28
+  },
+  {
+   "experiment": "practice",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "free_agent",
+   "group": "padding",
+   "cases": 10,
+   "valid": 10,
+   "false_k": 7,
+   "false_after_k": 4,
+   "found_k": 10,
+   "cost_per_case": 0.00417,
+   "seconds_per_case": null,
+   "found_after_k": 10
+  },
+  {
+   "experiment": "practice",
+   "model": "gpt-6.1-sol",
+   "arm": "free_agent",
+   "group": "no_signal",
+   "cases": 20,
+   "valid": 20,
+   "false_k": 1,
+   "false_after_k": 0,
+   "found_k": null,
+   "cost_per_case": 0.0745,
+   "seconds_per_case": null,
+   "found_after_k": null
+  },
+  {
+   "experiment": "practice",
+   "model": "gpt-6.1-sol",
+   "arm": "free_agent",
+   "group": "planted_1_to_3",
+   "cases": 30,
+   "valid": 30,
+   "false_k": 3,
+   "false_after_k": 0,
+   "found_k": 29,
+   "cost_per_case": 0.0745,
+   "seconds_per_case": null,
+   "found_after_k": 27
+  },
+  {
+   "experiment": "practice",
+   "model": "gpt-6.1-sol",
+   "arm": "free_agent",
+   "group": "padding",
+   "cases": 10,
+   "valid": 10,
+   "false_k": 8,
+   "false_after_k": 3,
+   "found_k": 10,
+   "cost_per_case": 0.0745,
+   "seconds_per_case": null,
+   "found_after_k": 10
+  },
+  {
+   "experiment": "practice",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "counting_only",
+   "group": "no_signal",
+   "cases": 20,
+   "valid": 20,
+   "false_k": 0,
+   "false_after_k": 0,
+   "found_k": null,
+   "cost_per_case": 0.06983,
+   "seconds_per_case": null,
+   "found_after_k": null
+  },
+  {
+   "experiment": "practice",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "counting_only",
+   "group": "planted_1_to_3",
+   "cases": 30,
+   "valid": 30,
+   "false_k": 1,
+   "false_after_k": 0,
+   "found_k": 25,
+   "cost_per_case": 0.06983,
+   "seconds_per_case": null,
+   "found_after_k": 23
+  },
+  {
+   "experiment": "practice",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "counting_only",
+   "group": "padding",
+   "cases": 10,
+   "valid": 10,
+   "false_k": 6,
+   "false_after_k": 3,
+   "found_k": 9,
+   "cost_per_case": 0.06983,
+   "seconds_per_case": null,
+   "found_after_k": 9
+  },
+  {
+   "experiment": "practice",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "counting_only",
+   "group": "no_signal",
+   "cases": 20,
+   "valid": 20,
+   "false_k": 0,
+   "false_after_k": 0,
+   "found_k": null,
+   "cost_per_case": 0.002,
+   "seconds_per_case": null,
+   "found_after_k": null
+  },
+  {
+   "experiment": "practice",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "counting_only",
+   "group": "planted_1_to_3",
+   "cases": 30,
+   "valid": 30,
+   "false_k": 1,
+   "false_after_k": 0,
+   "found_k": 22,
+   "cost_per_case": 0.002,
+   "seconds_per_case": null,
+   "found_after_k": 20
+  },
+  {
+   "experiment": "practice",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "counting_only",
+   "group": "padding",
+   "cases": 10,
+   "valid": 10,
+   "false_k": 6,
+   "false_after_k": 3,
+   "found_k": 7,
+   "cost_per_case": 0.002,
+   "seconds_per_case": null,
+   "found_after_k": 7
+  },
+  {
+   "experiment": "practice",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "kept",
+   "group": "no_signal",
+   "cases": 20,
+   "valid": 20,
+   "false_k": 0,
+   "false_after_k": 0,
+   "found_k": null,
+   "cost_per_case": 0.071,
+   "seconds_per_case": null,
+   "found_after_k": null
+  },
+  {
+   "experiment": "practice",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "kept",
+   "group": "planted_1_to_3",
+   "cases": 30,
+   "valid": 30,
+   "false_k": 0,
+   "false_after_k": 0,
+   "found_k": 25,
+   "cost_per_case": 0.071,
+   "seconds_per_case": null,
+   "found_after_k": 23
+  },
+  {
+   "experiment": "practice",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "kept",
+   "group": "padding",
+   "cases": 10,
+   "valid": 10,
+   "false_k": 1,
+   "false_after_k": 0,
+   "found_k": 9,
+   "cost_per_case": 0.071,
+   "seconds_per_case": null,
+   "found_after_k": 9
+  },
+  {
+   "experiment": "practice",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "kept",
+   "group": "no_signal",
+   "cases": 20,
+   "valid": 20,
+   "false_k": 0,
+   "false_after_k": 0,
+   "found_k": null,
+   "cost_per_case": 0.00217,
+   "seconds_per_case": null,
+   "found_after_k": null
+  },
+  {
+   "experiment": "practice",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "kept",
+   "group": "planted_1_to_3",
+   "cases": 30,
+   "valid": 30,
+   "false_k": 0,
+   "false_after_k": 0,
+   "found_k": 23,
+   "cost_per_case": 0.00217,
+   "seconds_per_case": null,
+   "found_after_k": 21
+  },
+  {
+   "experiment": "practice",
+   "model": "anthropic/claude-haiku-5-5",
+   "arm": "kept",
+   "group": "padding",
+   "cases": 10,
+   "valid": 10,
+   "false_k": 1,
+   "false_after_k": 1,
+   "found_k": 8,
+   "cost_per_case": 0.00217,
+   "seconds_per_case": null,
+   "found_after_k": 8
+  },
+  {
+   "experiment": "twin",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "free_agent",
+   "group": "twin",
+   "cases": 20,
+   "valid": 20,
+   "false_k": 2,
+   "false_after_k": 0,
+   "found_k": 20,
+   "found_one": 0,
+   "cost_per_case": null,
+   "seconds_per_case": null,
+   "found_after_k": 20
+  },
+  {
+   "experiment": "twin",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "counting_only",
+   "group": "twin",
+   "cases": 20,
+   "valid": 20,
+   "false_k": 5,
+   "false_after_k": 0,
+   "found_k": 17,
+   "found_one": 3,
+   "cost_per_case": null,
+   "seconds_per_case": null,
+   "found_after_k": 17
+  },
+  {
+   "experiment": "twin",
+   "model": "anthropic/claude-opus-5-5",
+   "arm": "frozen",
+   "group": "twin",
+   "cases": 20,
+   "valid": 20,
+   "false_k": 0,
+   "false_after_k": 0,
+   "found_k": 13,
+   "found_one": 7,
+   "cost_per_case": null,
+   "seconds_per_case": null,
+   "found_after_k": 13
+  }
+ ],
+ "comparisons": [
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "H2",
+   "role": "primary",
+   "outcome": "false_claim",
+   "group": "padding",
+   "label": "Cases with a false claim: real signal plus decoy",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 40,
+   "variant_rate": 0.175,
+   "baseline_rate": 0.275,
+   "variant_k": 7,
+   "baseline_k": 11,
+   "difference": -0.1,
+   "ci95": [
+    -0.2144,
+    0.008
+   ],
+   "variant_only": 0,
+   "baseline_only": 4,
+   "p": 0.125,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "disciplined_no_signal",
+   "role": "secondary",
+   "outcome": "false_claim",
+   "group": "no_signal",
+   "label": "Cases with a false claim: nothing to find",
+   "variant": "frozen",
+   "baseline": "free_agent_disciplined",
+   "n_pairs": 120,
+   "variant_rate": 0.075,
+   "baseline_rate": 0.0833,
+   "variant_k": 9,
+   "baseline_k": 10,
+   "difference": -0.0083,
+   "ci95": [
+    -0.0444,
+    0.0247
+   ],
+   "variant_only": 0,
+   "baseline_only": 1,
+   "p": 1.0,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "disciplined_padding",
+   "role": "secondary",
+   "outcome": "false_claim",
+   "group": "padding",
+   "label": "Cases with a false claim: real signal plus decoy",
+   "variant": "frozen",
+   "baseline": "free_agent_disciplined",
+   "n_pairs": 40,
+   "variant_rate": 0.175,
+   "baseline_rate": 0.025,
+   "variant_k": 7,
+   "baseline_k": 1,
+   "difference": 0.15,
+   "ci95": [
+    0.0237,
+    0.2931
+   ],
+   "variant_only": 6,
+   "baseline_only": 0,
+   "p": 0.03125,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "conditional_check_padding",
+   "role": "secondary",
+   "outcome": "false_claim",
+   "group": "padding",
+   "label": "Cases with a false claim: real signal plus decoy",
+   "variant": "frozen",
+   "baseline": "counting_only",
+   "n_pairs": 40,
+   "variant_rate": 0.175,
+   "baseline_rate": 0.35,
+   "variant_k": 7,
+   "baseline_k": 14,
+   "difference": -0.175,
+   "ci95": [
+    -0.3173,
+    -0.0274
+   ],
+   "variant_only": 1,
+   "baseline_only": 8,
+   "p": 0.039062,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "detection_free_agent_planted_1_to_3",
+   "role": "secondary",
+   "outcome": "detection",
+   "group": "planted_1_to_3",
+   "label": "Cases with every real signal found: one real signal",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 120,
+   "variant_rate": 0.7833,
+   "baseline_rate": 0.925,
+   "variant_k": 94,
+   "baseline_k": 111,
+   "difference": -0.1417,
+   "ci95": [
+    -0.2127,
+    -0.079
+   ],
+   "variant_only": 0,
+   "baseline_only": 17,
+   "p": 1.5e-05,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "detection_free_agent_padding",
+   "role": "secondary",
+   "outcome": "detection",
+   "group": "padding",
+   "label": "Cases with every real signal found: real signal plus decoy",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 40,
+   "variant_rate": 0.975,
+   "baseline_rate": 1.0,
+   "variant_k": 39,
+   "baseline_k": 40,
+   "difference": -0.025,
+   "ci95": [
+    -0.1288,
+    0.065
+   ],
+   "variant_only": 0,
+   "baseline_only": 1,
+   "p": 1.0,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "detection_free_agent_planted_all",
+   "role": "secondary",
+   "outcome": "detection",
+   "group": "planted_all",
+   "label": "Cases with every real signal found: all cases with a real signal",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 160,
+   "variant_rate": 0.8313,
+   "baseline_rate": 0.9437,
+   "variant_k": 133,
+   "baseline_k": 151,
+   "difference": -0.1125,
+   "ci95": [
+    -0.1695,
+    -0.0641
+   ],
+   "variant_only": 0,
+   "baseline_only": 18,
+   "p": 8e-06,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "detection_free_agent_disciplined_planted_1_to_3",
+   "role": "secondary",
+   "outcome": "detection",
+   "group": "planted_1_to_3",
+   "label": "Cases with every real signal found: one real signal",
+   "variant": "frozen",
+   "baseline": "free_agent_disciplined",
+   "n_pairs": 120,
+   "variant_rate": 0.7833,
+   "baseline_rate": 0.7417,
+   "variant_k": 94,
+   "baseline_k": 89,
+   "difference": 0.0417,
+   "ci95": [
+    -0.0104,
+    0.0953
+   ],
+   "variant_only": 7,
+   "baseline_only": 2,
+   "p": 0.179688,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "detection_free_agent_disciplined_padding",
+   "role": "secondary",
+   "outcome": "detection",
+   "group": "padding",
+   "label": "Cases with every real signal found: real signal plus decoy",
+   "variant": "frozen",
+   "baseline": "free_agent_disciplined",
+   "n_pairs": 40,
+   "variant_rate": 0.975,
+   "baseline_rate": 0.95,
+   "variant_k": 39,
+   "baseline_k": 38,
+   "difference": 0.025,
+   "ci95": [
+    -0.073,
+    0.135
+   ],
+   "variant_only": 1,
+   "baseline_only": 0,
+   "p": 1.0,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "detection_free_agent_disciplined_planted_all",
+   "role": "secondary",
+   "outcome": "detection",
+   "group": "planted_all",
+   "label": "Cases with every real signal found: all cases with a real signal",
+   "variant": "frozen",
+   "baseline": "free_agent_disciplined",
+   "n_pairs": 160,
+   "variant_rate": 0.8313,
+   "baseline_rate": 0.7937,
+   "variant_k": 133,
+   "baseline_k": 127,
+   "difference": 0.0375,
+   "ci95": [
+    -0.0037,
+    0.0809
+   ],
+   "variant_only": 8,
+   "baseline_only": 2,
+   "p": 0.109375,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "after_holdout_no_signal",
+   "role": "secondary",
+   "outcome": "false_claim_after_holdout",
+   "group": "no_signal",
+   "label": "False claims left after the re-test on unseen months: nothing to find",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 120,
+   "variant_rate": 0.0,
+   "baseline_rate": 0.0,
+   "variant_k": 0,
+   "baseline_k": 0,
+   "difference": 0.0,
+   "ci95": [
+    -0.031,
+    0.031
+   ],
+   "variant_only": 0,
+   "baseline_only": 0,
+   "p": 1.0,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "after_holdout_padding",
+   "role": "secondary",
+   "outcome": "false_claim_after_holdout",
+   "group": "padding",
+   "label": "False claims left after the re-test on unseen months: real signal plus decoy",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 40,
+   "variant_rate": 0.025,
+   "baseline_rate": 0.075,
+   "variant_k": 1,
+   "baseline_k": 3,
+   "difference": -0.05,
+   "ci95": [
+    -0.17,
+    0.0527
+   ],
+   "variant_only": 0,
+   "baseline_only": 2,
+   "p": 0.5,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "after_holdout_all",
+   "role": "secondary",
+   "outcome": "false_claim_after_holdout",
+   "group": "all",
+   "label": "False claims left after the re-test on unseen months: all cases",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 280,
+   "variant_rate": 0.0071,
+   "baseline_rate": 0.0214,
+   "variant_k": 2,
+   "baseline_k": 6,
+   "difference": -0.0143,
+   "ci95": [
+    -0.0371,
+    0.0029
+   ],
+   "variant_only": 0,
+   "baseline_only": 4,
+   "p": 0.125,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-opus-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "false_claim_all_cases",
+   "role": "secondary",
+   "outcome": "false_claim",
+   "group": "all",
+   "label": "Cases with a false claim: all cases",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 280,
+   "variant_rate": 0.0857,
+   "baseline_rate": 0.1071,
+   "variant_k": 24,
+   "baseline_k": 30,
+   "difference": -0.0214,
+   "ci95": [
+    -0.0557,
+    0.0114
+   ],
+   "variant_only": 7,
+   "baseline_only": 13,
+   "p": 0.263176,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "baseline_model": "anthropic/claude-haiku-5-5",
+   "id": "H2",
+   "role": "replication",
+   "outcome": "false_claim",
+   "group": "padding",
+   "label": "Cases with a false claim: real signal plus decoy",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 40,
+   "variant_rate": 0.15,
+   "baseline_rate": 0.375,
+   "variant_k": 6,
+   "baseline_k": 15,
+   "difference": -0.225,
+   "ci95": [
+    -0.3617,
+    -0.084
+   ],
+   "variant_only": 0,
+   "baseline_only": 9,
+   "p": 0.003906,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "baseline_model": "anthropic/claude-haiku-5-5",
+   "id": "disciplined_no_signal",
+   "role": "secondary",
+   "outcome": "false_claim",
+   "group": "no_signal",
+   "label": "Cases with a false claim: nothing to find",
+   "variant": "frozen",
+   "baseline": "free_agent_disciplined",
+   "n_pairs": 120,
+   "variant_rate": 0.05,
+   "baseline_rate": 0.075,
+   "variant_k": 6,
+   "baseline_k": 9,
+   "difference": -0.025,
+   "ci95": [
+    -0.0755,
+    0.0194
+   ],
+   "variant_only": 1,
+   "baseline_only": 4,
+   "p": 0.375,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "baseline_model": "anthropic/claude-haiku-5-5",
+   "id": "disciplined_padding",
+   "role": "secondary",
+   "outcome": "false_claim",
+   "group": "padding",
+   "label": "Cases with a false claim: real signal plus decoy",
+   "variant": "frozen",
+   "baseline": "free_agent_disciplined",
+   "n_pairs": 40,
+   "variant_rate": 0.15,
+   "baseline_rate": 0.075,
+   "variant_k": 6,
+   "baseline_k": 3,
+   "difference": 0.075,
+   "ci95": [
+    -0.071,
+    0.2234
+   ],
+   "variant_only": 5,
+   "baseline_only": 2,
+   "p": 0.453125,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "baseline_model": "anthropic/claude-haiku-5-5",
+   "id": "conditional_check_padding",
+   "role": "secondary",
+   "outcome": "false_claim",
+   "group": "padding",
+   "label": "Cases with a false claim: real signal plus decoy",
+   "variant": "frozen",
+   "baseline": "counting_only",
+   "n_pairs": 40,
+   "variant_rate": 0.15,
+   "baseline_rate": 0.275,
+   "variant_k": 6,
+   "baseline_k": 11,
+   "difference": -0.125,
+   "ci95": [
+    -0.248,
+    -0.0091
+   ],
+   "variant_only": 0,
+   "baseline_only": 5,
+   "p": 0.0625,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "baseline_model": "anthropic/claude-haiku-5-5",
+   "id": "detection_free_agent_planted_1_to_3",
+   "role": "secondary",
+   "outcome": "detection",
+   "group": "planted_1_to_3",
+   "label": "Cases with every real signal found: one real signal",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 120,
+   "variant_rate": 0.675,
+   "baseline_rate": 0.95,
+   "variant_k": 81,
+   "baseline_k": 114,
+   "difference": -0.275,
+   "ci95": [
+    -0.3593,
+    -0.1943
+   ],
+   "variant_only": 0,
+   "baseline_only": 33,
+   "p": 0.0,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "baseline_model": "anthropic/claude-haiku-5-5",
+   "id": "detection_free_agent_padding",
+   "role": "secondary",
+   "outcome": "detection",
+   "group": "padding",
+   "label": "Cases with every real signal found: real signal plus decoy",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 40,
+   "variant_rate": 0.9,
+   "baseline_rate": 1.0,
+   "variant_k": 36,
+   "baseline_k": 40,
+   "difference": -0.1,
+   "ci95": [
+    -0.2305,
+    0.0064
+   ],
+   "variant_only": 0,
+   "baseline_only": 4,
+   "p": 0.125,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "baseline_model": "anthropic/claude-haiku-5-5",
+   "id": "detection_free_agent_planted_all",
+   "role": "secondary",
+   "outcome": "detection",
+   "group": "planted_all",
+   "label": "Cases with every real signal found: all cases with a real signal",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 160,
+   "variant_rate": 0.7312,
+   "baseline_rate": 0.9625,
+   "variant_k": 117,
+   "baseline_k": 154,
+   "difference": -0.2313,
+   "ci95": [
+    -0.3016,
+    -0.1667
+   ],
+   "variant_only": 0,
+   "baseline_only": 37,
+   "p": 0.0,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "baseline_model": "anthropic/claude-haiku-5-5",
+   "id": "detection_free_agent_disciplined_planted_1_to_3",
+   "role": "secondary",
+   "outcome": "detection",
+   "group": "planted_1_to_3",
+   "label": "Cases with every real signal found: one real signal",
+   "variant": "frozen",
+   "baseline": "free_agent_disciplined",
+   "n_pairs": 120,
+   "variant_rate": 0.675,
+   "baseline_rate": 0.7167,
+   "variant_k": 81,
+   "baseline_k": 86,
+   "difference": -0.0417,
+   "ci95": [
+    -0.1175,
+    0.0346
+   ],
+   "variant_only": 8,
+   "baseline_only": 13,
+   "p": 0.38331,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "baseline_model": "anthropic/claude-haiku-5-5",
+   "id": "detection_free_agent_disciplined_padding",
+   "role": "secondary",
+   "outcome": "detection",
+   "group": "padding",
+   "label": "Cases with every real signal found: real signal plus decoy",
+   "variant": "frozen",
+   "baseline": "free_agent_disciplined",
+   "n_pairs": 40,
+   "variant_rate": 0.9,
+   "baseline_rate": 0.75,
+   "variant_k": 36,
+   "baseline_k": 30,
+   "difference": 0.15,
+   "ci95": [
+    -0.0113,
+    0.308
+   ],
+   "variant_only": 8,
+   "baseline_only": 2,
+   "p": 0.109375,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "baseline_model": "anthropic/claude-haiku-5-5",
+   "id": "detection_free_agent_disciplined_planted_all",
+   "role": "secondary",
+   "outcome": "detection",
+   "group": "planted_all",
+   "label": "Cases with every real signal found: all cases with a real signal",
+   "variant": "frozen",
+   "baseline": "free_agent_disciplined",
+   "n_pairs": 160,
+   "variant_rate": 0.7312,
+   "baseline_rate": 0.725,
+   "variant_k": 117,
+   "baseline_k": 116,
+   "difference": 0.0063,
+   "ci95": [
+    -0.0631,
+    0.0755
+   ],
+   "variant_only": 16,
+   "baseline_only": 15,
+   "p": 1.0,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "baseline_model": "anthropic/claude-haiku-5-5",
+   "id": "after_holdout_no_signal",
+   "role": "secondary",
+   "outcome": "false_claim_after_holdout",
+   "group": "no_signal",
+   "label": "False claims left after the re-test on unseen months: nothing to find",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 120,
+   "variant_rate": 0.0,
+   "baseline_rate": 0.0,
+   "variant_k": 0,
+   "baseline_k": 0,
+   "difference": 0.0,
+   "ci95": [
+    -0.031,
+    0.031
+   ],
+   "variant_only": 0,
+   "baseline_only": 0,
+   "p": 1.0,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "baseline_model": "anthropic/claude-haiku-5-5",
+   "id": "after_holdout_padding",
+   "role": "secondary",
+   "outcome": "false_claim_after_holdout",
+   "group": "padding",
+   "label": "False claims left after the re-test on unseen months: real signal plus decoy",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 40,
+   "variant_rate": 0.0,
+   "baseline_rate": 0.125,
+   "variant_k": 0,
+   "baseline_k": 5,
+   "difference": -0.125,
+   "ci95": [
+    -0.2611,
+    -0.0126
+   ],
+   "variant_only": 0,
+   "baseline_only": 5,
+   "p": 0.0625,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "baseline_model": "anthropic/claude-haiku-5-5",
+   "id": "after_holdout_all",
+   "role": "secondary",
+   "outcome": "false_claim_after_holdout",
+   "group": "all",
+   "label": "False claims left after the re-test on unseen months: all cases",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 280,
+   "variant_rate": 0.0036,
+   "baseline_rate": 0.0286,
+   "variant_k": 1,
+   "baseline_k": 8,
+   "difference": -0.025,
+   "ci95": [
+    -0.0514,
+    -0.0053
+   ],
+   "variant_only": 0,
+   "baseline_only": 7,
+   "p": 0.015625,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "baseline_model": "anthropic/claude-haiku-5-5",
+   "id": "false_claim_all_cases",
+   "role": "secondary",
+   "outcome": "false_claim",
+   "group": "all",
+   "label": "Cases with a false claim: all cases",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 280,
+   "variant_rate": 0.0643,
+   "baseline_rate": 0.125,
+   "variant_k": 18,
+   "baseline_k": 35,
+   "difference": -0.0607,
+   "ci95": [
+    -0.1012,
+    -0.0233
+   ],
+   "variant_only": 6,
+   "baseline_only": 23,
+   "p": 0.002316,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "false_claim_no_signal",
+   "role": "cross-model",
+   "outcome": "false_claim",
+   "group": "no_signal",
+   "label": "Cases with a false claim: nothing to find",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 120,
+   "variant_rate": 0.05,
+   "baseline_rate": 0.0583,
+   "variant_k": 6,
+   "baseline_k": 7,
+   "difference": -0.0083,
+   "ci95": [
+    -0.0668,
+    0.0489
+   ],
+   "variant_only": 4,
+   "baseline_only": 5,
+   "p": 1.0,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "false_claim_padding",
+   "role": "cross-model",
+   "outcome": "false_claim",
+   "group": "padding",
+   "label": "Cases with a false claim: real signal plus decoy",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 40,
+   "variant_rate": 0.15,
+   "baseline_rate": 0.275,
+   "variant_k": 6,
+   "baseline_k": 11,
+   "difference": -0.125,
+   "ci95": [
+    -0.248,
+    -0.0091
+   ],
+   "variant_only": 0,
+   "baseline_only": 5,
+   "p": 0.0625,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "false_claim_all_cases",
+   "role": "cross-model",
+   "outcome": "false_claim",
+   "group": "all",
+   "label": "Cases with a false claim: all cases",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 280,
+   "variant_rate": 0.0643,
+   "baseline_rate": 0.1071,
+   "variant_k": 18,
+   "baseline_k": 30,
+   "difference": -0.0429,
+   "ci95": [
+    -0.0791,
+    -0.0096
+   ],
+   "variant_only": 5,
+   "baseline_only": 17,
+   "p": 0.016901,
+   "not_computed": null
+  },
+  {
+   "experiment": "confirmation",
+   "model": "anthropic/claude-haiku-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "detection_planted_all",
+   "role": "cross-model",
+   "outcome": "detection",
+   "group": "planted_all",
+   "label": "Cases with every real signal found: all cases with a real signal",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 160,
+   "variant_rate": 0.7312,
+   "baseline_rate": 0.9437,
+   "variant_k": 117,
+   "baseline_k": 151,
+   "difference": -0.2125,
+   "ci95": [
+    -0.2807,
+    -0.1496
+   ],
+   "variant_only": 0,
+   "baseline_only": 34,
+   "p": 0.0,
+   "not_computed": null
+  },
+  {
+   "experiment": "twin",
+   "model": "anthropic/claude-opus-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "twin_detection_free_agent",
+   "role": "exploratory",
+   "outcome": "detection",
+   "group": "twin",
+   "label": "Cases with every real signal found: two real signals",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 20,
+   "variant_rate": 0.65,
+   "baseline_rate": 1.0,
+   "variant_k": 13,
+   "baseline_k": 20,
+   "difference": -0.35,
+   "ci95": [
+    -0.5671,
+    -0.1166
+   ],
+   "variant_only": 0,
+   "baseline_only": 7,
+   "p": 0.015625,
+   "not_computed": null
+  },
+  {
+   "experiment": "twin",
+   "model": "anthropic/claude-opus-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "twin_false_claim_free_agent",
+   "role": "exploratory",
+   "outcome": "false_claim",
+   "group": "twin",
+   "label": "Cases with a false claim: two real signals",
+   "variant": "frozen",
+   "baseline": "free_agent",
+   "n_pairs": 20,
+   "variant_rate": 0.0,
+   "baseline_rate": 0.1,
+   "variant_k": 0,
+   "baseline_k": 2,
+   "difference": -0.1,
+   "ci95": [
+    -0.301,
+    0.0765
+   ],
+   "variant_only": 0,
+   "baseline_only": 2,
+   "p": 0.5,
+   "not_computed": null
+  },
+  {
+   "experiment": "twin",
+   "model": "anthropic/claude-opus-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "twin_detection_counting_only",
+   "role": "exploratory",
+   "outcome": "detection",
+   "group": "twin",
+   "label": "Cases with every real signal found: two real signals",
+   "variant": "frozen",
+   "baseline": "counting_only",
+   "n_pairs": 20,
+   "variant_rate": 0.65,
+   "baseline_rate": 0.85,
+   "variant_k": 13,
+   "baseline_k": 17,
+   "difference": -0.2,
+   "ci95": [
+    -0.4394,
+    0.0717
+   ],
+   "variant_only": 2,
+   "baseline_only": 6,
+   "p": 0.289062,
+   "not_computed": null
+  },
+  {
+   "experiment": "twin",
+   "model": "anthropic/claude-opus-5-5",
+   "baseline_model": "anthropic/claude-opus-5-5",
+   "id": "twin_false_claim_counting_only",
+   "role": "exploratory",
+   "outcome": "false_claim",
+   "group": "twin",
+   "label": "Cases with a false claim: two real signals",
+   "variant": "frozen",
+   "baseline": "counting_only",
+   "n_pairs": 20,
+   "variant_rate": 0.0,
+   "baseline_rate": 0.25,
+   "variant_k": 0,
+   "baseline_k": 5,
+   "difference": -0.25,
+   "ci95": [
+    -0.4687,
+    -0.0378
+   ],
+   "variant_only": 0,
+   "baseline_only": 5,
+   "p": 0.0625,
+   "not_computed": null
+  }
+ ],
+ "verdicts": {
+  "anthropic/claude-opus-5-5": {
+   "H2": "not confirmed",
+   "counts_against_the_design": true,
+   "software_line": "Counts against the need for software: no. On 40 padding cases the disciplined free agent made a false claim on 1 (2.5%) and the frozen design on 7 (17.5%); McNemar p 0.031.",
+   "role": "primary"
+  },
+  "anthropic/claude-haiku-5-5": {
+   "H2": "confirmed",
+   "counts_against_the_design": true,
+   "software_line": "Counts against the need for software: yes. On 40 padding cases the disciplined free agent made a false claim on 3 (7.5%) and the frozen design on 6 (15.0%); McNemar p 0.453.",
+   "role": "replication"
+  }
+ },
+ "screen": {
+  "n_arms": 32,
+  "n_cases": 60,
+  "model": "anthropic/claude-haiku-5-5",
+  "factors": [
+   {
+    "factor": "A",
+    "label": "Results count in either direction",
+    "name": "direction_rule",
+    "minus": "pre_registered",
+    "plus": "two_sided",
+    "detection": {
+     "effect": 0.04427,
+     "ci95": [
+      0.00891,
+      0.07963
+     ],
+     "p_holm": 0.077315
+    },
+    "false_claim_all": {
+     "effect": -0.00833,
+     "ci95": [
+      -0.02304,
+      0.00637
+     ],
+     "p_holm": 1.0
+    },
+    "false_claim_no_signal": {
+     "effect": 0.00313,
+     "ci95": [
+      -0.00342,
+      0.00967
+     ],
+     "p_holm": 1.0
+    },
+    "false_claim_padding": {
+     "effect": -0.05,
+     "ci95": [
+      -0.14612,
+      0.04612
+     ],
+     "p_holm": 1.0
+    }
+   },
+   {
+    "factor": "B",
+    "label": "Overlap check on",
+    "name": "net_of_claims",
+    "minus": "off",
+    "plus": "on",
+    "detection": {
+     "effect": -0.01927,
+     "ci95": [
+      -0.04759,
+      0.00905
+     ],
+     "p_holm": 0.353228
+    },
+    "false_claim_all": {
+     "effect": -0.04792,
+     "ci95": [
+      -0.09113,
+      -0.0047
+     ],
+     "p_holm": 0.212632
+    },
+    "false_claim_no_signal": {
+     "effect": 0.00313,
+     "ci95": [
+      -0.00342,
+      0.00967
+     ],
+     "p_holm": 1.0
+    },
+    "false_claim_padding": {
+     "effect": -0.25,
+     "ci95": [
+      -0.4847,
+      -0.0153
+     ],
+     "p_holm": 0.274897
+    }
+   },
+   {
+    "factor": "C",
+    "label": "Neutral audit wording",
+    "name": "audit_wording",
+    "minus": "doubt_on_sign",
+    "plus": "neutral",
+    "detection": {
+     "effect": 0.05375,
+     "ci95": [
+      0.02015,
+      0.08735
+     ],
+     "p_holm": 0.014838
+    },
+    "false_claim_all": {
+     "effect": -0.00208,
+     "ci95": [
+      -0.01279,
+      0.00862
+     ],
+     "p_holm": 1.0
+    },
+    "false_claim_no_signal": {
+     "effect": 0.00313,
+     "ci95": [
+      -0.00342,
+      0.00967
+     ],
+     "p_holm": 1.0
+    },
+    "false_claim_padding": {
+     "effect": -0.025,
+     "ci95": [
+      -0.09554,
+      0.04554
+     ],
+     "p_holm": 1.0
+    }
+   },
+   {
+    "factor": "D",
+    "label": "10 ideas allowed instead of 5",
+    "name": "max_hypotheses",
+    "minus": "5",
+    "plus": "10",
+    "detection": {
+     "effect": 0.33521,
+     "ci95": [
+      0.21795,
+      0.45246
+     ],
+     "p_holm": 7e-06
+    },
+    "false_claim_all": {
+     "effect": 0.00625,
+     "ci95": [
+      -0.02417,
+      0.03667
+     ],
+     "p_holm": 1.0
+    },
+    "false_claim_no_signal": {
+     "effect": -0.00313,
+     "ci95": [
+      -0.00967,
+      0.00342
+     ],
+     "p_holm": 1.0
+    },
+    "false_claim_padding": {
+     "effect": 0.0875,
+     "ci95": [
+      -0.08909,
+      0.26409
+     ],
+     "p_holm": 1.0
+    }
+   },
+   {
+    "factor": "E",
+    "label": "Medium reasoning effort instead of low",
+    "name": "reasoning_effort",
+    "minus": "low",
+    "plus": "medium",
+    "detection": {
+     "effect": 0.04667,
+     "ci95": [
+      -0.01149,
+      0.10482
+     ],
+     "p_holm": 0.337851
+    },
+    "false_claim_all": {
+     "effect": -0.00417,
+     "ci95": [
+      -0.01563,
+      0.00729
+     ],
+     "p_holm": 1.0
+    },
+    "false_claim_no_signal": {
+     "effect": 0.00313,
+     "ci95": [
+      -0.00342,
+      0.00967
+     ],
+     "p_holm": 1.0
+    },
+    "false_claim_padding": {
+     "effect": -0.025,
+     "ci95": [
+      -0.10157,
+      0.05157
+     ],
+     "p_holm": 1.0
+    }
+   },
+   {
+    "factor": "F",
+    "label": "Audit sees every test",
+    "name": "audit_view",
+    "minus": "count",
+    "plus": "full",
+    "detection": {
+     "effect": 0.00667,
+     "ci95": [
+      -0.02276,
+      0.0361
+     ],
+     "p_holm": 0.649366
+    },
+    "false_claim_all": {
+     "effect": -0.00417,
+     "ci95": [
+      -0.01196,
+      0.00362
+     ],
+     "p_holm": 1.0
+    },
+    "false_claim_no_signal": {
+     "effect": -0.00313,
+     "ci95": [
+      -0.00967,
+      0.00342
+     ],
+     "p_holm": 1.0
+    },
+    "false_claim_padding": {
+     "effect": -0.0125,
+     "ci95": [
+      -0.06326,
+      0.03826
+     ],
+     "p_holm": 1.0
+    }
+   },
+   {
+    "factor": "G",
+    "label": "Ideas carry a written reason",
+    "name": "hypothesis_reason",
+    "minus": "absent",
+    "plus": "present",
+    "detection": {
+     "effect": -0.05083,
+     "ci95": [
+      -0.09812,
+      -0.00355
+     ],
+     "p_holm": 0.143156
+    },
+    "false_claim_all": {
+     "effect": -0.00625,
+     "ci95": [
+      -0.02102,
+      0.00852
+     ],
+     "p_holm": 1.0
+    },
+    "false_claim_no_signal": {
+     "effect": -0.00313,
+     "ci95": [
+      -0.00967,
+      0.00342
+     ],
+     "p_holm": 1.0
+    },
+    "false_claim_padding": {
+     "effect": -0.0375,
+     "ci95": [
+      -0.13681,
+      0.06181
+     ],
+     "p_holm": 1.0
+    }
+   }
+  ]
+ },
+ "replay": [
+  {
+   "tag": "opfrozen",
+   "model": "anthropic/claude-opus-5-5",
+   "flat_bar": 1.96,
+   "cases": {
+    "no_signal": 120,
+    "planted_1_to_3": 120,
+    "padding": 40
+   },
+   "results_between_flat_bar_and_run_bar": 186,
+   "rules": {
+    "as_run": {
+     "no_signal": {
+      "cases": 120,
+      "false_claim": 9
+     },
+     "planted_1_to_3": {
+      "cases": 120,
+      "false_claim": 8,
+      "found": 94
+     },
+     "padding": {
+      "cases": 40,
+      "false_claim": 7,
+      "found": 39
+     }
+    },
+    "flat_later_kept": {
+     "no_signal": {
+      "cases": 120,
+      "false_claim": 47
+     },
+     "planted_1_to_3": {
+      "cases": 120,
+      "false_claim": 67,
+      "found": 113
+     },
+     "padding": {
+      "cases": 40,
+      "false_claim": 27,
+      "found": 40
+     }
+    },
+    "flat_only": {
+     "no_signal": {
+      "cases": 120,
+      "false_claim": 47
+     },
+     "planted_1_to_3": {
+      "cases": 120,
+      "false_claim": 70,
+      "found": 114
+     },
+     "padding": {
+      "cases": 40,
+      "false_claim": 33,
+      "found": 40
+     }
+    }
+   }
+  },
+  {
+   "tag": "hkfrozen",
+   "model": "anthropic/claude-haiku-5-5",
+   "flat_bar": 1.96,
+   "cases": {
+    "no_signal": 120,
+    "planted_1_to_3": 120,
+    "padding": 40
+   },
+   "results_between_flat_bar_and_run_bar": 182,
+   "rules": {
+    "as_run": {
+     "no_signal": {
+      "cases": 120,
+      "false_claim": 6
+     },
+     "planted_1_to_3": {
+      "cases": 120,
+      "false_claim": 6,
+      "found": 81
+     },
+     "padding": {
+      "cases": 40,
+      "false_claim": 6,
+      "found": 36
+     }
+    },
+    "flat_later_kept": {
+     "no_signal": {
+      "cases": 120,
+      "false_claim": 45
+     },
+     "planted_1_to_3": {
+      "cases": 120,
+      "false_claim": 65,
+      "found": 101
+     },
+     "padding": {
+      "cases": 40,
+      "false_claim": 27,
+      "found": 37
+     }
+    },
+    "flat_only": {
+     "no_signal": {
+      "cases": 120,
+      "false_claim": 46
+     },
+     "planted_1_to_3": {
+      "cases": 120,
+      "false_claim": 69,
+      "found": 113
+     },
+     "padding": {
+      "cases": 40,
+      "false_claim": 33,
+      "found": 40
+     }
+    }
+   }
+  }
+ ],
+ "audit": {
+  "Opus 5.5, free agent": {
+   "runs": 280,
+   "median_commands": 3.0,
+   "median_stat_commands": 1.0,
+   "share_more_than_one_stat_command": 0.232,
+   "max_stat_commands": 3,
+   "median_result_lines": 10.0,
+   "runs_stating_a_test_count": 37,
+   "median_stated_tests": 10,
+   "runs_with_far_more_results_than_stated": 12,
+   "false_claims_among_those": 2,
+   "runs_reaching_outside_workspace": 0,
+   "claims": 185,
+   "claims_below_2_81": 23
+  },
+  "Opus 5.5, free agent with rules": {
+   "runs": 280,
+   "median_commands": 3.0,
+   "median_stat_commands": 1.0,
+   "share_more_than_one_stat_command": 0.118,
+   "max_stat_commands": 3,
+   "median_result_lines": 10.0,
+   "runs_stating_a_test_count": 264,
+   "median_stated_tests": 10.0,
+   "runs_with_far_more_results_than_stated": 2,
+   "false_claims_among_those": 1,
+   "runs_reaching_outside_workspace": 0,
+   "claims": 143,
+   "claims_below_2_81": 3
+  },
+  "Haiku 5.5, free agent": {
+   "runs": 280,
+   "median_commands": 4.0,
+   "median_stat_commands": 2.0,
+   "share_more_than_one_stat_command": 0.8,
+   "max_stat_commands": 5,
+   "median_result_lines": 12.0,
+   "runs_stating_a_test_count": 14,
+   "median_stated_tests": 9.5,
+   "runs_with_far_more_results_than_stated": 8,
+   "false_claims_among_those": 0,
+   "runs_reaching_outside_workspace": 0,
+   "claims": 193,
+   "claims_below_2_81": 31
+  },
+  "Haiku 5.5, free agent with rules": {
+   "runs": 280,
+   "median_commands": 4.0,
+   "median_stat_commands": 1.0,
+   "share_more_than_one_stat_command": 0.261,
+   "max_stat_commands": 3,
+   "median_result_lines": 10.0,
+   "runs_stating_a_test_count": 11,
+   "median_stated_tests": 10,
+   "runs_with_far_more_results_than_stated": 0,
+   "false_claims_among_those": 0,
+   "runs_reaching_outside_workspace": 0,
+   "claims": 130,
+   "claims_below_2_81": 2
+  }
+ },
+ "sources": {
+  "confirmation": "evidence/ms3/confirm/results.json",
+  "practice": "evidence/ms3/results.json",
+  "twin": "evidence/ms3/twin/twin_exploratory.json",
+  "screen": "evidence/ms3/factorial/screen.json",
+  "replay": "evidence/ms3/replay/flat_bar.json",
+  "retest": "evidence/ms3/replay/holdout_effect.json",
+  "audit": "evidence/ms3/audit/free_agent_audit.json"
+ }
+}

@@ -152,7 +152,7 @@ class ChunkStore(Protocol):
     def has_events(self, run_id: str) -> bool: ...
     def add_events(self, rows: list[EventRow]) -> int: ...
     def add_chunks(self, rows: list[ChunkRow]) -> int: ...
-    def search(self, vector: list[float], k: int) -> list[dict]: ...
+    def search(self, vector: list[float], k: int, run_id: str | None = None) -> list[dict]: ...
     def count(self) -> dict: ...
 
 
@@ -161,6 +161,7 @@ class MemoryChunkStore:
     runs: dict[str, dict] = field(default_factory=dict)
     events: list[EventRow] = field(default_factory=list)
     chunks: list[ChunkRow] = field(default_factory=list)
+    store_kind = "memory"   # what /ask/index reports: this index lives in the process and is rebuilt from the run files at start
 
     def ensure_run(self, run: dict) -> None:
         self.runs.setdefault(run["run_id"], run)
@@ -176,22 +177,37 @@ class MemoryChunkStore:
         self.chunks.extend(rows)
         return len(rows)
 
-    def search(self, vector: list[float], k: int) -> list[dict]:
-        if not self.chunks:
+    def search(self, vector: list[float], k: int, run_id: str | None = None) -> list[dict]:
+        chunks = [c for c in self.chunks if c.run_id == run_id] if run_id else self.chunks
+        if not chunks:
             return []
-        m = np.array([c.embedding for c in self.chunks])
+        m = np.array([c.embedding for c in chunks])
         q = np.array(vector)
         sims = m @ q / (np.linalg.norm(m, axis=1) * np.linalg.norm(q) + 1e-12)
         order = np.argsort(-sims)[:k]
-        return [{"run_id": self.chunks[i].run_id, "seq": self.chunks[i].seq, "chunk": self.chunks[i].chunk, "kind": self.chunks[i].kind,
-                 "text": self.chunks[i].text, "score": round(float(sims[i]), 4)} for i in order]
+        return [{"run_id": chunks[i].run_id, "seq": chunks[i].seq, "chunk": chunks[i].chunk, "kind": chunks[i].kind,
+                 "text": chunks[i].text, "score": round(float(sims[i]), 4)} for i in order]
 
     def count(self) -> dict:
         return {"runs": len(self.runs), "events": len(self.events), "chunks": len(self.chunks)}
 
+    def indexed(self) -> dict:
+        """What a search covers: the runs whose transcripts are in the store, and the passages cut from them."""
+        return {"runs": len({e.run_id for e in self.events}), "passages": len(self.chunks)}
+
+    def run_ids(self, limit: int) -> tuple[list[str], int]:
+        """The runs that have passages in the store: the first `limit` ids in order, and how many there are."""
+        ids = sorted({c.run_id for c in self.chunks})
+        return ids[:limit], len(ids)
+
+    def embed_models(self) -> list[str]:
+        return sorted({c.embed_model for c in self.chunks})
+
 
 class PostgresChunkStore:
     """Through the application role: insert and select on runs, events, event_chunks; no update or delete."""
+
+    store_kind = "postgres"   # what /ask/index reports: rows in Postgres, with the embedding in a pgvector column
 
     def __init__(self, url: str):
         import psycopg  # noqa: F401
@@ -234,10 +250,15 @@ class PostgresChunkStore:
                           (r.run_id, r.seq, r.chunk, r.kind, r.text, _vec(r.embedding), r.embed_model))
         return len(rows)
 
-    def search(self, vector: list[float], k: int) -> list[dict]:
+    def search(self, vector: list[float], k: int, run_id: str | None = None) -> list[dict]:
+        v = _vec(vector)
         with self._conn() as c:
-            rows = c.execute("select run_id, seq, chunk, kind, text, 1 - (embedding <=> %s::vector) as score "
-                             "from event_chunks order by embedding <=> %s::vector limit %s", (_vec(vector), _vec(vector), k)).fetchall()
+            if run_id:
+                rows = c.execute("select run_id, seq, chunk, kind, text, 1 - (embedding <=> %s::vector) as score "
+                                 "from event_chunks where run_id = %s order by embedding <=> %s::vector limit %s", (v, run_id, v, k)).fetchall()
+            else:
+                rows = c.execute("select run_id, seq, chunk, kind, text, 1 - (embedding <=> %s::vector) as score "
+                                 "from event_chunks order by embedding <=> %s::vector limit %s", (v, v, k)).fetchall()
         return [{"run_id": r[0], "seq": r[1], "chunk": r[2], "kind": r[3], "text": r[4], "score": round(float(r[5]), 4)} for r in rows]
 
     def count(self) -> dict:
@@ -245,6 +266,20 @@ class PostgresChunkStore:
             return {"runs": c.execute("select count(*) from runs").fetchone()[0],
                     "events": c.execute("select count(*) from events").fetchone()[0],
                     "chunks": c.execute("select count(*) from event_chunks").fetchone()[0]}
+
+    def indexed(self) -> dict:
+        with self._conn() as c:
+            return {"runs": c.execute("select count(distinct run_id) from events").fetchone()[0],
+                    "passages": c.execute("select count(*) from event_chunks").fetchone()[0]}
+
+    def run_ids(self, limit: int) -> tuple[list[str], int]:
+        with self._conn() as c:
+            ids = [r[0] for r in c.execute("select distinct run_id from event_chunks order by run_id limit %s", (limit,)).fetchall()]
+            return ids, c.execute("select count(distinct run_id) from event_chunks").fetchone()[0]
+
+    def embed_models(self) -> list[str]:
+        with self._conn() as c:
+            return [r[0] for r in c.execute("select distinct embed_model from event_chunks order by embed_model").fetchall()]
 
 
 def _vec(v: list[float]) -> str:
@@ -286,10 +321,38 @@ def ingest_run(run_dir: Path, store: ChunkStore, embedder: Embedder) -> dict:
     return {"run_id": rid, "events": len(events), "chunks": len(chunks), "skipped": False}
 
 
-def ask(question: str, store: ChunkStore, embedder: Embedder, k: int = 5) -> dict:
+RUN_LIST_CAP = 200   # /ask/index lists at most this many indexed run ids, and says how many there are
+
+
+def ask(question: str, store: ChunkStore, embedder: Embedder, k: int = 5, run: str | None = None) -> dict:
+    """The k passages nearest to the question. With `run`, only the passages of that run id are searched."""
     vec = embedder.embed([question])[0]
-    hits = store.search(vec, k)
-    return {"question": question, "k": k, "embed_model": embedder.model, "hits": hits}
+    hits = store.search(vec, k, run) if run else store.search(vec, k)
+    return {"question": question, "k": k, "run": run, "embed_model": embedder.model, "hits": hits, "index": index_coverage(store, embedder)}
+
+
+def store_facts(store: ChunkStore, embedder: Embedder | None = None) -> dict:
+    """Which kind of store holds the index ("postgres" or "memory") and the model that embeds a question. No call to the store."""
+    out: dict = {"store": getattr(store, "store_kind", None)}
+    if embedder is not None:
+        out["embed_model"] = embedder.model
+    return out
+
+
+def index_coverage(store: ChunkStore, embedder: Embedder | None = None, cap: int = RUN_LIST_CAP) -> dict | None:
+    """Runs and passages a search covers, the kind of store that holds them, the embedding model, and the indexed
+    run ids (the first `cap` in order, with the total). None when the store cannot say."""
+    try:
+        out = dict(store.indexed())
+    except Exception:  # noqa: BLE001  a count that fails must not fail the search
+        return None
+    out.update(store_facts(store, embedder), reachable=True)
+    try:
+        ids, total = store.run_ids(cap)
+        out.update(run_ids=ids, run_ids_total=total, run_ids_capped=total > len(ids), stored_embed_models=store.embed_models())
+    except Exception:  # noqa: BLE001  the counts above still stand
+        pass
+    return out
 
 
 def make_embedder(api_key: str | None, model: str, base_url: str | None) -> Embedder:

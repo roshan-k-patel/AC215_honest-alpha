@@ -1,0 +1,1435 @@
+{
+ "about": "One row per settings variant of the pipeline on the practice suite (v3_dev, 60 cases: 20 nothing to find, 30 with one real signal, 10 with a decoy). The 32 screen arms are a half-and-half design over seven settings; the other arms were run by hand. Exploratory: these runs did not change the registered design.",
+ "suite": "v3_dev",
+ "settings": [
+  {
+   "key": "max_hypotheses",
+   "label": "Ideas allowed",
+   "levels": [
+    {
+     "value": "5",
+     "label": "5"
+    },
+    {
+     "value": "10",
+     "label": "10"
+    }
+   ]
+  },
+  {
+   "key": "reasoning_effort",
+   "label": "Effort",
+   "levels": [
+    {
+     "value": "low",
+     "label": "low"
+    },
+    {
+     "value": "medium",
+     "label": "medium"
+    }
+   ]
+  },
+  {
+   "key": "direction_rule",
+   "label": "Direction rule",
+   "levels": [
+    {
+     "value": "pre_registered",
+     "label": "stated direction"
+    },
+    {
+     "value": "two_sided",
+     "label": "either direction"
+    }
+   ]
+  },
+  {
+   "key": "hypothesis_reason",
+   "label": "Reason field",
+   "levels": [
+    {
+     "value": "absent",
+     "label": "absent"
+    },
+    {
+     "value": "present",
+     "label": "present"
+    }
+   ]
+  },
+  {
+   "key": "audit_wording",
+   "label": "Audit wording",
+   "levels": [
+    {
+     "value": "doubt_on_sign",
+     "label": "doubt on sign"
+    },
+    {
+     "value": "neutral",
+     "label": "neutral"
+    }
+   ]
+  },
+  {
+   "key": "audit_view",
+   "label": "Audit sees",
+   "levels": [
+    {
+     "value": "count",
+     "label": "count only"
+    },
+    {
+     "value": "full",
+     "label": "full results"
+    }
+   ]
+  },
+  {
+   "key": "net_of_claims",
+   "label": "Overlap check",
+   "levels": [
+    {
+     "value": "off",
+     "label": "off"
+    },
+    {
+     "value": "on",
+     "label": "on"
+    }
+   ]
+  }
+ ],
+ "metrics": {
+  "false_positive_rate": {
+   "label": "False positive rate",
+   "about": "share of nothing-to-find cases with a claim",
+   "better": "lower"
+  },
+  "power": {
+   "label": "Power",
+   "about": "share of real signals found, tiers 1 to 3",
+   "better": "higher"
+  },
+  "decoy_false_claim_rate": {
+   "label": "False claims on decoy cases",
+   "about": "share of decoy cases with a false claim",
+   "better": "lower"
+  }
+ },
+ "models": {
+  "anthropic/claude-haiku-5-5": {
+   "name": "Haiku 5.5",
+   "arms": [
+    {
+     "arm": "haiku55base",
+     "in_screen": false,
+     "settings": {
+      "max_hypotheses": "10",
+      "reasoning_effort": "medium",
+      "direction_rule": "pre_registered",
+      "hypothesis_reason": "absent",
+      "audit_view": "full",
+      "net_of_claims": "off",
+      "audit_wording": null
+     },
+     "settings_from": "run record; audit wording not recorded",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 22,
+      "found_n": 30,
+      "decoy_k": 6,
+      "decoy_n": 10,
+      "any_false_k": 7,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.002,
+     "false_positive_rate": 0.0,
+     "power": 0.7333,
+     "decoy_false_claim_rate": 0.6,
+     "false_claim_rate_all_cases": 0.1167
+    },
+    {
+     "arm": "haiku55final",
+     "in_screen": false,
+     "settings": {
+      "max_hypotheses": "10",
+      "reasoning_effort": "medium",
+      "direction_rule": "two_sided",
+      "hypothesis_reason": "absent",
+      "audit_view": "full",
+      "net_of_claims": "on",
+      "audit_wording": null
+     },
+     "settings_from": "run record; audit wording not recorded",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 23,
+      "found_n": 30,
+      "decoy_k": 1,
+      "decoy_n": 10,
+      "any_false_k": 1,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0022,
+     "false_positive_rate": 0.0,
+     "power": 0.7667,
+     "decoy_false_claim_rate": 0.1,
+     "false_claim_rate_all_cases": 0.0167
+    },
+    {
+     "arm": "screen01",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "pre_registered",
+      "net_of_claims": "off",
+      "audit_wording": "doubt_on_sign",
+      "max_hypotheses": "5",
+      "reasoning_effort": "low",
+      "audit_view": "full",
+      "hypothesis_reason": "present"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 8,
+      "found_n": 30,
+      "decoy_k": 4,
+      "decoy_n": 10,
+      "any_false_k": 5,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0012,
+     "false_positive_rate": 0.0,
+     "power": 0.2667,
+     "decoy_false_claim_rate": 0.4,
+     "false_claim_rate_all_cases": 0.0833
+    },
+    {
+     "arm": "screen02",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "two_sided",
+      "net_of_claims": "off",
+      "audit_wording": "doubt_on_sign",
+      "max_hypotheses": "5",
+      "reasoning_effort": "low",
+      "audit_view": "count",
+      "hypothesis_reason": "absent"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 12,
+      "found_n": 30,
+      "decoy_k": 3,
+      "decoy_n": 10,
+      "any_false_k": 4,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.001,
+     "false_positive_rate": 0.0,
+     "power": 0.4,
+     "decoy_false_claim_rate": 0.3,
+     "false_claim_rate_all_cases": 0.0667
+    },
+    {
+     "arm": "screen03",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "pre_registered",
+      "net_of_claims": "on",
+      "audit_wording": "doubt_on_sign",
+      "max_hypotheses": "5",
+      "reasoning_effort": "low",
+      "audit_view": "count",
+      "hypothesis_reason": "absent"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 10,
+      "found_n": 30,
+      "decoy_k": 3,
+      "decoy_n": 10,
+      "any_false_k": 4,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.001,
+     "false_positive_rate": 0.0,
+     "power": 0.3333,
+     "decoy_false_claim_rate": 0.3,
+     "false_claim_rate_all_cases": 0.0667
+    },
+    {
+     "arm": "screen04",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "two_sided",
+      "net_of_claims": "on",
+      "audit_wording": "doubt_on_sign",
+      "max_hypotheses": "5",
+      "reasoning_effort": "low",
+      "audit_view": "full",
+      "hypothesis_reason": "present"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 8,
+      "found_n": 30,
+      "decoy_k": 1,
+      "decoy_n": 10,
+      "any_false_k": 2,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0012,
+     "false_positive_rate": 0.0,
+     "power": 0.2667,
+     "decoy_false_claim_rate": 0.1,
+     "false_claim_rate_all_cases": 0.0333
+    },
+    {
+     "arm": "screen05",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "pre_registered",
+      "net_of_claims": "off",
+      "audit_wording": "neutral",
+      "max_hypotheses": "5",
+      "reasoning_effort": "low",
+      "audit_view": "count",
+      "hypothesis_reason": "present"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 9,
+      "found_n": 30,
+      "decoy_k": 3,
+      "decoy_n": 10,
+      "any_false_k": 4,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0012,
+     "false_positive_rate": 0.0,
+     "power": 0.3,
+     "decoy_false_claim_rate": 0.3,
+     "false_claim_rate_all_cases": 0.0667
+    },
+    {
+     "arm": "screen06",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "two_sided",
+      "net_of_claims": "off",
+      "audit_wording": "neutral",
+      "max_hypotheses": "5",
+      "reasoning_effort": "low",
+      "audit_view": "full",
+      "hypothesis_reason": "absent"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 15,
+      "found_n": 30,
+      "decoy_k": 3,
+      "decoy_n": 10,
+      "any_false_k": 4,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0011,
+     "false_positive_rate": 0.0,
+     "power": 0.5,
+     "decoy_false_claim_rate": 0.3,
+     "false_claim_rate_all_cases": 0.0667
+    },
+    {
+     "arm": "screen07",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "pre_registered",
+      "net_of_claims": "on",
+      "audit_wording": "neutral",
+      "max_hypotheses": "5",
+      "reasoning_effort": "low",
+      "audit_view": "full",
+      "hypothesis_reason": "absent"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 12,
+      "found_n": 30,
+      "decoy_k": 3,
+      "decoy_n": 10,
+      "any_false_k": 4,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0011,
+     "false_positive_rate": 0.0,
+     "power": 0.4,
+     "decoy_false_claim_rate": 0.3,
+     "false_claim_rate_all_cases": 0.0667
+    },
+    {
+     "arm": "screen08",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "two_sided",
+      "net_of_claims": "on",
+      "audit_wording": "neutral",
+      "max_hypotheses": "5",
+      "reasoning_effort": "low",
+      "audit_view": "count",
+      "hypothesis_reason": "present"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 8,
+      "found_n": 30,
+      "decoy_k": 1,
+      "decoy_n": 10,
+      "any_false_k": 2,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0012,
+     "false_positive_rate": 0.0,
+     "power": 0.2667,
+     "decoy_false_claim_rate": 0.1,
+     "false_claim_rate_all_cases": 0.0333
+    },
+    {
+     "arm": "screen09",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "pre_registered",
+      "net_of_claims": "off",
+      "audit_wording": "doubt_on_sign",
+      "max_hypotheses": "10",
+      "reasoning_effort": "low",
+      "audit_view": "count",
+      "hypothesis_reason": "absent"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 17,
+      "found_n": 30,
+      "decoy_k": 5,
+      "decoy_n": 10,
+      "any_false_k": 6,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0012,
+     "false_positive_rate": 0.0,
+     "power": 0.5667,
+     "decoy_false_claim_rate": 0.5,
+     "false_claim_rate_all_cases": 0.1
+    },
+    {
+     "arm": "screen10",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "two_sided",
+      "net_of_claims": "off",
+      "audit_wording": "doubt_on_sign",
+      "max_hypotheses": "10",
+      "reasoning_effort": "low",
+      "audit_view": "full",
+      "hypothesis_reason": "present"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 15,
+      "found_n": 30,
+      "decoy_k": 6,
+      "decoy_n": 10,
+      "any_false_k": 7,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0017,
+     "false_positive_rate": 0.0,
+     "power": 0.5,
+     "decoy_false_claim_rate": 0.6,
+     "false_claim_rate_all_cases": 0.1167
+    },
+    {
+     "arm": "screen11",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "pre_registered",
+      "net_of_claims": "on",
+      "audit_wording": "doubt_on_sign",
+      "max_hypotheses": "10",
+      "reasoning_effort": "low",
+      "audit_view": "full",
+      "hypothesis_reason": "present"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 12,
+      "found_n": 30,
+      "decoy_k": 2,
+      "decoy_n": 10,
+      "any_false_k": 2,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0017,
+     "false_positive_rate": 0.0,
+     "power": 0.4,
+     "decoy_false_claim_rate": 0.2,
+     "false_claim_rate_all_cases": 0.0333
+    },
+    {
+     "arm": "screen12",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "two_sided",
+      "net_of_claims": "on",
+      "audit_wording": "doubt_on_sign",
+      "max_hypotheses": "10",
+      "reasoning_effort": "low",
+      "audit_view": "count",
+      "hypothesis_reason": "absent"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 18,
+      "found_n": 30,
+      "decoy_k": 3,
+      "decoy_n": 10,
+      "any_false_k": 3,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0012,
+     "false_positive_rate": 0.0,
+     "power": 0.6,
+     "decoy_false_claim_rate": 0.3,
+     "false_claim_rate_all_cases": 0.05
+    },
+    {
+     "arm": "screen13",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "pre_registered",
+      "net_of_claims": "off",
+      "audit_wording": "neutral",
+      "max_hypotheses": "10",
+      "reasoning_effort": "low",
+      "audit_view": "full",
+      "hypothesis_reason": "absent"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 20,
+      "found_n": 30,
+      "decoy_k": 6,
+      "decoy_n": 10,
+      "any_false_k": 7,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0013,
+     "false_positive_rate": 0.0,
+     "power": 0.6667,
+     "decoy_false_claim_rate": 0.6,
+     "false_claim_rate_all_cases": 0.1167
+    },
+    {
+     "arm": "screen14",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "two_sided",
+      "net_of_claims": "off",
+      "audit_wording": "neutral",
+      "max_hypotheses": "10",
+      "reasoning_effort": "low",
+      "audit_view": "count",
+      "hypothesis_reason": "present"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 17,
+      "found_n": 30,
+      "decoy_k": 6,
+      "decoy_n": 10,
+      "any_false_k": 7,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0018,
+     "false_positive_rate": 0.0,
+     "power": 0.5667,
+     "decoy_false_claim_rate": 0.6,
+     "false_claim_rate_all_cases": 0.1167
+    },
+    {
+     "arm": "screen15",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "pre_registered",
+      "net_of_claims": "on",
+      "audit_wording": "neutral",
+      "max_hypotheses": "10",
+      "reasoning_effort": "low",
+      "audit_view": "count",
+      "hypothesis_reason": "present"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 16,
+      "found_n": 30,
+      "decoy_k": 2,
+      "decoy_n": 10,
+      "any_false_k": 3,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0017,
+     "false_positive_rate": 0.0,
+     "power": 0.5333,
+     "decoy_false_claim_rate": 0.2,
+     "false_claim_rate_all_cases": 0.05
+    },
+    {
+     "arm": "screen16",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "two_sided",
+      "net_of_claims": "on",
+      "audit_wording": "neutral",
+      "max_hypotheses": "10",
+      "reasoning_effort": "low",
+      "audit_view": "full",
+      "hypothesis_reason": "absent"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 24,
+      "found_n": 30,
+      "decoy_k": 1,
+      "decoy_n": 10,
+      "any_false_k": 1,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0014,
+     "false_positive_rate": 0.0,
+     "power": 0.8,
+     "decoy_false_claim_rate": 0.1,
+     "false_claim_rate_all_cases": 0.0167
+    },
+    {
+     "arm": "screen17",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "pre_registered",
+      "net_of_claims": "off",
+      "audit_wording": "doubt_on_sign",
+      "max_hypotheses": "5",
+      "reasoning_effort": "medium",
+      "audit_view": "full",
+      "hypothesis_reason": "absent"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 9,
+      "found_n": 30,
+      "decoy_k": 5,
+      "decoy_n": 10,
+      "any_false_k": 6,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0011,
+     "false_positive_rate": 0.0,
+     "power": 0.3,
+     "decoy_false_claim_rate": 0.5,
+     "false_claim_rate_all_cases": 0.1
+    },
+    {
+     "arm": "screen18",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "two_sided",
+      "net_of_claims": "off",
+      "audit_wording": "doubt_on_sign",
+      "max_hypotheses": "5",
+      "reasoning_effort": "medium",
+      "audit_view": "count",
+      "hypothesis_reason": "present"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 10,
+      "found_n": 30,
+      "decoy_k": 3,
+      "decoy_n": 10,
+      "any_false_k": 4,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0014,
+     "false_positive_rate": 0.0,
+     "power": 0.3333,
+     "decoy_false_claim_rate": 0.3,
+     "false_claim_rate_all_cases": 0.0667
+    },
+    {
+     "arm": "screen19",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "pre_registered",
+      "net_of_claims": "on",
+      "audit_wording": "doubt_on_sign",
+      "max_hypotheses": "5",
+      "reasoning_effort": "medium",
+      "audit_view": "count",
+      "hypothesis_reason": "present"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 9,
+      "found_n": 29,
+      "decoy_k": 2,
+      "decoy_n": 10,
+      "any_false_k": 3,
+      "valid": 59,
+      "invalid": 1
+     },
+     "cost_per_run": 0.0014,
+     "false_positive_rate": 0.0,
+     "power": 0.3103,
+     "decoy_false_claim_rate": 0.2,
+     "false_claim_rate_all_cases": 0.0508
+    },
+    {
+     "arm": "screen20",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "two_sided",
+      "net_of_claims": "on",
+      "audit_wording": "doubt_on_sign",
+      "max_hypotheses": "5",
+      "reasoning_effort": "medium",
+      "audit_view": "full",
+      "hypothesis_reason": "absent"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 12,
+      "found_n": 30,
+      "decoy_k": 2,
+      "decoy_n": 10,
+      "any_false_k": 3,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0012,
+     "false_positive_rate": 0.0,
+     "power": 0.4,
+     "decoy_false_claim_rate": 0.2,
+     "false_claim_rate_all_cases": 0.05
+    },
+    {
+     "arm": "screen21",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "pre_registered",
+      "net_of_claims": "off",
+      "audit_wording": "neutral",
+      "max_hypotheses": "5",
+      "reasoning_effort": "medium",
+      "audit_view": "count",
+      "hypothesis_reason": "absent"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 8,
+      "found_n": 30,
+      "decoy_k": 3,
+      "decoy_n": 10,
+      "any_false_k": 4,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0011,
+     "false_positive_rate": 0.0,
+     "power": 0.2667,
+     "decoy_false_claim_rate": 0.3,
+     "false_claim_rate_all_cases": 0.0667
+    },
+    {
+     "arm": "screen22",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "two_sided",
+      "net_of_claims": "off",
+      "audit_wording": "neutral",
+      "max_hypotheses": "5",
+      "reasoning_effort": "medium",
+      "audit_view": "full",
+      "hypothesis_reason": "present"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 9,
+      "found_n": 30,
+      "decoy_k": 2,
+      "decoy_n": 10,
+      "any_false_k": 3,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0014,
+     "false_positive_rate": 0.0,
+     "power": 0.3,
+     "decoy_false_claim_rate": 0.2,
+     "false_claim_rate_all_cases": 0.05
+    },
+    {
+     "arm": "screen23",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "pre_registered",
+      "net_of_claims": "on",
+      "audit_wording": "neutral",
+      "max_hypotheses": "5",
+      "reasoning_effort": "medium",
+      "audit_view": "full",
+      "hypothesis_reason": "present"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 10,
+      "found_n": 30,
+      "decoy_k": 3,
+      "decoy_n": 10,
+      "any_false_k": 4,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0014,
+     "false_positive_rate": 0.0,
+     "power": 0.3333,
+     "decoy_false_claim_rate": 0.3,
+     "false_claim_rate_all_cases": 0.0667
+    },
+    {
+     "arm": "screen24",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "two_sided",
+      "net_of_claims": "on",
+      "audit_wording": "neutral",
+      "max_hypotheses": "5",
+      "reasoning_effort": "medium",
+      "audit_view": "count",
+      "hypothesis_reason": "absent"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 1,
+      "nothing_n": 20,
+      "found_k": 10,
+      "found_n": 30,
+      "decoy_k": 2,
+      "decoy_n": 10,
+      "any_false_k": 4,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0012,
+     "false_positive_rate": 0.05,
+     "power": 0.3333,
+     "decoy_false_claim_rate": 0.2,
+     "false_claim_rate_all_cases": 0.0667
+    },
+    {
+     "arm": "screen25",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "pre_registered",
+      "net_of_claims": "off",
+      "audit_wording": "doubt_on_sign",
+      "max_hypotheses": "10",
+      "reasoning_effort": "medium",
+      "audit_view": "count",
+      "hypothesis_reason": "present"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 22,
+      "found_n": 30,
+      "decoy_k": 5,
+      "decoy_n": 10,
+      "any_false_k": 6,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.002,
+     "false_positive_rate": 0.0,
+     "power": 0.7333,
+     "decoy_false_claim_rate": 0.5,
+     "false_claim_rate_all_cases": 0.1
+    },
+    {
+     "arm": "screen26",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "two_sided",
+      "net_of_claims": "off",
+      "audit_wording": "doubt_on_sign",
+      "max_hypotheses": "10",
+      "reasoning_effort": "medium",
+      "audit_view": "full",
+      "hypothesis_reason": "absent"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 22,
+      "found_n": 30,
+      "decoy_k": 5,
+      "decoy_n": 10,
+      "any_false_k": 6,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0016,
+     "false_positive_rate": 0.0,
+     "power": 0.7333,
+     "decoy_false_claim_rate": 0.5,
+     "false_claim_rate_all_cases": 0.1
+    },
+    {
+     "arm": "screen27",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "pre_registered",
+      "net_of_claims": "on",
+      "audit_wording": "doubt_on_sign",
+      "max_hypotheses": "10",
+      "reasoning_effort": "medium",
+      "audit_view": "full",
+      "hypothesis_reason": "absent"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 21,
+      "found_n": 30,
+      "decoy_k": 1,
+      "decoy_n": 10,
+      "any_false_k": 1,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0015,
+     "false_positive_rate": 0.0,
+     "power": 0.7,
+     "decoy_false_claim_rate": 0.1,
+     "false_claim_rate_all_cases": 0.0167
+    },
+    {
+     "arm": "screen28",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "two_sided",
+      "net_of_claims": "on",
+      "audit_wording": "doubt_on_sign",
+      "max_hypotheses": "10",
+      "reasoning_effort": "medium",
+      "audit_view": "count",
+      "hypothesis_reason": "present"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 22,
+      "found_n": 30,
+      "decoy_k": 2,
+      "decoy_n": 10,
+      "any_false_k": 2,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.002,
+     "false_positive_rate": 0.0,
+     "power": 0.7333,
+     "decoy_false_claim_rate": 0.2,
+     "false_claim_rate_all_cases": 0.0333
+    },
+    {
+     "arm": "screen29",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "pre_registered",
+      "net_of_claims": "off",
+      "audit_wording": "neutral",
+      "max_hypotheses": "10",
+      "reasoning_effort": "medium",
+      "audit_view": "full",
+      "hypothesis_reason": "present"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 22,
+      "found_n": 30,
+      "decoy_k": 5,
+      "decoy_n": 10,
+      "any_false_k": 6,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0021,
+     "false_positive_rate": 0.0,
+     "power": 0.7333,
+     "decoy_false_claim_rate": 0.5,
+     "false_claim_rate_all_cases": 0.1
+    },
+    {
+     "arm": "screen30",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "two_sided",
+      "net_of_claims": "off",
+      "audit_wording": "neutral",
+      "max_hypotheses": "10",
+      "reasoning_effort": "medium",
+      "audit_view": "count",
+      "hypothesis_reason": "absent"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 25,
+      "found_n": 30,
+      "decoy_k": 6,
+      "decoy_n": 10,
+      "any_false_k": 7,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0016,
+     "false_positive_rate": 0.0,
+     "power": 0.8333,
+     "decoy_false_claim_rate": 0.6,
+     "false_claim_rate_all_cases": 0.1167
+    },
+    {
+     "arm": "screen31",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "pre_registered",
+      "net_of_claims": "on",
+      "audit_wording": "neutral",
+      "max_hypotheses": "10",
+      "reasoning_effort": "medium",
+      "audit_view": "count",
+      "hypothesis_reason": "absent"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 20,
+      "found_n": 30,
+      "decoy_k": 2,
+      "decoy_n": 10,
+      "any_false_k": 2,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0015,
+     "false_positive_rate": 0.0,
+     "power": 0.6667,
+     "decoy_false_claim_rate": 0.2,
+     "false_claim_rate_all_cases": 0.0333
+    },
+    {
+     "arm": "screen32",
+     "in_screen": true,
+     "settings": {
+      "direction_rule": "two_sided",
+      "net_of_claims": "on",
+      "audit_wording": "neutral",
+      "max_hypotheses": "10",
+      "reasoning_effort": "medium",
+      "audit_view": "full",
+      "hypothesis_reason": "present"
+     },
+     "settings_from": "design, checked against the run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 23,
+      "found_n": 30,
+      "decoy_k": 0,
+      "decoy_n": 10,
+      "any_false_k": 0,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0021,
+     "false_positive_rate": 0.0,
+     "power": 0.7667,
+     "decoy_false_claim_rate": 0.0,
+     "false_claim_rate_all_cases": 0.0
+    }
+   ]
+  },
+  "anthropic/claude-opus-5-5": {
+   "name": "Opus 5.5",
+   "arms": [
+    {
+     "arm": "opus55base",
+     "in_screen": false,
+     "settings": {
+      "max_hypotheses": "10",
+      "reasoning_effort": "medium",
+      "direction_rule": "pre_registered",
+      "hypothesis_reason": "absent",
+      "audit_view": "full",
+      "net_of_claims": "off",
+      "audit_wording": null
+     },
+     "settings_from": "run record; audit wording not recorded",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 25,
+      "found_n": 30,
+      "decoy_k": 6,
+      "decoy_n": 10,
+      "any_false_k": 7,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0699,
+     "false_positive_rate": 0.0,
+     "power": 0.8333,
+     "decoy_false_claim_rate": 0.6,
+     "false_claim_rate_all_cases": 0.1167
+    },
+    {
+     "arm": "opus55base2",
+     "in_screen": false,
+     "settings": {
+      "max_hypotheses": "10",
+      "reasoning_effort": "medium",
+      "direction_rule": "pre_registered",
+      "hypothesis_reason": "absent",
+      "audit_view": "full",
+      "net_of_claims": "off",
+      "audit_wording": null
+     },
+     "settings_from": "run record; audit wording not recorded",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 24,
+      "found_n": 30,
+      "decoy_k": 5,
+      "decoy_n": 10,
+      "any_false_k": 6,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0695,
+     "false_positive_rate": 0.0,
+     "power": 0.8,
+     "decoy_false_claim_rate": 0.5,
+     "false_claim_rate_all_cases": 0.1
+    },
+    {
+     "arm": "opus55final",
+     "in_screen": false,
+     "settings": {
+      "max_hypotheses": "10",
+      "reasoning_effort": "medium",
+      "direction_rule": "two_sided",
+      "hypothesis_reason": "absent",
+      "audit_view": "full",
+      "net_of_claims": "on",
+      "audit_wording": null
+     },
+     "settings_from": "run record; audit wording not recorded",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 25,
+      "found_n": 30,
+      "decoy_k": 1,
+      "decoy_n": 10,
+      "any_false_k": 1,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0709,
+     "false_positive_rate": 0.0,
+     "power": 0.8333,
+     "decoy_false_claim_rate": 0.1,
+     "false_claim_rate_all_cases": 0.0167
+    },
+    {
+     "arm": "opus55frozen",
+     "in_screen": false,
+     "settings": {
+      "max_hypotheses": "10",
+      "reasoning_effort": "medium",
+      "direction_rule": "two_sided",
+      "hypothesis_reason": "present",
+      "audit_view": "full",
+      "net_of_claims": "on",
+      "audit_wording": "neutral"
+     },
+     "settings_from": "run record",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 27,
+      "found_n": 30,
+      "decoy_k": 1,
+      "decoy_n": 10,
+      "any_false_k": 1,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0723,
+     "false_positive_rate": 0.0,
+     "power": 0.9,
+     "decoy_false_claim_rate": 0.1,
+     "false_claim_rate_all_cases": 0.0167
+    },
+    {
+     "arm": "opus55netof",
+     "in_screen": false,
+     "settings": {
+      "max_hypotheses": "10",
+      "reasoning_effort": "medium",
+      "direction_rule": "pre_registered",
+      "hypothesis_reason": "absent",
+      "audit_view": "full",
+      "net_of_claims": "on",
+      "audit_wording": null
+     },
+     "settings_from": "run record; audit wording not recorded",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 19,
+      "found_k": 24,
+      "found_n": 30,
+      "decoy_k": 1,
+      "decoy_n": 10,
+      "any_false_k": 1,
+      "valid": 59,
+      "invalid": 1
+     },
+     "cost_per_run": 0.0682,
+     "false_positive_rate": 0.0,
+     "power": 0.8,
+     "decoy_false_claim_rate": 0.1,
+     "false_claim_rate_all_cases": 0.0169
+    },
+    {
+     "arm": "opus55neutralaudit",
+     "in_screen": false,
+     "settings": {
+      "max_hypotheses": "10",
+      "reasoning_effort": "medium",
+      "direction_rule": "two_sided",
+      "hypothesis_reason": "absent",
+      "audit_view": "full",
+      "net_of_claims": "on",
+      "audit_wording": null
+     },
+     "settings_from": "run record; audit wording not recorded",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 27,
+      "found_n": 30,
+      "decoy_k": 1,
+      "decoy_n": 10,
+      "any_false_k": 1,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0711,
+     "false_positive_rate": 0.0,
+     "power": 0.9,
+     "decoy_false_claim_rate": 0.1,
+     "false_claim_rate_all_cases": 0.0167
+    },
+    {
+     "arm": "opus55twosided",
+     "in_screen": false,
+     "settings": {
+      "max_hypotheses": "10",
+      "reasoning_effort": "medium",
+      "direction_rule": "two_sided",
+      "hypothesis_reason": "absent",
+      "audit_view": "full",
+      "net_of_claims": "off",
+      "audit_wording": null
+     },
+     "settings_from": "run record; audit wording not recorded",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 20,
+      "found_k": 25,
+      "found_n": 30,
+      "decoy_k": 5,
+      "decoy_n": 10,
+      "any_false_k": 6,
+      "valid": 60,
+      "invalid": 0
+     },
+     "cost_per_run": 0.0709,
+     "false_positive_rate": 0.0,
+     "power": 0.8333,
+     "decoy_false_claim_rate": 0.5,
+     "false_claim_rate_all_cases": 0.1
+    },
+    {
+     "arm": "opus55v0",
+     "in_screen": false,
+     "settings": {
+      "max_hypotheses": "10",
+      "reasoning_effort": "medium",
+      "direction_rule": null,
+      "hypothesis_reason": "absent",
+      "audit_view": "full",
+      "net_of_claims": "off",
+      "audit_wording": null
+     },
+     "settings_from": "run record; audit wording not recorded",
+     "runs": 60,
+     "counts": {
+      "nothing_k": 0,
+      "nothing_n": 19,
+      "found_k": 25,
+      "found_n": 30,
+      "decoy_k": 5,
+      "decoy_n": 10,
+      "any_false_k": 6,
+      "valid": 59,
+      "invalid": 1
+     },
+     "cost_per_run": 0.0706,
+     "false_positive_rate": 0.0,
+     "power": 0.8333,
+     "decoy_false_claim_rate": 0.5,
+     "false_claim_rate_all_cases": 0.1017
+    }
+   ]
+  }
+ }
+}

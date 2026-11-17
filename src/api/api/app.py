@@ -1,5 +1,5 @@
 """FastAPI surface. POST /datasets, GET /datasets, GET /runs, GET /runs/{id}, GET /cases,
-GET /ask (retrieval over the run log), POST /ingest, GET /health, and the runs page at / (static/runs.html).
+GET /ask (retrieval over the run log), POST /ingest, GET /health, and the workspace at /.
 Run: api  (uvicorn with the create_app factory, port 8000)"""
 
 from __future__ import annotations
@@ -9,32 +9,54 @@ from pathlib import Path
 
 import glob
 import json
+import os
 
 from fastapi import Body, FastAPI, File, Form, Query, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from generator.stats import bonferroni_hurdle
 
 from . import API_VERSION
 from .config import Settings
-from .db import make_registry
-from .retrieval import ask, ingest_run, make_chunk_store, make_embedder
+from .db import family_id_for, make_registry
+from .restore import keep_datasets_fresh, restore_from_disk
+from .retrieval import ask, ingest_run, make_chunk_store, make_embedder, index_coverage, store_facts
+from .benchmark import benchmark
 from .evaluation import case_tiers, evaluation, evaluation_run
-from .log import build_groups, summary_line
-from .runs import get_run, list_runs
-from .uploads import Upload, UploadError, UploadService
+from .log import build_groups, dataset_history, summary_line
+from .runs import get_run, list_runs, run_counted_tests
+from .uploads import Upload, UploadConflict, UploadError, UploadService
+from .workspace import attach_workspace
 
 log = logging.getLogger("api")
 STATIC_DIR = Path(__file__).parent / "static"
 
 
-def create_app(settings: Settings | None = None, registry=None, chunk_store=None, embedder=None) -> FastAPI:
+def create_app(settings: Settings | None = None, registry=None, chunk_store=None, embedder=None, launcher=None, sample_dir=None) -> FastAPI:
     s = settings or Settings.from_env()
     db = registry or make_registry(s.database_url)
     uploads = UploadService(s, db)
     store = chunk_store or make_chunk_store(s.database_url)
     emb = embedder or make_embedder(s.llm_api_key, s.embed_model, s.llm_base_url)
+    index_is_memory = getattr(store, "store_kind", None) == "memory"
     app = FastAPI(title="Honest Alpha API", version=API_VERSION)
     app.state.settings, app.state.db, app.state.uploads = s, db, uploads
+    if s.restore_from_disk and s.database_url is None:
+        # no Postgres (the Cloud Run deployment): the files under data_dir are the record
+        app.state.restored = restore_from_disk(s, uploads, store, emb)
+        keep_datasets_fresh(app, s, uploads)
+
+    def suite_versions() -> dict:
+        """Suite build id -> suite name. From the registry; without one, from runs/suite_versions.json when a
+        packed set of runs carries it."""
+        names = db.list_suite_versions()
+        packed = s.runs_dir / "suite_versions.json"
+        if not names and packed.is_file():
+            try:
+                names = json.loads(packed.read_text())
+            except (OSError, ValueError):
+                names = {}
+        return names
 
     @app.get("/health")
     def health():
@@ -43,35 +65,67 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
                 "model": s.llm_model, "reasoning_effort": s.reasoning_effort}
 
     @app.get("/")
+    def workspace_page():
+        return FileResponse(STATIC_DIR / "workspace.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
+
     @app.get("/static/runs.html")
     def home_page():
-        return FileResponse(STATIC_DIR / "runs.html", media_type="text/html")
+        return FileResponse(STATIC_DIR / "runs.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/evaluation.html")
     def evaluation_page():
-        return FileResponse(STATIC_DIR / "evaluation.html", media_type="text/html")
+        return FileResponse(STATIC_DIR / "evaluation.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/evaluation_run.html")
     def evaluation_run_page():
-        return FileResponse(STATIC_DIR / "evaluation_run.html", media_type="text/html")
+        return FileResponse(STATIC_DIR / "evaluation_run.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/run.html")
     def run_page():
-        return FileResponse(STATIC_DIR / "run.html", media_type="text/html")
+        return FileResponse(STATIC_DIR / "run.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
+
+    @app.get("/console.html")
+    def console_page():
+        """The console: one keyboard-driven screen over the run data, with the benchmark figures first."""
+        return FileResponse(STATIC_DIR / "console2.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
+
+    @app.get("/console-v1.html")
+    def console_v1_page():
+        """The first version of the console, kept for comparison."""
+        return FileResponse(STATIC_DIR / "console.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
+
+    @app.get("/console2.html")
+    def console2_page():
+        """Console v2: the same data as the console, with the benchmark figures first. The console stays as it is."""
+        return FileResponse(STATIC_DIR / "console2.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
+
+    @app.get("/console-looks.html")
+    def console_looks_page():
+        return FileResponse(STATIC_DIR / "console-looks.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
+
+    @app.get("/results.html")
+    def results_page():
+        return FileResponse(STATIC_DIR / "results.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/log.html")
     def log_page():
-        return FileResponse(STATIC_DIR / "log.html", media_type="text/html")
+        return FileResponse(STATIC_DIR / "log.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/log")
-    def log_view(groups: int = Query(50, ge=1, le=500)):
-        """Counting groups with their tests, running count and bar, plus the one-line inventory."""
+    def log_view(groups: int = Query(50, ge=1, le=500), kind: str = Query("all", pattern="^(all|research|eval)$")):
+        """Counting groups with their tests, running count and bar, plus the one-line inventory.
+        kind=research keeps the groups of uploaded data (one count per return panel and team, across
+        runs); kind=eval keeps the benchmark runs (one count per run and case). The filter is applied
+        before the limit, so the research groups are found however many benchmark runs came after."""
         try:
             counts = db.table_counts()
         except Exception as e:  # noqa: BLE001
             counts = {"error": f"{type(e).__name__}: {e}"}
-        gs = build_groups(db.tests_by_family(groups), s.runs_dir, s.prepared_dir)
-        return {"summary": summary_line(counts, gs), "counts": counts, "groups": gs}
+        if not counts.get("runs") and "error" not in counts and s.runs_dir.is_dir():
+            # no runs table (the service without Postgres): count the run folders, which is what /runs lists
+            counts = counts | {"runs": sum(1 for p in s.runs_dir.iterdir() if (p / "run.json").is_file()), "runs_counted_from": "files"}
+        gs = build_groups(db.tests_by_family(groups, None if kind == "all" else kind), s.runs_dir, s.prepared_dir)
+        return {"summary": summary_line(counts, gs), "counts": counts, "groups": gs, "kind": kind}
 
     @app.post("/datasets", status_code=201)
     async def post_dataset(data: UploadFile = File(...), dictionary: UploadFile | None = File(None),
@@ -86,6 +140,9 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
             up.hypotheses = await hypotheses.read() or None
         try:
             out = uploads.ingest(up)
+        except UploadConflict as e:
+            return JSONResponse({"status": "conflict", "problems": e.problems,
+                                 "dataset_hash": e.dataset_hash}, status_code=409)
         except UploadError as e:
             return JSONResponse({"status": "rejected", "problems": e.problems}, status_code=422)
         except Exception as e:  # noqa: BLE001
@@ -96,6 +153,17 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
     @app.get("/datasets")
     def datasets():
         return db.list_datasets()
+
+    @app.get("/datasets/{dataset_hash}/history")
+    def dataset_looks(dataset_hash: str):
+        """Every counted look at this dataset's returns: the count, the bar, and the runs that tested
+        it. The count belongs to the return panel and the team, so a re-upload of the same returns
+        shows the same history."""
+        d = next((x for x in db.list_datasets() if x.get("dataset_hash") == dataset_hash), None)
+        if d is None or not d.get("return_panel_id"):
+            return JSONResponse({"detail": "Dataset not found."}, status_code=404)
+        fam = family_id_for(d["return_panel_id"], d.get("team_id") or s.team_id)
+        return dataset_history(d, fam, db.family_tests(fam), s.runs_dir, s.prepared_dir, bar_for=bonferroni_hurdle)
 
     @app.get("/cases")
     def cases():
@@ -128,18 +196,24 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
     @app.get("/evaluation")
     def evaluation_view():
         """Evaluation runs: runs grouped by comparability key, each with an eval_id, a scorecard per tier and a summary."""
-        return [{k: v for k, v in g.items() if k != "cases"} for g in evaluation(s.runs_dir, db.list_suite_versions())]
+        return [{k: v for k, v in g.items() if k != "cases"} for g in evaluation(s.runs_dir, suite_versions())]
 
     @app.get("/evaluation/{eval_id}")
     def evaluation_detail(eval_id: str):
-        g = evaluation_run(s.runs_dir, eval_id, db.list_suite_versions())
+        g = evaluation_run(s.runs_dir, eval_id, suite_versions())
         if g is None:
             return JSONResponse({"status": "not found", "eval_id": eval_id}, status_code=404)
         return g
 
+    @app.get("/benchmark")
+    def benchmark_view():
+        """How each approach and model did on each set of suites, per kind of case and per tier, counting the
+        first run per case. Read from the run folders, so it is the same with or without the registry."""
+        return benchmark(s.runs_dir, suite_versions())
+
     @app.get("/runs")
     def runs():
-        return list_runs(s.runs_dir, db)
+        return list_runs(s.runs_dir, db, suite_versions())
 
     @app.get("/runs/{run_id}")
     def run(run_id: str):
@@ -148,19 +222,67 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
             return JSONResponse({"status": "not found", "run_id": run_id}, status_code=404)
         return out
 
+    @app.get("/runs/{run_id}/tests")
+    def run_tests(run_id: str):
+        """The tests this run sent through the counter, looked up under the id it used there."""
+        out = run_counted_tests(s.runs_dir, db, run_id)
+        if out is None:
+            return JSONResponse({"status": "not found", "run_id": run_id}, status_code=404)
+        return out
+
     @app.get("/ask")
-    def ask_the_log(q: str = Query(..., min_length=2, description="a question about past runs"), k: int = Query(5, ge=1, le=50)):
-        """Retrieval over the run log: the nearest event chunks, each traceable to a run, a case and a step."""
-        out = ask(q, store, emb, k)
-        cases: dict[str, str | None] = {}
+    def ask_the_log(q: str = Query(..., min_length=2, description="a question about past runs"), k: int = Query(5, ge=1, le=50),
+                    run: str | None = Query(None, pattern=r"^[A-Za-z0-9._-]{1,120}$", description="limit the search to this run id")):
+        """Retrieval over the run log: the nearest event chunks, each traceable to a run, a case and a step.
+        With `run`, only the passages of that run are searched."""
+        out = ask(q, store, emb, k, run=run)
+        runs: dict[str, dict] = {}
         for h in out["hits"]:
             rid = h.get("run_id")
-            if rid not in cases:
-                try:
-                    cases[rid] = json.loads((s.runs_dir / rid / "run.json").read_text()).get("case_id")
-                except (OSError, ValueError, TypeError):
-                    cases[rid] = None
-            h["case_id"] = cases[rid]
+            if rid not in runs:
+                runs[rid] = _run_record(rid)
+            h["case_id"] = runs[rid].get("case_id")
+            # enough to say which run a passage is from without opening it
+            h["run"] = {k: runs[rid].get(k) for k in ("harness_level", "brief_framing", "model_id", "status")}
+        if run:
+            try:
+                out["run_indexed"] = bool(store.has_events(run))
+            except Exception:  # noqa: BLE001  the hits above still stand
+                out["run_indexed"] = None
+        _name_runs(out["index"])
+        return out
+
+    def _run_record(rid) -> dict:
+        try:
+            rec = json.loads((s.runs_dir / str(rid) / "run.json").read_text())
+        except (OSError, ValueError, TypeError):
+            return {}
+        return rec if isinstance(rec, dict) else {}
+
+    def _name_runs(index: dict | None) -> dict | None:
+        """Beside the listed run ids, what each run is: its case, approach level, brief, model and status, from its run folder."""
+        if index and index.get("run_ids") is not None:
+            index["run_info"] = {rid: {k: rec.get(k) for k in ("case_id", "harness_level", "brief_framing", "model_id", "status")}
+                                 for rid in index["run_ids"] for rec in [_run_record(rid)]}
+        if index:
+            index.update(_store_facts())
+        return index
+
+    def _store_facts() -> dict:
+        # rebuilt_at_start: true only where the memory index is filled from the run folders when the service starts
+        return {**store_facts(store, emb), "rebuilt_at_start": bool(s.restore_from_disk and s.database_url is None and index_is_memory)}
+
+    @app.get("/ask/index")
+    def ask_index(run: str | None = Query(None, pattern=r"^[A-Za-z0-9._-]{1,120}$", description="also say whether this run id is indexed")):
+        """What a search covers: how many runs have their transcript in the index and how many passages, which kind of
+        store holds them ("postgres" with pgvector, or "memory"), the embedding model, and the indexed run ids.
+        With `run`, also whether that run is in the index (the listed ids are capped)."""
+        out = _name_runs(index_coverage(store, emb)) or {"runs": None, "passages": None, **_store_facts(), "reachable": False}
+        if run:
+            try:
+                out.update(run=run, run_indexed=bool(store.has_events(run)))
+            except Exception:  # noqa: BLE001  the store did not answer
+                out.update(run=run, run_indexed=None)
         return out
 
     @app.post("/ingest")
@@ -180,6 +302,8 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
                 total["events"] += r["events"]
                 total["chunks"] += r["chunks"]
         return total
+
+    attach_workspace(app, s, db, launcher=launcher, sample_dir=sample_dir)
 
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
@@ -211,4 +335,5 @@ def main() -> None:
     import uvicorn
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    uvicorn.run("api.app:create_app", factory=True, host="0.0.0.0", port=8000)
+    # Cloud Run tells the container which port to listen on through PORT; 8000 everywhere else
+    uvicorn.run("api.app:create_app", factory=True, host="0.0.0.0", port=int(os.environ.get("PORT") or 8000))

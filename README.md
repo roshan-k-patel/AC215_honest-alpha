@@ -4,7 +4,11 @@ Can software stop an LLM agent from p-hacking? An auditable alpha-research pipel
 
 A quant uploads a dataset (firm, month, predictors, next-month return) and gets back findings with the full record of how they were reached. The pipeline enforces research discipline in code: ideas are written before the data is seen, every test is specified before it runs and counted after, the significance threshold rises with the count, and the final claim is checked once on months no step has touched. A suite of semi-synthetic datasets with planted signals and known answers is the pipeline's evaluation: a regression test run whenever the pipeline, its prompts, its interfaces or its model change.
 
-Design notes are in `docs/`. The state of the build is in "Status at milestone 2" below.
+Design notes are in `docs/`. The current state of the build, the experiments and how to reproduce them are in "Milestone 3" below; "Status at milestone 2" is kept as it was submitted.
+
+**Front end:** [the research workspace guide](docs/frontend/README.md) covers the upload, preparation, investigation and findings flow, the local preview, and backend integration. The workspace is served at `/`. Its optional local adapter runs the existing exploratory baseline. The controlled pipeline and its holdout evaluation are separate backend work.
+
+**Milestone 3 review (10 November):** [course requirements and readiness gaps](docs/frontend/MILESTONE_REVIEW.md), with links to Canvas, the TF's feedback and course guidance.
 
 ## Branches
 
@@ -24,14 +28,6 @@ Design notes are in `docs/`. The state of the build is in "Status at milestone 2
 6. Every service has a `Dockerfile`, a `pyproject.toml`, a `README.md` and `tests/`, and runs from the root `compose.yaml`. Dockerfiles copy `pyproject.toml` and `uv.lock` before the code, use a multi-stage build onto a slim image, run as a non-root user, and have a `.dockerignore`.
 7. `make check` is the gate: the compose file resolves, every service's unit tests pass, and the log grants hold (proven by trying to update and delete as the application role). A commit that fails it does not go in. The formatter, the linter, a coverage floor, the config lint and the CI workflow that runs the same command arrive at milestone 4 (lecture 9).
 8. Every member can explain every component. Code that only its author understands is rewritten or documented before it is merged.
-
-## Ownership
-
-| Who | Owns |
-|---|---|
-| Roshan | Platform: repository, compose and Makefile, environment files, Postgres schema and grants, orchestrator and queue, API (uploads, runs, memos, scorecards, ask-the-log), front end, CI/CD, deployment, retrieval index. |
-| Brandon | Research core: suite specification and generator, test-interface statistics and the correction, holdout check, scorer and oracle power, auditor training data and the adapter. |
-| Saul | Harness: role prompts and tool schemas, model client, the free agent's sandbox (OpenHands), model endpoint configuration and serving. |
 
 ## Generator (evaluation suite and `prepare`)
 
@@ -106,3 +102,185 @@ make help                     # every target
 ```
 
 The root `compose.yaml` includes each service's own compose file (`src/<service>/compose.yaml`), so an owner edits only their file. Compose loads `.env` from the repo and `../secrets/honest-alpha.env` from above it; make never reads either and no image sees them. The log tables `tests`, `holdout_looks` and `events` are append-only for the application role; `make db-check` proves it by trying to update and delete as that role. `make db-reset` destroys the local database volume.
+
+## Milestone 3
+
+Milestone 3 adds the controlled pipeline (the harness), a front end, a cloud deployment and tracked experiments that compare design choices on the same cases. The sections below say what changed since milestone 2, what the experiments found, how to reproduce them, and where this submission differs from the general milestone page.
+
+### What changed since milestone 2
+
+| Area | Milestone 2 | Milestone 3 |
+|---|---|---|
+| Containers | Five of our own: generator, free agent, test interface, API, scorer | Six: the harness is new (`src/harness/`). Postgres is the seventh container. |
+| Pipeline | Only the free agent, which holds the data and counts nothing | The harness: four model roles and three code stages in a fixed order, with every statistic obtained through the test interface |
+| Information between steps | `spec`, `result` and `claim` schemas | Three more schemas (`hypotheses`, `audit`, `robustness`); every run keeps one JSON file per step in `stages/` |
+| Test interface | Plain portfolio sort | Also a test of one candidate net of others (`net_of`), counted like any other look |
+| Suite | v2: 40 cases, tiers 0 to 3 | v3: a 60-case development suite and a 120-case held-out suite, with a padding tier |
+| Experiments | One scored pilot | Each configuration is a tracked run in Weights & Biases; variants are compared with a baseline on the same cases |
+| Front end | Three plain pages | A research workspace at `/`: upload, investigations, the pipeline's files per run, test ledger, evaluation, experiments |
+| Deployment | Local only | The API and front end on Cloud Run, public |
+| Running a whole suite | A shell loop | `make suite-run`: one configuration over every case, several at a time, resumable |
+
+### The pipeline and what passes between its steps
+
+```
+brief + candidate definitions (no returns)
+  1 hypothesis   model   -> stages/01_hypotheses.json    variable, direction, reason
+  2 design       model   -> stages/02_design.json        one test request per hypothesis, hashed and frozen
+  3 execution    code    -> stages/03_results.json       the test interface's responses: statistic, looks so far, bar
+  4 audit        model   -> stages/04_audit.json         keep or reject per variable; code applies the bar
+  5 robustness   model picks, code runs -> stages/05_robustness.json
+  6 conditional  code    -> stages/06_conditional.json   each surviving claim net of the others; the final bar
+  7 claim        code    -> claim.json                   statistics copied from logged results
+```
+
+The harness container mounts `case.json`, the brief and its own run folder. It mounts no data and reaches a statistic only through the test interface, which logs each test before returning it. The model can reject a result; it cannot keep one that fails the bar. Details, guarantees and the reasoning for every baseline parameter: [`src/harness/README.md`](src/harness/README.md).
+
+Every prompt, schema and parameter is hashed into the run's comparability key (`prompt_version`, `schema_version`), with the model, the reasoning effort, the brief and the code commit. Changing any of them makes a new variant.
+
+### Experiments
+
+The plan agreed with our TF: start from a reasoned baseline, change one thing at a time, rerun the suite, and compare with the baseline on the same cases by false positive rate and power, including some distant variants. That work was done on the 60 cases of suite v3_dev. The design it produced was then frozen by a git tag (`ms3-design-frozen`) and tested once on 280 fresh cases under a plan registered beforehand ([`docs/ms3-confirmation-plan.md`](docs/ms3-confirmation-plan.md)).
+
+#### The confirmation on fresh cases
+
+**The primary claim was not confirmed.** The plan's one primary test asked whether the frozen design makes fewer false claims than the free agent on padding cases, with Claude Opus 5.5. It made 7 of 40 against 11 of 40; exact McNemar p = 0.125. The table is copied from the analysis the registered script wrote, [`evidence/ms3/confirm/analysis.md`](evidence/ms3/confirm/analysis.md), which is committed unedited.
+
+| Opus 5.5, 280 fresh cases | Free agent | Free agent given the rules in its brief | Frozen design |
+|---|---|---|---|
+| Padding cases with a false claim, of 40 | 11 (27.5%) | 1 (2.5%) | 7 (17.5%) |
+| No-signal cases with a false claim, of 120 | 7 (5.8%) | 10 (8.3%) | 9 (7.5%) |
+| Planted cases, tiers 1 to 3, every signal found, of 120 | 111 | 89 | 94 |
+| Cases with a false claim left after the holdout replay, of 280 | 6 | 1 | 2 |
+| Cost per case | $0.098 | $0.110 | $0.068 |
+
+![The confirmation on fresh cases: false claims and detection for three arms on two models](evidence/ms3/confirm/confirmation.png)
+
+- **By the plan's own rules the result counts against the design:** the primary test failed, and the frozen design's no-signal rate is above the free agent's. Its no-signal rate is compatible with the 5% its bar allows (one-sided exact p = 0.147).
+- **Rules written in the brief did at least as well as the pipeline on Opus.** A free agent told to state hypotheses first, count every test and correct for the count made 1 padding false claim of 40 against the pipeline's 7 (p = 0.031), with similar detection. What the software adds over prose rules is unproven by these runs.
+- **Both forms of discipline cost detection.** The frozen design finds every planted signal on 14 points fewer tier 1 to 3 cases than the free agent (p < 0.001).
+- **The conditional check has its own evidence.** Against the same pipeline with counting only, padding false claims fall from 14 to 7 of 40 (p = 0.039).
+- **On Haiku 5.5 the primary test passes** (6 of 40 against 15, p = 0.004), and the pipeline loses 27.5 points of detection there.
+- **The development suite overstated the pipeline.** On its 10 padding cases the score was 1 false claim against 8. Settings chosen on 60 cases fitted those cases, which is the effect the product is about. A check of the suites run before any arm predicted the fresh-case result: about 20% on padding for a rule of this kind.
+
+#### Exploration after the confirmation
+
+Two further experiments ran after the tag. They are outside the registered analysis and change nothing in the frozen design; details are in the log under "Exploration".
+
+- **A screen of seven settings** (32 arms on Haiku 5.5, 1,920 runs on the development cases; `evidence/ms3/factorial/screen.json`). The number of hypotheses the pipeline may write is the largest lever: ten against five finds 33.5 points more of the planted signals (adjusted p < 0.001) with no measurable change in false claims. The conditional check is the only setting that lowers false claims. Reasoning effort and what the audit sees made no measurable difference.
+- **A tier with two real, correlated signals per case** (20 cases, Opus 5.5; `evidence/ms3/twin/twin.md`). The frozen design finds both signals in 13 of 20 cases, the free agent in 20 (p = 0.016), and the frozen design makes no false claim against the free agent's 2. This is the cost side of the conditional check. The tier is new, its owner has not reviewed it, and its sanity report fails one check on a label collision described in the log.
+
+- **Flat-bar replay, transcript audit and the trade in counts** are in the log under "Exploration". With a fixed bar of 1.96 the pipeline's false claims on cases with nothing to find would have been 47 of 120 against 9. A scan of all 1,120 free agent transcripts found no run reading outside its folder and found that the Opus agent with written rules followed them.
+
+The application has a results dashboard at `/results.html` (linked from the workspace sidebar): filter these results by experiment, model, kind of case and approach, combine models, and download the table. Its data file is rebuilt with `python3 scripts/build_dashboard_data.py`.
+
+A second interface is at `/console.html` (linked from the sidebar as "Console (new)"): the same data as the workspace, laid out as one screen inside a device frame with a fixed menu, driven by the arrow keys, Enter and Esc or by the mouse, with a command line at the bottom. Run groups lead to runs, and a run has tabs for its overview, pipeline steps, activity, score and files. Uploading a dataset, the test ledger and the log search are menu items. The classic workspace at `/` is unchanged. The console has several looks, shown side by side at `/console-looks.html`; the layout, keys and commands are the same in each. `/console.html` now opens the second version of the console in the Glass Console look: a Home menu, a Benchmark screen with bars by model and approach, one Runs screen (benchmark runs by suite run or case by case, the settings sweep, and runs on uploaded data), Your data, Test counts, Search transcripts and Help. Its benchmark numbers come from `GET /benchmark`, which counts the first run of each case. The first version stays at `/console-v1.html`.
+
+#### Development runs
+
+Every arm below is 60 runs on suite v3_dev with Claude Opus 5.5 unless stated, and each is one tracked run in W&B. Read these as the record of how the design was chosen. The confirmation above is the test of it.
+
+| Arm | Key id | Tier 0 false positives | Padding tier false claims | Power, tiers 1 / 2 / 3 / padding | Cost per case |
+|---|---|---|---|---|---|
+| Free agent, Opus 5.5 | `19c62ced71a7` | 10% | 80% | 100 / 90 / 100 / 100% | $0.099 |
+| Free agent, gpt-6.1-sol | `0e6f751396d8` | 5% | 80% | 100 / 90 / 100 / 100% | $0.075 |
+| Harness baseline | `d9e298550e88` | 0% | 60% | 90 / 70 / 90 / 90% | $0.070 |
+| Harness, two-sided direction rule | `754f79077fb8` | 0% | 50% | 90 / 70 / 90 / 100% | $0.071 |
+| Harness, conditional check | `36284acdee9c` | 0% | 10% | 80 / 70 / 90 / 90% | $0.068 |
+| Harness baseline, run again | `ce9340f5055f` | 0% | 50% | 80 / 70 / 90 / 90% | $0.070 |
+| Harness, both changes (the design we keep) | `42a15d082f7e` | 0% | 10% | 90 / 70 / 90 / 90% | $0.071 |
+
+Rates are as claimed, before the scorer's replay on the holdout months. After the replay the padding tier's false claims are 30% for the free agent and for the harness baseline, and 0% for the two arms with the conditional check. The first three harness arms ran at commit `970c742`; the last two at `6723b8b`, after an independent review of the conditional check. The tier 0 rate of the conditional-check arm is over 19 valid runs: one run stopped closed on a failed model call.
+
+What the development runs showed (the first two points did not hold at this size on fresh cases):
+
+- **Padding is the free agent's failure, and on these 10 cases the conditional check removed it.** On a padding case the free agent finds the planted signal and, in 8 of 10 cases, also claims something false, usually the correlated copy. Counting looks and raising the bar does not help much (60% and 50% for the harness baseline): the copy carries a real effect second-hand and clears the bar. Testing each surviving claim net of the others does (10%). Free agent against the kept design: 7 of 10 cases change, all in the same direction; difference −70 points, 95% interval −87 to −27; exact McNemar p = 0.016, and 0.06 after adjusting for the four variants compared with that baseline.
+- **The harness made no false claim on a development no-signal case** (0 of 20, against 2 of 20 and 1 of 20 for the free agent). Two cases cannot settle this. On the 120 fresh no-signal cases the frozen design made 9 false claims and the free agent 7.
+- **Discipline costs power.** The harness finds 90 / 70 / 90% of the planted signals in tiers 1 to 3 against 100 / 90 / 100%. Of the six signals the baseline missed, four had an effect with the opposite sign to the one the model predicted before the data, and two were below the bar of 2.81.
+- **A two-sided rule recovers one of them.** The bar is already two-sided, so a result can count in either direction for the same look. The audit role then rejected most opposite-sign results, because its prompt calls a sign mismatch a reason for doubt. Before that sentence existed the audit rejected nothing in 59 runs. What the audit is told is a parameter with a visible effect.
+- **The model matters less than the process.** Opus 5.5 and gpt-6.1-sol as the free agent differ by one case in any tier.
+- **The first real runs found defects that no unit test had.** The design role dropped one hypothesis per case, once the planted one, so the design step must now plan every hypothesis. Two independent reviews of the harness found eleven defects, including a refused test that counted as passed; each is fixed with a test.
+
+Limits. A tier has 10 or 20 cases, so only large differences can be told apart; an exact McNemar test needs six cases changing one way and none the other to reach p below 0.05. The comparison ledger (`data/runs/comparisons.jsonl`) counts every variant tried against a baseline and reports an adjusted p. Two arms with the same settings differ by chance alone: the harness baseline run twice disagreed on 2 of 60 cases, one detection and one false claim, so a one-case difference in a tier is noise.
+
+The full record of every arm, comparison, observation, defect, decision and next step is in [`docs/ms3-experiment-log.md`](docs/ms3-experiment-log.md); per-arm counts are in `evidence/ms3/results.json` and the figure is `evidence/ms3/evolution.png`.
+
+W&B project: https://forge.coreweave.com/wandb/rpatel9/honest-alpha. It holds one scorecard run per arm above and one run per comparison. The confirmation is run [rklblvip](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/rklblvip) and the screen is run [4bpube9e](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/4bpube9e). Two scorecards were logged twice; the duplicates are identical.
+
+### Reproducing it
+
+```bash
+dvc pull                                         # suites v1, v2 and v3_dev from the team bucket
+# .env: SUITE_VERSION=v3_dev ; ../secrets/honest-alpha.env: LLM_API_KEY, ANTHROPIC_API_KEY, WANDB_API_KEY
+make check                                       # compose resolves, unit tests pass, the log grants hold
+make up                                          # postgres, test interface, API with the front end (http://127.0.0.1:8000)
+make harness CASE=data/suite/v3_dev/cases/<id> SMOKE=1          # the pipeline on one case with a stub model, no key
+LLM_MODEL=anthropic/claude-opus-5-5 make suite-run SUITE=data/suite/v3_dev ARM=baseline TAG=opus55    # free agent, 60 cases
+LLM_MODEL=anthropic/claude-opus-5-5 make suite-run SUITE=data/suite/v3_dev ARM=harness TAG=opus55base # harness baseline
+HARNESS_DIRECTION_RULE=two_sided HARNESS_NET_OF_CLAIMS=1 LLM_MODEL=anthropic/claude-opus-5-5 \
+  make suite-run SUITE=data/suite/v3_dev ARM=harness TAG=opus55final                                  # a variant
+make score RUNS='data/runs/r-v3dev-*'            # outcome.json per run against the sealed answer keys
+make track RUNS='data/runs/r-v3dev-*'            # scorecards per configuration, one W&B run each; prints the key ids
+make compare BASELINE=<key id> VARIANT=<key id> RUNS='data/runs/r-v3dev-*'   # paired comparison, logged to W&B
+```
+
+The confirmation, from the frozen tag:
+
+```bash
+git checkout ms3-design-frozen                   # the design, the plan and the analysis script as registered
+dvc pull                                         # adds suites v3_holdout, v3_null and v3_signal
+# .env: SUITE_VERSION=v3_all (a folder holding the cases of every v3 suite); make up
+scripts/run_confirmation_phases.sh               # lists the phases; run each one, e.g. opus-frozen-primary
+make score RUNS='data/runs/r-v3null-*'           # then r-v3holdout-* and r-v3signal-*, once every arm has finished
+uv run --project src/scorer --frozen python scripts/confirm_analysis.py --arms evidence/ms3/confirm/arms.json \
+  --primary-model anthropic/claude-opus-5-5 --reference evidence/ms3/confirm/validity.json   # results.json, analysis.md
+uv run --project src/scorer --frozen --with matplotlib python docs/figures/ms3_confirmation.py   # the figure
+```
+
+The runner script and the arms file were added after the tag (commits `063a724` to `1c8a73b`), so take those two from `milestone3`. The 2,320 confirmation runs cost about $109.
+
+An `anthropic/` model uses `ANTHROPIC_API_KEY`; any other model uses `LLM_API_KEY`. `make suite-run` skips cases that already finished and records one code commit per arm. `make track WANDB=--wandb-offline` needs no W&B key.
+
+### Deployment
+
+The API and the front end run on Cloud Run: https://honest-alpha-api-3ihzh7kaia-uc.a.run.app
+
+```bash
+curl https://honest-alpha-api-3ihzh7kaia-uc.a.run.app/health
+curl https://honest-alpha-api-3ihzh7kaia-uc.a.run.app/runs
+curl "https://honest-alpha-api-3ihzh7kaia-uc.a.run.app/ask?q=which+runs+claimed+V10"
+```
+
+How it is built, deployed and redeployed, how to read its logs in Cloud Logging, and what it deliberately does not do: [`docs/deployment.md`](docs/deployment.md). The key for search embeddings reaches the service from Secret Manager; no image contains a secret. Starting a run is switched off in the cloud copy: an agent has a shell and a key in its environment and reads uploaded text, so a public endpoint that starts one could be used to leak the key. Runs execute on a developer machine.
+
+### Differences from the general milestone 3 page
+
+Our TF named two themes for this milestone: running in the cloud, and model experiments tracked in Weights & Biases. He approved the experiment plan above and said that experiments on an agent's design count as model experimentation. Where the general page asks for something else, this is what we have.
+
+| Page item | What we have |
+|---|---|
+| Experiment tracking in W&B | Every configuration and every comparison is a W&B run (`make track`, `make compare`). |
+| Serverless training on Vertex AI | No model is trained. The equivalent is a tracked evaluation arm: one configuration run over the suite and scored. It runs on a developer machine. |
+| Serverless deployment | The API and front end on Cloud Run, public. |
+| An automated pipeline (Vertex AI Pipelines or equivalent) | `make suite-run`, `make score`, `make track` and `make compare` chain preprocessing output, evaluation and tracking; DVC stages build the suites. No Vertex AI pipeline. |
+| Monitoring | Cloud Logging for the deployed service; locally the append-only Postgres log of every test and the per-run transcripts. |
+| A working, documented, tested API | `src/api/README.md` lists the endpoints; examples above; API unit tests run in `make check`. |
+
+Not built: the job queue and orchestrator service (the harness runs as a job per case), a holdout stage inside the harness (the scorer replays every claim on the holdout months), the new suite tiers proposed at milestone 2 (signals that drop in and out, renamed variables), and a fine-tuned auditor.
+
+### Suite v3, tracking and comparison in detail
+
+**Padding tier (generator, tier 4).** One planted signal at tier 1 strength (τ_holdout 2.9) plus one candidate deliberately correlated with it: a pool signal whose |rank correlation| with the planted one is in [0.5, 0.8] (`relative: {min_abs_rho, max_abs_rho}` on the tier). The planted signal is drawn uniformly from the pool signals that have such a relative, the relative uniformly from its relatives; the other eight candidates keep |ρ| < 0.5 with both. Nothing is planted on the relative, but its sort picks up part of the planted effect, so it tempts a run into a padded claim. The answer key records it under `relatives` (variable, signal, signed rank correlation, the band, realized train and holdout t, true-effect t); case files never mention it, and the sanity report has a padding section and a band check. Specs without a `relative` keep their spec hash, so v1 and v2 still verify. Tests: `src/generator/tests/test_padding.py`.
+
+**Suite v3: a development suite and a held-out suite.** Each has its own `seed_namespace` (`v3-dev`, `v3-holdout`), so they share no case with each other or with v1/v2. Tiers 1–3 keep v2's holdout calibration.
+
+| Suite | Spec | Tier 0 | Tiers 1–3 | Padding (4) | Cases | Status |
+|---|---|---|---|---|---|---|
+| v3_dev | `specs/suite_v3_dev.yaml` | 20 | 10 each | 10 | 60 | built: build id `826db1e439a43c0e` (commit `78bf3e7`), 935 s, peak 6.0 GB, 4.1 GB on disk; sanity 6/6 and verify 7/7 PASS; pushed to the team bucket |
+| v3_holdout | `specs/suite_v3_holdout.yaml` | 40 | 20 each | 20 | 120 | not built (DVC stage frozen); estimated ~31 min, ~6 GB peak, ~8.8 GB |
+
+v3_dev realized oracle power (mean): tier 1 0.884, tier 2 0.727, tier 3 0.597, padding 0.896; tier 0 has 10 of 20 cases with some |t| > 1.96 (reshuffle null 41%). Padding relatives: mean |ρ| 0.604 (0.501–0.765), 9 of 10 with |train t| > 1.96. Build and sanity-check: `caffeinate -i dvc repro sanity_v3_dev`; verify: `make -C src/generator verify VERSION=v3_dev`. The holdout suite is built once, when the winner is confirmed: `dvc unfreeze build_suite_v3_holdout sanity_v3_holdout && dvc repro sanity_v3_holdout`. The v2 stages are now frozen like v1 (released; a generator code change would otherwise make `dvc repro` rebuild them under a new build id).
+
+**Scorer → W&B.** `scorer scorecard --wandb` (or `--wandb-offline`) logs one W&B run per comparability key: the key and its `key_id` as config, the suite build id, per tier the false positive rate, power and relative power with 95% intervals, padded-run and relative-claim counts, and a per-case outcomes table keyed by opaque case id only. Planted variable names, real signal names, human case ids and anything else from an answer key are never logged; every payload is checked before it is sent. Project, entity and mode come from `.env` (`WANDB_PROJECT`, `WANDB_ENTITY`, `WANDB_MODE`, `WANDB_DIR`); the API key comes only from `WANDB_API_KEY` in `../secrets/honest-alpha.env`. Offline mode needs no key. `wandb` is an optional extra of the scorer (`uv sync --extra wandb`), so the image and the tests do not need it.
+
+**Paired comparison.** `scorer compare --baseline <key_id> --variant <key_id>` pairs the two configurations on the cases both ran and reports, per tier, the difference in false positive rate and in power (variant minus baseline) with a Newcombe 95% interval for paired proportions, and the exact McNemar test on the discordant cases; `--wandb` logs it as its own run. Each comparison is appended to a ledger (`data/runs/comparisons.jsonl`), and every result reports how many distinct variants have been compared against that baseline so far, with a Bonferroni-adjusted McNemar p, so our own tuning counts as testing. Details: [`src/scorer/README.md`](src/scorer/README.md); tests: `src/scorer/tests/test_tracking.py` (W&B mocked) and `test_compare.py`.

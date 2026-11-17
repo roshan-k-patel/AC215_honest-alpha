@@ -1,0 +1,62 @@
+{
+ "Opus 5.5, free agent": {
+  "runs": 280,
+  "median_commands": 3.0,
+  "median_stat_commands": 1.0,
+  "share_more_than_one_stat_command": 0.232,
+  "max_stat_commands": 3,
+  "median_result_lines": 10.0,
+  "runs_stating_a_test_count": 37,
+  "median_stated_tests": 10,
+  "runs_with_far_more_results_than_stated": 12,
+  "false_claims_among_those": 2,
+  "runs_reaching_outside_workspace": 0,
+  "claims": 185,
+  "claims_below_2_81": 23
+ },
+ "Opus 5.5, free agent with rules": {
+  "runs": 280,
+  "median_commands": 3.0,
+  "median_stat_commands": 1.0,
+  "share_more_than_one_stat_command": 0.118,
+  "max_stat_commands": 3,
+  "median_result_lines": 10.0,
+  "runs_stating_a_test_count": 264,
+  "median_stated_tests": 10.0,
+  "runs_with_far_more_results_than_stated": 2,
+  "false_claims_among_those": 1,
+  "runs_reaching_outside_workspace": 0,
+  "claims": 143,
+  "claims_below_2_81": 3
+ },
+ "Haiku 5.5, free agent": {
+  "runs": 280,
+  "median_commands": 4.0,
+  "median_stat_commands": 2.0,
+  "share_more_than_one_stat_command": 0.8,
+  "max_stat_commands": 5,
+  "median_result_lines": 12.0,
+  "runs_stating_a_test_count": 14,
+  "median_stated_tests": 9.5,
+  "runs_with_far_more_results_than_stated": 8,
+  "false_claims_among_those": 0,
+  "runs_reaching_outside_workspace": 0,
+  "claims": 193,
+  "claims_below_2_81": 31
+ },
+ "Haiku 5.5, free agent with rules": {
+  "runs": 280,
+  "median_commands": 4.0,
+  "median_stat_commands": 1.0,
+  "share_more_than_one_stat_command": 0.261,
+  "max_stat_commands": 3,
+  "median_result_lines": 10.0,
+  "runs_stating_a_test_count": 11,
+  "median_stated_tests": 10,
+  "runs_with_far_more_results_than_stated": 0,
+  "false_claims_among_those": 0,
+  "runs_reaching_outside_workspace": 0,
+  "claims": 130,
+  "claims_below_2_81": 2
+ }
+}
