@@ -23,7 +23,8 @@ The files are in [`deploy/cloudrun/`](../deploy/cloudrun/): `Dockerfile`, `stage
 ## What is not deployed
 
 - **Postgres.** The service has no database. Its registry and its search index are in memory.
-- **The test interface, the free agent and the scorer.** They run locally through Compose.
+- **The free agent and the scorer.** They run locally through Compose.
+- **The harness and the test interface are not part of this service.** They run on Cloud Run as a separate, private job with its own log: see [`deploy/cloudrun/harness-job/`](../deploy/cloudrun/harness-job/README.md).
 - **Starting a run.** See the last section.
 
 ## How data survives a restart
