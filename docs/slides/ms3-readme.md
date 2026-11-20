@@ -4,7 +4,7 @@ This page explains the project in plain words, for someone preparing or watching
 presentation. It says what we built, how we test it, how we change it, what the results are, and
 what each slide is there to show.
 
-The deck: https://claude.ai/artifact/2zCM5xZM1JTQcDrwSRDMVp (25 slides).
+The deck: https://claude.ai/artifact/2zCM5xZM1JTQcDrwSRDMVp (27 slides).
 A glossary at the end maps the plain words used here to the names in the code.
 
 ## 1. The problem
@@ -22,6 +22,19 @@ trusted.
 The fix is old and well known: count every test, and raise the pass mark as the count grows. The
 hard part is making sure the count is complete. An agent that keeps its own count can leave tests
 out, on purpose or by accident.
+
+That is the headline problem. In practice the usual way, giving an agent the data and asking what
+predicts returns, has five problems. Each one maps to a part of what we built.
+
+| The problem | What goes wrong | What our system does |
+|---|---|---|
+| 1. Tests are not counted | The agent tries many ideas and reports the best one. | Counts every test, and raises the pass mark with the count. |
+| 2. Nothing is remembered | A new session starts from zero. Tests run last week on the same data are forgotten. | Keeps one count per dataset across runs and sessions. Past runs can be searched. |
+| 3. The agent sees the data first | It can look at the results, then write the idea to match. | The model writes its ideas before any test, and never sees the data. |
+| 4. A copy looks like a finding | A variable that copies a real signal clears any pass mark. | Re-tests each finding with the others held fixed. |
+| 5. The report cannot be checked | You get a write-up, with no record of what was run. | Writes every test to a log that cannot be edited. |
+
+What they share: each one needs something kept outside the model, where the model cannot change it.
 
 ## 2. What the software is: two things
 
@@ -354,31 +367,33 @@ Slide by slide:
 
 | # | Slide | What it is there to show | Time |
 |---|---|---|---|
-| 1 | Cover | The idea in one line | 1 min with 2 |
-| 2 | Try enough ideas and one will look real by luck | The problem as one picture, the fix, and the catch: who keeps the count |  |
-| 3 | Upload data, get findings with the full count | Who has this problem, and the console | 1 min |
-| 4 | One question: which setup can you trust? | The plan of the talk in four parts |  |
-| 5 | Three ways to set up the same model | Part 1. The three setups as one picture: what each is given, how it works, the data, what comes back |  |
-| 6 | What differs, and what each comparison tests | Part 1. The differences as a table, and why there are three setups |  |
-| 7 | What is off the shelf, and what we built | Part 1. Our contribution, and which model ran in which setup |  |
-| 8 | Seven fixed steps, each passing a file to the next | Part 2. The information layers of our harness, as a diagram |  |
-| 9 | The interfaces: what crosses each boundary | Part 2. The rule our code enforces at each boundary |  |
-| 10 | Each part sees only what it needs | Part 2. The containers and what each can see |  |
-| 11 | Every test is recorded, and the pass mark rises | Part 2. The log, the count per dataset, search over past runs |  |
-| 12 | Our harness and the console run on Google Cloud | Part 2. The deployment and the tested cloud run |  |
-| 13 | Test datasets where we know the right answer | Part 3. The evaluation framework | 10 min for 5 to 23 |
-| 14 | Tuning: the seven settings we change | Part 3. What we change and what we never change |  |
-| 15 | How we tuned: one change at a time | Part 3. The tuning loop, a rule written first, noise |  |
-| 16 | Weights & Biases: what we track for each setup | Part 3. A real run page: 13 settings, 15 results |  |
-| 17 | Weights & Biases: what the charts told us | Part 3. The two settings that mattered |  |
-| 18 | Step by step, from OpenHands to the locked design | Part 3. The tuning results on practice datasets |  |
-| 19 | The vendors' own harnesses behave like OpenHands | Part 3. Claude Code and Codex as extra baselines |  |
-| 20 | The final test: 280 new datasets, run once | Part 3. The held-out test and the test written down in advance |  |
-| 21 | Results on 280 new datasets, all three setups | Part 4. The fair test, as a chart |  |
-| 22 | What our harness adds over both OpenHands setups | Part 4. What only our harness guarantees, as one table |  |
-| 23 | Advantages and disadvantages of each setup | Part 4. The verdict, setup by setup, with numbers |  |
-| 24 | Next: test it harder, then make it better | Next steps | 30 s |
-| 25 | What we delivered, and the statistics behind it | The wrap-up | 2 min |
+| 1 | Cover | The idea in one line | 1 min with 2 and 3 |
+| 2 | Try enough ideas and one will look real by luck | The headline problem as one picture, the fix, and the catch: who keeps the count |  |
+| 3 | Five problems with the usual way, and our answers | Each problem of the usual way, and the part of our system that answers it |  |
+| 4 | Upload data, get findings with the full count | Who has this problem, and the console | 1 min |
+| 5 | One question: which setup can you trust? | The plan of the talk in four parts, and what a harness is |  |
+| 6 | Three ways to set up the same model | Part 1. The three setups as one picture |  |
+| 7 | What differs, and what each comparison tests | Part 1. The differences as a table, and why there are three setups |  |
+| 8 | What is off the shelf, and what we built | Part 1. Our contribution |  |
+| 9 | Seven fixed steps, each passing a file to the next | Part 2. The information layers of our harness, as a diagram |  |
+| 10 | The interfaces: what crosses each boundary | Part 2. The rule our code enforces at each boundary |  |
+| 11 | Each part sees only what it needs | Part 2. The containers and what each can see |  |
+| 12 | Every test is recorded, and the pass mark rises | Part 2. The log, the count that remembers, search over past runs |  |
+| 13 | Our harness and the console run on Google Cloud | Part 2. The deployment and the tested cloud run |  |
+| 14 | Test datasets where we know the right answer | Part 3. The evaluation framework | 10 min for 6 to 25 |
+| 15 | What we ran: each setup, model and set of datasets | Part 3. A grid of ticks: nothing is blended |  |
+| 16 | Tuning: the seven settings we change | Part 3. What we change and what we never change |  |
+| 17 | How we tuned: one change at a time | Part 3. The tuning loop, a rule written first, noise |  |
+| 18 | Weights & Biases: what we track for each setup | Part 3. A real run page: 13 settings, 15 results |  |
+| 19 | Weights & Biases: what the charts told us | Part 3. The two settings that mattered |  |
+| 20 | Step by step, from OpenHands to the locked design | Part 3. The tuning results on practice datasets |  |
+| 21 | The vendors' own harnesses behave like OpenHands | Part 3. Claude Code and Codex as extra baselines, in one table |  |
+| 22 | The final test: 280 new datasets, run once | Part 3. The held-out test and the test written down in advance |  |
+| 23 | Results on 280 new datasets, all three setups | Part 4. The fair test, as a chart |  |
+| 24 | What only our harness guarantees | Part 4. The guarantees a prompt cannot give |  |
+| 25 | Advantages and disadvantages of each setup | Part 4. The verdict, setup by setup, with numbers |  |
+| 26 | Next: test it harder, then make it better | Next steps | 30 s |
+| 27 | What we delivered, and the statistics behind it | The wrap-up | 2 min |
 
 This follows the structure Patrick asked for: about one minute of introduction, one minute on the
 user and the console, ten minutes on the experiments, the deployment, the evaluation framework, the
