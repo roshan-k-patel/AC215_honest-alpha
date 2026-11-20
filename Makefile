@@ -16,7 +16,7 @@ export GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
 .PHONY: help env-check config db db-wait db-check db-psql db-reset up down logs \
-        image suite sanity verify prepare-demo baseline-image baseline harness-image harness ti-image ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard suite-run suite-validity track compare arm backup-runs test check run pull push clean
+        image suite sanity verify prepare-demo baseline-image baseline harness-image harness ti-image ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard suite-run suite-validity track demo-upload compare arm backup-runs test check run pull push clean
 
 help:             ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -192,6 +192,10 @@ JOBS   ?= 4
 suite-run: env-check ## one arm on every case: make suite-run SUITE=data/suite/v3_dev ARM=baseline TAG=gpt61 [JOBS=4] [FRAMING=neutral] [LIMIT=n] [SMOKE=1] [RETRY=1]
 	@test -n "$(TAG)" || { echo "usage: make suite-run SUITE=data/suite/v3_dev ARM=baseline TAG=<label> [JOBS=4] [LIMIT=n] [SMOKE=1]"; exit 1; }
 	python3 scripts/suite_run.py --suite $(SUITE) --arm $(ARM) --tag $(TAG) --jobs $(JOBS) --framing $(FRAMING) $(if $(LIMIT),--limit $(LIMIT),) $(if $(SMOKE),--smoke,) $(if $(RETRY),--retry-failed,)
+
+# ---- research mode on one uploaded dataset, end to end (needs `make up` and a model key)
+demo-upload:      ## look at a dataset in pandas, upload it, run the harness on it, read the finding: make demo-upload [SEED=7]
+	uv run --project src/generator python demo/run_demo.py $(if $(SEED),--seed $(SEED),)
 
 # ---- experiment tracking and paired comparison (host: wandb is an optional extra of the scorer)
 # Settings come from .env (WANDB_PROJECT, WANDB_ENTITY, WANDB_MODE); the scorer reads the key itself.
