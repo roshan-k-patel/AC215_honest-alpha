@@ -692,3 +692,40 @@ stages:
       hash: md5
       md5: 0b0250c88daf5971da1fefb397c675ba
       size: 32488
+  sanity_v3_twin:
+    cmd: docker compose -f src/generator/compose.yaml run --rm generator sanity 
+      --suite data/suite/v3_twin --log-file data/logs/sanity_v3_twin.log
+    deps:
+    - path: data/suite/v3_twin/answer_keys
+      hash: md5
+      md5: 160cd11ad9fa4fcc263d165a08ed84e5.dir
+      size: 281793429
+      nfiles: 60
+    - path: data/suite/v3_twin/cases
+      hash: md5
+      md5: d87e349ba9ba10a33f4710110c3e0a23.dir
+      size: 984243786
+      nfiles: 60
+    - path: data/suite/v3_twin/holdout
+      hash: md5
+      md5: 78c8ece7f2a22b1e7db3ae85f83da4d7.dir
+      size: 312939390
+      nfiles: 20
+    - path: data/suite/v3_twin/suite_manifest.json
+      hash: md5
+      md5: 0b0250c88daf5971da1fefb397c675ba
+      size: 32488
+    - path: src/generator/generator/sanity.py
+      hash: md5
+      md5: 56da5d44820274a4837a0fd532baec45
+      size: 20401
+    outs:
+    - path: data/logs/sanity_v3_twin.log
+      hash: md5
+      md5: 068cdbe76065277a32578340f984b905
+      size: 1300
+    - path: data/suite/v3_twin/sanity
+      hash: md5
+      md5: b4c44400a5a01aa5f2b2d58e9023fe11.dir
+      size: 110048
+      nfiles: 3
