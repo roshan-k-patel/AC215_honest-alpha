@@ -8,6 +8,67 @@ The only path by which a statistic that involves returns can be computed, so eve
 - `GET /cases`: case ids with candidates, controls and training months.
 - `GET /families/{family_id}`: the family's running look count, current hurdle, holdout looks used.
 - `GET /health`.
+- `/mcp`: the same service as an MCP server (next section).
+
+## The same service over MCP
+
+The service is also an MCP server, so an agent that speaks the Model Context Protocol can use it
+with no custom code. It is a second way to make the same call: both paths run the same
+`TestService`, on the same log, so a test costs the same either way and the two share one count.
+
+| Tool | What it does | Counted |
+|---|---|---|
+| `run_test` | One test request. Its input schema is `schemas/spec.schema.json`, and its result is the body `POST /tests` returns. | yes |
+| `list_datasets` | The datasets this service can test on: for each, its id, the variables that may be tested and the months a test may use. No data, file path or answer. | no |
+| `get_test_count` | The tests counted so far for one dataset, and the pass mark at that count. | no |
+
+The replies use the service's own field names, the same ones `POST /tests` returns:
+`case_id` is a dataset's id, `looks_so_far` is the tests counted so far, `hurdle` is the pass mark
+at that count, and `looks_this_call` is how many tests this call added.
+
+A request the service rejects comes back as a tool error with the same body as the 422, is written
+to the log, and is not counted.
+
+Two ways to reach it:
+
+- **HTTP, on the running service:** `http://127.0.0.1:8001/mcp` (from another container on
+  `testnet`: `http://test_interface:8001/mcp`). Each request stands alone and gets a JSON reply.
+  The `Host` header is checked against a list: this machine, the service's name on the compose
+  network, and anything in `TI_MCP_ALLOWED_HOSTS` (comma-separated).
+- **stdio, as its own process:** `test-interface-mcp`, for an agent that starts its tools itself.
+  It reads the same environment as the service (`CASE_ROOTS`, `SCHEMAS_DIR`, `DATABASE_URL`).
+
+**Pinning the run.** An evaluation dataset's count is kept per run and dataset, so an agent that
+chose its own run id could start a fresh count. `TI_MCP_RUN_ID` fixes the run id and
+`TI_MCP_CASE_ID` fixes the dataset. A pinned field leaves the tool's input schema, the server
+fills it in over whatever the caller sent, and `list_datasets` shows the pinned dataset alone. Set
+both whenever the caller is an agent under test.
+
+For Claude Code, in the project's `.mcp.json`:
+
+```json
+{"mcpServers": {"honest-alpha-tests": {"type": "http", "url": "http://127.0.0.1:8001/mcp"}}}
+```
+
+A client in Python, with the official `mcp` package:
+
+```python
+from mcp import Client
+
+async with Client("http://127.0.0.1:8001/mcp") as client:
+    out = await client.call_tool("run_test", {
+        "run_id": "r-0c0a", "case_id": "u-05296cf059", "variables": ["V3"],
+        "direction": "positive", "test": {"kind": "decile_long_short"}})
+    print(out.structured_content["looks_so_far"], out.structured_content["hurdle"])
+```
+
+What this does not do yet: the harness still calls `POST /tests`, and no agent has been run on the
+benchmark through the MCP path. There is no sign-in: the server is meant for this machine and the
+private compose network, and it needs a token per run before it is exposed any further. Giving OpenHands or Claude Code this server as their only way to
+run a test, with the data kept away from them, is the experiment it makes possible.
+
+Code: `test_interface/mcp_server.py`. Tests: `tests/test_mcp.py`. `GET /health` reports
+`"mcp": true` when the server is mounted.
 
 ## The counting rule
 
