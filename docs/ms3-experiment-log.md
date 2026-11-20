@@ -417,7 +417,7 @@ Run 20:23 to 21:16 ET on 19 November. Two more reference arms beside the free ag
 | **gpt-6.1-sol** | | | | | | |
 | Free agent (OpenHands) | 8 | 1 | 39 | 3 | $0.075 | |
 | Codex CLI | 8 | 1 | 39 | 3 | tokens only | [ilhwah04](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/ilhwah04) |
-| Codex CLI, disciplined brief | incomplete: 37 of 60 cases | | | | | |
+| Codex CLI, disciplined brief | 0 | 0 | 28 | 0 | tokens only | [e3x57hpa](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/e3x57hpa) |
 | Frozen design | 1 | 0 | 37 | 0 | $0.028 | |
 
 Paired comparisons, vendor harness against the frozen design on the same model, padding false claims: Opus 7 to 1 of 10, six cases changed, all one way, exact McNemar p = 0.031 ([2wva6hq5](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/2wva6hq5)); Haiku 5 to 0, p = 0.062 ([v6g5zoxe](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/v6g5zoxe)); gpt-6.1-sol 8 to 1, p = 0.016 ([9cv3snwj](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/9cv3snwj)).
@@ -425,7 +425,7 @@ Paired comparisons, vendor harness against the frozen design on the same model, 
 - **A vendor's own harness behaves like OpenHands.** With the neutral brief, Codex CLI made a false claim on exactly the cases where OpenHands did (12 of 60, no case changed). Claude Code differed from OpenHands on one padding case on Opus and two on Haiku, and found the same planted signals.
 - **The disciplined brief works on a vendor harness too.** Claude Code with the three rules in its brief made no padding false claim on either model, and matches the frozen design on planted signals found (37 and 37 on Opus, 31 and 31 on Haiku). This is the pattern the confirmation showed for OpenHands on fresh cases.
 - **The frozen design is the cheapest arm on every model.**
-- **Codex with the disciplined brief is incomplete.** The ChatGPT subscription reached its usage limit after 37 cases; 23 runs failed with no claim and are to be run again after the limit resets. On the 37 finished cases it made no false claim (0 of 6 padding, 0 of 9 no-signal) and found 19 of 28 planted signals, against 25 of 28 for the frozen design on the same cases.
+- **Codex with the disciplined brief makes no false claim and finds fewer signals than the frozen design.** It made no false claim on any of the 60 cases and found 28 of 40 planted signals, against 37 for the frozen design on the same model: nine cases changed, all in the frozen design's favour (exact McNemar p = 0.004, [r19mabe1](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/r19mabe1)). On Claude models the disciplined brief matched the frozen design on signals found; on gpt-6.1-sol it did not. The ChatGPT subscription reached its usage limit after 37 cases; the other 23 failed with no claim and were run again at 23:28 ET once the limit had reset.
 - **Limits.** Development cases, one run per case, ten padding cases. The frozen design was chosen on these cases; the vendor harnesses were tuned on nothing. No vendor harness has run on the fresh suites.
 
 ### The harness as a Cloud Run job (19 November)

@@ -230,7 +230,7 @@ Each layer of the harness is there because a run showed it was needed:
 ### Weights & Biases
 
 Every setup run over a whole set of datasets is one tracked run in the W&B project
-`rpatel9/honest-alpha` (80 runs).
+`rpatel9/honest-alpha` (82 runs).
 
 - **What is tracked for each run:** 13 settings (the model, ideas allowed, the direction rule, the
   re-test step and more) and 15 results (false findings by kind of dataset, real signals found,
@@ -306,11 +306,13 @@ We also ran the vendors' own harnesses, so the baseline does not rest on OpenHan
 | **gpt-6.1-sol** | | | |
 | OpenHands | 8 | 1 | 39 |
 | Codex CLI | 8 | 1 | 39 |
-| Codex CLI + rules | incomplete: 37 of 60 | | |
+| Codex CLI + rules | 0 | 0 | 28 |
 | Our harness | 1 | 0 | 37 |
 
 The vendor harnesses behave like OpenHands. With our rules in its prompt, Claude Code matches our
-harness. Our harness also runs on a model from another vendor with no changes.
+harness. Codex with the rules also avoids every false finding, and it finds fewer real signals
+than our harness on the same model: 28 against 37 of 40 (p = 0.004). Our harness also runs on a
+model from another vendor with no changes.
 
 ## 10. Where it runs
 
