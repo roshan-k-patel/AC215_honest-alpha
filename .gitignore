@@ -17,3 +17,6 @@ __pycache__/
 # Personal notes and TA meeting material: never committed
 /docs/ms2-study-guide.md
 /docs/reference/
+
+# the demo writes its dataset here (demo/make_dataset.py)
+demo/data/
