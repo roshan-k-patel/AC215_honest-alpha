@@ -457,6 +457,7 @@ Points to say out loud, because a listener will ask:
 |---|---|
 | The deck | https://claude.ai/artifact/2zCM5xZM1JTQcDrwSRDMVp |
 | The speaker script and likely questions | `docs/slides/ms3-speaker-script.md` |
+| The likely questions as a PDF | `docs/slides/ms3-likely-questions.pdf` |
 | The upload demo | `demo/README.md` (`make demo-upload`) |
 | Every run, result and decision | `docs/ms3-experiment-log.md` |
 | The plan written before the final test | `docs/ms3-confirmation-plan.md` |

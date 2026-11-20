@@ -220,6 +220,8 @@ real signals than an agent with no rules. Thank you.
 
 ## Part B. Questions Patrick is likely to ask
 
+This part is also a PDF to hand round: `docs/slides/ms3-likely-questions.pdf`.
+
 Each answer is short enough to say in about 30 seconds. The slide to show is in brackets.
 
 ### On the contribution
