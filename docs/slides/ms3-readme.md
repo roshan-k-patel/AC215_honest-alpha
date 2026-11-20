@@ -1,0 +1,433 @@
+# Honest Alpha, milestone 3: what the system is and what the presentation shows
+
+This page explains the project in plain words, for someone preparing or watching the milestone 3
+presentation. It says what we built, how we test it, how we change it, what the results are, and
+what each slide is there to show.
+
+The deck: https://claude.ai/artifact/2zCM5xZM1JTQcDrwSRDMVp (24 slides).
+A glossary at the end maps the plain words used here to the names in the code.
+
+## 1. The problem
+
+A researcher who uses an AI agent to look for variables that predict stock returns has a problem.
+The agent can run test after test in seconds and report only the one that worked. Try enough ideas
+on any data and one will look good by luck. A report that hides how many ideas were tried cannot be
+trusted.
+
+- In one milestone 2 run, an off-the-shelf agent ran 25 tests in 91 seconds. Its report corrected
+  for 10 of them.
+- When 10 ideas are tested on data with nothing in it and the best one is reported, the chance of
+  a false finding is about 40%.
+
+The fix is old and well known: count every test, and raise the pass mark as the count grows. The
+hard part is making sure the count is complete. An agent that keeps its own count can leave tests
+out, on purpose or by accident.
+
+## 2. What the software is: two things
+
+**A. A benchmark.** A set of test datasets where we know the right answer, and a scorer. It grades
+any combination of a model and a harness: how often it makes a false finding, and how often it
+finds the real signal. We use it to compare setups and to check every change we make.
+
+**B. Our own harness.** A harness is the code around a model that decides what it sees and what it
+can do. Ours runs a research job in seven fixed steps. The model never sees the returns data. Every
+test goes through a separate test service that counts it and writes it to a log before it answers.
+
+The benchmark is how we know whether the harness works. The harness is the thing a user would run
+on their own data.
+
+## 3. What is ours and what is off the shelf
+
+| Off the shelf | Built by us |
+|---|---|
+| The models: Claude Opus 5.5, Claude Haiku 5.5, gpt-6.1-sol, called through their APIs. We train no weights. | Our harness: seven fixed steps around the model |
+| OpenHands, an open-source coding agent. Our main baseline. | The test service and the log that cannot be edited |
+| Claude Code and Codex CLI, the vendors' own harnesses. Two more baselines. | The test datasets and the scorer |
+| | The console and its API |
+
+Every result in the deck names its harness and its model, so our results are never blended with an
+off-the-shelf tool's.
+
+## 4. The three setups we compare
+
+Every comparison uses the same model, the same datasets, the same task text and the same scorer.
+Only the setup changes.
+
+| Setup | What it is | Who keeps the test count |
+|---|---|---|
+| 1. No rules | OpenHands running the model. It gets the task, the data files and a shell, and runs any test it likes. | Nobody |
+| 2. Rules in the prompt | Exactly setup 1, plus 139 words in the task that state our three rules. Nothing checks that it follows them. | The model itself |
+| 3. Rules in code | The same model inside our harness. The rules are built into code. | The test service |
+
+The three rules:
+
+1. Write each idea and its direction before looking at returns. One test per idea.
+2. Count every test, including the discarded ones. The pass mark rises with the count.
+3. Before reporting more than one variable, re-test each one with the others held fixed.
+
+What each comparison tests:
+
+- **1 against 3** is the main test: does our harness make fewer false findings than an
+  off-the-shelf agent?
+- **1 against 2** shows what the rules do on their own.
+- **2 against 3** shows what enforcing the rules in code adds over asking in a prompt.
+
+Setup 2 is the control a sceptic would ask for. Without it, a win for our harness could come from
+the rules alone.
+
+## 5. Our harness: the information layers
+
+Seven steps in a fixed order. Each step writes one file, and the next step reads it. The model
+fills in four steps. Plain code does the other three.
+
+| # | Step | Who | What it does | File it writes |
+|---|---|---|---|---|
+| 1 | Ideas | model | Writes up to 10 ideas from the task alone. Sees no data. | `01_hypotheses.json` |
+| 2 | Plan | model | Writes one test per idea. The plan is then locked. | `02_design.json` |
+| 3 | Run tests | code | Sends each locked test to the test service. | `03_results.json` |
+| 4 | Review | model | Keeps or drops results that passed. Cannot add one that failed. | `04_audit.json` |
+| 5 | Extra checks | model | Picks checks from a fixed list. Each one is counted. | `05_robustness.json` |
+| 6 | Re-test | code | Re-tests each finding with the others held fixed. A copy of a real signal drops out. | `06_conditional.json` |
+| 7 | Answer | code | Writes the findings, copying every number from the log. | `claim.json` |
+
+Who decides what:
+
+- **The model decides** which ideas to test, which results to drop and which extra checks to run.
+- **Our code decides** the order of the steps, the limits, what clears the pass mark and the final
+  answer.
+
+The interfaces between the parts, and the rule code enforces at each:
+
+| Boundary | What passes | Rule |
+|---|---|---|
+| Step to step | One JSON file | Checked against a schema. One repair attempt, then the run stops with no answer. |
+| Harness to test service | A test request | Refused if it names a variable or months outside the dataset's allowed list. A repeat is free. |
+| Test service to harness | The result, the count so far, the pass mark | Written to the log before the reply. If the log write fails, no result comes back. |
+| Harness to scorer | The answer file | Every statistic must equal a logged result. Only the scorer reads the true answers. |
+
+Each part runs in its own container and sees only what it needs. The harness container holds the
+model key and no data. The test service holds the data and no model key. The log is Postgres, where
+the application can add rows and can never change or delete them. The separation comes from which
+files each container mounts and which network it is on.
+
+## 6. What the system gives you that a normal model in a normal harness does not
+
+**A complete count and a rising pass mark.** Every test is a row in the log, written before its
+result is returned. The pass mark is computed from that count: 1.96 at one test, 2.81 at ten, 3.02
+at twenty.
+
+**A count that remembers.** The count belongs to the dataset. It carries over between runs and
+re-uploads of the same data. A second run on the same dataset starts where the first one stopped,
+even if the first run was weeks ago and in a different session. The model does not have to remember
+anything: the log does. Repeating a test that was already run costs nothing and returns the stored
+result.
+
+**Search over past runs.** Every run leaves a transcript. Transcripts are cut into chunks, embedded
+and stored in a vector database (Postgres with pgvector). A person can ask a question in plain
+words, such as "which runs claimed V10 and what did they run", and get back the matching steps with
+their run and step number. This is the retrieval feature. Today it is for people, through the
+console and the API. The review step of the harness does not consult it yet.
+
+**A record you can check and replay.** One file per step, a transcript, and the log. Because every
+test's statistic is saved, we replayed all the stored runs under a different pass-mark rule with no
+new model call.
+
+The same list as a table, across the three setups (280 new datasets):
+
+| | 1. OpenHands, no rules | 2. OpenHands, rules in prompt | 3. Our harness |
+|---|---|---|---|
+| Test count known, of 280 runs (Opus / Haiku) | 37 / 14 | 264 / 11 | 280 / 280 |
+| A test can run without being logged | Yes | Yes | No |
+| The model can see the returns data | Yes | Yes | No |
+| Every number in the answer traced to a logged test | No | No | Yes |
+| Can be re-scored later with no model calls | No | No | Yes |
+| Cost per dataset (Opus) | $0.098 | $0.110 | $0.068 |
+
+For OpenHands a count is "known" when the model chose to write one in its answer. Neither prompt
+asks for that. Where a count was written, some were too low: 12 of 37 on Opus with no rules.
+
+## 7. How it is tested: the evaluation framework
+
+On real data nobody knows the right answer, so a tool like this cannot be graded there. We build
+test datasets where we do know it.
+
+How a test dataset is made:
+
+1. Start from real firm data, 1990 to 2019.
+2. Shuffle the returns within each month, so nothing predicts them.
+3. Plant an effect of known size, a copy of it, or nothing.
+4. Hide the answer. The variables are named V1 to V10.
+
+The kinds of dataset:
+
+| Kind | What is in it | What counts as a mistake |
+|---|---|---|
+| Nothing to find | No variable predicts returns | Any finding |
+| One real signal, in three strengths | One planted variable | Missing it, or claiming another |
+| A real signal and a copy | The planted variable and a look-alike | Claiming the copy |
+
+The two sets:
+
+- **60 practice datasets.** 20 with nothing to find, 30 with one signal, 10 with a copy. We tuned
+  the harness on these. Their numbers flatter us.
+- **280 new datasets (the holdout).** 120 with nothing to find, 120 with one signal, 40 with a
+  copy. Nobody ran or read them until the design was locked on 12 November. Each setup ran them
+  once. This is the fair test.
+
+Inside every dataset there is a second layer of held-out data. A run can only test on the first
+70% of months, 1990 to 2010. After the run ends, the scorer re-tests each finding once on the last
+30%, 2011 to 2019.
+
+Before the holdout was run we wrote down one main test: on the 40 copy datasets, does our harness
+claim the copy less often than OpenHands, on Opus, by a paired test at the 5% level. We also wrote
+down what would count against us.
+
+## 8. How we make changes
+
+No weights are trained. What we tune is the harness: its settings and the wording of its prompts.
+
+The loop, on the 60 practice datasets:
+
+1. Run the starting settings on all 60.
+2. Change one setting. Run the same 60 again with the same model and code version.
+3. Compare dataset by dataset.
+4. Keep the change only if it meets a rule written before the run.
+
+We also ran the same settings twice to measure noise. Two of 60 datasets changed, so a difference
+of one dataset proves nothing.
+
+The seven settings, where each started and what we tested:
+
+| Setting | Kind of change | Starting value | Tested against | Locked design |
+|---|---|---|---|---|
+| Ideas allowed | How much it may search | 10 | 5 | 10 |
+| Direction rule | A rule our code applies | Predicted direction only | Either direction | Either direction |
+| Re-test step | A rule our code applies | Off | On | On |
+| Review wording | The wording of a prompt | Doubt an opposite sign | Neutral | Neutral |
+| What the review sees | What the model is shown | Every test | The count only | Every test |
+| Reason with each idea | What the model must write | Written | Left out | Written |
+| Reasoning effort | A model setting | Medium | Low | Medium |
+
+What we never change while tuning: the model's weights, the datasets, how a test is computed, the
+pass mark's 5% level, and OpenHands.
+
+### How the experiments shaped the harness
+
+Each layer of the harness is there because a run showed it was needed:
+
+- **The plan step cannot drop an idea.** In the first real runs the model dropped one idea per
+  dataset, once the planted variable. Now every idea gets its test.
+- **The re-test step exists because counting alone does not remove a copy.** The first real run on
+  a copy dataset claimed the copy: its statistic was 4.01 against a pass mark of 2.77. A copy
+  carries a real effect second-hand, so it clears a pass mark that only counts tests.
+- **Results count in either direction.** Three of the first six real signals we missed had the
+  opposite sign to the one the idea predicted. The pass mark already pays for both directions.
+- **The review wording is neutral.** When the review was told to doubt a result with the opposite
+  sign, it rejected two real signals.
+- **A refused test stops the run.** A review of the code found that a refused check was being
+  counted as passed.
+
+### Weights & Biases
+
+Every setup run over a whole set of datasets is one tracked run in the W&B project
+`rpatel9/honest-alpha` (80 runs).
+
+- **What is tracked for each run:** 13 settings (the model, ideas allowed, the direction rule, the
+  re-test step and more) and 15 results (false findings by kind of dataset, real signals found,
+  cost per dataset).
+- **How it gets there:** after scoring, a script uploads totals only. It refuses anything taken
+  from the true answers.
+- **What the charts showed:**
+  - Allowing 10 ideas finds 72% of real signals. Allowing 5 finds 33%.
+  - With the re-test step off, the copy is claimed in 46% of copy datasets. With it on, 15%.
+  - Opus and Haiku make false findings about as often. Haiku costs far less.
+  - The other five settings moved the results little.
+
+The step-by-step path on the practice datasets, Opus:
+
+| Setup | Copy claimed, of 10 | False finding on empty data, of 20 | Real signals found, of 40 |
+|---|---|---|---|
+| OpenHands | 8 | 2 | 39 |
+| Our harness, starting settings | 6 | 0 | 34 |
+| + results count in either direction | 5 | 0 | 35 |
+| + re-test step | 1 | 0 | 33 |
+| + both | 1 | 0 | 34 |
+| + neutral review wording: the locked design | 1 | 0 | 37 |
+
+## 9. Results
+
+### The fair test: 280 new datasets
+
+| | Opus: OpenHands / rules in prompt / our harness | Haiku: same order |
+|---|---|---|
+| Copy claimed, of 40 | 11 / 1 / 7 | 15 / 3 / 6 |
+| False finding on empty data, of 120 | 7 / 10 / 9 | 7 / 9 / 6 |
+| Real signals found, of 120 | 111 / 89 / 94 | 114 / 86 / 81 |
+| False findings left after the re-test on months kept back, of 280 | 6 / 1 / 2 | 8 / 1 / 1 |
+| Cost per dataset | $0.098 / $0.110 / $0.068 | $0.004 / $0.005 / $0.002 |
+
+The main test, OpenHands against our harness on copies: on Opus p = 0.125, so by our own rule it
+is not confirmed and could be chance. On Haiku p = 0.004, which is clear.
+
+### What held up
+
+- The re-test step halves copy claims: 14 down to 7 of 40 against our harness with counting alone
+  (p = 0.039).
+- The rising pass mark works: the same runs with a fixed pass mark make 47 false findings on the
+  120 empty datasets. With the rising one, 9.
+- Our harness is the cheapest setup on every model.
+
+### What it cost, and what is open
+
+- **Fewer real signals found.** 94 against 111 of 120 on Opus. The rising pass mark is where they
+  go: a replay with a fixed pass mark finds 113.
+- **Rules in a prompt did as well on accuracy.** On Opus, OpenHands told our rules claimed the copy
+  once in 40. So the accuracy comes from the rules. What our code adds is the guarantee: a count
+  nobody can skip, a record that cannot be edited, and a lower cost.
+- **Practice numbers flattered us.** Copy claims were 1 against 8 of 10 on practice datasets and 7
+  against 11 of 40 on new ones.
+
+### More baselines, on the practice datasets
+
+We also ran the vendors' own harnesses, so the baseline does not rest on OpenHands alone.
+
+| 60 practice datasets | Copy claimed, of 10 | False finding on empty data, of 20 | Real signals found, of 40 |
+|---|---|---|---|
+| **Opus 5.5** | | | |
+| OpenHands | 8 | 2 | 39 |
+| Claude Code | 7 | 1 | 39 |
+| Claude Code + rules | 0 | 1 | 37 |
+| Our harness | 1 | 0 | 37 |
+| **Haiku 5.5** | | | |
+| OpenHands | 7 | 1 | 40 |
+| Claude Code | 5 | 0 | 40 |
+| Claude Code + rules | 0 | 0 | 31 |
+| Our harness | 0 | 0 | 31 |
+| **gpt-6.1-sol** | | | |
+| OpenHands | 8 | 1 | 39 |
+| Codex CLI | 8 | 1 | 39 |
+| Codex CLI + rules | incomplete: 37 of 60 | | |
+| Our harness | 1 | 0 | 37 |
+
+The vendor harnesses behave like OpenHands. With our rules in its prompt, Claude Code matches our
+harness. Our harness also runs on a model from another vendor with no changes.
+
+## 10. Where it runs
+
+- **On Google Cloud, public:** the console and its API, as a Cloud Run service with a storage
+  bucket. It cannot start a run.
+- **On Google Cloud, private:** our harness, as a Cloud Run job with three containers per task: the
+  harness, the test service and the log. Only our account can start it. Three practice datasets run
+  there gave the same test counts, statistics and answers as on the laptop, and the log refused an
+  attempt to change a row.
+- **On our machines:** the benchmark's 5,500 runs, through Docker Compose, and the scorer, which
+  reads the true answers.
+
+## 11. What the presentation is supposed to show
+
+Five messages, in this order:
+
+1. **The problem is real.** An agent can try many tests and report the best one, and nobody counts.
+2. **We built our own harness.** The models and OpenHands are off the shelf. The harness, the test
+   service, the log, the datasets, the scorer and the console are ours.
+3. **We built a fair way to test it.** Datasets with known answers, three setups on the same
+   model, a design locked before the final test, and held-out data at two levels.
+4. **We change it by experiment.** One change at a time on practice datasets, tracked in Weights &
+   Biases, with a rule written before each run. Each layer of the harness is there because a run
+   showed it was needed.
+5. **The results, stated plainly.** The rules bring the accuracy. Our harness brings the proof and
+   the lower cost. It gives up some real findings, and that is the next thing to fix.
+
+Slide by slide:
+
+| # | Slide | What it is there to show | Time |
+|---|---|---|---|
+| 1 | Cover | The idea in one line | 1 min with 2 |
+| 2 | Why this matters | The problem and our aim |  |
+| 3 | Upload data, get findings with the full count | The user and the console | 1 min |
+| 4 | What is off the shelf, and what we built | Our contribution, and which model ran in which harness |  |
+| 5 | Two harnesses on the same model | How OpenHands and our harness differ |  |
+| 6 | Seven fixed steps, each passing a file to the next | The information layers of our harness, as a diagram |  |
+| 7 | The interfaces: what crosses each boundary | The rule our code enforces at each boundary, and who decides what |  |
+| 8 | Each part sees only what it needs | The containers and what each can see |  |
+| 9 | Every test is recorded, and the pass mark rises | The log, the count per dataset, search over past runs |  |
+| 10 | Our harness and the console run on Google Cloud | The deployment and the tested cloud run |  |
+| 11 | Three setups, same model, same datasets | What we compare and what each comparison tests |  |
+| 12 | Test datasets where we know the right answer | The evaluation framework | 10 min for 4 to 22 |
+| 13 | Tuning: the seven settings we change | What we change and what we never change |  |
+| 14 | How we tuned: one change at a time | The tuning loop, a rule written first, noise |  |
+| 15 | The final test: 280 new datasets, run once | The held-out test and the test written down in advance |  |
+| 16 | Weights & Biases: what we track for each setup | A real run page: 13 settings, 15 results |  |
+| 17 | Weights & Biases: what the charts told us | The two settings that mattered |  |
+| 18 | Step by step, from OpenHands to the locked design | The tuning results on practice datasets |  |
+| 19 | The vendors' own harnesses behave like OpenHands | Claude Code and Codex as extra baselines |  |
+| 20 | Results on 280 new datasets, all three setups | The fair test, as a chart |  |
+| 21 | What our harness adds over both OpenHands setups | The benefits, as one table |  |
+| 22 | What held up, and what it cost | The honest reading of the results |  |
+| 23 | Next: test it harder, then make it better | Next steps | 30 s |
+| 24 | What we delivered, and the statistics behind it | The wrap-up | 2 min |
+
+This follows the structure Patrick asked for: about one minute of introduction, one minute on the
+user and the console, ten minutes on the experiments, the deployment, the evaluation framework, the
+harness interfaces and the logging, thirty seconds on what comes next, and two minutes to wrap up.
+The Weights & Biases slides show what is tracked, how, and the conclusions drawn.
+
+Points to say out loud, because a listener will ask:
+
+- **"Is this just an off-the-shelf model in an off-the-shelf harness?"** No. The harness, the test
+  service and the log are ours. OpenHands, Claude Code and Codex are only baselines.
+- **"Couldn't you just put the rules in the prompt?"** For accuracy, yes, and we show that. A
+  prompt gives no proof that the rules were followed. Our harness does.
+- **"Why did the main test fail on Opus?"** 40 copy datasets cannot confirm a 10-point gap. It is
+  clear on Haiku. More copy datasets come next.
+- **"Which numbers can I trust?"** The 280 new datasets. The practice numbers flatter the harness,
+  and we say so on the slide.
+
+## 12. What comes next
+
+1. **Better evaluation.** Two real signals that overlap (20 built, about 100 needed), a signal
+   present in only part of the period, and 120 to 170 copy datasets.
+2. **Stronger comparisons.** GPT, Claude Code and Codex on the new datasets, and an open model.
+3. **A better harness.** Find more real signals: let code write the tests, and re-test on months
+   kept back inside the run. Put the test service behind a standard interface such as MCP.
+   Fine-tune a small open model for the review step.
+4. **Milestone 4.** Tests and CI, and a lasting log on Cloud SQL for cloud runs.
+
+## 13. Glossary: plain words and the names in the code
+
+| Plain word here | Name in the repo |
+|---|---|
+| Our harness | The pipeline, harness level d, `src/harness` |
+| The locked design | The frozen design, tag `ms3-design-frozen`, `specs/harness_frozen.env` |
+| OpenHands, no rules | The free agent, the baseline, harness level a, `src/baseline` |
+| Rules in the prompt | The disciplined brief, `specs/brief_disciplined.md` |
+| Claude Code, Codex CLI | The vendor baselines, `src/vendor_baseline` |
+| Setup | Arm |
+| Test | Look |
+| Pass mark | Hurdle, bar |
+| Test service | Test interface, `src/test_interface` |
+| The log | Postgres table `tests`, append-only |
+| Practice datasets | Suite `v3_dev`, 60 cases |
+| New datasets, the holdout | Suites `v3_holdout`, `v3_null` and `v3_signal`, 280 cases |
+| Nothing to find | Tier 0, no-signal |
+| One real signal | Tiers 1 to 3, planted |
+| A real signal and a copy | Tier 4, padding, decoy |
+| Months kept back | The holdout months, the holdout replay |
+| Ideas, plan, review, extra checks, re-test | Hypothesis, design, audit, robustness, conditional |
+| Re-test step | `net_of_claims`, the conditional check |
+| Search over past runs | Retrieval, "ask the log", `GET /ask` |
+
+## 14. Where things are
+
+| What | Where |
+|---|---|
+| The deck | https://claude.ai/artifact/2zCM5xZM1JTQcDrwSRDMVp |
+| Every run, result and decision | `docs/ms3-experiment-log.md` |
+| The plan written before the final test | `docs/ms3-confirmation-plan.md` |
+| The harness and its settings | `src/harness/README.md` |
+| The test service and its counting rule | `src/test_interface/README.md` |
+| Search over past runs | `docs/retrieval-flow.md` |
+| The vendor baselines | `src/vendor_baseline/README.md` |
+| Deployment | `docs/deployment.md`, `deploy/cloudrun/harness-job/README.md` |
+| Weights & Biases | https://forge.coreweave.com/wandb/rpatel9/honest-alpha |
+| The live console | https://honest-alpha-api-3ihzh7kaia-uc.a.run.app/console.html |
