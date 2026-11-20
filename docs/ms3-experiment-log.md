@@ -434,6 +434,39 @@ Paired comparisons, vendor harness against the frozen design on the same model, 
 
 Checked against the laptop runs of the same cases (tag `gpt61frozen`): the same counted looks (13, 16 and 10), all ten planned-test statistics identical on every case, and identical claims. Each task's log was written to the bucket with one row per look, and the application role's attempt to update a row was refused ("permission denied for table tests"). Limits: Postgres lives for one task, so a count does not carry from one cloud run to the next; one service account for all three containers; the scorer still runs locally.
 
+### Setup summaries in W&B, and a demo of one upload (20 November)
+
+No new model runs on the test datasets. Two things were added so that the existing results are
+easier to see.
+
+**W&B.** The settings sweep in W&B held only our harness. `scripts/log_setups_wandb.py` now uploads
+one run per setup, model and set of datasets (18 runs, group `setup-comparison`, job type
+`setup-summary`), with the same result names as the sweep and three new config fields: `setup`,
+`harness` and `role`. It reads the scored run folders and reproduces the counts in this log: on
+the 280 new datasets with Opus, copy claimed 11, 1 and 7 of 40, and real signals found 111, 89 and
+94 of 120, for no rules, rules in the prompt and our harness. It sends totals per kind of dataset
+and passes the same answer-key check as the other uploads. The project now holds 100 runs.
+
+`scripts/make_wandb_report.py` builds one report over those runs: the three setups on the 280 new
+datasets, the extra baselines on the 60 practice datasets, and the settings study. The study
+charts use the 32 setups of the balanced design only, so each bar averages 16 setups that differ
+in one setting. The matched figures are: real signals found 66% with 10 ideas and 33% with 5;
+copy claimed 19% with the re-test step on and 44% with it off; real signals found 49% with the
+re-test step on and 50% with it off. The earlier workspace charts averaged all 42 setups, which
+are not balanced, and gave 72% against 33% and 15% against 46%. The matched figures replace them
+in the deck.
+
+**Demo.** `make demo-upload` follows one dataset through research mode: it writes a table of 250
+firms over 120 months with eight candidate variables, shows it in pandas, uploads it, runs our
+harness with the locked settings on Haiku 5.5, and runs it a second time. One variable has a real
+effect and one is a copy of it. On a fresh table (seed 51888) the run counted 14 tests. Both the
+real variable (statistic 6.54) and the copy (5.38) cleared the pass mark on their own, the re-test
+step dropped the copy (−0.54 with the real one held fixed), and the answer was the real variable
+alone. The run took 17 seconds and $0.002 of model calls. The second run counted no new tests and
+returned 14 repeats from the log. `demo/upload_demo.ipynb` is the same walk-through with the usual
+analysis done first in pandas. This is a demonstration on one dataset we built. It is not a
+benchmark result.
+
 ## What these runs cannot show
 
 - **Differences smaller than about half a tier.** Tiers have 10 or 20 cases. Six cases changing one way are needed for p below 0.05; one case per tier is noise.

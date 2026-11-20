@@ -46,10 +46,12 @@ def main() -> int:
     entity = settings.entity or wandb.Api().default_entity
     project = settings.project
 
-    def grid(name: str, filters: str, groupby: str, metrics=METRICS, height: int = 7):
-        panels = [wr.BarPlot(title=title, metrics=[metric], orientation="h", groupby=wr.Config(groupby),
-                             groupby_aggfunc="mean", layout=wr.Layout(x=i * (24 // len(metrics)), y=0, w=24 // len(metrics), h=height))
-                  for i, (metric, title) in enumerate(metrics)]
+    def grid(name: str, filters: str, groupby: str | None = None, metrics=METRICS, height: int = 7):
+        """One row of bar charts over one set of runs. A metric may carry its own grouping as a third item."""
+        width = 24 // len(metrics)
+        panels = [wr.BarPlot(title=m[1], metrics=[m[0]], orientation="h", groupby=wr.Config(m[2] if len(m) > 2 else groupby),
+                             groupby_aggfunc="mean", layout=wr.Layout(x=i * width, y=0, w=width, h=height))
+                  for i, m in enumerate(metrics)]
         return wr.PanelGrid(runsets=[wr.Runset(entity=entity, project=project, name=name, filters=filters)], panels=panels, hide_run_sets=True)
 
     blocks = [
@@ -77,12 +79,15 @@ def main() -> int:
         wr.H1("3. The settings study: 32 matched setups of our harness"),
         wr.P("Seven settings at two values each, in a balanced design on Haiku 5.5 and the 60 practice datasets. Each bar averages "
              "the 16 setups at one value of a setting, so the two bars differ in that setting alone."),
-        grid("settings study", study, "max_hypotheses",
-             metrics=[("power", "Ideas allowed, 10 or 5: real signals found (share)"),
-                      ("false_claim_rate_all_cases", "Ideas allowed, 10 or 5: datasets with a false finding (share)")], height=7),
-        grid("settings study", study, "net_of_claims",
-             metrics=[("decoy_false_claim_rate", "Re-test step, on or off: copy claimed (share of copy datasets)"),
-                      ("power", "Re-test step, on or off: real signals found (share)")], height=7),
+        wr.H2("The two settings that moved the results"),
+        grid("settings study", study,
+             metrics=[("power", "Ideas allowed, 10 or 5: real signals found (share)", "max_hypotheses"),
+                      ("decoy_false_claim_rate", "Re-test step, on or off: copy claimed (share of copy datasets)", "net_of_claims")], height=8),
+        wr.H2("What each of them left alone"),
+        grid("settings study", study,
+             metrics=[("false_claim_rate_all_cases", "Ideas allowed, 10 or 5: datasets with a false finding (share)", "max_hypotheses"),
+                      ("power", "Re-test step, on or off: real signals found (share)", "net_of_claims")], height=7),
+        wr.H2("A setting that moved little"),
         grid("settings study", study, "audit_wording",
              metrics=[("power", "Review wording, neutral or doubt: real signals found (share)"),
                       ("decoy_false_claim_rate", "Review wording, neutral or doubt: copy claimed (share)")], height=7),

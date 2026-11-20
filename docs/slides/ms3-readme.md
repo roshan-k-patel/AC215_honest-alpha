@@ -4,7 +4,7 @@ This page explains the project in plain words, for someone preparing or watching
 presentation. It says what we built, how we test it, how we change it, what the results are, and
 what each slide is there to show.
 
-The deck: https://claude.ai/artifact/2zCM5xZM1JTQcDrwSRDMVp (27 slides).
+The deck: https://claude.ai/artifact/2zCM5xZM1JTQcDrwSRDMVp (19 main slides and an appendix of 8).
 A glossary at the end maps the plain words used here to the names in the code.
 
 ## 1. The problem
@@ -243,18 +243,24 @@ Each layer of the harness is there because a run showed it was needed:
 ### Weights & Biases
 
 Every setup run over a whole set of datasets is one tracked run in the W&B project
-`rpatel9/honest-alpha` (82 runs).
+`rpatel9/honest-alpha` (100 runs).
 
-- **What is tracked for each run:** 13 settings (the model, ideas allowed, the direction rule, the
-  re-test step and more) and 15 results (false findings by kind of dataset, real signals found,
-  cost per dataset).
+- **What is tracked for each run:** its settings (the model, the harness, the setup, ideas
+  allowed, the direction rule, the re-test step and more) and its results (false findings by kind
+  of dataset, real signals found, cost per dataset).
 - **How it gets there:** after scoring, a script uploads totals only. It refuses anything taken
-  from the true answers.
-- **What the charts showed:**
-  - Allowing 10 ideas finds 72% of real signals. Allowing 5 finds 33%.
-  - With the re-test step off, the copy is claimed in 46% of copy datasets. With it on, 15%.
-  - Opus and Haiku make false findings about as often. Haiku costs far less.
-  - The other five settings moved the results little.
+  from the true answers. `scripts/log_sweep_wandb.py` uploads the settings of our harness, and
+  `scripts/log_setups_wandb.py` uploads one run per setup, model and set of datasets, so the
+  baselines sit beside our harness with the same result names.
+- **The report:** `scripts/make_wandb_report.py` builds one report with three parts: the three
+  setups on the 280 new datasets, the extra baselines on the 60 practice datasets, and the settings
+  study.
+- **What the settings study showed** (32 matched setups on Haiku, so each figure averages 16 setups
+  that differ in one setting):
+  - Allowing 10 ideas finds 66% of real signals. Allowing 5 finds 33%.
+  - With the re-test step on, the copy is claimed in 19% of copy datasets. With it off, 44%. Real
+    signals found barely move: 49% against 50%.
+  - The other five settings did not move false findings.
 
 The step-by-step path on the practice datasets, Opus:
 
@@ -345,10 +351,10 @@ setup can you trust? The same model is set up in three ways, and every slide bel
 four parts. Each setup keeps one colour on every slide: grey for no rules, amber for rules in the
 prompt, violet for our harness.
 
-1. **The three setups.** What we compare: no rules, rules in the prompt, rules in code.
-2. **Inside our harness.** What we built for the third setup, and how it keeps the count.
-3. **Testing and tuning.** Datasets with known answers, and how we changed the harness by
-   experiment, tracked in Weights & Biases.
+1. **The three setups.** What we compare, what is ours, and the datasets that grade every setup.
+2. **Inside our harness.** The seven steps, the interfaces, the log and the cloud deployment.
+3. **Tuning and the final test.** How we changed the harness by experiment, tracked in Weights &
+   Biases, and the held-out test.
 4. **Results.** The advantages and disadvantages of each setup, with the numbers.
 
 The messages to land:
@@ -360,40 +366,40 @@ The messages to land:
   and held-out data at two levels.
 - **We change it by experiment.** One change at a time on practice datasets, with a rule written
   before each run.
-- **The verdict, stated plainly.** The rules bring the accuracy. Our harness brings the proof and
-  the lowest cost. Its weak point is real signals found.
+- **The verdict, stated plainly.** A prompt with the rules already helps. Our harness adds an
+  enforced record of every test and a lower model-call cost, and it finds fewer real signals than
+  an agent with no rules.
+
+The deck has 19 main slides and an appendix of 8. The speaker script, with answers to likely
+questions, is `docs/slides/ms3-speaker-script.md`.
 
 Slide by slide:
 
 | # | Slide | What it is there to show | Time |
 |---|---|---|---|
-| 1 | Cover | The idea in one line | 1 min with 2 and 3 |
-| 2 | Try enough ideas and one will look real by luck | The headline problem as one picture, the fix, and the catch: who keeps the count |  |
-| 3 | Five problems with the usual way, and our answers | Each problem of the usual way, and the part of our system that answers it |  |
-| 4 | Upload data, get findings with the full count | Who has this problem, and the console | 1 min |
-| 5 | One question: which setup can you trust? | The plan of the talk in four parts, and what a harness is |  |
-| 6 | Three ways to set up the same model | Part 1. The three setups as one picture |  |
-| 7 | What differs, and what each comparison tests | Part 1. The differences as a table, and why there are three setups |  |
-| 8 | What is off the shelf, and what we built | Part 1. Our contribution |  |
-| 9 | Seven fixed steps, each passing a file to the next | Part 2. The information layers of our harness, as a diagram |  |
-| 10 | The interfaces: what crosses each boundary | Part 2. The rule our code enforces at each boundary |  |
-| 11 | Each part sees only what it needs | Part 2. The containers and what each can see |  |
-| 12 | Every test is recorded, and the pass mark rises | Part 2. The log, the count that remembers, search over past runs |  |
-| 13 | Our harness and the console run on Google Cloud | Part 2. The deployment and the tested cloud run |  |
-| 14 | Test datasets where we know the right answer | Part 3. The evaluation framework | 10 min for 6 to 25 |
-| 15 | What we ran: each setup, model and set of datasets | Part 3. A grid of ticks: nothing is blended |  |
-| 16 | Tuning: the seven settings we change | Part 3. What we change and what we never change |  |
-| 17 | How we tuned: one change at a time | Part 3. The tuning loop, a rule written first, noise |  |
-| 18 | Weights & Biases: what we track for each setup | Part 3. A real run page: 13 settings, 15 results |  |
-| 19 | Weights & Biases: what the charts told us | Part 3. The two settings that mattered |  |
-| 20 | Step by step, from OpenHands to the locked design | Part 3. The tuning results on practice datasets |  |
-| 21 | The vendors' own harnesses behave like OpenHands | Part 3. Claude Code and Codex as extra baselines, in one table |  |
-| 22 | The final test: 280 new datasets, run once | Part 3. The held-out test and the test written down in advance |  |
-| 23 | Results on 280 new datasets, all three setups | Part 4. The fair test, as a chart |  |
-| 24 | What only our harness guarantees | Part 4. The guarantees a prompt cannot give |  |
-| 25 | Advantages and disadvantages of each setup | Part 4. The verdict, setup by setup, with numbers |  |
-| 26 | Next: test it harder, then make it better | Next steps | 30 s |
-| 27 | What we delivered, and the statistics behind it | The wrap-up | 2 min |
+| 1 | Cover | The idea and the finding in two sentences | 0:15 |
+| 2 | Try enough ideas and one will look real by luck | The problem as one picture, the fix, and the catch: who keeps the count | 0:40 |
+| 3 | Upload a table, get findings with every test counted | The user, with a real run of `make demo-upload` | 0:55 |
+| 4 | Three ways to set up the same model | Part 1. The three setups as one picture | 0:45 |
+| 5 | What is off the shelf, and what we built | Part 1. Our contribution, and what each comparison tests | 0:35 |
+| 6 | Test datasets where we know the right answer | Part 1. The evaluation framework, and why a copy is a false finding | 0:45 |
+| 7 | Seven fixed steps, each passing a file to the next | Part 2. Our harness as a diagram | 0:50 |
+| 8 | The interfaces: what crosses each boundary | Part 2. The rule our code enforces at each boundary | 0:40 |
+| 9 | Every test is recorded, and the pass mark rises | Part 2. The log, the count that remembers, search for people | 0:40 |
+| 10 | Our harness and the console run on Google Cloud | Part 2. The deployment, the tested cloud run, and its limits | 0:50 |
+| 11 | Tuning: we change the harness, one setting at a time | Part 3. The tuning loop and the four settings that mattered | 0:45 |
+| 12 | Weights & Biases: every setup is tracked the same way | Part 3. What is tracked and how, with the baselines beside our harness | 0:40 |
+| 13 | Weights & Biases: what the settings study told us | Part 3. The two matched comparisons behind the locked design | 0:40 |
+| 14 | The final test: 280 new datasets, run once | Part 3. The held-out test and the test written down in advance | 0:35 |
+| 15 | 280 new datasets: no setup wins on everything | Part 4. The fair test, as a chart | 1:10 |
+| 16 | What a prompt cannot give: an enforced record | Part 4. What only our harness provides | 0:40 |
+| 17 | Advantages and disadvantages of each setup | Part 4. The verdict, setup by setup, Opus on the new datasets | 0:40 |
+| 18 | Next: three priorities | Next steps | 0:30 |
+| 19 | What we delivered, and the statistics behind it | The wrap-up | 1:40 |
+
+Appendix, for questions: the five problems and our answers, the three setups as a table, the
+containers, all seven settings, the practice results for each variant of our harness, one W&B run
+page, what ran where, and the vendors' own harnesses.
 
 This follows the structure Patrick asked for: about one minute of introduction, one minute on the
 user and the console, ten minutes on the experiments, the deployment, the evaluation framework, the
@@ -404,7 +410,7 @@ Points to say out loud, because a listener will ask:
 
 - **"Is this just an off-the-shelf model in an off-the-shelf harness?"** No. The harness, the test
   service and the log are ours. OpenHands, Claude Code and Codex are only baselines.
-- **"Couldn't you just put the rules in the prompt?"** For accuracy, yes, and we show that. A
+- **"Couldn't you just put the rules in the prompt?"** For false findings, yes, and we show that. A
   prompt gives no proof that the rules were followed. Our harness does.
 - **"Why did the main test fail on Opus?"** 40 copy datasets cannot confirm a 10-point gap. It is
   clear on Haiku. More copy datasets come next.
@@ -450,6 +456,8 @@ Points to say out loud, because a listener will ask:
 | What | Where |
 |---|---|
 | The deck | https://claude.ai/artifact/2zCM5xZM1JTQcDrwSRDMVp |
+| The speaker script and likely questions | `docs/slides/ms3-speaker-script.md` |
+| The upload demo | `demo/README.md` (`make demo-upload`) |
 | Every run, result and decision | `docs/ms3-experiment-log.md` |
 | The plan written before the final test | `docs/ms3-confirmation-plan.md` |
 | The harness and its settings | `src/harness/README.md` |
