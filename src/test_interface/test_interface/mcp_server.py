@@ -15,6 +15,13 @@ Two ways to reach it:
   * HTTP, on the running service: POST http://<host>:8001/mcp (mounted by app.py).
   * stdio, as its own process: `test-interface-mcp` (for an agent that starts its tools itself).
 
+Sign-in. /mcp is off unless the service is told how to guard it. `TI_MCP_TOKEN` sets one secret
+token for the whole service, and every request must then carry `Authorization: Bearer <token>`.
+`TI_MCP_OPEN=1` serves it with no token, for a service that only this machine and the private
+network can reach. The token guards /mcp alone: POST /tests stays as it was, so an instance that
+outside agents can reach should also set `TI_MCP_ONLY=1`, which serves /mcp and /health and
+nothing else. The stdio command needs no token, because whoever can start it already has the data.
+
 Pinning. An evaluation dataset's count is kept per run and dataset, so an agent that could choose
 its own run id could start a fresh count. `TI_MCP_RUN_ID` fixes the run id and `TI_MCP_CASE_ID`
 fixes the dataset: a pinned field leaves the tool's input schema, and the server fills it in over
@@ -24,6 +31,7 @@ whatever the caller sent.
 from __future__ import annotations
 
 import copy
+import hmac
 import json
 import logging
 import os
@@ -136,6 +144,42 @@ def build_server(service: TestService, pins: dict | None = None) -> Server:
 
     return Server("honest-alpha-test-service", version=INTERFACE_VERSION, title="Honest Alpha test service",
                   instructions=INSTRUCTIONS, on_list_tools=on_list_tools, on_call_tool=on_call_tool)
+
+
+MIN_TOKEN_CHARS = 24
+
+
+class TokenGate:
+    """Lets a request through to the MCP app only if it carries the service's token as
+    `Authorization: Bearer <token>`. One token for the whole service. The comparison takes the
+    same time whether the token is nearly right or wholly wrong, and the token is never logged."""
+
+    def __init__(self, app, token: str):
+        if len(token) < MIN_TOKEN_CHARS:
+            raise RuntimeError(f"TI_MCP_TOKEN is too short: use at least {MIN_TOKEN_CHARS} characters (make mcp-token)")
+        self.app, self._want = app, f"Bearer {token}".encode()
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] == "http":
+            got = dict(scope.get("headers") or []).get(b"authorization", b"")
+            if not hmac.compare_digest(got, self._want):
+                body = json.dumps({"error": "unauthorized", "detail": "send the header Authorization: Bearer <token>"}).encode()
+                await send({"type": "http.response.start", "status": 401,
+                            "headers": [(b"content-type", b"application/json"), (b"www-authenticate", b"Bearer"),
+                                        (b"content-length", str(len(body)).encode())]})
+                await send({"type": "http.response.body", "body": body})
+                return
+        await self.app(scope, receive, send)
+
+
+def http_routes(server: Server, token: str | None, env: dict | None = None) -> list:
+    """The /mcp route for app.py to add: behind the token gate when a token is set."""
+    from starlette.routing import Route
+
+    routes = http_app(server, env).routes
+    if not token:
+        return routes
+    return [Route(r.path, endpoint=TokenGate(r.app, token)) for r in routes]
 
 
 def http_app(server: Server, env: dict | None = None):

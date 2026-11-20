@@ -38,6 +38,28 @@ Two ways to reach it:
 - **stdio, as its own process:** `test-interface-mcp`, for an agent that starts its tools itself.
   It reads the same environment as the service (`CASE_ROOTS`, `SCHEMAS_DIR`, `DATABASE_URL`).
 
+**Sign-in.** `/mcp` is off unless the service is told how to guard it.
+
+| Setting | Effect |
+|---|---|
+| `TI_MCP_TOKEN` | One secret token for the whole service. Every request to `/mcp` must carry `Authorization: Bearer <token>`. A request without it, or with a wrong one, gets a 401 and never reaches the service. |
+| `TI_MCP_OPEN=1` | Serves `/mcp` with no token. For a service that only this machine and the private network can reach. The local compose stack sets it. |
+| neither | `/mcp` is not served. This is what a deployment that sets nothing gets. |
+| `TI_MCP_ONLY=1` | Serves `/mcp` and `/health` and nothing else. It needs a token. Use it for an instance that outside agents can reach. |
+
+`make mcp-token` creates a token and writes it to `../secrets/honest-alpha.env` without printing
+it. `make up` then starts the service with it. A token shorter than 24 characters is refused at
+start. `GET /health` reports `"mcp_access"` as `token`, `open` or `off`.
+
+Two things the token does not do. It guards `/mcp` alone: `POST /tests` stays open to whatever can
+reach the port, which the harness relies on, so a port that outside agents can reach should run
+with `TI_MCP_ONLY=1`. And it is one token for the service. It says nothing about who is calling or
+which run it is. A token per run is the next step. The stdio command takes no token, because
+whoever can start it already has the data.
+
+A browser is never asked for the token. `/mcp` is an address for agents: the token sits in the
+agent's settings and goes out as a header on every request.
+
 **Pinning the run.** An evaluation dataset's count is kept per run and dataset, so an agent that
 chose its own run id could start a fresh count. `TI_MCP_RUN_ID` fixes the run id and
 `TI_MCP_CASE_ID` fixes the dataset. A pinned field leaves the tool's input schema, the server
@@ -48,6 +70,14 @@ For Claude Code, in the project's `.mcp.json`:
 
 ```json
 {"mcpServers": {"honest-alpha-tests": {"type": "http", "url": "http://127.0.0.1:8001/mcp"}}}
+```
+
+With a token, the same entry carries the header, read from the environment so the token stays out
+of the file:
+
+```json
+{"mcpServers": {"honest-alpha-tests": {"type": "http", "url": "http://127.0.0.1:8001/mcp",
+                                       "headers": {"Authorization": "Bearer ${TI_MCP_TOKEN}"}}}}
 ```
 
 A client in Python, with the official `mcp` package:
@@ -63,9 +93,9 @@ async with Client("http://127.0.0.1:8001/mcp") as client:
 ```
 
 What this does not do yet: the harness still calls `POST /tests`, and no agent has been run on the
-benchmark through the MCP path. There is no sign-in: the server is meant for this machine and the
-private compose network, and it needs a token per run before it is exposed any further. Giving OpenHands or Claude Code this server as their only way to
-run a test, with the data kept away from them, is the experiment it makes possible.
+benchmark through the MCP path. The sign-in is one shared token and is not deployed anywhere. Giving
+OpenHands or Claude Code this server as their only way to run a test, with the data kept away from
+them, is the experiment it makes possible.
 
 Code: `test_interface/mcp_server.py`. Tests: `tests/test_mcp.py`. `GET /health` reports
 `"mcp": true` when the server is mounted.

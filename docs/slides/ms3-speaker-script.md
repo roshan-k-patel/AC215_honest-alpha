@@ -82,7 +82,7 @@ To be exact about our contribution. The models are bought in: Opus, Haiku and gp
 their APIs. We train no weights. OpenHands is our main baseline. Claude Code and Codex CLI are
 extra baselines on the practice datasets only. What we built is on the right: the harness, the test
 service, which is also an MCP server, the log, the test datasets, the scorer and the console, with
-418 automated tests. The main test is setup 1 against setup 3. Setups 2 and 3 differ in more than
+over 400 automated tests. The main test is setup 1 against setup 3. Setups 2 and 3 differ in more than
 enforcement, so that comparison is a prompt against our whole workflow.
 
 ### 7. Test datasets where we know the right answer (0:40)
@@ -217,7 +217,7 @@ To wrap up. On the left is what milestone 3 delivered. Our own harness: seven fi
 service and a log that cannot be edited, in separate containers. An evaluation framework: 60
 practice and 280 held-out datasets with known answers, and a scorer. 100 tracked runs in Weights &
 Biases. The console on Google Cloud, and our harness as a private cloud job. The test service as an
-MCP server. Over 5,500 runs, 36,000 logged tests and 418 automated tests, for about 170 dollars of
+MCP server. Over 5,500 runs, 36,000 logged tests and over 400 automated tests, for about 170 dollars of
 model calls.
 
 On the right, the statistics. Copy claims with Haiku: 6 against 15, which is clear. With Opus: our
@@ -268,8 +268,9 @@ We have both now. The steps inside our harness pass JSON files with schemas, and
 the test service over one HTTP call. Since the checkpoint we also made the test service an MCP
 server, with the official MCP library. It has three tools: run one counted test, list the
 datasets, and get the count for a dataset. The test tool takes the same request and returns the
-same reply as the HTTP call, and both paths share one count and one log. What it does not have yet
-is an agent using it on the benchmark, and it has no sign-in, so it stays on the private network.
+same reply as the HTTP call, and both paths share one count and one log. It can require a secret
+token on every request. What it does not have yet is an agent using it on the benchmark, and it is
+not deployed to the cloud.
 
 **6. "What does MCP buy you?"** [slide 10]
 An agent we did not write can use the counted test with no custom code and no shell. That makes a

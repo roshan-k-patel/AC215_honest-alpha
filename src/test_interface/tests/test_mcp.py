@@ -127,7 +127,7 @@ def test_a_pinned_run_cannot_be_changed_by_the_caller(root):
 
 def test_the_mounted_http_route_answers(root):
     """Over real HTTP, as an agent would reach it: POST /mcp on the running service."""
-    app = create_app(_settings(root), MemoryLog())
+    app = create_app(_settings(root, mcp_open=True), MemoryLog())
 
     async def go():
         import httpx
@@ -144,4 +144,72 @@ def test_the_mounted_http_route_answers(root):
     assert health["ok"] is True
     assert refused in (403, 421)                               # a Host header that is not on the list
     assert names == ["get_test_count", "list_datasets", "run_test"]
+    assert out.is_error is False and out.structured_content["looks_so_far"] == 1
+    assert health["mcp_access"] == "open"
+
+
+TOKEN = "t0ken-for-tests-only-0123456789abcdef"
+
+
+def _over_http(app, headers=None, call=True, wrong=()):
+    """One start of the app (its session manager runs once). Returns the health reply, a bare POST
+    to /mcp with the given headers, the status of a bare POST for each wrong Authorization value,
+    and (if asked) the result of a real MCP call with the given headers."""
+    async def go():
+        import httpx
+        from mcp.client.streamable_http import streamable_http_client
+        transport = httpx.ASGITransport(app=app)
+        async with app.router.lifespan_context(app):
+            async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as plain:
+                refused = [(await plain.post("/mcp", json={}, headers={"Authorization": w})).status_code for w in wrong]
+            async with httpx.AsyncClient(transport=transport, base_url="http://testserver", headers=headers or {}) as raw:
+                health = (await raw.get("/health")).json()
+                bare = await raw.post("/mcp", json={})
+                out = None
+                if call:
+                    async with Client(streamable_http_client("http://testserver/mcp", http_client=raw)) as client:
+                        out = await client.call_tool("run_test", _spec())
+                return health, bare, refused, out
+    return anyio.run(go)
+
+
+def test_mcp_is_off_unless_it_is_guarded_or_declared_private(root):
+    app = create_app(_settings(root), MemoryLog())             # neither a token nor mcp_open
+    health, bare, _, _ = _over_http(app, call=False)
+    assert health["mcp"] is False and health["mcp_access"] == "off"
+    assert bare.status_code == 404
+    assert TestClient(app).post("/tests", json=_spec()).status_code == 200      # the harness's path is untouched
+
+
+def test_with_a_token_every_request_must_carry_it(root):
+    wrong = ["Bearer " + TOKEN[:-1] + "x", "Bearer", TOKEN, "Basic " + TOKEN, "bearer " + TOKEN, "Bearer " + TOKEN + "0"]
+    # no token at all, and each wrong one: refused before anything reaches the service
+    mem = MemoryLog()
+    app = create_app(_settings(root, mcp_token=TOKEN), mem)
+    health, none, refused, _ = _over_http(app, call=False, wrong=wrong)
+    assert health["mcp_access"] == "token"
+    assert TOKEN not in str(health) and TOKEN not in repr(app.state.service.s)   # the token is never shown
+    assert none.status_code == 401 and none.headers["www-authenticate"] == "Bearer"
+    assert refused == [401] * len(wrong)
+    assert mem.rows == []
+    # the right token: a normal session
+    app = create_app(_settings(root, mcp_token=TOKEN), MemoryLog())
+    _, _, _, out = _over_http(app, headers={"Authorization": "Bearer " + TOKEN})
+    assert out.is_error is False and out.structured_content["looks_so_far"] == 1
+
+
+def test_a_short_token_is_refused_at_start(root):
+    with pytest.raises(RuntimeError, match="too short"):
+        create_app(_settings(root, mcp_token="short"), MemoryLog())
+
+
+def test_an_instance_for_outside_agents_serves_mcp_and_health_only(root):
+    with pytest.raises(RuntimeError, match="needs TI_MCP_TOKEN"):
+        create_app(_settings(root, mcp_only=True, mcp_open=True), MemoryLog())
+    app = create_app(_settings(root, mcp_only=True, mcp_token=TOKEN), MemoryLog())
+    http = TestClient(app)
+    assert http.get("/health").json()["mcp_access"] == "token"
+    assert http.post("/tests", json=_spec()).status_code == 404
+    assert http.get("/cases").status_code == 404
+    _, _, _, out = _over_http(app, headers={"Authorization": "Bearer " + TOKEN})
     assert out.is_error is False and out.structured_content["looks_so_far"] == 1

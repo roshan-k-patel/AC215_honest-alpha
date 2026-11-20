@@ -16,7 +16,7 @@ export GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
 .PHONY: help env-check config db db-wait db-check db-psql db-reset up down logs \
-        image suite sanity verify prepare-demo baseline-image baseline harness-image harness ti-image ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard suite-run suite-validity track demo-upload compare arm backup-runs test check run pull push clean
+        image suite sanity verify prepare-demo baseline-image baseline harness-image harness ti-image mcp-token ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard suite-run suite-validity track demo-upload compare arm backup-runs test check run pull push clean
 
 help:             ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -128,6 +128,11 @@ harness: env-check ## the pipeline on one case: make harness CASE=data/suite/$$S
 TI_URL ?= http://127.0.0.1:$${TI_PORT:-8001}
 ti-image:         ## build the test interface image
 	$(COMPOSE) build test_interface
+mcp-token:        ## create the MCP sign-in token in ../secrets (never printed); agents send it as "Authorization: Bearer <token>"
+	@test -f $(SECRETS) || { echo "no $(SECRETS)"; exit 1; }
+	@if grep -qE '^TI_MCP_TOKEN=.+' $(SECRETS); then echo "TI_MCP_TOKEN is already set in $(SECRETS). Take that line out first to replace it."; \
+	  else printf '\nTI_MCP_TOKEN=%s\n' "$$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')" >> $(SECRETS) && \
+	  echo "TI_MCP_TOKEN written to $(SECRETS). Restart the service to apply it: make up"; fi
 ti-smoke: db      ## POST the correct test on one eval case and print the counted result
 	@$(COMPOSE) up -d test_interface >/dev/null && for i in $$(seq 1 30); do curl -sf $(TI_URL)/health >/dev/null && break; sleep 1; done
 	@C=$$(curl -s $(TI_URL)/cases | python3 -c 'import sys,json; cs=json.load(sys.stdin); print(cs[0]["case_id"] if cs else "")'); \
