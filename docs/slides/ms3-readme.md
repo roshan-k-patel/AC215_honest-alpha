@@ -4,7 +4,7 @@ This page explains the project in plain words, for someone preparing or watching
 presentation. It says what we built, how we test it, how we change it, what the results are, and
 what each slide is there to show.
 
-The deck: https://claude.ai/artifact/2zCM5xZM1JTQcDrwSRDMVp (20 slides).
+The deck: https://claude.ai/artifact/2zCM5xZM1JTQcDrwSRDMVp (21 slides).
 A glossary at the end maps the plain words used here to the names in the code.
 
 ## 1. The problem
@@ -370,7 +370,7 @@ The messages to land:
   claims than an agent with no rules, and the lowest model-call cost. A prompt with the rules also
   helps. The cost of the rules is fewer real signals found.
 
-The deck has 20 slides and no appendix. The speaker script, with answers to likely questions, is
+The deck has 21 slides and no appendix. The speaker script, with answers to likely questions, is
 `docs/slides/ms3-speaker-script.md`.
 
 Slide by slide:
@@ -385,18 +385,19 @@ Slide by slide:
 | 6 | What is off the shelf, and what we built | Part 1. Our contribution, and what each comparison tests | 0:35 |
 | 7 | Test datasets where we know the right answer | Part 1. The evaluation framework, and why a copy is a false finding | 0:40 |
 | 8 | Seven fixed steps, each passing a file to the next | Part 2. Our harness as a diagram | 0:50 |
-| 9 | The interfaces: what crosses each boundary | Part 2. The rule our code enforces at each boundary, and the MCP server | 0:40 |
-| 10 | Every test is recorded, and the pass mark rises | Part 2. The log, the count that remembers, search for people | 0:35 |
-| 11 | Our harness and the console run on Google Cloud | Part 2. The deployment, the verified cloud run, and its limit | 0:45 |
-| 12 | Tuning: we change the harness, one setting at a time | Part 3. The tuning loop and the four settings that mattered | 0:40 |
-| 13 | Weights & Biases: every setup is tracked the same way | Part 3. What is tracked and how, with the baselines beside our harness | 0:35 |
-| 14 | Weights & Biases: what the settings study told us | Part 3. The two matched comparisons behind the locked design | 0:35 |
-| 15 | The final test: 280 new datasets, run once | Part 3. The held-out test and the test written down in advance | 0:30 |
-| 16 | 280 new datasets: the rules cut copy claims | Part 4. The fair test, as a chart | 1:05 |
-| 17 | What our harness adds, in numbers | Part 4. Six measured results, and what only our harness enforces | 0:45 |
-| 18 | Advantages and disadvantages of each setup | Part 4. The verdict, setup by setup, Opus on the new datasets | 0:35 |
-| 19 | Next: three priorities | Next steps | 0:30 |
-| 20 | What we delivered, and the statistics behind it | The wrap-up | 1:25 |
+| 9 | The seven files of one run, and what each holds | Part 2. The file each step writes, with a real excerpt from the demo run | 0:35 |
+| 10 | The interfaces: what crosses each boundary | Part 2. The rule our code enforces at each boundary, and the MCP server | 0:40 |
+| 11 | Every test is recorded, and the pass mark rises | Part 2. The log, the count that remembers, search for people | 0:35 |
+| 12 | Our harness and the console run on Google Cloud | Part 2. The deployment, the verified cloud run, and its limit | 0:45 |
+| 13 | Tuning: we change the harness, one setting at a time | Part 3. The tuning loop and the four settings that mattered | 0:40 |
+| 14 | Weights & Biases: every setup is tracked the same way | Part 3. What is tracked and how, with the baselines beside our harness | 0:35 |
+| 15 | Weights & Biases: what the settings study told us | Part 3. The two matched comparisons behind the locked design | 0:35 |
+| 16 | The final test: 280 new datasets, run once | Part 3. The held-out test and the test written down in advance | 0:30 |
+| 17 | 280 new datasets: the rules cut copy claims | Part 4. The fair test, as a chart | 1:05 |
+| 18 | What our harness adds, in numbers | Part 4. Six measured results, and what only our harness enforces | 0:45 |
+| 19 | Advantages and disadvantages of each setup | Part 4. The verdict, setup by setup, Opus on the new datasets | 0:35 |
+| 20 | Next: three priorities | Next steps | 0:30 |
+| 21 | What we delivered, and the statistics behind it | The wrap-up | 1:25 |
 
 This follows the structure Patrick asked for: about one minute of introduction, one minute on the
 user and the console, ten minutes on the experiments, the deployment, the evaluation framework, the
