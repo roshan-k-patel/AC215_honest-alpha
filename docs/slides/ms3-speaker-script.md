@@ -3,8 +3,8 @@
 The deck: https://claude.ai/artifact/2zCM5xZM1JTQcDrwSRDMVp (19 main slides, then an appendix of 8).
 The guide to the system and the numbers: `docs/slides/ms3-readme.md`.
 
-The script is timed for about 14 minutes 15 seconds at a normal speaking pace (about 150 words a
-minute). It follows the structure Patrick asked for on the checkpoint call:
+The script is about 2,150 words, which is close to 14 and a half minutes at a normal speaking pace
+(about 150 words a minute). Each slide's speaker notes in the deck carry the same text. It follows the structure Patrick asked for on the checkpoint call:
 
 | Patrick's structure | Slides | Time |
 |---|---|---|
