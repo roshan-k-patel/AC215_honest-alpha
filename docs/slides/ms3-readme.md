@@ -4,7 +4,7 @@ This page explains the project in plain words, for someone preparing or watching
 presentation. It says what we built, how we test it, how we change it, what the results are, and
 what each slide is there to show.
 
-The deck: https://claude.ai/artifact/2zCM5xZM1JTQcDrwSRDMVp (19 main slides and an appendix of 8).
+The deck: https://claude.ai/artifact/2zCM5xZM1JTQcDrwSRDMVp (20 slides).
 A glossary at the end maps the plain words used here to the names in the code.
 
 ## 1. The problem
@@ -366,40 +366,37 @@ The messages to land:
   and held-out data at two levels.
 - **We change it by experiment.** One change at a time on practice datasets, with a rule written
   before each run.
-- **The verdict, stated plainly.** A prompt with the rules already helps. Our harness adds an
-  enforced record of every test and a lower model-call cost, and it finds fewer real signals than
-  an agent with no rules.
+- **The verdict, stated plainly.** Our harness gives an enforced record of every test, fewer copy
+  claims than an agent with no rules, and the lowest model-call cost. A prompt with the rules also
+  helps. The cost of the rules is fewer real signals found.
 
-The deck has 19 main slides and an appendix of 8. The speaker script, with answers to likely
-questions, is `docs/slides/ms3-speaker-script.md`.
+The deck has 20 slides and no appendix. The speaker script, with answers to likely questions, is
+`docs/slides/ms3-speaker-script.md`.
 
 Slide by slide:
 
 | # | Slide | What it is there to show | Time |
 |---|---|---|---|
-| 1 | Cover | The idea and the finding in two sentences | 0:15 |
-| 2 | Try enough ideas and one will look real by luck | The problem as one picture, the fix, and the catch: who keeps the count | 0:40 |
-| 3 | Upload a table, get findings with every test counted | The user, with a real run of `make demo-upload` | 0:55 |
-| 4 | Three ways to set up the same model | Part 1. The three setups as one picture | 0:45 |
-| 5 | What is off the shelf, and what we built | Part 1. Our contribution, and what each comparison tests | 0:35 |
-| 6 | Test datasets where we know the right answer | Part 1. The evaluation framework, and why a copy is a false finding | 0:45 |
-| 7 | Seven fixed steps, each passing a file to the next | Part 2. Our harness as a diagram | 0:50 |
-| 8 | The interfaces: what crosses each boundary | Part 2. The rule our code enforces at each boundary | 0:40 |
-| 9 | Every test is recorded, and the pass mark rises | Part 2. The log, the count that remembers, search for people | 0:40 |
-| 10 | Our harness and the console run on Google Cloud | Part 2. The deployment, the tested cloud run, and its limits | 0:50 |
-| 11 | Tuning: we change the harness, one setting at a time | Part 3. The tuning loop and the four settings that mattered | 0:45 |
-| 12 | Weights & Biases: every setup is tracked the same way | Part 3. What is tracked and how, with the baselines beside our harness | 0:40 |
-| 13 | Weights & Biases: what the settings study told us | Part 3. The two matched comparisons behind the locked design | 0:40 |
-| 14 | The final test: 280 new datasets, run once | Part 3. The held-out test and the test written down in advance | 0:35 |
-| 15 | 280 new datasets: no setup wins on everything | Part 4. The fair test, as a chart | 1:10 |
-| 16 | What a prompt cannot give: an enforced record | Part 4. What only our harness provides | 0:40 |
-| 17 | Advantages and disadvantages of each setup | Part 4. The verdict, setup by setup, Opus on the new datasets | 0:40 |
-| 18 | Next: three priorities | Next steps | 0:30 |
-| 19 | What we delivered, and the statistics behind it | The wrap-up | 1:40 |
-
-Appendix, for questions: the five problems and our answers, the three setups as a table, the
-containers, all seven settings, the practice results for each variant of our harness, one W&B run
-page, what ran where, and the vendors' own harnesses.
+| 1 | Cover | The idea, and the findings with their numbers | 0:20 |
+| 2 | Try enough ideas and one will look real by luck | The headline problem as one picture, and the fix | 0:40 |
+| 3 | Five problems with asking an agent, and what we built for each | Each problem, the part of our system that answers it, and what we measured | 0:30 |
+| 4 | Upload a table, get findings with every test counted | The user, with a real run of `make demo-upload` | 0:50 |
+| 5 | Three ways to set up the same model | Part 1. The three setups as one picture | 0:45 |
+| 6 | What is off the shelf, and what we built | Part 1. Our contribution, and what each comparison tests | 0:35 |
+| 7 | Test datasets where we know the right answer | Part 1. The evaluation framework, and why a copy is a false finding | 0:40 |
+| 8 | Seven fixed steps, each passing a file to the next | Part 2. Our harness as a diagram | 0:50 |
+| 9 | The interfaces: what crosses each boundary | Part 2. The rule our code enforces at each boundary, and the MCP server | 0:40 |
+| 10 | Every test is recorded, and the pass mark rises | Part 2. The log, the count that remembers, search for people | 0:35 |
+| 11 | Our harness and the console run on Google Cloud | Part 2. The deployment, the verified cloud run, and its limit | 0:45 |
+| 12 | Tuning: we change the harness, one setting at a time | Part 3. The tuning loop and the four settings that mattered | 0:40 |
+| 13 | Weights & Biases: every setup is tracked the same way | Part 3. What is tracked and how, with the baselines beside our harness | 0:35 |
+| 14 | Weights & Biases: what the settings study told us | Part 3. The two matched comparisons behind the locked design | 0:35 |
+| 15 | The final test: 280 new datasets, run once | Part 3. The held-out test and the test written down in advance | 0:30 |
+| 16 | 280 new datasets: the rules cut copy claims | Part 4. The fair test, as a chart | 1:05 |
+| 17 | What our harness adds, in numbers | Part 4. Six measured results, and what only our harness enforces | 0:45 |
+| 18 | Advantages and disadvantages of each setup | Part 4. The verdict, setup by setup, Opus on the new datasets | 0:35 |
+| 19 | Next: three priorities | Next steps | 0:30 |
+| 20 | What we delivered, and the statistics behind it | The wrap-up | 1:25 |
 
 This follows the structure Patrick asked for: about one minute of introduction, one minute on the
 user and the console, ten minutes on the experiments, the deployment, the evaluation framework, the
@@ -423,7 +420,9 @@ Points to say out loud, because a listener will ask:
    present in only part of the period, and 120 to 170 copy datasets.
 2. **Stronger comparisons.** GPT, Claude Code and Codex on the new datasets, and an open model.
 3. **A better harness.** Find more real signals: let code write the tests, and re-test on months
-   kept back inside the run. Put the test service behind a standard interface such as MCP.
+   kept back inside the run. The test service is now also an MCP server
+   (`src/test_interface/README.md`). The next step there is to run OpenHands and Claude Code through
+   it, which tests enforcement on its own.
    Fine-tune a small open model for the review step.
 4. **Milestone 4.** Tests and CI, and a lasting log on Cloud SQL for cloud runs.
 
@@ -462,7 +461,7 @@ Points to say out loud, because a listener will ask:
 | Every run, result and decision | `docs/ms3-experiment-log.md` |
 | The plan written before the final test | `docs/ms3-confirmation-plan.md` |
 | The harness and its settings | `src/harness/README.md` |
-| The test service and its counting rule | `src/test_interface/README.md` |
+| The test service, its counting rule and its MCP server | `src/test_interface/README.md` |
 | Search over past runs | `docs/retrieval-flow.md` |
 | The vendor baselines | `src/vendor_baseline/README.md` |
 | Deployment | `docs/deployment.md`, `deploy/cloudrun/harness-job/README.md` |

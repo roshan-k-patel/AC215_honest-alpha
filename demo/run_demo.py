@@ -69,7 +69,7 @@ def upload(data_dir: Path) -> dict:
     print(f"dataset id      {out['case_id']}  ({'already uploaded before' if out['existing'] else 'new upload'})")
     print(f"months to test  {split['train'][0]} to {split['train'][1]} ({split['train'][2]} months)")
     print(f"months kept back {split['holdout'][0]} to {split['holdout'][1]} ({split['holdout'][2]} months): no run can test on these")
-    print("The variables are renamed V1, V2, ... so a model cannot lean on a famous name.")
+    print("The columns are relabelled V1, V2, ... The model is told what each one measures and never sees the numbers.")
     return out
 
 
