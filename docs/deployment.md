@@ -142,6 +142,63 @@ docker run --rm -p 127.0.0.1:18080:8000 -v /tmp/ha-data:/data honest-alpha-api-c
 deploy/cloudrun/smoke.sh http://127.0.0.1:18080
 ```
 
+## The live image with recorded runs
+
+The plain image shows one seeded run. The live service runs a second image built on top of it, with
+a set of recorded runs baked in, read-only. Its tag ends in `-meeting`.
+
+```dockerfile
+FROM us-central1-docker.pkg.dev/ac215-508515/honest-alpha/api:<commit>
+COPY --chown=api:api runs /presentation/runs
+ENV RUNS_DIR=/presentation/runs \
+    RESTORE_INDEX_DIR=/seed/runs
+```
+
+`runs/` holds one folder per run (`run.json`, `claim.json`, `outcome.json`, `launch.json`,
+`transcript.jsonl` and `stages/`), plus two files the service reads at start because it has no
+database: `registry_tests.jsonl`, one row of the tests table per line, oldest first, and
+`suite_versions.json`. Build it with `gcloud builds submit <folder> --tag ...api:<commit>-meeting`
+and deploy it with `TAG=<commit>-meeting deploy/cloudrun/deploy.sh deploy`.
+
+To move to a new commit and keep the same recorded runs, copy them from the image that is live:
+
+```dockerfile
+FROM us-central1-docker.pkg.dev/ac215-508515/honest-alpha/api:<old commit>-meeting AS old
+FROM us-central1-docker.pkg.dev/ac215-508515/honest-alpha/api:<new commit>
+COPY --from=old --chown=api:api /presentation/runs /presentation/runs
+ENV RUNS_DIR=/presentation/runs \
+    RESTORE_INDEX_DIR=/seed/runs
+```
+
+These recorded runs include the scorer's verdict for benchmark cases. That is a choice made for the
+milestone 3 meeting. The plain image, with the seeded run alone, shows no benchmark result.
+
+### An uploaded dataset, run in the cloud and shown on the live service
+
+The public service cannot start a run, and it has no database, so a run on an uploaded dataset
+reaches the live console in four steps. This was done on 21 November for the example bundle
+(`make demo-zip`), dataset `u-c21bae3f8f`.
+
+1. **Upload** the zip in the live console, or with `curl -F data=@demo/data/example-dataset.zip <url>/datasets`.
+   The service prepares it into the bucket under `prepared/<hash>/cases/<id>/`.
+2. **Hand it to the harness job.** Copy `case.json` and `train.parquet` to
+   `cloud-harness/cases/<id>/`, and `case.json` and `brief.md` to `cloud-harness/briefs/<id>/`. Then
+   `deploy/cloudrun/harness-job/job.sh deploy <id>` and `job.sh run`.
+3. **Fetch** the run folder from `cloud-harness/runs/` and the exported log from
+   `cloud-harness/logs/<execution>/task-0/tests.csv`.
+4. **Add it to the live image.** Build on the live image: copy the run folder into
+   `/presentation/runs/`, and append the log rows to `registry_tests.jsonl` as JSON, with their ids
+   moved above the ids already in the file. Deploy that image.
+
+The run of 21 November: execution `honest-alpha-harness-xbdm4`, gpt-6.1-sol, locked settings, 31
+seconds, $0.026. It counted 14 tests, claimed `gross_profitability` (5.67) and dropped the copy,
+`operating_margin`, at the re-test. The log refused the update attempt. The live console shows the
+dataset with 14 tests counted and a pass mark of 2.91, and the run opens step by step. Live image:
+`api:82e5e4f-meeting-r2`.
+
+One limit shows here. The cloud log lasts for one task, so a second cloud run on the same dataset
+would start its own count. Carrying the count between cloud runs needs Cloud SQL.
+
 ## Why the public service starts no runs
 
 A run starts an agent that has a shell. The agent reads the uploaded dictionary and hypotheses as part of its task. In a service that holds a model key, that key is in the agent's environment.
