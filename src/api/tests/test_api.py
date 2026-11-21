@@ -46,6 +46,57 @@ def _fake_run(runs_dir: Path, run_id: str, case_id: str = "u-0123456789", status
     (d / "claim.json").write_text(json.dumps({"case_id": case_id, "claims": [], "notes": "stub"}))
 
 
+def _zip(members: dict[str, bytes]) -> bytes:
+    import io
+    import zipfile
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, blob in members.items():
+            z.writestr(name, blob)
+    return buf.getvalue()
+
+
+def _bundle(prefix: str = "", extra: dict | None = None) -> bytes:
+    return _zip({prefix + n: (SAMPLE / n).read_bytes() for n in ("panel.csv", "dictionary.csv", "hypotheses.yaml")} | (extra or {}))
+
+
+def test_a_zip_bundle_uploads_as_the_three_files_do(env, tmp_path):
+    client, _, _ = env
+    separate = client.post("/datasets", files=_files(SAMPLE / "panel.csv"))
+    assert separate.status_code == 201, separate.text
+    # the same three files as one zip: the same dataset, so the same hash and the same prepared case
+    zipped = client.post("/datasets", files={"data": ("example.zip", _bundle(), "application/zip")})
+    assert zipped.status_code == 200, zipped.text
+    assert zipped.json()["existing"] is True
+    assert zipped.json()["dataset_hash"] == separate.json()["dataset_hash"]
+    assert zipped.json()["case_id"] == separate.json()["case_id"]
+
+
+def test_a_zip_bundle_on_a_fresh_service_in_a_folder_with_other_files(env):
+    client, _, s = env
+    blob = _bundle("my-dataset/", {"my-dataset/README.md": b"notes", "__MACOSX/my-dataset/._panel.csv": b"x", "my-dataset/.DS_Store": b"x"})
+    r = client.post("/datasets", files={"data": ("example.zip", blob, "application/zip")})
+    assert r.status_code == 201, r.text
+    body = r.json()
+    case = json.loads((s.data_dir / "prepared" / body["dataset_hash"] / "cases" / body["case_id"] / "case.json").read_text())
+    assert [c["name"] for c in case["candidates"]]                 # the dictionary inside the zip was read
+    assert (s.data_dir / "uploads" / body["dataset_hash"] / "hypotheses.yaml").is_file()
+
+
+def test_a_zip_bundle_that_is_wrong_is_rejected_with_the_reason(env):
+    client, mem, _ = env
+    cases = {
+        "no panel.csv": _zip({"dictionary.csv": (SAMPLE / "dictionary.csv").read_bytes()}),
+        "more than one file": _zip({"hypotheses.yaml": b"[]", "hypotheses.json": b"[]", "panel.csv": (SAMPLE / "panel.csv").read_bytes()}),
+        "cannot be read": b"PK\x03\x04 this is no zip at all",
+    }
+    for reason, blob in cases.items():
+        r = client.post("/datasets", files={"data": ("bad.zip", blob, "application/zip")})
+        assert r.status_code == 422, reason
+        assert reason in r.json()["problems"][0], r.json()
+    assert client.get("/datasets").json() == []                     # nothing was registered
+
+
 def test_health(env):
     client, _, _ = env
     body = client.get("/health").json()
