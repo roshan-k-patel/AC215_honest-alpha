@@ -16,7 +16,7 @@ export GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
 .PHONY: help env-check config db db-wait db-check db-psql db-reset up down logs \
-        image suite sanity verify prepare-demo baseline-image baseline harness-image harness ti-image mcp-token ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard suite-run suite-validity track demo-upload compare arm backup-runs test check run pull push clean
+        image suite sanity verify prepare-demo baseline-image baseline harness-image harness ti-image mcp-token ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard suite-run suite-validity track demo-upload demo-zip compare arm backup-runs test check run pull push clean
 
 help:             ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -201,6 +201,8 @@ suite-run: env-check ## one arm on every case: make suite-run SUITE=data/suite/v
 # ---- research mode on one uploaded dataset, end to end (needs `make up` and a model key)
 demo-upload:      ## look at a dataset in pandas, upload it, run the harness on it, read the finding: make demo-upload [SEED=7]
 	uv run --project src/generator python demo/run_demo.py $(if $(SEED),--seed $(SEED),)
+demo-zip:         ## write the example dataset as one standard zip to upload in the console: make demo-zip [SEED=2026]
+	uv run --project src/generator python demo/make_dataset.py --seed $(or $(SEED),2026) --out demo/data --zip demo/data/example-dataset.zip
 
 # ---- experiment tracking and paired comparison (host: wandb is an optional extra of the scorer)
 # Settings come from .env (WANDB_PROJECT, WANDB_ENTITY, WANDB_MODE); the scorer reads the key itself.

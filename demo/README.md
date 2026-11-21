@@ -32,6 +32,24 @@ has a real effect, `operating_margin` is a look-alike copy of it with no effect 
 the other six candidates predict nothing. In a typical run both clear the pass mark on their own,
 and the re-test drops the copy.
 
+## The example as one zip
+
+```bash
+make demo-zip                # writes demo/data/example-dataset.zip
+```
+
+The zip is the standard bundle, and it is what to upload in the console (Your data, Upload a
+dataset, the first file field):
+
+| File | Needed | What it is |
+|---|---|---|
+| `panel.csv` | yes | One row per firm and month: the candidate variables and next month's return |
+| `dictionary.csv` | no | One line per variable: `variable, definition, role` |
+| `hypotheses.yaml` | no | The researcher's own ideas: `variable, direction, rationale` |
+
+The names are fixed, so a bundle made by one person uploads the same way for another. The same
+seed gives the same zip, byte for byte. The three files can still be uploaded separately.
+
 ## The notebook
 
 `demo/upload_demo.ipynb` is the same walk-through with one extra step: the usual way, done in

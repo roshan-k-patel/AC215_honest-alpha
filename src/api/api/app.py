@@ -25,7 +25,7 @@ from .benchmark import benchmark
 from .evaluation import case_tiers, evaluation, evaluation_run
 from .log import build_groups, dataset_history, summary_line
 from .runs import get_run, list_runs, run_counted_tests
-from .uploads import Upload, UploadConflict, UploadError, UploadService
+from .uploads import Upload, UploadConflict, UploadError, UploadService, is_zip, unpack_bundle
 from .workspace import attach_workspace
 
 log = logging.getLogger("api")
@@ -139,6 +139,13 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
         if hypotheses is not None and hypotheses.filename:
             up.hypotheses = await hypotheses.read() or None
         try:
+            if is_zip(up.data):
+                # the standard bundle: panel.csv, and optionally dictionary.csv and hypotheses.yaml.
+                # A dictionary or hypotheses file sent beside the zip takes the place of the one inside it.
+                bundle = unpack_bundle(up.data)
+                up.data = bundle["data"]
+                up.dictionary = up.dictionary or bundle.get("dictionary")
+                up.hypotheses = up.hypotheses or bundle.get("hypotheses")
             out = uploads.ingest(up)
         except UploadConflict as e:
             return JSONResponse({"status": "conflict", "problems": e.problems,

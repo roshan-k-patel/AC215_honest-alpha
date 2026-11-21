@@ -1,6 +1,6 @@
 """Write a fresh demo dataset for research mode: one table a researcher might upload.
 
-    uv run --project src/generator python demo/make_dataset.py [--seed 7] [--out demo/data]
+    uv run --project src/generator python demo/make_dataset.py [--seed 7] [--out demo/data] [--zip demo/data/example-dataset.zip]
 
 250 firms over 120 months, eight candidate variables with a researcher's own names, one control
 and next month's return. Synthetic, so it is safe to commit and to show.
@@ -50,6 +50,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--out", type=Path, default=Path(__file__).parent / "data")
+    ap.add_argument("--zip", type=Path, default=None, help="also write the three files as one standard bundle at this path")
     a = ap.parse_args()
     rng = np.random.default_rng(a.seed)
     p = make_synthetic_panel(rng, n_firms=250, n_months=120, n_signals=7, start=201001, missing_frac=0.04,
@@ -71,6 +72,16 @@ def main() -> None:
             f.write(f'{name},"{definition}",{role}\n')
     (a.out / "hypotheses.yaml").write_text(HYPOTHESES)
     print(f"wrote {len(out):,} rows, {out['firm'].nunique()} firms, {out['month'].nunique()} months to {a.out}/panel.csv (seed {a.seed})")
+    if a.zip:
+        # the standard bundle: one zip with these three names, which POST /datasets takes as its data file.
+        # Fixed timestamps, so the same seed gives the same zip, byte for byte.
+        import zipfile
+        with zipfile.ZipFile(a.zip, "w", zipfile.ZIP_DEFLATED) as z:
+            for name in ("panel.csv", "dictionary.csv", "hypotheses.yaml"):
+                info = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
+                info.compress_type = zipfile.ZIP_DEFLATED
+                z.writestr(info, (a.out / name).read_bytes())
+        print(f"wrote the bundle {a.zip} ({a.zip.stat().st_size / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":
