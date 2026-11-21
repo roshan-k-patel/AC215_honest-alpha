@@ -3,8 +3,8 @@
 The deck: https://claude.ai/artifact/2zCM5xZM1JTQcDrwSRDMVp (21 slides).
 The guide to the system and the numbers: `docs/slides/ms3-readme.md`.
 
-The script is about 2250 words, which is close to 15 minutes at a normal speaking pace (about 150
-words a minute). The times on the slides add up to 14:25. That is at the limit of the slot, so
+The script is about 2280 words, which is close to 15 minutes at a normal speaking pace (about 150
+words a minute). The times on the slides add up to 14:30. That is at the limit of the slot, so
 slide 9 (the files) or slide 3 (the five problems) is the one to shorten if a rehearsal runs long.
 Each slide's speaker notes in the deck carry the same text. It follows the structure Patrick asked
 for on the checkpoint call:
@@ -13,8 +13,8 @@ for on the checkpoint call:
 |---|---|---|
 | Narrative introduction, about 1 minute | 1 to 3 | 1:30 |
 | The user and the UI, about 1 minute | 4 | 0:50 |
-| The experiments, the deployment, the evaluation framework, the interfaces, the logging, about 10 minutes | 5 to 19 | 10:10 |
-| Future work, about 30 seconds | 20 | 0:30 |
+| The experiments, the deployment, the evaluation framework, the interfaces, the logging, about 10 minutes | 5 to 19 | 10:05 |
+| Future work, about 30 seconds | 20 | 0:40 |
 | Milestone and statistics wrap-up, about 2 minutes | 21 | 1:25 |
 
 A suggested split of speakers, so that each person presents what they will be asked about:
@@ -59,12 +59,13 @@ test to a log that cannot be edited. Every fix lives outside the model.
 ### 4. Upload a table, get findings with every test counted (0:50)
 
 The user is a quant researcher with a table of firms by month. They want to know which variables
-predict next month's return. On the left is a real run of our demo, one command. We built the table
-so that gross profitability is real and operating margin is a look-alike copy of it. Each row shows
-the statistic, which test it was, and the pass mark at that point, which rises with every test. Two
-variables clear it. The re-test step then drops operating margin: 5.38 falls to minus 0.54. The
-answer is one finding, with 14 tests counted, in 17 seconds for a fifth of a cent. A second run
-adds no new tests, because the log already has them. A run is started from the command line today.
+predict next month's return. This is our console, showing a dataset we uploaded for this demo. It
+has eight candidate variables. We built it so that gross profitability is real and operating margin
+is a look-alike copy of it. One command ran our harness on it. The first run counted 14 tests and
+claimed one variable, V3, which is gross profitability. The copy cleared the pass mark on its own
+and the re-test step dropped it. The second run added no tests: all 14 came back from the log. A
+run took 17 seconds and a fifth of a cent. The console shows the upload, the count and the log, and
+a run is started from the command line today.
 
 ### 5. Three ways to set up the same model (0:45)
 
@@ -82,8 +83,8 @@ To be exact about our contribution. The models are bought in: Opus, Haiku and gp
 their APIs. We train no weights. OpenHands is our main baseline. Claude Code and Codex CLI are
 extra baselines on the practice datasets only. What we built is on the right: the harness, the test
 service, which is also an MCP server, the log, the test datasets, the scorer and the console, with
-over 400 automated tests. The main test is setup 1 against setup 3. Setups 2 and 3 differ in more than
-enforcement, so that comparison is a prompt against our whole workflow.
+over 400 automated tests. The main test is setup 1 against setup 3. Setups 2 and 3 differ in more
+than enforcement, so that comparison is a prompt against our whole workflow.
 
 ### 7. Test datasets where we know the right answer (0:40)
 
@@ -105,14 +106,13 @@ the results that passed and can drop one, and it cannot bring back one that fail
 checks from a fixed list. Code re-tests each finding with the others held fixed, and code writes
 the answer from the log.
 
-### 9. The seven files of one run, and what each holds (0:35)
+### 9. The seven files of one run, and what each holds (0:30)
 
-Each step leaves one file, and together they are the record of a run. These come from the demo run
-you just saw, with the numbers rounded. The ideas file holds a variable, a direction and a reason
-for each idea. The plan holds one test per idea and a hash that locks it. The results hold each
-statistic with the count and the pass mark at that test. Then the review, the extra checks, and the
-re-test, where operating margin is dropped. The answer copies its numbers from the log. Anyone can
-open these files and replay the run.
+Each step leaves one file, and together they are the record of a run. These come from the same demo
+run, with the numbers rounded. The ideas file holds a variable, a direction and a reason. The plan
+holds one test per idea and a hash that locks it. The results hold each statistic with the count
+and the pass mark. Then the review, the extra checks and the re-test, where operating margin is
+dropped. The answer copies its numbers from the log.
 
 ### 10. The interfaces: what crosses each boundary (0:40)
 
@@ -203,13 +203,15 @@ claims the fewest copies with nothing to build. Its count rests on trust and it 
 model-call cost. Our harness has the enforced count and the lowest model-call cost. It finds fewer
 signals than no rules, still claims some copies, and is more to build and run.
 
-### 20. Next: three priorities (0:30)
+### 20. Next: four priorities (0:40)
 
-Three priorities. A sharper test: 120 to 170 copy datasets so a 10-point gap can be confirmed, and
-harder cases with two overlapping signals. A better harness: find more real signals, and run
-OpenHands and Claude Code through our MCP test service, which tests enforcement on its own. And
-milestone 4: tests and CI on every pull request, a lasting log on Cloud SQL, and the front end on
-our harness's runs.
+Four priorities. A sharper test: 120 to 170 copy datasets so a 10-point gap can be confirmed, and
+harder cases with two overlapping signals. More real signals: tests written by code, and a re-test
+on the kept-back months inside the run. Third, extend MCP, as Patrick suggested. Today the counted
+test is an MCP tool. Next our harness calls it through MCP, and then the rules themselves become
+tools that any agent must use: register ideas first, re-test, submit the answer. The JSON files
+stay, because they are the record of a run. And milestone 4: tests and CI, a lasting log on Cloud
+SQL, and the front end on our harness's runs.
 
 ### 21. What we delivered, and the statistics behind it (1:25)
 
@@ -217,18 +219,15 @@ To wrap up. On the left is what milestone 3 delivered. Our own harness: seven fi
 service and a log that cannot be edited, in separate containers. An evaluation framework: 60
 practice and 280 held-out datasets with known answers, and a scorer. 100 tracked runs in Weights &
 Biases. The console on Google Cloud, and our harness as a private cloud job. The test service as an
-MCP server. Over 5,500 runs, 36,000 logged tests and over 400 automated tests, for about 170 dollars of
-model calls.
-
-On the right, the statistics. Copy claims with Haiku: 6 against 15, which is clear. With Opus: our
-harness minus OpenHands is minus 10 points, with an interval from minus 21 to plus 1, which could
-be chance. Forty copy datasets gave about a one in five chance of confirming a gap that size, so
-more copy datasets come first. The loss of real signals is clear: 14 points with Opus. And the
-prompt setup did better than our harness on copies, on both models.
-
-So, in one line. Our harness gives an enforced record of every test, fewer copy claims than an
-agent with no rules, and the lowest model-call cost. A prompt with the rules also helps. The cost
-of the rules is fewer real signals found. Thank you.
+MCP server. Over 5,500 runs, 36,000 logged tests and over 400 automated tests, for about 170
+dollars of model calls. On the right, the statistics. Copy claims with Haiku: 6 against 15, which
+is clear. With Opus: our harness minus OpenHands is minus 10 points, with an interval from minus 21
+to plus 1, which could be chance. Forty copy datasets gave about a one in five chance of confirming
+a gap that size, so more copy datasets come first. The loss of real signals is clear: 14 points
+with Opus. And the prompt setup did better than our harness on copies, on both models. So, in one
+line. Our harness gives an enforced record of every test, fewer copy claims than an agent with no
+rules, and the lowest model-call cost. A prompt with the rules also helps. The cost of the rules is
+fewer real signals found. Thank you.
 
 ---
 
@@ -251,19 +250,24 @@ a harness we wrote, where code fixes the order of the steps, the model never see
 separate service counts every test. Setups 1 and 2 exist so that setup 3 has something fair to be
 compared with.
 
-**3. "Did you run an open-weight model?"**
+**3. "Is your harness built on OpenHands?"** [slide 6]
+No. It shares no code with OpenHands. It is our own Python package, `src/harness`, with its own
+prompts, schemas and test service. OpenHands appears in the project only as a baseline. On the
+checkpoint call this came across as "sort of", and that was wrong.
+
+**4. "Did you run an open-weight model?"**
 No. The call notes say one ran, and that is a mistake in the notes. Every run so far uses Opus 5.5,
 Haiku 5.5 or gpt-6.1-sol. An open model is in the next steps, first as a fourth model in the same
 harness and then fine-tuned for the review step.
 
-**4. "Which models ran in which harness?"** [slide 6]
+**5. "Which models ran in which harness?"** [slide 6]
 Opus and Haiku ran in OpenHands and in our harness on both sets of datasets. gpt-6.1-sol ran in
 both on the practice datasets only. Claude Code ran Opus and Haiku, and Codex CLI ran gpt-6.1-sol,
 on the practice datasets, each with no rules and with the rules in the prompt.
 
 ### On the harness and its interfaces
 
-**5. "Why custom JSON and not a standard like MCP?"** [slide 10]
+**6. "Why custom JSON and not a standard like MCP?"** [slide 10]
 We have both now. The steps inside our harness pass JSON files with schemas, and the harness calls
 the test service over one HTTP call. Since the checkpoint we also made the test service an MCP
 server, with the official MCP library. It has three tools: run one counted test, list the
@@ -272,50 +276,57 @@ same reply as the HTTP call, and both paths share one count and one log. It can 
 token on every request. What it does not have yet is an agent using it on the benchmark, and it is
 not deployed to the cloud.
 
-**6. "What does MCP buy you?"** [slide 10]
+**7. "What does MCP buy you?"** [slide 10]
 An agent we did not write can use the counted test with no custom code and no shell. That makes a
 new experiment possible: OpenHands or Claude Code with our test service as their only way to run a
 test. That would test enforcement on its own, which the comparison of setups 2 and 3 does not.
 
-**7. "Does the model really write its ideas without seeing the data?"** [slides 8, 9]
+**8. "If you are moving to MCP, why keep the JSON files?"** [slides 9, 20]
+They do different jobs. MCP is how a tool is announced and called. The files are the record of a
+run: one per step, each checked against a schema, and enough to replay the run. An MCP message is
+JSON with a JSON schema too, so the request and reply formats carry over unchanged. The plan is to
+extend MCP in three stages: the counted test as a tool, which is done; our harness calling it
+through MCP; then the rules themselves as tools any agent must use, such as registering ideas first.
+
+**9. "Does the model really write its ideas without seeing the data?"** [slides 8, 9]
 It sees the task and what each variable measures, for example "market leverage: total liabilities
 divided by market value of equity". It sees no values, no returns and no test results, at that step
 or any later one. So an idea is a variable, a direction and an economic reason. On the benchmark
 the planted effect sits on a variable chosen at random, so the definitions do not give the answer
 away.
 
-**8. "Walk me through the separation of concerns."** [slide 10]
+**10. "Walk me through the separation of concerns."** [slide 10]
 The model chooses the ideas, drops results in review and picks extra checks. Code sets the order of
 the steps, the limits, what clears the pass mark and the final answer. The harness container holds
 the model key and no data. The test service holds the data and runs the statistics. The log is a
 Postgres database where the application role can insert and cannot update or delete. The scorer
 runs after the run and is the only part that reads the true answers.
 
-**9. "What stops the model from cheating inside your harness?"**
+**11. "What stops the model from cheating inside your harness?"**
 It has no way to compute anything. It never receives the returns. Its only route to a number is the
 test service, which logs the test first. The answer file is written by code, and every statistic in
 it must match a logged result. What the model can still do is choose poor ideas or drop a real
 result in review, and that shows up as fewer signals found.
 
-**10. "What happens when the model returns something malformed?"**
+**12. "What happens when the model returns something malformed?"**
 The answer is checked against the step's schema. It gets one repair attempt that quotes the error.
 A second failure stops the run with no answer, and the scorer counts that as no valid answer.
 
 ### On logging and retrieval
 
-**11. "What exactly do you log, and how do you know it cannot be edited?"** [slide 11]
+**13. "What exactly do you log, and how do you know it cannot be edited?"** [slide 11]
 One row per test: the dataset, the variable, the kind of test, the statistic, the count so far and
 the pass mark, written before the result goes back. Events and runs have their own tables. The
 application's database role has insert permission only. `make db-check` tries an update and a
 delete as that role and both are refused. The same check ran on Cloud Run.
 
-**12. "How does the count carry across runs?"**
+**14. "How does the count carry across runs?"**
 The count is keyed on the dataset's return data and the team. A new run, a new session or a
 re-upload of the same table lands on the same counter. A repeated test returns the stored result
 and adds nothing to the count. This holds wherever the log persists, which today means our
 machines. On Cloud Run the log lasts for one run until we move it to Cloud SQL.
 
-**13. "Where is the RAG, and what is it for?"** [slide 11]
+**15. "Where is the RAG, and what is it for?"** [slide 11]
 Run transcripts are cut into chunks, embedded and stored in Postgres with pgvector. A person asks a
 question in the console and gets the nearest steps with their run. It is a tool for people who
 review runs. The harness does not consult it during a run. If we ever feed past results back into
@@ -323,94 +334,94 @@ a run, that has to go through the count like any other look at the data.
 
 ### On the cloud deployment
 
-**14. "Is the harness deployed to the cloud, or does it run locally?"** [slide 12]
+**16. "Is the harness deployed to the cloud, or does it run locally?"** [slide 12]
 Both exist. The harness runs as a private Cloud Run job with three containers per task: the
 harness, the test service and the log. We ran three practice datasets there with gpt-6.1-sol and
 the locked settings, and the test counts, statistics and answers matched the laptop runs. The
 5,500 benchmark runs were made on our machines with Docker Compose.
 
-**15. "What is not done on the cloud side?"**
+**17. "What is not done on the cloud side?"**
 Three things. The cloud log lasts for one task, so it needs Cloud SQL to carry the count. The job
 shares a service account with the console and should get its own. And the scorer stays local on
 purpose, because it reads the true answers.
 
-**16. "Why can the public console not start a run?"**
+**18. "Why can the public console not start a run?"**
 A run spends a model key, and an uploaded file is untrusted input that could carry hidden
 instructions. So the public service reads and displays. Runs are started by an account with
 permission on the project.
 
-**17. "How are the data and the images versioned?"**
+**19. "How are the data and the images versioned?"**
 The test datasets are built by DVC stages from a base table and a secret seed, and stored in a
 Cloud Storage bucket as the DVC remote. Each set has a build id. Images are tagged with the git
 commit. The locked design is the git tag `ms3-design-frozen`.
 
 ### On the experiments and Weights & Biases
 
-**18. "What do you track in W&B, and how?"** [slides 14, 15]
+**20. "What do you track in W&B, and how?"** [slides 14, 15]
 One run per setup: its settings as config and its scored totals as summary. 100 runs: 42 setups of
 our harness from tuning, 18 setup summaries that put the baselines beside our harness, 21
 scorecards, 17 paired comparisons, the final test and the settings study. A script uploads after scoring and refuses
 any payload that contains a dataset's answer.
 
-**19. "What did you conclude from it?"** [slide 15]
+**21. "What did you conclude from it?"** [slide 15]
 Two settings moved the results. Ten ideas against five doubled the real signals found, 66 percent
 against 33. The re-test step cut copy claims from 44 percent to 19 with no loss of signals. The
 other five settings did not move false findings.
 
-**20. "Why did you not use a W&B sweep?"**
+**22. "Why did you not use a W&B sweep?"**
 The settings study is a fixed, balanced design of 32 setups decided in advance, so that each
 setting can be read off as a matched comparison. A sweep agent picks the next setup as it goes,
 which suits a search for the best score. We logged each setup of the fixed design as its own run.
 
-**21. "You have no training. What is your training setup?"** [slide 13]
+**23. "You have no training. What is your training setup?"** [slide 13]
 The harness is what we fit. The 60 practice datasets act as train and validation data, the settings
 and prompts are the parameters, and the 280 new datasets are the test set. Each change was one
 setting or one prompt, judged by a rule written before the run.
 
 ### On the evaluation and the results
 
-**22. "How do you know the held-out test is clean?"** [slide 16]
+**24. "How do you know the held-out test is clean?"** [slide 16]
 No person or agent had run or read the 280 new datasets before the design was locked. The plan, the main test and the analysis script were committed
 before the tag. Each setup ran once and nothing was scored until all had finished. The script's
 output was committed unedited.
 
-**23. "Your main test failed on Opus. Why should I believe the harness helps?"** [slides 17, 21]
+**25. "Your main test failed on Opus. Why should I believe the harness helps?"** [slides 17, 21]
 On Opus we cannot claim it, and we say so. The gap is 10 points in our favour with an interval from
 minus 21 to plus 1. Forty copy datasets gave about a one in five chance of confirming a gap that
 size. The same test on Haiku is clear, 6 against 15. On the practice datasets our harness claims
 far fewer copies with all three models, and those are the datasets we tuned on. The next step is a
 set with 120 to 170 copy datasets.
 
-**24. "The prompt did better than your harness on copies. Why build a harness?"** [slides 18, 19]
+**26. "The prompt did better than your harness on copies. Why build a harness?"** [slides 18, 19]
 For false findings alone, a prompt is enough, and that is one of our results. The harness is for
 what a prompt cannot give. The count is enforced and complete in all 280 runs. With the prompt,
 Haiku reported a count in 11 of 280 runs. The model never sees the data. Every number traces to a
 logged test. The count carries across runs. And it costs less per dataset.
 
-**25. "Why does your harness find fewer real signals?"**
+**27. "Why does your harness find fewer real signals?"**
 Two reasons, from what we see so far. It gets one test per idea and a pass mark that rises with
 every test, so a faint signal can miss a bar that an uncounted agent never faces. And the re-test
 and review steps sometimes drop a real signal. The fixes we will try are tests written by code from the idea, and a
 re-test on the months kept back inside the run.
 
-**26. "Is a copy really an error? It does predict returns."**
+**28. "Is a copy really an error? It does predict returns."**
 It predicts returns only through the real signal. Once the real signal is in the model the copy
 adds nothing, so a report that lists both overstates what was found. That is why the scorer counts
 a claimed copy as a false finding. We agree the case is harder to explain than an empty dataset,
 which is why slide 7 defines it.
 
-**27. "Does a result on synthetic data say anything about real data?"**
+**29. "Does a result on synthetic data say anything about real data?"**
 It says how each setup behaves when the truth is known, which cannot be measured on real data. The
 datasets start from real firm data, and the returns are shuffled and rebuilt with a known effect.
 It does not tell us how many real-world signals exist.
 
-**28. "Why OpenHands as the baseline and not the vendors' own tools?"** [slide 6]
+**30. "Why OpenHands as the baseline and not the vendors' own tools?"** [slide 6]
 OpenHands is open source, runs any model and is easy to pin to a version. We then ran Claude Code
 and Codex CLI on the practice datasets to check. With no rules they claimed the copy about as
 often as OpenHands: 7, 5 and 8 of 10 with Opus, Haiku and GPT, against 8, 7 and 8. With the rules
 in the prompt they claimed none.
 
-**29. "How much did this cost, and are you leaning on top-tier API keys?"**
+**31. "How much did this cost, and are you leaning on top-tier API keys?"**
 About 170 dollars of model calls for over 5,500 runs. Haiku costs a fifth of a cent per dataset in
 our harness and shows the same pattern as Opus, and the settings study and the demo run on it. The
 vendor baselines ran on subscriptions. Our harness is the cheapest of the three setups on every model, because the

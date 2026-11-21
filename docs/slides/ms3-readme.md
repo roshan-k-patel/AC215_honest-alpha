@@ -380,12 +380,12 @@ Slide by slide:
 | 1 | Cover | The idea, and the findings with their numbers | 0:20 |
 | 2 | Try enough ideas and one will look real by luck | The headline problem as one picture, and the fix | 0:40 |
 | 3 | Five problems with asking an agent, and what we built for each | Each problem, the part of our system that answers it, and what we measured | 0:30 |
-| 4 | Upload a table, get findings with every test counted | The user, with a real run of `make demo-upload` | 0:50 |
+| 4 | Upload a table, get findings with every test counted | The user, with the console showing the demo dataset and its two runs | 0:50 |
 | 5 | Three ways to set up the same model | Part 1. The three setups as one picture | 0:45 |
 | 6 | What is off the shelf, and what we built | Part 1. Our contribution, and what each comparison tests | 0:35 |
 | 7 | Test datasets where we know the right answer | Part 1. The evaluation framework, and why a copy is a false finding | 0:40 |
 | 8 | Seven fixed steps, each passing a file to the next | Part 2. Our harness as a diagram | 0:50 |
-| 9 | The seven files of one run, and what each holds | Part 2. The file each step writes, with a real excerpt from the demo run | 0:35 |
+| 9 | The seven files of one run, and what each holds | Part 2. The file each step writes, with a real excerpt from the demo run | 0:30 |
 | 10 | The interfaces: what crosses each boundary | Part 2. The rule our code enforces at each boundary, and the MCP server | 0:40 |
 | 11 | Every test is recorded, and the pass mark rises | Part 2. The log, the count that remembers, search for people | 0:35 |
 | 12 | Our harness and the console run on Google Cloud | Part 2. The deployment, the verified cloud run, and its limit | 0:45 |
@@ -396,7 +396,7 @@ Slide by slide:
 | 17 | 280 new datasets: the rules cut copy claims | Part 4. The fair test, as a chart | 1:05 |
 | 18 | What our harness adds, in numbers | Part 4. Six measured results, and what only our harness enforces | 0:45 |
 | 19 | Advantages and disadvantages of each setup | Part 4. The verdict, setup by setup, Opus on the new datasets | 0:35 |
-| 20 | Next: three priorities | Next steps | 0:30 |
+| 20 | Next: four priorities | Next steps, with the plan to extend MCP and why the JSON files stay | 0:40 |
 | 21 | What we delivered, and the statistics behind it | The wrap-up | 1:25 |
 
 This follows the structure Patrick asked for: about one minute of introduction, one minute on the
