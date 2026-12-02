@@ -32,6 +32,16 @@ test('upload → counted pipeline → evidence → history survives reload', asy
   expect(counted.tests).toEqual(result.tests);
   const stages = await (await request.get(`/runs/${runId}/stages`)).json();
   expect(JSON.stringify(stages)).toContain('hypoth');
+  expect(result.run.test_interface.transport).toBe('mcp');
+  await page.locator('#tab-pipeline').click();
+  await expect(page.getByRole('heading', {name:'What happened to each candidate'})).toBeVisible();
+  await page.locator('[data-stage="06_conditional.json"] summary').click();
+  await expect(page.locator('[data-stage="06_conditional.json"]')).toContainText('final_hurdle');
+  await page.locator('#tab-activity').click();
+  await expect(page.locator('[data-activity-run]')).toBeVisible();
+  await page.locator('#tab-details').click();
+  await expect(page.getByRole('heading',{name:'Investigation record'})).toBeVisible();
+  await page.locator('#tab-pipeline').click();
   const runs = await (await request.get('/runs')).json();
   expect(runs.filter(r => r.run_id === runId)).toHaveLength(1);
   expect(runs.some(r => r.run_id === result.run.test_interface_run_id)).toBe(false);

@@ -31,6 +31,13 @@ def recover(root):
         if receipt["state"] == "running":
             receipt.update(state="uncertain", process_error="Worker stopped before a completion receipt. Partial tests remain counted; this job was not replayed.")
             write_json(path, receipt)
+            run_path = path.parent / "run.json"
+            try:
+                record = json.loads(run_path.read_text())
+            except (OSError, ValueError):
+                record = {"run_id": path.parent.name}
+            record.update(status="interrupted", claim_valid=False, error=receipt["process_error"])
+            write_json(run_path, record)
 
 
 def execute(folder, timeout=540):
@@ -47,8 +54,13 @@ def execute(folder, timeout=540):
         command.append("--stub")
     code = None
     try:
+        child_env = dict(os.environ)
+        if not receipt["demo_mode"]:
+            if not receipt.get("model_id"):
+                raise ValueError("Live job has no pinned model; refuse an ambiguous launch")
+            child_env["LLM_MODEL"] = receipt["model_id"]
         with (folder / "execution.log").open("w") as log:
-            process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+            process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, start_new_session=True, env=child_env)
             try:
                 code = process.wait(timeout=timeout)
             except BaseException:
@@ -61,6 +73,16 @@ def execute(folder, timeout=540):
     except Exception as error:
         receipt["process_error"] = f"Pipeline interrupted ({type(error).__name__}); partial tests remain counted."
     receipt.update(state="finished", exit_code=code, ended=dt.datetime.now(dt.timezone.utc).isoformat())
+    if "process_error" in receipt:
+        # Never let an old or partially written claim appear to be a successful run.
+        # Evidence is preserved, but the API treats this run as failed.
+        path = folder / "run.json"
+        try:
+            result = json.loads(path.read_text())
+        except (OSError, ValueError):
+            result = {"run_id": folder.name}
+        result.update(status="failed", claim_valid=False, error=receipt["process_error"])
+        write_json(path, result)
     write_json(receipt_path, receipt)
 
 

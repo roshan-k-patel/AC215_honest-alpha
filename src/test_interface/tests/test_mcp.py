@@ -40,7 +40,7 @@ def test_tools_and_the_request_schema(root):
         async with Client(app.state.mcp) as client:
             return (await client.list_tools()).tools
     tools = {t.name: t for t in anyio.run(go)}
-    assert set(tools) == {"run_test", "list_datasets", "get_test_count"}
+    assert set(tools) == {"run_test", "list_datasets", "get_test_count", "get_interface_settings"}
     spec = app.state.service.spec_schema
     schema = tools["run_test"].input_schema
     assert schema["required"] == spec["required"]
@@ -143,7 +143,7 @@ def test_the_mounted_http_route_answers(root):
     health, refused, names, out = anyio.run(go)
     assert health["ok"] is True
     assert refused in (403, 421)                               # a Host header that is not on the list
-    assert names == ["get_test_count", "list_datasets", "run_test"]
+    assert names == ["get_interface_settings", "get_test_count", "list_datasets", "run_test"]
     assert out.is_error is False and out.structured_content["looks_so_far"] == 1
     assert health["mcp_access"] == "open"
 

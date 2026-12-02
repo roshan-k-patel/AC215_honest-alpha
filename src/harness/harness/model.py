@@ -113,7 +113,10 @@ class LiteLLMClient:
         if u is not None:
             usage = {k: int(getattr(u, k)) for k in ("prompt_tokens", "completion_tokens") if isinstance(getattr(u, k, None), (int, float))}
         try:
-            cost = float(litellm.completion_cost(completion_response=resp))
+            # OpenRouter reports billed cost, including its routing/cache choices.
+            # Prefer it to a local catalogue estimate when available.
+            reported = getattr(u, "cost", None) if u is not None else None
+            cost = float(reported) if reported is not None else float(litellm.completion_cost(completion_response=resp))
         except Exception:  # noqa: BLE001  a model LiteLLM has no price for
             cost = None
         return ModelReply(text=text, usage=usage, cost_usd=cost)

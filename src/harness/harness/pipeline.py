@@ -295,6 +295,8 @@ class Pipeline:
         if not self.family_id or read is None:
             return
         fam = read(self.family_id)
+        if not isinstance(fam, dict) or fam.get("hurdle") is None or fam.get("looks_so_far") is None:
+            raise InterfaceError("Could not verify the final counting-family state; no claim accepted")
         if isinstance(fam, dict) and fam.get("hurdle") is not None:
             self.looks_so_far = max(self.looks_so_far, int(fam.get("looks_so_far") or 0))
             self.hurdle = max(self.hurdle or 0.0, float(fam["hurdle"]))
@@ -565,6 +567,7 @@ class Pipeline:
                         row = entry["row"]
                         net[a] = row["signed_t"]
                         history[a].append({"round": entry["round"], "net_of": others, "net_signed_t": row["signed_t"],
+                                           "net_of_r2": row.get("net_of_r2"),
                                            "net_of_coverage": row.get("net_of_coverage"), "net_of_note": row.get("net_of_note")})
                     failed = [a for a in alive if not net[a] > NET_OF_BAR]
                     # the lowest net statistic goes; on a tie the weaker original, then the later claim
@@ -589,6 +592,10 @@ class Pipeline:
                                "net_of": h[-1]["net_of"] if h else [],                      # the controls of its last round
                                "net_signed_t": [x["net_signed_t"] for x in h],              # one per round it was tested in
                                "net_of_coverage": [x["net_of_coverage"] for x in h],
+                               "net_of_r2": [x.get("net_of_r2") for x in h],
+                               "attribution_warning": (
+                                   "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+                                   if any((x.get("net_of_r2") or 0) >= 0.9 for x in h) else None),
                                "net_of_note": next((x["net_of_note"] for x in reversed(h) if x["net_of_note"]), None),
                                "net_of_bar": NET_OF_BAR, "checked": bool(h), "survives_conditional": survives,
                                "dropped_reason": dropped.get(v),
@@ -628,9 +635,45 @@ class Pipeline:
         jsonschema.validate(claim, self.case.get("claim_schema") or self.schemas["claim"])
         (self.out / "claim.json").write_text(json.dumps(claim, indent=1))
         self.claim = claim
+        self.write_evidence()
         self.rec.event("HarnessDecisionEvent", {"stage": "claim", "claimed": self.claimed, "n_claims": len(claims)})
         self._leave("claim", {})
         return claim
+
+    def write_evidence(self):
+        """One disposition per candidate, derived only from saved stage decisions.
+
+        No truth labels, new statistics, or additional looks. Distinguishes an
+        untested idea from an audit rejection and an inconclusive conditional test.
+        """
+        hypotheses = {h["variable"] for h in self.hypotheses}
+        planned = {t["variable"] for t in self.plan}
+        final = {d["variable"]: d for d in self.final}
+        rows = []
+        for candidate in self.case["candidates"]:
+            v = candidate["variable"]
+            decision = final.get(v, {})
+            if v not in hypotheses:
+                stage, reason = "hypothesis", "Not proposed; no empirical conclusion."
+            elif v not in planned:
+                stage, reason = "design", "Not selected for testing; no empirical conclusion."
+            elif v not in self.candidates:
+                stage, reason = "execution", "Did not clear the counted-test hurdle."
+            elif v not in self.kept:
+                stage, reason = "audit", "Rejected by the model audit; see its recorded reason."
+            elif v not in self.survivors:
+                stage, reason = "robustness", "A requested robustness check reversed the sign."
+            elif v not in self.claimed:
+                stage = "conditional"
+                reason = decision.get("dropped_reason") or "Did not clear the final family hurdle."
+            else:
+                stage, reason = "claim", "Retained under the recorded checks; holdout not yet confirmed."
+            rows.append({"variable": v, "disposition_stage": stage, "claimed": v in self.claimed,
+                         "reason": reason, "attribution_warning": decision.get("attribution_warning")})
+        evidence = {"candidates": rows, "counts": {s: sum(r["disposition_stage"] == s for r in rows) for s in STAGES},
+                    "holdout_confirmed": False,
+                    "interpretation": "Failure to retain a variable is not proof that its true effect is zero."}
+        (self.stages_dir / "07_evidence.json").write_text(json.dumps(evidence, indent=1))
 
     def run(self) -> dict:
         self.hypothesis()

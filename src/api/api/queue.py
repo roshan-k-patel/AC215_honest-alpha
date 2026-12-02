@@ -68,6 +68,7 @@ class QueueLauncher:
                 write_json(staging / "launch.json", {
                     "request_id": request_id, "dataset_hash": dataset["dataset_hash"],
                     "state": "queued", "demo_mode": self.demo_mode,
+                    "model_id": "stub" if self.demo_mode else self.model,
                 })
                 staging.rename(root / run_id)
             except BaseException:

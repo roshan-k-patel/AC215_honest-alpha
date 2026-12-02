@@ -36,12 +36,14 @@ def test_completed_demo_and_nonzero_exit_are_distinct(tmp_path, monkeypatch):
     assert "--stub" in spawn.call_args.args[0]
     execute(folder)
     assert spawn.call_count == 1
-    receipt.update(state="queued", demo_mode=False)
+    receipt.update(state="queued", demo_mode=False, model_id="openrouter/openai/gpt-4.1-mini")
     (folder / "launch.json").write_text(json.dumps(receipt))
     spawn.return_value.wait.return_value = 1
     execute(folder)
     assert "--stub" not in spawn.call_args.args[0]
+    assert spawn.call_args.kwargs["env"]["LLM_MODEL"] == "openrouter/openai/gpt-4.1-mini"
     assert "process_error" in json.loads((folder / "launch.json").read_text())
+    assert json.loads((folder / "run.json").read_text())["claim_valid"] is False
 
 
 def test_timeout_kills_child_and_preserves_failure_receipt(tmp_path, monkeypatch):
@@ -53,3 +55,4 @@ def test_timeout_kills_child_and_preserves_failure_receipt(tmp_path, monkeypatch
     execute(folder, timeout=1)
     assert kill.call_count == 1
     assert "TimeoutExpired" in json.loads((folder / "launch.json").read_text())["process_error"]
+    assert json.loads((folder / "run.json").read_text())["status"] == "failed"

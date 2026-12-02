@@ -282,6 +282,7 @@ const STAGE_INFO = {
   '04_audit.json': {title: 'Audit', about: 'The verdict on each result, given the count and the hurdle.', roles: ['audit']},
   '05_robustness.json': {title: 'Robustness', about: 'Further checks on the claims that passed the audit.', roles: ['robustness']},
   '06_conditional.json': {title: 'Conditional', about: 'Each surviving claim is tested again net of the other surviving claims. A claim that disappears once another is controlled for is dropped. No model writes this file.'},
+  '07_evidence.json': {title: 'Evidence summary', about: 'Where each candidate left the pipeline. An inconclusive check is not proof of no effect; retained claims still need holdout confirmation.'},
 };
 function stagePrompt(prompts, roles) {
   if (!prompts || typeof prompts !== 'object' || !roles) return undefined;
@@ -296,7 +297,9 @@ function pipelineHTML(stages) {
   const names = Object.keys(stages).sort();
   const prompts = stages['00_prompts.json'];
   let step = 0;
-  return `<section class="panel evaluation-guide"><h2>What passed between the steps</h2><p class="help">A pipeline run saves one file per step. Each step reads the file before it. Open a step to see the prompt it was given and the JSON it produced. These are the saved files, shown unchanged.</p></section>` +
+  const evidence = stages['07_evidence.json'];
+  const disposition = Array.isArray(evidence?.candidates) ? `<section class="panel"><h2>What happened to each candidate</h2><p class="help">A rejected or untested candidate is not proof of a zero effect. Findings have not been confirmed on the reserved holdout.</p><table><thead><tr><th>Candidate</th><th>Last decision</th><th>Evidence</th></tr></thead><tbody>${evidence.candidates.map(row => `<tr><td>${esc(row.variable)}</td><td>${esc(pretty(row.disposition_stage))}</td><td>${esc(row.reason)}${row.attribution_warning ? `<p class="notice warn">${esc(row.attribution_warning)}</p>` : ''}</td></tr>`).join('')}</tbody></table></section>` : '';
+  return disposition + `<section class="panel evaluation-guide"><h2>What passed between the steps</h2><p class="help">A pipeline run saves one file per step. Each step reads the file before it. Open a step to see the prompt it was given and the JSON it produced. These are the saved files, shown unchanged.</p></section>` +
     names.map(name => {
       const info = STAGE_INFO[name] || {title: pretty(name.replace(/^\d+_/, '').replace(/\.json$/, '')), about: 'A file this run saved with its stages.'};
       const numbered = !name.startsWith('00_');

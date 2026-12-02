@@ -1,6 +1,6 @@
 """The test service as an MCP server: the same service behind a standard interface.
 
-Three tools, all thin wrappers over the `TestService` that POST /tests uses:
+Four tools, all thin wrappers over the `TestService` that POST /tests uses:
 
   run_test        one test request. Its input schema is schemas/spec.schema.json, and its result
                   is the body POST /tests returns. Validation, counting, the log write before the
@@ -48,6 +48,7 @@ log = logging.getLogger("test_interface.mcp")
 RUN_TEST = "run_test"
 LIST_DATASETS = "list_datasets"
 GET_TEST_COUNT = "get_test_count"
+GET_INTERFACE_SETTINGS = "get_interface_settings"
 
 INSTRUCTIONS = (
     "The only way to compute a statistic on returns. Every call to run_test is counted and written to a log "
@@ -83,6 +84,12 @@ def build_server(service: TestService, pins: dict | None = None) -> Server:
     count_props = {k: v for k, v in (("run_id", {"type": "string", "description": "The run asking."}),
                                      ("case_id", {"type": "string", "description": "The dataset's id."})) if k not in pins}
     tools = [
+        types.Tool(
+            name=GET_INTERFACE_SETTINGS, title="Counting policy and version",
+            description="Read the service version, error-rate policy, counted-look limit and holdout limit. No data or credentials.",
+            input_schema={"type": "object", "properties": {}, "additionalProperties": False},
+            annotations=types.ToolAnnotations(read_only_hint=True, open_world_hint=False),
+        ),
         types.Tool(
             name=RUN_TEST, title="Run one counted test",
             description=("Run one test of whether a variable predicts next month's return. One test is counted for each "
@@ -121,6 +128,10 @@ def build_server(service: TestService, pins: dict | None = None) -> Server:
 
     async def on_call_tool(ctx, params: types.CallToolRequestParams) -> types.CallToolResult:
         args = {**(params.arguments or {}), **pins}        # a pinned field wins over what the caller sent
+        if params.name == GET_INTERFACE_SETTINGS:
+            return _result({"version": INTERFACE_VERSION, "alpha": service.s.alpha,
+                            "two_sided": service.s.two_sided, "max_looks_per_run": service.s.max_looks_per_run,
+                            "holdout_cap": service.s.holdout_cap})
         if params.name == RUN_TEST:
             try:
                 # called as POST /tests calls it, so the two paths cannot disagree on a count
@@ -188,7 +199,7 @@ def http_app(server: Server, env: dict | None = None):
     this machine, the service's name on the compose network, and TI_MCP_ALLOWED_HOSTS."""
     env = os.environ if env is None else env
     extra = [h.strip() for h in (env.get("TI_MCP_ALLOWED_HOSTS") or "").split(",") if h.strip()]
-    hosts = ["127.0.0.1:*", "localhost:*", "[::1]:*", "test_interface:*", "testserver", *extra]
+    hosts = ["127.0.0.1:*", "localhost:*", "[::1]:*", "test_interface:*", "test-interface:*", "testserver", *extra]
     origins = ["http://127.0.0.1:*", "http://localhost:*", "http://[::1]:*"]
     return server.streamable_http_app(
         streamable_http_path="/mcp", json_response=True, stateless_http=True, host="0.0.0.0",

@@ -197,6 +197,8 @@ class TestService:
             net = net_of(m[mask], v, [df[c].to_numpy()[mask] for c in t["net_of"]])
             self._check_net_of(net, variable, t)
             extra["net_of_coverage"] = round(net.coverage, 4)
+            if net.median_r2 is not None:
+                extra["net_of_r2"] = round(max(0.0, min(1.0, net.median_r2)), 6)
             if net.median_r2 is not None and net.median_r2 > FULLY_EXPLAINED_R2 and net.used_months >= self.s.min_months:
                 # nothing of the variable is left; a sort on the rounding error would be noise with a t attached
                 return {"variable": variable, "t_stat": 0.0, "signed_t": 0.0, "mean_ls_return": 0.0,
