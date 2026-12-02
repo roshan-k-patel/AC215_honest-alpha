@@ -49,3 +49,11 @@ This is a local, single-worker queue. Atomic publication and OS file locks preve
 The controlled worker has no data-volume mount, database credentials, or database-network membership. It only has metadata, output files, schemas, and HTTP access to the test interface. The test interface does have the prepared volume and enforces its existing holdout restriction at the service boundary; this is not a separately mounted holdout vault. The API and worker share output storage, appropriate for this trusted single-host deployment.
 
 The local product reserves later months but does **not automatically run the holdout scorer**. The UI says “Not run.” A completed investigation is not a trading recommendation or independent validation. Authentication, distributed scheduling, object storage, cloud scaling and deployment automation remain MS5 work.
+
+## Substantive follow-up for Patrick's feedback
+
+The same seven-stage method now uses MCP for discovery, statistical execution and final count verification. It retains the existing statistics and thresholds. New evidence explains every candidate's disposition, and retained high-overlap findings explicitly avoid claiming a separately identified effect. Queued live jobs pin their model; interrupted or failed jobs cannot retain a successful status.
+
+Read [the real-model study](live-evaluation.md): 126 paid investigation attempts across two pilots and a 90-run confirmation, with complete receipts and one preserved schema failure. The current audit remains the default because the variant matched all 23 completed paired claim sets. [Live browser receipt](evidence/live-browser-run.json) independently verifies the upload/queue/MCP/model/evidence UI path: 17 seconds, one finding, 11 repeated statistical calls, $0.0031852 recorded usage. Repeats correctly added zero new looks to the existing research family.
+
+For OpenRouter, set `LLM_MODEL=openrouter/openai/gpt-4.1-mini`, `LLM_BASE_URL=https://openrouter.ai/api/v1`, and provide `LLM_API_KEY` through your private environment. Start with the existing live overlay. No key is stored in this repository. The deterministic default remains useful for graders and CI; it is clearly labeled.

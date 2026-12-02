@@ -72,3 +72,15 @@ def test_pipeline_counter_is_one_investigation_with_its_tests(tmp_path):
     rows = list_runs(tmp_path, Registry())
     assert len(rows) == 1 and rows[0]["run_id"] == "r-abc"
     assert get_run(tmp_path, Registry(), "r-abc")["tests"][0]["run_id"] == "r-def"
+
+
+def test_ledger_bookkeeping_is_not_presented_as_a_running_investigation(tmp_path):
+    class Registry:
+        def list_runs(self):
+            return [{"run_id": "r-abc", "status": "running", "model_id": None}]
+        def run_tests(self, run_id):
+            return [{"run_id": run_id}]
+    assert list_runs(tmp_path, Registry())[0]["status"] == "ledger_only"
+    record = get_run(tmp_path, Registry(), "r-abc")
+    assert record["run"]["status"] == "ledger_only"
+    assert record["claim"] is None and len(record["tests"]) == 1

@@ -35,3 +35,7 @@ uv run --project src/test_interface --frozen python scripts/ms4_conditional_diag
 ```
 
 No model API, private data or cloud job is required. Generated outputs overwrite only this diagnostic's CSV/JSON. The live-model smoke is a separate integration check on the bundled synthetic sample; do not pool it into any benchmark.
+
+## Subsequent full-model evidence
+
+The component diagnostic above has now been followed by a separate [frozen real-model study](live-evaluation.md), including 72 primary confirmation runs and 18 repeats over MCP. Keep these results separate from both the component study and the registered MS3 benchmark. The live study confirms an attribution/detection tradeoff at high predictor overlap and does not justify promoting the audit variant.

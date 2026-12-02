@@ -21,7 +21,7 @@ const runName = r => {
   }
   return `Investigation ${r.run_id?.slice(-6) || ''}`;
 };
-const statusBadge = r => r.status === 'running' ? badge('Investigating', 'active') : r.status === 'done' && r.claim_valid === false ? badge('Invalid report', 'warn') : r.status === 'done' ? badge('Completed', 'good') : badge(pretty(r.status || 'Unknown'), 'bad');
+const statusBadge = r => r.status === 'ledger_only' ? badge('Test record only', 'warn') : r.status === 'running' ? badge('Investigating', 'active') : r.status === 'done' && r.claim_valid === false ? badge('Invalid report', 'warn') : r.status === 'done' ? badge('Completed', 'good') : badge(pretty(r.status || 'Unknown'), 'bad');
 
 async function request(path, options = {}) {
   const controller = new AbortController();

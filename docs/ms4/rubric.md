@@ -8,24 +8,24 @@ Authoritative assignment: [AC215 Milestone 4](https://harvard-iacs.github.io/202
 |---|---|---|
 | MS1: clarify user, inputs, outputs, scope | Make the product concrete | Quant researcher; incoming panel and optional hypotheses; findings with recorded evidence; one local worker; design doc and sample-driven demo |
 | MS2: explain evaluation and value | Explain how success is measured and why it helps | Separate false claims, detection and cost; retain prompted baseline; inconclusive registered result stated explicitly |
-| MS3: harder copies, overlapping signals, detection loss | Evaluate conditions where the conditional stage loses valid findings | Frozen 320-case component diagnostic with correlation grid and later regime-change sample; all raw results and uncertainty retained |
+| MS3: harder copies, overlapping signals, detection loss | Evaluate conditions where the conditional stage loses valid findings | 320-case component diagnostic plus a frozen real OpenRouter confirmation: 72 primary and 18 repeated runs, stage attrition, later-period checks and all failures retained |
 | MS3: shared database, workflow, history and traceability | Connect the product to research accounting | PostgreSQL-backed local stack, queued controlled runs, dataset/family history, stage/test/export links, corrected internal counter ID merge |
 | MS3: tests, integration and CI | Demonstrate software quality | Unit/component, real-DB integration, browser system/restart tests, per-package coverage gates, every-push/PR CI |
 
-The feedback also proposes code-generated tests and wider MCP support. Existing MCP tests/surface are retained; arbitrary code-generated tests and a new market-data evaluation are future extensions, not claims made by this submission. The diagnostic is synthetic and component-level, not a replacement for a new full-model confirmation study.
+The harness now actually executes through MCP, including tool discovery, counting-policy retrieval, identity checks and shared persistent counting. The additional tool is read-only settings discovery. Arbitrary model-generated executable tests, a real-market evaluation, and shared cloud deployment remain future work. The new full-model study is synthetic and small; it does not establish universal superiority.
 
 ## Required submission evidence
 
 | Requirement | Where to inspect |
 |---|---|
-| Usable local frontend + backend/model flow | `make ms4-up`, workspace sample flow; optional live overlay and recorded real-model smoke |
+| Usable local frontend + backend/model flow | `make ms4-up`, workspace sample flow; optional live overlay and verified real OpenRouter browser workflow |
 | Loading, empty and error states | Workspace UI; `tests/e2e/workflow.spec.cjs` |
 | Containerized frontend and backend | API image includes workspace assets; Compose builds API, test interface and worker |
 | Reproducible one-command startup | `compose.ms4.yaml`, README; no .env needed for deterministic demo |
 | Unit / integration / system tests | `scripts/check_ms4.sh`, PostgreSQL tests, Playwright tests |
 | ≥50% backend coverage | 82.60%–95.51% across five backend packages; fresh XML reports uploaded by CI |
 | CI build, lint and tests on push/PR | `.github/workflows/ms4.yml` |
-| Design, architecture, data flow, sequence, contracts | `docs/ms4/design.md` and referenced original wireframes |
+| Design, architecture, data flow, sequence, contracts | `docs/ms4/design.md` and embedded original wireframes |
 | Frontend demonstration evidence | `docs/ms4/evidence/` screenshot and live smoke; presentation demo script |
 | Updated project documentation | Root README and `docs/ms4/` |
 | 15-minute presentation and questions | `docs/ms4/presentation.md` |

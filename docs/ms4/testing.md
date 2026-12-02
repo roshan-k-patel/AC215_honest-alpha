@@ -21,8 +21,8 @@ Host prerequisites for checks: `uv`, Python 3.11 (uv can provision it), Node.js/
 | Unit/component | Dataset validation, preparation, schema checks, statistical routines, pipeline stages, scorer, API contracts and errors |
 | Queue/worker | Concurrent duplicate requests publish once; restart retains request IDs; only case.json and brief.md copied; interrupted jobs never automatically replayed; nonzero exits and timeouts exposed |
 | PostgreSQL integration | Real upload registration, repeated tests do not re-spend looks, append-only permissions enforced, writes visible from a second connection |
-| Browser system | Sample upload → preparation → queued pipeline → completed finding → stage/test/export endpoints; invalid CSV recovery; missing run error; service restart preserves exact recorded run/tests |
-| Live model integration | A separate gpt-4.1-mini smoke with real API calls and 11 ledger rows; receipt and usage in evidence/live-smoke.json. This is not part of CI or an accuracy experiment. |
+| Browser system | Sample upload → preparation → queued pipeline → completed finding → visible Pipeline, Research record and Run details views; stage/test/export endpoints; invalid CSV recovery; missing run error; service restart preserves exact recorded run/tests |
+| Live model integration | A real OpenRouter browser launch through the isolated worker and MCP; receipt in evidence/live-browser-run.json. A separate frozen 90-run confirmation study is reported in live-evaluation.md, including one schema failure. Paid calls are never part of CI. |
 
 **All three browser system tests passed**, including restart persistence.
 
@@ -30,13 +30,13 @@ The browser's default pipeline uses deterministic role replies; production stati
 
 ## Local validation results
 
-With PostgreSQL enabled, the five backend suites passed **341 tests with no database skips**:
+With PostgreSQL enabled, the five backend suites passed **349 tests with no database skips**:
 
 | Package | Tests passed | Line coverage |
 |---|---:|---:|
-| API | 83 | 88.09% |
-| Test interface | 39 | 93.43% |
-| Harness | 90 | 91.94% |
+| API | 84 | 88.11% |
+| Test interface | 39 | 93.32% |
+| Harness | 97 | 90.71% |
 | Scorer | 28 | 95.51% |
 | Generator | 101 | 82.60% |
 
@@ -49,3 +49,9 @@ JUnit and machine-readable coverage XML are written to `test-results/`. Browser 
 `.github/workflows/ms4.yml` runs on **every push and pull request**. It builds and starts all application images, runs lint + tests + real PostgreSQL integration with coverage gates, runs browser system tests, and uploads coverage/JUnit/browser/container-log artifacts even if a check fails. CI requires no model/provider secrets, private market data, DVC credentials or cloud account. It stops containers after validation.
 
 Do not infer cloud deployment from CI success. The workflow validates build and behavior; public deployment and deployment-on-merge are separate MS5 work.
+
+## New MS4 harness checks
+
+The pipeline runs over the real MCP SDK in tests. Injected ledger-write failure, invalid model output after repair, wrong run/case identity, and an unavailable final count all stop without an accepted claim. Exact duplicate predictors exercise overlap warnings without changing selection thresholds. Live jobs pin their requested model; unpinned live jobs are refused before spending. Timeout and restart recovery mark result metadata invalid while preserving partial evidence. Database-only bookkeeping is labeled "Test record only", not a live investigation.
+
+MCP's HTTP path is exercised by the container browser test and all real experiment calls. The fault-injection tests use the actual pipeline and in-process MCP transport with a failing log double; PostgreSQL permissions/concurrency remain independently covered by database integration tests. Do not call these a full container chaos suite.

@@ -1,69 +1,69 @@
 # MS4 presentation and rehearsal script
 
-Open [slides.html](slides.html) in a browser. Arrow keys/space navigate; `N` toggles speaker notes. Total planned speaking time: 15 minutes, including a two-minute demo. One coherent narrative; no implementation task split between teammates.
+Open [slides.html](slides.html); arrow keys/space navigate, N shows notes. Total planned time: **15 minutes**. One coherent presentation, no implementation work split among teammates. Keep the live application configured before the meeting. The deterministic default is a clearly labeled fallback.
 
-## 1. Honest Alpha — 0:45
+## 1. Research findings with a test history — 0:45
 
-“A quantitative researcher can find many apparent return predictors by trying enough tests. Our product records that search and makes the statistical rules explicit. The question is which findings deserve further investigation, not which trades to execute.”
+“A researcher can find apparent return predictors by trying enough tests. Honest Alpha makes that search visible and applies explicit statistical rules. Our output is a finding with a history of the evidence behind it.”
 
-## 2. Researcher workflow — 1:00
+## 2. User, input and output — 0:45
 
-“Input is a firm-by-month panel, next-month returns and candidate variables, with optional definitions and hypotheses. Preparation checks and splits the data. The output is a finding with the tests and decisions that produced it. Reserving later data is not the same as validating a finding.”
+“The user supplies a monthly firm panel and candidate definitions. We prepare research and reserved samples, run a controlled investigation, then show findings and provenance. A reserved holdout is not the same as a validated finding.”
 
-## 3. Working product demo — 2:00
+## 3. Real product demonstration — 2:30
 
-Run `make ms4-up` before presenting. Open localhost:18770. Select the synthetic sample; prepare it; point out the research/embargo/holdout split and prior looks; start the deterministic investigation; open Pipeline and Research record; show the counted tests and export. Say explicitly that the model responses in this repeatable demonstration are deterministic while statistics and persistence are real. Show the separate live smoke as proof of actual provider integration. If the network fails, use the saved screenshot and live receipt without presenting them as a newly completed run.
+Use the live overlay and a private provider key configured before presenting. Open localhost:18770, choose the synthetic sample, prepare it, show research/embargo/holdout months and prior looks, then launch. Open Pipeline, Research record, and Run details. Show candidate dispositions and the test ledger. Point out the model name and recorded cost. The verified real browser run is `r-d65474a02eda`: 17 seconds, one finding, four real model calls, $0.0031852, eleven repeated statistical calls that correctly added zero new looks to the pre-existing family. No holdout evaluation occurred.
 
-## 4. Deployment architecture — 1:15
+If the provider is unavailable, use the saved [live receipt](evidence/live-browser-run.json) and the explicitly labeled deterministic mode; do not present a saved run or fixed response as a new live model result.
 
-“The frontend ships in the API container. Upload preparation and test computation are separate responsibilities. The worker sees metadata and output, not a mounted data panel or database credentials. The test service owns the data-facing computation and the PostgreSQL ledger. One command builds and starts all of this.”
+## 4. Architecture — 1:15
 
-## 5. Counted research — 1:15
+“The frontend ships with FastAPI. The API validates uploads and publishes an atomic job. The worker receives metadata and writes artifacts, but has no data mount or database credentials. It requests statistics over MCP. The test service owns computation and durable PostgreSQL counting.” Explain the two Docker networks and named-volume persistence. The service mounts prepared research and holdout files but restricts requests to allowed months; do not claim a physically separate holdout vault.
 
-“Hypothesis, design, test, audit, robustness, conditional decision, final claim. The model supplies structured proposals; the service supplies statistics; code applies the thresholds. Research-family accounting follows a return panel and team across runs. Repeated identical tests and distinct new tests have different accounting. Restarting does not erase history.”
+## 5. Seven-stage method and MCP — 1:15
 
-## 6. Failure and recovery — 1:00
+“Hypothesis, design, execution, audit, robustness, conditional elimination, claim. Models propose structured research decisions; code applies caps and thresholds. The standard MCP client discovers tools, reads policy, requests counted tests, and verifies the final family count. The statistical method and backward-elimination rule are unchanged.” Explain repeated versus new looks, and return-panel-plus-team counting across uploaded-data runs.
 
-“An HTTP retry returns the same run ID. A crashed worker never silently replays a possibly counted job. We preserve partial artifacts and display interrupted status. A database record used internally by the test counter now merges into the public investigation instead of becoming a duplicate run with missing tests.”
+## 6. Failure handling — 1:15
 
-## 7. Registered evaluation — 1:30
+“A repeated launch request returns its original run. A queued live job pins its model. An interrupted worker preserves evidence and marks the result invalid; it does not replay possibly counted work. A missing final count or failed ledger write stops the claim. Records created only by the statistical ledger are not mislabeled active investigations.” Show the failure tests if asked. Distinguish unit/in-process fault injection from full container chaos testing.
 
-“The registered suite has 280 fresh cases, distinct from the cases used to select settings. For Opus on correlated-padding cases, false claims were 11/40 free, 1/40 prompted and 7/40 harness. The registered harness/free comparison is inconclusive: p=.125 and a difference interval spanning zero. Keep the prompted comparator and keep models separate.”
+## 7. Our contribution — 1:00
 
-## 8. Detection and cost — 1:00
+“The model, LiteLLM, MCP SDK, FastAPI, PostgreSQL and Docker are dependencies. Our contribution is the constrained research sequence, externally counted tests and family hurdle, linked evidence, failure behavior, and evaluation of what those controls buy and cost. We did not train a new model.” Keep OpenHands baselines separate from custom-harness results.
 
-“On single-planted cases, all-signal detection is 111/120, 89/120 and 94/120. Costs are $0.098, $0.110 and $0.068 per case. Removing claims can improve a false-claim metric while harming detection. These are separate outcomes and the UI should not hide the tradeoff.”
+## 8. Software verification — 1:15
 
-## 9. Conditional-stage diagnostic — 1:15
+“349 backend tests pass with real PostgreSQL integration. Every package exceeds its own 50% coverage gate; observed coverage is 82.60–95.51%. Three browser/system tests cover upload, launch, visible evidence views, error recovery and restart persistence. CI builds and tests on every push and pull request. Paid calls are separate, preserved evidence.” Open the final successful Actions run. Coverage is evidence of executed statements, not proof of scientific validity.
 
-“In response to the feedback, we froze a synthetic grid before execution: nulls, copies, overlapping genuine signals and a later regime change; four correlations; 20 seeds per cell. Production statistic functions, no model calls. This isolates the statistical component. It is not a new full-pipeline confirmation.”
+## 9. Frozen real-model study — 1:15
 
-## 10. What the diagnostic reveals — 1:30
+“We ran GPT-4.1-mini through OpenRouter and the production MCP test service. Confirmation used 24 fresh cases across null, copied-signal, overlapping-signal and regime-change conditions: three arms, 72 primary runs, plus 18 repeats. There are four independent seed blocks, not 24 independent random draws. Two pilot batches are separate. The first pilot abstained because anonymous definitions could not support an economic hypothesis; we fixed the definitions before confirmation and retained those records.” Total study: 126 attempts, 412 calls, $0.277741 recorded usage. The browser run is additional.
 
-“At correlation .6, copied false claims fall from 20/20 to 1/20 with genuine signal retained in all 20. At .99, genuine detection falls to 5/20 in the copy mechanism, and neither pair survives together in the two-genuine-signal mechanism. Conditional rejection means insufficient incremental evidence in this sample, not proof a signal has no structural effect. Independent later confirmation can expose instability but also loses power.”
+## 10. Results and tradeoffs — 1:45
 
-## 11. Software verification — 1:15
+“With the conditional stage, false-claim cases were 3/24 in both audit arms, versus 8/24 with it disabled. Genuine variables retained were 24/32 for current, 26/32 for the wording variant, and 32/32 without conditional testing. The two-variable difference between audit arms is entirely one current-arm hypothesis-schema failure, before audit. All 23 completed paired claim sets matched. We do not claim the wording improved detection.”
 
-“341 tests pass with real PostgreSQL integration, including append-only permissions and cross-connection visibility. Coverage ranges from 82.60% to 95.51%; each package has its own 50% gate. Browser tests cover the real upload/queue/statistics/history flow and restart persistence. CI builds and repeats these checks on pushes and pull requests without model secrets.”
+“At correlation .99, neither conditional arm kept both genuine predictors in any of four overlap cases. It also sometimes selected the copy instead of the planted source. Later marginal replication did not solve that attribution ambiguity. Later checks did expose the regime break.” State the small sample and broad uncertainty; report the failed run in denominators rather than retrying it away.
 
-## 12. Scope and next evidence — 1:15
+## 11. Interpretation and decision — 1:15
 
-“MS4 delivers a reproducible local product and a more honest evaluation. The local UI does not automatically run holdout scoring, and our results do not establish universal harness superiority. Next: a fresh full-pipeline overlap evaluation, grouped-signal alternatives evaluated without tuning on the test set, and MS5 cloud/auth/distributed deployment.”
+“Keep the current audit prompt. The useful changes are externally verified execution, stronger failure handling, candidate-level attrition, and explicit high-overlap attribution warnings. Conditional rejection is not proof of zero effect; a retained association is not a separately identified cause. The 18 repeated pairs had identical claim sets in this small sample, which does not make the model deterministic.” The registered MS3 comparison remains separate and inconclusive; do not replace it with this targeted study.
+
+## 12. Delivery and boundary — 0:45
+
+“The local product, live model path, MCP integration, design documentation, CI, tests and evaluation records are ready to inspect. Canvas submission and the presentation are separate actions. A governed user-facing holdout action, real-market confirmation, and MS5 cloud operations remain future work.”
 
 ## Questions to prepare for
 
-**Does the harness win?** Not universally. The registered primary comparison is inconclusive; prompted rules performed well on the false-claim metric; detection and cost differ. Show denominators and uncertainty.
+**Did the harness improve accuracy?** Conditional testing reduced copied-variable claims in this targeted sample but lost genuine signals. This is not universal superiority. The new audit wording is not promoted.
 
-**Is this just a mocked app?** The default demo mocks model role replies only. Preparation, statistics, HTTP services, PostgreSQL and saved artifacts are real. The separate live smoke used gpt-4.1-mini, completed with 11 test rows and about $0.0032 usage. It is only a wiring check.
+**What happened to the failed run?** The model returned a schema-shaped object instead of the required hypotheses object twice. Validation stopped the run before statistics; it remains a failure in the study. No silent parser coercion or extra retries were used to improve the score.
 
-**Can the model access holdout data?** The worker has no data mount; it can ask the test interface for allowed tests. The service rejects holdout requests. The test service itself mounts prepared data, so do not claim a separate physical holdout vault.
+**Does holdout replication identify the correct source?** No. A copied signal can replicate because it remains correlated with the source. Our later check is descriptive marginal replication, not the production scorer or proof of causal identity.
 
-**What if the user retries or the worker crashes?** Request IDs are durable and idempotent. A started job with no completion receipt is marked interrupted on worker restart; its partial evidence and counted tests remain. A new investigation does not reset the research family.
+**Why keep a high-overlap finding?** The existing method can retain a representative predictive association. We now explicitly state that its independent effect is unresolved rather than overstating the result. The decision threshold has not been relaxed.
 
-**Why do real signals disappear?** High correlation leaves little residual variation. The component diagnostic uses a fixed hurdle and does not run the entire backward-elimination pipeline; it establishes a power/identifiability concern, not a whole-system accuracy number.
+**Is the model in control of counting?** No. Test computation, durable logging, repeats, caps and the final hurdle are enforced by the service and code. The model cannot generate a statistic directly into the final claim.
 
-**Why not automatically validate on holdout?** The scorer is separate, and repeated access must be governed. The local product currently labels validation as not run; implementing the governed confirmation workflow is future work.
-
-**What does coverage measure?** Executed Python statements in each backend package. It does not prove scientific correctness or cover browser behavior; known-answer statistical tests, real database tests and browser system tests provide additional evidence.
-
-**Is MCP implemented?** The current test interface includes an MCP surface and tests. The MS4 Docker network keeps it local. We do not claim general arbitrary-code test execution.
+**Is this a major redesign?** No. The seven stages, statistics, model roles, schemas and research-family approach remain. MCP connects the already-existing services; the extra settings tool and evidence diagnostics are incremental.

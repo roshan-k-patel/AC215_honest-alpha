@@ -75,6 +75,10 @@ def list_runs(runs_dir: Path, db: Registry, versions: dict[str, str] | None = No
         merged[run_id] = base | {k: v for k, v in summary.items() if v is not None} | {"has_files": True}
     for row in merged.values():
         row.setdefault("has_files", False)
+        if not row["has_files"] and not row.get("model_id"):
+            # Test-service bookkeeping creates a DB row before any application
+            # run metadata exists. Its DB default is not evidence of a live job.
+            row["status"] = "ledger_only"
         row.setdefault("scored", False)
         for k in ("tier", "false_claims", "detections"):
             row.setdefault(k, None)
@@ -92,6 +96,8 @@ def get_run(runs_dir: Path, db: Registry, run_id: str) -> dict | None:
     claim = _read_json(folder / "claim.json") if folder.is_dir() else None
     outcome = _read_json(folder / "outcome.json") if folder.is_dir() else None   # the scorer's verdict, once scored
     launch = _read_json(folder / "launch.json") if (folder / "launch.json").exists() else None
+    if run is None and table is not None and not table.get("model_id"):
+        run = {**table, "status": "ledger_only", "claim_valid": None}
     return {"run_id": run_id, "run": run, "claim": claim, "outcome": outcome, "launch": launch,
             "table": table, "tests": db.run_tests((run or {}).get("test_interface_run_id") or run_id)}
 
