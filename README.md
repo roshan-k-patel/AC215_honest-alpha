@@ -8,9 +8,9 @@ A quant uploads a dataset (firm, month, predictors, next-month return) and gets 
 
 **Run the complete local workspace:** `make ms4-up`, then open **http://127.0.0.1:18770**. Docker/Compose is the only application prerequisite. The default is a clearly labeled deterministic demo with real statistical tests and a durable PostgreSQL ledger; it needs no API keys or manual configuration.
 
-[MS4 guide](docs/ms4/README.md) · [Design and API contracts](docs/ms4/design.md) · [Testing and coverage](docs/ms4/testing.md) · [Evaluation](docs/ms4/evaluation.md) · [Rubric evidence](docs/ms4/rubric.md) · [Presentation](docs/ms4/presentation.md)
+[MS4 guide](docs/ms4/README.md) · [Design and API contracts](docs/ms4/design.md) · [Testing and coverage](docs/ms4/testing.md) · [Evaluation](docs/ms4/evaluation.md) · [Real-model confirmation](docs/ms4/live-evaluation.md) · [Rubric evidence](docs/ms4/rubric.md) · [Presentation](docs/ms4/presentation.md)
 
-The live-model overlay uses the same queued controlled pipeline. A small actual-model smoke is recorded separately from the existing registered benchmark. Findings in the local workflow have **not** automatically passed a holdout check; the UI reports this explicitly.
+The live-model overlay uses the same seven-stage pipeline, now executing statistical requests over MCP. A real OpenRouter browser workflow and a frozen study of 126 paid investigation attempts (including 90 confirmation runs) are recorded separately from the existing registered benchmark. The original audit remains the default: the wording variant did not improve claims on completed matched runs. Failure handling, candidate-level evidence and high-overlap attribution warnings are strengthened without changing the statistical thresholds. Findings in the local workflow have **not** automatically passed a holdout check; the UI reports this explicitly.
 
 Historical milestone sections below document their submission state. The MS4 guide supersedes the older exploratory frontend-preview instructions for the current local product.
 

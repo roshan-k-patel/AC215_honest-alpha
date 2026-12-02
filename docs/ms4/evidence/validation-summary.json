@@ -1,25 +1,26 @@
 {
-  "backend_tests": 341,
+  "code_revision": "5ddee7e8865b7d3cc5029ebac8ce4bc502ad91cd",
+  "backend_tests": 349,
   "postgres_integration": "enabled; no database skips",
   "browser_tests": 3,
   "coverage": [
     {
       "package": "api",
-      "coverage_percent": 88.09,
-      "covered_lines": 1575,
-      "valid_lines": 1788
+      "coverage_percent": 88.11,
+      "covered_lines": 1579,
+      "valid_lines": 1792
     },
     {
       "package": "test_interface",
-      "coverage_percent": 93.43,
-      "covered_lines": 569,
-      "valid_lines": 609
+      "coverage_percent": 93.32,
+      "covered_lines": 573,
+      "valid_lines": 614
     },
     {
       "package": "harness",
-      "coverage_percent": 91.94,
-      "covered_lines": 787,
-      "valid_lines": 856
+      "coverage_percent": 90.71,
+      "covered_lines": 879,
+      "valid_lines": 969
     },
     {
       "package": "scorer",
@@ -34,16 +35,28 @@
       "valid_lines": 1684
     }
   ],
-  "live_model_smoke": {
-    "model": "gpt-4.1-mini",
-    "status": "done",
+  "real_model_study": {
+    "attempts": 126,
+    "model_calls": 412,
+    "cost_usd": 0.2777408,
+    "confirmation_runs": 90,
+    "confirmation_schema_failures": 1,
+    "ledger_rows": 902,
+    "ledger_counts_reconciled": true
+  },
+  "live_browser": {
+    "run_id": "r-d65474a02eda",
+    "model": "openrouter/openai/gpt-4.1-mini",
     "claim_valid": true,
     "test_rows": 11,
-    "cost_usd": 0.0031532
+    "new_counted_looks": 0,
+    "cost_usd": 0.0031852
   },
   "commands": [
-    "make ms4-up",
-    "TEST_DATABASE_URL=<local application role URL> make ms4-check",
-    "npm run test:e2e"
+    "TEST_DATABASE_URL=<local application role URL> sh scripts/check_ms4.sh",
+    "npm run test:e2e",
+    "scripts/ms4_live_evaluation.py --phase pilot",
+    "scripts/ms4_live_evaluation.py --phase confirmation",
+    "scripts/ms4_live_report.py"
   ]
 }
