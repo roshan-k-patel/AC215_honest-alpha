@@ -173,7 +173,9 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
         d = next((x for x in db.list_datasets() if x.get("dataset_hash") == dataset_hash), None)
         if d is None or not d.get("return_panel_id"):
             return JSONResponse({"detail": "Dataset not found."}, status_code=404)
-        fam = family_id_for(d["return_panel_id"], d.get("team_id") or s.team_id)
+        # Dataset identity is global; its first uploader is not the current research team.
+        # Match the test interface, which counts under the configured workspace team.
+        fam = family_id_for(d["return_panel_id"], s.team_id)
         return dataset_history(d, fam, db.family_tests(fam), s.runs_dir, s.prepared_dir, bar_for=bonferroni_hurdle)
 
     @app.get("/cases")

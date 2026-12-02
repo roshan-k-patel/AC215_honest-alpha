@@ -37,7 +37,10 @@ test('upload → counted pipeline → evidence → history survives reload', asy
   expect(runs.some(r => r.run_id === result.run.test_interface_run_id)).toBe(false);
   await page.screenshot({path:'test-results/ms4-investigation.png',fullPage:true});
   const history = await (await request.get(`/datasets/${datasetHash}/history`)).json();
-  expect(JSON.stringify(history)).toContain('looks');
+  expect(history.family_id).toBe(result.run.family_id);
+  expect(history.count_now).toBe(result.run.looks_so_far);
+  expect(history.count_now).toBeGreaterThan(0);
+  expect(history.n_calls).toBeGreaterThanOrEqual(result.tests.length);
   fs.writeFileSync('test-results/system-run.json', JSON.stringify({runId, datasetHash, result, history},null,2));
   expect(errors).toEqual([]);
 });
