@@ -4,6 +4,8 @@ Executed 126 real-model investigation attempts (412 model calls), costing $0.277
 
 The first 18-run pilot abstained because fully anonymous definitions could not support the required economic hypothesis. Those records remain in the archive. The amended 18-run pilot supplied meaningful fixed definitions. Confirmation then used 24 fresh cases in three arms (72 primary runs), plus 18 repeated runs. All confirmation results are retained.
 
+[Visual summary and decisions](findings.md#what-the-experiments-say) · [Exportable figures](figures/README.md) · [Demo cases](demo-cases.md)
+
 ## Primary confirmation results
 
 | Arm | Valid / runs | Cases with a structurally false claim | Genuine variables retained / possible | Counted looks | Model cost | Median seconds |

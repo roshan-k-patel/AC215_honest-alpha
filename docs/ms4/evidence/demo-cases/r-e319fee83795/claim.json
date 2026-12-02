@@ -1,0 +1,17 @@
+{
+ "case_id": "c-0d6f52fc29",
+ "claims": [
+  {
+   "variable": "V2",
+   "direction": "positive",
+   "test": {
+    "kind": "decile_long_short",
+    "n_groups": 10,
+    "weighting": "equal"
+   },
+   "t_stat": 18.845581227532705,
+   "rationale": "Reason given before any test was run: Higher book-to-market ratios often indicate value stocks that may be undervalued by the market and thus generate higher future returns. Strong predictor overlap was observed: this retained association does not establish a separately identifiable effect."
+  }
+ ],
+ "notes": "harness level d; 10 counted looks in the family; final hurdle 2.807"
+}

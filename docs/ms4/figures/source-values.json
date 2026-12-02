@@ -1,0 +1,38 @@
+{
+  "source": "docs/ms4/evidence/live-confirmation-cases.csv",
+  "filter": "repeat == 0",
+  "primary": {
+    "current": {
+      "false_cases": 3,
+      "true_found": 24,
+      "true_possible": 32,
+      "valid": 23
+    },
+    "evidence_audit": {
+      "false_cases": 3,
+      "true_found": 26,
+      "true_possible": 32,
+      "valid": 24
+    },
+    "no_conditional": {
+      "false_cases": 8,
+      "true_found": 32,
+      "true_possible": 32,
+      "valid": 24
+    }
+  },
+  "cells": {
+    "copy/0.6/current": 1,
+    "copy/0.99/current": 2,
+    "copy/0.6/evidence_audit": 1,
+    "copy/0.99/evidence_audit": 2,
+    "copy/0.6/no_conditional": 4,
+    "copy/0.99/no_conditional": 4,
+    "overlap/0.6/current": 4,
+    "overlap/0.99/current": 0,
+    "overlap/0.6/evidence_audit": 4,
+    "overlap/0.99/evidence_audit": 0,
+    "overlap/0.6/no_conditional": 4,
+    "overlap/0.99/no_conditional": 4
+  }
+}

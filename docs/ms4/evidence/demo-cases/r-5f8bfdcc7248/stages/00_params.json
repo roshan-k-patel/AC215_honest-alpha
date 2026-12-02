@@ -1,0 +1,18 @@
+{
+ "harness_params": {
+  "max_hypotheses": 4,
+  "max_tests": 4,
+  "max_robustness": 4,
+  "audit_view": "full",
+  "max_output_tokens": null,
+  "net_of_claims": true,
+  "direction_rule": "two_sided",
+  "hypothesis_reason": true
+ },
+ "params_sha": "29e05f81e5840e473911afa9b3227b63439f20e5cb2a589d57e04a19752b1ed6",
+ "prompts_sha": "39087574b5045d1656d0f8c933630a70ce2ab5677a866304e1a0225f7cbdeb95",
+ "code_commit": "e0acc462b1fc6e70a63922bdf58c60abe3eb31da",
+ "prompt_version": "harness:39087574b504:29e05f81e584",
+ "schema_version": "harness:f88301fbf769",
+ "agent_version": "harness 0.1.0; litellm 1.105.2"
+}

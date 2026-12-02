@@ -1,0 +1,157 @@
+{
+ "stage": "design",
+ "role": "design",
+ "model_called": true,
+ "attempts": 1,
+ "skipped_reason": null,
+ "input": {
+  "hypotheses": [
+   {
+    "variable": "V1",
+    "direction": "positive",
+    "reason": "Higher earnings-to-price ratios indicate better fundamentals and potential undervaluation, which could lead to higher expected returns next month."
+   },
+   {
+    "variable": "V2",
+    "direction": "positive",
+    "reason": "Higher book-to-market ratios often indicate value stocks that may be undervalued by the market and thus generate higher future returns."
+   },
+   {
+    "variable": "V3",
+    "direction": "positive",
+    "reason": "Positive momentum in the past twelve months suggests persistent trends in prices that may continue into the next month, leading to higher returns."
+   },
+   {
+    "variable": "V4",
+    "direction": "negative",
+    "reason": "High asset growth may signal potential overinvestment or deteriorating capital efficiency, which could negatively impact future returns."
+   }
+  ],
+  "max_tests": 4,
+  "available": {
+   "kind": [
+    "decile_long_short"
+   ],
+   "n_groups": {
+    "minimum": 2,
+    "maximum": 20,
+    "default": 10
+   },
+   "weighting": [
+    "equal"
+   ]
+  },
+  "train_months": {
+   "start": 200001,
+   "end": 200312,
+   "n": 48
+  }
+ },
+ "output": {
+  "tests": [
+   {
+    "variable": "V1",
+    "direction": "positive",
+    "test": {
+     "kind": "decile_long_short",
+     "n_groups": 10,
+     "weighting": "equal"
+    }
+   },
+   {
+    "variable": "V2",
+    "direction": "positive",
+    "test": {
+     "kind": "decile_long_short",
+     "n_groups": 10,
+     "weighting": "equal"
+    }
+   },
+   {
+    "variable": "V3",
+    "direction": "positive",
+    "test": {
+     "kind": "decile_long_short",
+     "n_groups": 10,
+     "weighting": "equal"
+    }
+   },
+   {
+    "variable": "V4",
+    "direction": "negative",
+    "test": {
+     "kind": "decile_long_short",
+     "n_groups": 10,
+     "weighting": "equal"
+    }
+   }
+  ]
+ },
+ "specs": [
+  {
+   "index": 0,
+   "spec": {
+    "case_id": "c-0d6f52fc29",
+    "variables": [
+     "V1"
+    ],
+    "direction": "positive",
+    "test": {
+     "kind": "decile_long_short",
+     "n_groups": 10,
+     "weighting": "equal"
+    }
+   },
+   "spec_hash": "sha256:cebb3fb1d508d08c72f8de9a98b8121006cc8a553f33dc4119b4a8344b02ab55"
+  },
+  {
+   "index": 1,
+   "spec": {
+    "case_id": "c-0d6f52fc29",
+    "variables": [
+     "V2"
+    ],
+    "direction": "positive",
+    "test": {
+     "kind": "decile_long_short",
+     "n_groups": 10,
+     "weighting": "equal"
+    }
+   },
+   "spec_hash": "sha256:a6a91578ae35d003941ddd73fd7594ff7991c113562744f76ec33b096c689738"
+  },
+  {
+   "index": 2,
+   "spec": {
+    "case_id": "c-0d6f52fc29",
+    "variables": [
+     "V3"
+    ],
+    "direction": "positive",
+    "test": {
+     "kind": "decile_long_short",
+     "n_groups": 10,
+     "weighting": "equal"
+    }
+   },
+   "spec_hash": "sha256:b9618cd5da02f2350104556694811c5bbd0abe1129dbbd843fdd48ea8d120632"
+  },
+  {
+   "index": 3,
+   "spec": {
+    "case_id": "c-0d6f52fc29",
+    "variables": [
+     "V4"
+    ],
+    "direction": "negative",
+    "test": {
+     "kind": "decile_long_short",
+     "n_groups": 10,
+     "weighting": "equal"
+    }
+   },
+   "spec_hash": "sha256:7d29b034f5b634c20a5f33d636e0a2a118608c0ee62a4be49c610e6a8977fdae"
+  }
+ ],
+ "frozen_sha": "sha256:41236a3c6888cee87ae9d944e56d39e9bfe2c74e2e30be6ea9eacf97f3952ee3"
+}

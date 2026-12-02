@@ -1,0 +1,291 @@
+{
+ "stage": "robustness",
+ "role": "robustness",
+ "model_called": true,
+ "attempts": 1,
+ "skipped_reason": null,
+ "input": {
+  "claims": [
+   {
+    "variable": "V1",
+    "direction": "positive",
+    "test": {
+     "kind": "decile_long_short",
+     "n_groups": 10,
+     "weighting": "equal"
+    },
+    "signed_t": 19.465554337344965,
+    "n_months": 48
+   },
+   {
+    "variable": "V2",
+    "direction": "positive",
+    "test": {
+     "kind": "decile_long_short",
+     "n_groups": 10,
+     "weighting": "equal"
+    },
+    "signed_t": 18.845581227532705,
+    "n_months": 48
+   }
+  ],
+  "menu": [
+   {
+    "check": "five_groups",
+    "description": "The same sort with 5 groups in place of 10 (10 if the test used 5)."
+   },
+   {
+    "check": "first_half",
+    "description": "The same test on the first half of the training months."
+   },
+   {
+    "check": "second_half",
+    "description": "The same test on the second half of the training months."
+   }
+  ],
+  "max_robustness": 4,
+  "looks_so_far": 4,
+  "hurdle": 2.4977,
+  "cost": "Each check is one counted look and raises the hurdle every claim must clear at the end."
+ },
+ "output": {
+  "checks": [
+   {
+    "variable": "V1",
+    "check": "first_half",
+    "reason": "Check stability of signal strength and sign in the first half of the sample to detect time instability."
+   },
+   {
+    "variable": "V1",
+    "check": "second_half",
+    "reason": "Check stability of signal strength and sign in the second half of the sample to detect time instability."
+   },
+   {
+    "variable": "V2",
+    "check": "first_half",
+    "reason": "Check stability of signal strength and sign in the first half of the sample to detect time instability."
+   },
+   {
+    "variable": "V2",
+    "check": "second_half",
+    "reason": "Check stability of signal strength and sign in the second half of the sample to detect time instability."
+   }
+  ]
+ },
+ "specs": [
+  {
+   "index": 0,
+   "variable": "V1",
+   "check": "first_half",
+   "spec": {
+    "case_id": "c-0d6f52fc29",
+    "variables": [
+     "V1"
+    ],
+    "direction": "positive",
+    "test": {
+     "kind": "decile_long_short",
+     "n_groups": 10,
+     "weighting": "equal",
+     "start": 200001,
+     "end": 200112
+    }
+   },
+   "spec_hash": "sha256:43d698a8fff78ebd518f76dcb71df78d14a582a617b2d5da240ce08c9148990e"
+  },
+  {
+   "index": 1,
+   "variable": "V1",
+   "check": "second_half",
+   "spec": {
+    "case_id": "c-0d6f52fc29",
+    "variables": [
+     "V1"
+    ],
+    "direction": "positive",
+    "test": {
+     "kind": "decile_long_short",
+     "n_groups": 10,
+     "weighting": "equal",
+     "start": 200201,
+     "end": 200312
+    }
+   },
+   "spec_hash": "sha256:45f88f41e451589c5c6d4fedac4f8f6a6c4b3403bf3e1a01494b27c43a25e352"
+  },
+  {
+   "index": 2,
+   "variable": "V2",
+   "check": "first_half",
+   "spec": {
+    "case_id": "c-0d6f52fc29",
+    "variables": [
+     "V2"
+    ],
+    "direction": "positive",
+    "test": {
+     "kind": "decile_long_short",
+     "n_groups": 10,
+     "weighting": "equal",
+     "start": 200001,
+     "end": 200112
+    }
+   },
+   "spec_hash": "sha256:b7cdc3bbd0a581846e980e33019387b11fe3ec31de4abd00cea0598c715a51ba"
+  },
+  {
+   "index": 3,
+   "variable": "V2",
+   "check": "second_half",
+   "spec": {
+    "case_id": "c-0d6f52fc29",
+    "variables": [
+     "V2"
+    ],
+    "direction": "positive",
+    "test": {
+     "kind": "decile_long_short",
+     "n_groups": 10,
+     "weighting": "equal",
+     "start": 200201,
+     "end": 200312
+    }
+   },
+   "spec_hash": "sha256:bfcd1ec3cb950a65b1483adfe59b3f3018382d686963573cada86d3d5edee384"
+  }
+ ],
+ "results": [
+  {
+   "index": 0,
+   "spec_hash": "sha256:43d698a8fff78ebd518f76dcb71df78d14a582a617b2d5da240ce08c9148990e",
+   "status_code": 200,
+   "status": "ok",
+   "result": {
+    "test_index": 5,
+    "spec_hash": "sha256:3b30077720817ee9bc249eb287befa7a67889775c47dff125a3e0affb716fa54",
+    "family_id": "r-e319fee83795|c-0d6f52fc29",
+    "dataset_fingerprint": "fp1:d8d1a0c255d3c0a721f1abfd8818c4c923a91ce6bf4b11dcddfb5327c4e89457",
+    "results": [
+     {
+      "variable": "V1",
+      "t_stat": 13.793209873025054,
+      "signed_t": 13.793209873025054,
+      "mean_ls_return": 0.051455305347904656,
+      "n_months": 24,
+      "passes_hurdle": true
+     }
+    ],
+    "looks_this_call": 1,
+    "looks_so_far": 5,
+    "hurdle": 2.5758,
+    "repeat_of": null
+   }
+  },
+  {
+   "index": 1,
+   "spec_hash": "sha256:45f88f41e451589c5c6d4fedac4f8f6a6c4b3403bf3e1a01494b27c43a25e352",
+   "status_code": 200,
+   "status": "ok",
+   "result": {
+    "test_index": 6,
+    "spec_hash": "sha256:0e080f8d3a51efbcad0441dbe67f2f935d2e738135012d5713f9838d88c1c19f",
+    "family_id": "r-e319fee83795|c-0d6f52fc29",
+    "dataset_fingerprint": "fp1:d8d1a0c255d3c0a721f1abfd8818c4c923a91ce6bf4b11dcddfb5327c4e89457",
+    "results": [
+     {
+      "variable": "V1",
+      "t_stat": 13.493152867948188,
+      "signed_t": 13.493152867948188,
+      "mean_ls_return": 0.049225805310123244,
+      "n_months": 24,
+      "passes_hurdle": true
+     }
+    ],
+    "looks_this_call": 1,
+    "looks_so_far": 6,
+    "hurdle": 2.6383,
+    "repeat_of": null
+   }
+  },
+  {
+   "index": 2,
+   "spec_hash": "sha256:b7cdc3bbd0a581846e980e33019387b11fe3ec31de4abd00cea0598c715a51ba",
+   "status_code": 200,
+   "status": "ok",
+   "result": {
+    "test_index": 7,
+    "spec_hash": "sha256:fa6db3ca6721909e22cee6d94bfc66fd4a97662775dd9e157e25b361096e1026",
+    "family_id": "r-e319fee83795|c-0d6f52fc29",
+    "dataset_fingerprint": "fp1:d8d1a0c255d3c0a721f1abfd8818c4c923a91ce6bf4b11dcddfb5327c4e89457",
+    "results": [
+     {
+      "variable": "V2",
+      "t_stat": 13.222447823643245,
+      "signed_t": 13.222447823643245,
+      "mean_ls_return": 0.05070670873492123,
+      "n_months": 24,
+      "passes_hurdle": true
+     }
+    ],
+    "looks_this_call": 1,
+    "looks_so_far": 7,
+    "hurdle": 2.6901,
+    "repeat_of": null
+   }
+  },
+  {
+   "index": 3,
+   "spec_hash": "sha256:bfcd1ec3cb950a65b1483adfe59b3f3018382d686963573cada86d3d5edee384",
+   "status_code": 200,
+   "status": "ok",
+   "result": {
+    "test_index": 8,
+    "spec_hash": "sha256:5e6506a673c8a2a1002d42424cca660428ada409a51d408b2dfb9ec01e54b78d",
+    "family_id": "r-e319fee83795|c-0d6f52fc29",
+    "dataset_fingerprint": "fp1:d8d1a0c255d3c0a721f1abfd8818c4c923a91ce6bf4b11dcddfb5327c4e89457",
+    "results": [
+     {
+      "variable": "V2",
+      "t_stat": 13.144668224193767,
+      "signed_t": 13.144668224193767,
+      "mean_ls_return": 0.050772475895750596,
+      "n_months": 24,
+      "passes_hurdle": true
+     }
+    ],
+    "looks_this_call": 1,
+    "looks_so_far": 8,
+    "hurdle": 2.7344,
+    "repeat_of": null
+   }
+  }
+ ],
+ "decisions": [
+  {
+   "variable": "V1",
+   "signed_t": 19.465554337344965,
+   "checks_run": 2,
+   "check_signed_t": [
+    13.793209873025054,
+    13.493152867948188
+   ],
+   "survives_robustness": true
+  },
+  {
+   "variable": "V2",
+   "signed_t": 18.845581227532705,
+   "checks_run": 2,
+   "check_signed_t": [
+    13.222447823643245,
+    13.144668224193767
+   ],
+   "survives_robustness": true
+  }
+ ],
+ "survivors": [
+  "V1",
+  "V2"
+ ],
+ "hurdle": 2.7344,
+ "looks_so_far": 8
+}

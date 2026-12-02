@@ -54,6 +54,10 @@ If the provider is unavailable, use the saved [live receipt](evidence/live-brows
 
 “The local product, live model path, MCP integration, design documentation, CI, tests and evaluation records are ready to inspect. Canvas submission and the presentation are separate actions. A governed user-facing holdout action, real-market confirmation, and MS5 cloud operations remain future work.”
 
+## Review aids and appendix
+
+Use the [three saved demo cases](demo-cases.md) within the existing demo/failure discussion time, not as three extra minutes. The [primary figure](figures/primary-tradeoff.png) supports slide 10; the [correlation breakdown](figures/correlation-breakdown.png) is available for questions. The [full Q&A appendix](qa.md) covers interfaces, accounting, statistical limitations and contribution. [Findings and decisions](findings.md) is the reviewer entry point.
+
 ## Questions to prepare for
 
 **Did the harness improve accuracy?** Conditional testing reduced copied-variable claims in this targeted sample but lost genuine signals. This is not universal superiority. The new audit wording is not promoted.

@@ -34,6 +34,8 @@ The one-case live smoke in [evidence/live-smoke.json](evidence/live-smoke.json) 
 
 ## Review the submission
 
+**Start with [Findings and decisions](findings.md)** for the one-minute summary and five-minute explanation. Then inspect the [three demo cases](demo-cases.md), [Q&A appendix](qa.md), and [exportable figures](figures/README.md).
+
 - [Design and API contracts](design.md): users, flows, architecture, sequence, separation of concerns and failure behavior.
 - [Testing](testing.md): unit, database integration, browser system tests, CI and coverage.
 - [Evaluation](evaluation.md): registered findings, the new fixed-seed component diagnostic, uncertainty and detection loss.

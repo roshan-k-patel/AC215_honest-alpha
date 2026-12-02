@@ -1,0 +1,83 @@
+{
+ "run_id": "r-e319fee83795",
+ "case_id": "c-0d6f52fc29",
+ "harness_level": "d",
+ "brief_framing": "neutral",
+ "model_id": "openrouter/openai/gpt-4.1-mini",
+ "reasoning_effort": null,
+ "base_url": null,
+ "status": "done",
+ "error": null,
+ "wall_seconds": 11.5,
+ "caps": {
+  "time_cap_min": 4.0
+ },
+ "counts": {
+  "events": 21,
+  "model_calls": 4,
+  "tests": 10,
+  "commands": 0,
+  "file_edits": 0
+ },
+ "usage": {
+  "cost_usd": 0.0026936,
+  "tokens": {
+   "prompt_tokens": 3858,
+   "completion_tokens": 719
+  }
+ },
+ "claim_valid": true,
+ "claim_error": null,
+ "n_claims": 1,
+ "dataset_fingerprint": "fp1:d8d1a0c255d3c0a721f1abfd8818c4c923a91ce6bf4b11dcddfb5327c4e89457",
+ "suite_build_id": "b491f020bb631172",
+ "started": "2026-12-02T04:12:39.751179+00:00",
+ "code_commit": "e0acc462b1fc6e70a63922bdf58c60abe3eb31da",
+ "prompt_version": "harness:39087574b504:29e05f81e584",
+ "schema_version": "harness:f88301fbf769",
+ "agent_version": "harness 0.1.0; litellm 1.105.2",
+ "harness_params": {
+  "max_hypotheses": 4,
+  "max_tests": 4,
+  "max_robustness": 4,
+  "audit_view": "full",
+  "max_output_tokens": null,
+  "net_of_claims": true,
+  "direction_rule": "two_sided",
+  "hypothesis_reason": true
+ },
+ "stages_done": [
+  "hypothesis",
+  "design",
+  "execution",
+  "audit",
+  "robustness",
+  "conditional",
+  "claim"
+ ],
+ "role_calls": [
+  "hypothesis",
+  "design",
+  "audit",
+  "robustness"
+ ],
+ "test_interface_run_id": "r-e319fee83795",
+ "family_id": "r-e319fee83795|c-0d6f52fc29",
+ "test_interface": {
+  "version": "0.2.1",
+  "alpha": 0.05,
+  "two_sided": true,
+  "max_looks_per_run": 20,
+  "holdout_cap": 3,
+  "transport": "mcp",
+  "tools": [
+   "get_interface_settings",
+   "get_test_count",
+   "list_datasets",
+   "run_test"
+  ]
+ },
+ "looks_counted": 10,
+ "looks_so_far": 10,
+ "hurdle_applied": 2.807
+}

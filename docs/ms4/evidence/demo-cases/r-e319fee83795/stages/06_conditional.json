@@ -1,0 +1,224 @@
+{
+ "stage": "conditional",
+ "model_called": false,
+ "skipped_reason": null,
+ "input": {
+  "claims": [
+   {
+    "variable": "V1",
+    "direction": "positive",
+    "test": {
+     "kind": "decile_long_short",
+     "n_groups": 10,
+     "weighting": "equal"
+    },
+    "signed_t": 19.465554337344965
+   },
+   {
+    "variable": "V2",
+    "direction": "positive",
+    "test": {
+     "kind": "decile_long_short",
+     "n_groups": 10,
+     "weighting": "equal"
+    },
+    "signed_t": 18.845581227532705
+   }
+  ],
+  "net_of_claims": true,
+  "net_of_bar": 1.96,
+  "max_looks": 6
+ },
+ "rounds": [
+  {
+   "round": 1,
+   "claims": [
+    "V1",
+    "V2"
+   ],
+   "net_signed_t": {
+    "V1": 0.3131297456375291,
+    "V2": 2.198737535794585
+   },
+   "failed": [
+    "V1"
+   ],
+   "dropped": "V1"
+  }
+ ],
+ "budget_ended": false,
+ "dropped": {
+  "V1": "the lowest net statistic of round 1, below 1.96"
+ },
+ "specs": [
+  {
+   "index": 0,
+   "round": 1,
+   "variable": "V1",
+   "net_of": [
+    "V2"
+   ],
+   "spec": {
+    "case_id": "c-0d6f52fc29",
+    "variables": [
+     "V1"
+    ],
+    "direction": "positive",
+    "test": {
+     "kind": "decile_long_short",
+     "n_groups": 10,
+     "weighting": "equal",
+     "net_of": [
+      "V2"
+     ]
+    }
+   },
+   "spec_hash": "sha256:74088a12b9c33ec17ada9e96e0ff4e96382c78f96668de2f9d77f625317e52e2"
+  },
+  {
+   "index": 1,
+   "round": 1,
+   "variable": "V2",
+   "net_of": [
+    "V1"
+   ],
+   "spec": {
+    "case_id": "c-0d6f52fc29",
+    "variables": [
+     "V2"
+    ],
+    "direction": "positive",
+    "test": {
+     "kind": "decile_long_short",
+     "n_groups": 10,
+     "weighting": "equal",
+     "net_of": [
+      "V1"
+     ]
+    }
+   },
+   "spec_hash": "sha256:8cf97418e62ab445d65ae4ddfb140f99aebcd0aa904613a59829eee1768d5fae"
+  }
+ ],
+ "results": [
+  {
+   "index": 0,
+   "spec_hash": "sha256:74088a12b9c33ec17ada9e96e0ff4e96382c78f96668de2f9d77f625317e52e2",
+   "status_code": 200,
+   "status": "ok",
+   "result": {
+    "test_index": 9,
+    "spec_hash": "sha256:acfb2e4d637512e028f0608012b595d355471263a72b1d1b4213e739d684fbb8",
+    "family_id": "r-e319fee83795|c-0d6f52fc29",
+    "dataset_fingerprint": "fp1:d8d1a0c255d3c0a721f1abfd8818c4c923a91ce6bf4b11dcddfb5327c4e89457",
+    "results": [
+     {
+      "variable": "V1",
+      "t_stat": 0.3131297456375291,
+      "signed_t": 0.3131297456375291,
+      "mean_ls_return": 0.0007272796252722544,
+      "n_months": 48,
+      "passes_hurdle": false,
+      "net_of_coverage": 1.0,
+      "net_of_r2": 0.976851
+     }
+    ],
+    "looks_this_call": 1,
+    "looks_so_far": 9,
+    "hurdle": 2.7729,
+    "repeat_of": null,
+    "net_of": [
+     "V2"
+    ]
+   }
+  },
+  {
+   "index": 1,
+   "spec_hash": "sha256:8cf97418e62ab445d65ae4ddfb140f99aebcd0aa904613a59829eee1768d5fae",
+   "status_code": 200,
+   "status": "ok",
+   "result": {
+    "test_index": 10,
+    "spec_hash": "sha256:6bbc42e352fbed8db91fef98a4c0713f9a61073c2a8413aea6bdd3a906a47975",
+    "family_id": "r-e319fee83795|c-0d6f52fc29",
+    "dataset_fingerprint": "fp1:d8d1a0c255d3c0a721f1abfd8818c4c923a91ce6bf4b11dcddfb5327c4e89457",
+    "results": [
+     {
+      "variable": "V2",
+      "t_stat": 2.198737535794585,
+      "signed_t": 2.198737535794585,
+      "mean_ls_return": 0.005407324120962229,
+      "n_months": 48,
+      "passes_hurdle": false,
+      "net_of_coverage": 1.0,
+      "net_of_r2": 0.976851
+     }
+    ],
+    "looks_this_call": 1,
+    "looks_so_far": 10,
+    "hurdle": 2.807,
+    "repeat_of": null,
+    "net_of": [
+     "V1"
+    ]
+   }
+  }
+ ],
+ "decisions": [
+  {
+   "variable": "V1",
+   "signed_t": 19.465554337344965,
+   "net_of": [
+    "V2"
+   ],
+   "net_signed_t": [
+    0.3131297456375291
+   ],
+   "net_of_coverage": [
+    1.0
+   ],
+   "net_of_r2": [
+    0.976851
+   ],
+   "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect.",
+   "net_of_note": null,
+   "net_of_bar": 1.96,
+   "checked": true,
+   "survives_conditional": false,
+   "dropped_reason": "the lowest net statistic of round 1, below 1.96",
+   "final_hurdle": 2.807,
+   "passes_final_hurdle": true,
+   "claimed": false
+  },
+  {
+   "variable": "V2",
+   "signed_t": 18.845581227532705,
+   "net_of": [
+    "V1"
+   ],
+   "net_signed_t": [
+    2.198737535794585
+   ],
+   "net_of_coverage": [
+    1.0
+   ],
+   "net_of_r2": [
+    0.976851
+   ],
+   "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect.",
+   "net_of_note": null,
+   "net_of_bar": 1.96,
+   "checked": true,
+   "survives_conditional": true,
+   "dropped_reason": null,
+   "final_hurdle": 2.807,
+   "passes_final_hurdle": true,
+   "claimed": true
+  }
+ ],
+ "claimed": [
+  "V2"
+ ],
+ "final_hurdle": 2.807,
+ "looks_so_far": 10
+}
