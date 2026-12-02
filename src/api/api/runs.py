@@ -69,7 +69,9 @@ def list_runs(runs_dir: Path, db: Registry, versions: dict[str, str] | None = No
     for row in _table_rows(db):
         merged[row["run_id"]] = {k: row.get(k) for k in SUMMARY_FIELDS} | {"started": row.get("started"), "in_table": True}
     for run_id, summary in files.items():
-        base = merged.get(run_id, {"in_table": False})
+        counter_id = summary.get("counter_id")
+        counter = merged.pop(counter_id, {}) if counter_id and counter_id != run_id else {}
+        base = merged.get(run_id, counter or {"in_table": False})
         merged[run_id] = base | {k: v for k, v in summary.items() if v is not None} | {"has_files": True}
     for row in merged.values():
         row.setdefault("has_files", False)
@@ -91,7 +93,7 @@ def get_run(runs_dir: Path, db: Registry, run_id: str) -> dict | None:
     outcome = _read_json(folder / "outcome.json") if folder.is_dir() else None   # the scorer's verdict, once scored
     launch = _read_json(folder / "launch.json") if (folder / "launch.json").exists() else None
     return {"run_id": run_id, "run": run, "claim": claim, "outcome": outcome, "launch": launch,
-            "table": table, "tests": db.run_tests(run_id)}
+            "table": table, "tests": db.run_tests((run or {}).get("test_interface_run_id") or run_id)}
 
 
 def run_counted_tests(runs_dir: Path, db: Registry, run_id: str) -> dict | None:

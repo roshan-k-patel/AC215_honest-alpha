@@ -245,3 +245,15 @@ run: env-check    ## the MS2 chain end to end: suite -> services up -> free agen
 
 clean:            ## remove python caches
 	find . -name __pycache__ -type d -prune -exec rm -rf {} +
+
+.PHONY: ms4-up ms4-down ms4-check ms4-e2e
+ms4-up:          ## build and start the complete local MS4 demo (no keys or .env)
+	docker compose -f compose.ms4.yaml up --build -d --wait
+ms4-down:        ## stop MS4 services and retain the research ledger
+	docker compose -f compose.ms4.yaml down
+ms4-check:       ## lint and backend tests, each with >=50% coverage
+	./scripts/check_ms4.sh
+ms4-e2e:         ## browser system tests against the running MS4 stack
+	npm ci
+	npx playwright install chromium
+	npm run test:e2e

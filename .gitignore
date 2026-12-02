@@ -20,3 +20,13 @@ __pycache__/
 
 # the demo writes its dataset here (demo/make_dataset.py)
 demo/data/
+
+# Local verification artifacts
+.coverage
+coverage*.json
+coverage*.xml
+htmlcov/
+.ruff_cache/
+node_modules/
+test-results/
+playwright-report/

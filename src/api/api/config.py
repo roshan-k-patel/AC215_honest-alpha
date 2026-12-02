@@ -29,6 +29,10 @@ class Settings:
     runs_dir_override: Path | None = None  # RUNS_DIR: read runs from this folder in place of data_dir/runs (a read-only set baked into an image)
     restore_index_dir: Path | None = None  # RESTORE_INDEX_DIR: at start, index only the runs under this folder (default: every run in runs_dir)
 
+    queue_enabled: bool = False
+    sample_dir: Path | None = None
+    demo_mode: bool = True
+
     @property
     def uploads_dir(self) -> Path:
         return self.data_dir / "uploads"
@@ -44,6 +48,9 @@ class Settings:
     @classmethod
     def from_env(cls) -> "Settings":
         return cls(
+            queue_enabled=os.environ.get("ENABLE_RUN_QUEUE") == "1",
+            sample_dir=Path(os.environ["SAMPLE_DIR"]) if os.environ.get("SAMPLE_DIR") else None,
+            demo_mode=os.environ.get("HARNESS_DEMO", "1") == "1",
             data_dir=Path(os.environ.get("DATA_DIR", "/data")),
             specs_dir=Path(os.environ.get("SPECS_DIR", "/specs")),
             schemas_dir=Path(os.environ.get("SCHEMAS_DIR", "/schemas")),

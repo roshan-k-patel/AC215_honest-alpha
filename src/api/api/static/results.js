@@ -169,28 +169,17 @@ function screenChart(el) {
 // ---------- tiles, verdict, notes
 function renderTiles(all) {
   const el = $('#tiles');
-  const pipeArm = S.arms.has('frozen') ? 'frozen' : S.arms.has('kept') ? 'kept' : null;
-  const zero = { n: 0, false_k: 0, after_k: 0, afterKnown: true, found_k: 0, found_n: 0, found_after_k: 0, foundAfterKnown: true, cost: 0, costN: 0 };
-  const sum = (arm) => all.filter((c) => c.arm === arm).reduce((t, c) => ({ n: t.n + c.n, false_k: t.false_k + c.false_k, after_k: t.after_k + c.after_k, afterKnown: t.afterKnown && c.afterKnown, found_k: t.found_k + c.found_k, found_n: t.found_n + c.found_n, found_after_k: t.found_after_k + c.found_after_k, foundAfterKnown: t.foundAfterKnown && c.foundAfterKnown, cost: t.cost + c.cost, costN: t.costN + c.costN }), zero);
-  if (!pipeArm || !S.arms.has('free_agent')) { $('#tiles-caption').textContent = ''; el.innerHTML = '<div class="tile"><h3>Pipeline against free agent</h3><p class="vs">Select both the free agent and the pipeline to see the headline comparison.</p></div>'; return; }
-  $('#tiles-caption').textContent = `Headline: ${D.arms[pipeArm]} against ${D.arms.free_agent}, over ${[...S.models].map((x) => D.models[x]).join(' and ')}${S.models.size > 1 ? ' together' : ''}, ${S.group === 'all' ? 'all kinds of case' : D.groups[S.group].toLowerCase()}. Our re-test is ${S.check === 'on' ? 'on' : 'off'}.`;
-  const p = sum(pipeArm), f = sum('free_agent');
-  const tile = (title, pv, fv, show, lowerIsBetter, diffFmt) => {
-    if (pv == null || fv == null) return `<div class="tile"><h3>${esc(title)}</h3><div class="big">n/a</div><div class="vs">Not measured for this selection.</div></div>`;
-    const d = pv - fv, good = lowerIsBetter ? d < 0 : d > 0;
-    return `<div class="tile"><h3>${esc(title)}</h3><div class="big">${esc(show(pv))}</div><div class="vs">pipeline, against ${esc(show(fv))} for the free agent</div><div class="delta ${d === 0 ? '' : good ? 'good' : 'bad'}">${d === 0 ? 'No difference' : `${esc(diffFmt(d))} · ${good ? 'better' : 'worse'}`}</div></div>`;
-  };
-  const ptsFmt = (d) => `${pts(d)} points`;
-  const rate = (k, n) => (k == null || !n ? null : k / n);
-  const retest = f.afterKnown && f.n
-    ? `<div class="tile"><h3>Our re-test, on the free agent</h3><div class="big">${f.false_k}<span class="arrow">→</span>${f.after_k}</div><div class="vs">cases with a false claim, before and after</div><div class="delta">${f.foundAfterKnown && f.found_n ? `Real signals found: ${f.found_k} → ${f.found_after_k} of ${f.found_n}` : 'No real signal in these cases'}</div></div>`
-    : '<div class="tile"><h3>Our re-test, on the free agent</h3><div class="big">n/a</div><div class="vs">Not measured for this selection.</div></div>';
-  el.innerHTML = [
-    tile('Cases with a false claim', rate(falseK(p), p.n), rate(falseK(f), f.n), pct, true, ptsFmt),
-    tile('Real signals found', rate(foundK(p), p.found_n), rate(foundK(f), f.found_n), pct, false, ptsFmt),
-    retest,
-    tile('Cost per case', p.costN ? p.cost / p.costN : null, f.costN ? f.cost / f.costN : null, usd, true, (d) => `${d > 0 ? '+' : '−'}${usd(Math.abs(d))}`),
-  ].join('');
+  $('#tiles-caption').textContent = S.combine
+    ? 'Selected models combined descriptively. See paired tests below for registered comparisons.'
+    : 'Each selected model and approach is shown separately.';
+  el.innerHTML = all.map(c => {
+    const found = foundK(c);
+    return `<div class="tile"><h3>${esc(modelName(c.model))} · ${esc(D.arms[c.arm])}</h3>
+      <div class="big">${pct(falseK(c) / c.n)}</div>
+      <div class="vs">Cases with an unplanted claim · ${falseK(c)} / ${c.n}</div>
+      <p>Cases with every planted signal found · ${found == null || !c.found_n ? 'Not measured' : `${found} / ${c.found_n} (${pct(found / c.found_n)})`}</p>
+      <p>Cost per case · ${c.costN ? usd(c.cost / c.costN) : 'Not measured'}</p></div>`;
+  }).join('') || '<p>No results for this selection.</p>';
 }
 
 function renderVerdict() {

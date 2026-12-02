@@ -1,0 +1,49 @@
+{
+  "backend_tests": 341,
+  "postgres_integration": "enabled; no database skips",
+  "browser_tests": 3,
+  "coverage": [
+    {
+      "package": "api",
+      "coverage_percent": 88.09,
+      "covered_lines": 1575,
+      "valid_lines": 1788
+    },
+    {
+      "package": "test_interface",
+      "coverage_percent": 93.43,
+      "covered_lines": 569,
+      "valid_lines": 609
+    },
+    {
+      "package": "harness",
+      "coverage_percent": 91.94,
+      "covered_lines": 787,
+      "valid_lines": 856
+    },
+    {
+      "package": "scorer",
+      "coverage_percent": 95.51,
+      "covered_lines": 659,
+      "valid_lines": 690
+    },
+    {
+      "package": "generator",
+      "coverage_percent": 82.6,
+      "covered_lines": 1391,
+      "valid_lines": 1684
+    }
+  ],
+  "live_model_smoke": {
+    "model": "gpt-4.1-mini",
+    "status": "done",
+    "claim_valid": true,
+    "test_rows": 11,
+    "cost_usd": 0.0031532
+  },
+  "commands": [
+    "make ms4-up",
+    "TEST_DATABASE_URL=<local application role URL> make ms4-check",
+    "npm run test:e2e"
+  ]
+}

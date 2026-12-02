@@ -1,0 +1,742 @@
+{
+  "kind": "component diagnostic, not LLM evaluation",
+  "threshold": 2.497705474412374,
+  "seeds": [
+    41000,
+    41019
+  ],
+  "summary": [
+    {
+      "mechanism": "null",
+      "rho": 0.0,
+      "method": "plain",
+      "cases": 20,
+      "false_claim_cases": 1,
+      "false_claim_ci95": [
+        0.008881448800795402,
+        0.23613119344674205
+      ],
+      "all_planted_found": null,
+      "all_found_ci95": null
+    },
+    {
+      "mechanism": "null",
+      "rho": 0.0,
+      "method": "conditional",
+      "cases": 20,
+      "false_claim_cases": 1,
+      "false_claim_ci95": [
+        0.008881448800795402,
+        0.23613119344674205
+      ],
+      "all_planted_found": null,
+      "all_found_ci95": null
+    },
+    {
+      "mechanism": "null",
+      "rho": 0.0,
+      "method": "later",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": null,
+      "all_found_ci95": null
+    },
+    {
+      "mechanism": "null",
+      "rho": 0.6,
+      "method": "plain",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": null,
+      "all_found_ci95": null
+    },
+    {
+      "mechanism": "null",
+      "rho": 0.6,
+      "method": "conditional",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": null,
+      "all_found_ci95": null
+    },
+    {
+      "mechanism": "null",
+      "rho": 0.6,
+      "method": "later",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": null,
+      "all_found_ci95": null
+    },
+    {
+      "mechanism": "null",
+      "rho": 0.9,
+      "method": "plain",
+      "cases": 20,
+      "false_claim_cases": 1,
+      "false_claim_ci95": [
+        0.008881448800795402,
+        0.23613119344674205
+      ],
+      "all_planted_found": null,
+      "all_found_ci95": null
+    },
+    {
+      "mechanism": "null",
+      "rho": 0.9,
+      "method": "conditional",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": null,
+      "all_found_ci95": null
+    },
+    {
+      "mechanism": "null",
+      "rho": 0.9,
+      "method": "later",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": null,
+      "all_found_ci95": null
+    },
+    {
+      "mechanism": "null",
+      "rho": 0.99,
+      "method": "plain",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": null,
+      "all_found_ci95": null
+    },
+    {
+      "mechanism": "null",
+      "rho": 0.99,
+      "method": "conditional",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": null,
+      "all_found_ci95": null
+    },
+    {
+      "mechanism": "null",
+      "rho": 0.99,
+      "method": "later",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": null,
+      "all_found_ci95": null
+    },
+    {
+      "mechanism": "copy",
+      "rho": 0.0,
+      "method": "plain",
+      "cases": 20,
+      "false_claim_cases": 1,
+      "false_claim_ci95": [
+        0.008881448800795402,
+        0.23613119344674205
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "copy",
+      "rho": 0.0,
+      "method": "conditional",
+      "cases": 20,
+      "false_claim_cases": 1,
+      "false_claim_ci95": [
+        0.008881448800795402,
+        0.23613119344674205
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "copy",
+      "rho": 0.0,
+      "method": "later",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "copy",
+      "rho": 0.6,
+      "method": "plain",
+      "cases": 20,
+      "false_claim_cases": 20,
+      "false_claim_ci95": [
+        0.8388748419471806,
+        1.0
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "copy",
+      "rho": 0.6,
+      "method": "conditional",
+      "cases": 20,
+      "false_claim_cases": 1,
+      "false_claim_ci95": [
+        0.008881448800795402,
+        0.23613119344674205
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "copy",
+      "rho": 0.6,
+      "method": "later",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "copy",
+      "rho": 0.9,
+      "method": "plain",
+      "cases": 20,
+      "false_claim_cases": 20,
+      "false_claim_ci95": [
+        0.8388748419471806,
+        1.0
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "copy",
+      "rho": 0.9,
+      "method": "conditional",
+      "cases": 20,
+      "false_claim_cases": 1,
+      "false_claim_ci95": [
+        0.008881448800795402,
+        0.23613119344674205
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "copy",
+      "rho": 0.9,
+      "method": "later",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 19,
+      "all_found_ci95": [
+        0.763868806553258,
+        0.9911185511992047
+      ]
+    },
+    {
+      "mechanism": "copy",
+      "rho": 0.99,
+      "method": "plain",
+      "cases": 20,
+      "false_claim_cases": 20,
+      "false_claim_ci95": [
+        0.8388748419471806,
+        1.0
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "copy",
+      "rho": 0.99,
+      "method": "conditional",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 5,
+      "all_found_ci95": [
+        0.11186170140766569,
+        0.468700877618744
+      ]
+    },
+    {
+      "mechanism": "copy",
+      "rho": 0.99,
+      "method": "later",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 0,
+      "all_found_ci95": [
+        0.0,
+        0.16112515805281938
+      ]
+    },
+    {
+      "mechanism": "overlap",
+      "rho": 0.0,
+      "method": "plain",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "overlap",
+      "rho": 0.0,
+      "method": "conditional",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "overlap",
+      "rho": 0.0,
+      "method": "later",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "overlap",
+      "rho": 0.6,
+      "method": "plain",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "overlap",
+      "rho": 0.6,
+      "method": "conditional",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "overlap",
+      "rho": 0.6,
+      "method": "later",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "overlap",
+      "rho": 0.9,
+      "method": "plain",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "overlap",
+      "rho": 0.9,
+      "method": "conditional",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "overlap",
+      "rho": 0.9,
+      "method": "later",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 14,
+      "all_found_ci95": [
+        0.4810271816464765,
+        0.8545227551323956
+      ]
+    },
+    {
+      "mechanism": "overlap",
+      "rho": 0.99,
+      "method": "plain",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "overlap",
+      "rho": 0.99,
+      "method": "conditional",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 0,
+      "all_found_ci95": [
+        0.0,
+        0.16112515805281938
+      ]
+    },
+    {
+      "mechanism": "overlap",
+      "rho": 0.99,
+      "method": "later",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 0,
+      "all_found_ci95": [
+        0.0,
+        0.16112515805281938
+      ]
+    },
+    {
+      "mechanism": "regime_change",
+      "rho": 0.0,
+      "method": "plain",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "regime_change",
+      "rho": 0.0,
+      "method": "conditional",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "regime_change",
+      "rho": 0.0,
+      "method": "later",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 0,
+      "all_found_ci95": [
+        0.0,
+        0.16112515805281938
+      ]
+    },
+    {
+      "mechanism": "regime_change",
+      "rho": 0.6,
+      "method": "plain",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "regime_change",
+      "rho": 0.6,
+      "method": "conditional",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "regime_change",
+      "rho": 0.6,
+      "method": "later",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 0,
+      "all_found_ci95": [
+        0.0,
+        0.16112515805281938
+      ]
+    },
+    {
+      "mechanism": "regime_change",
+      "rho": 0.9,
+      "method": "plain",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "regime_change",
+      "rho": 0.9,
+      "method": "conditional",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "regime_change",
+      "rho": 0.9,
+      "method": "later",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 0,
+      "all_found_ci95": [
+        0.0,
+        0.16112515805281938
+      ]
+    },
+    {
+      "mechanism": "regime_change",
+      "rho": 0.99,
+      "method": "plain",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 20,
+      "all_found_ci95": [
+        0.8388748419471806,
+        1.0
+      ]
+    },
+    {
+      "mechanism": "regime_change",
+      "rho": 0.99,
+      "method": "conditional",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 0,
+      "all_found_ci95": [
+        0.0,
+        0.16112515805281938
+      ]
+    },
+    {
+      "mechanism": "regime_change",
+      "rho": 0.99,
+      "method": "later",
+      "cases": 20,
+      "false_claim_cases": 0,
+      "false_claim_ci95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "all_planted_found": 0,
+      "all_found_ci95": [
+        0.0,
+        0.16112515805281938
+      ]
+    }
+  ]
+}

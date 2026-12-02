@@ -1,0 +1,144 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Honest Alpha · Milestone 4</title><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=DM+Serif+Display&display=swap" rel="stylesheet"><style>/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* === THEME AND FIXED-STAGE CONTENT === */
+.slide:nth-child(8) .lead{font-size:40px;margin:12px 0}.slide:nth-child(8) .footnote{margin-top:20px}
+:root{--stage-bg:#102e2a;--slide-bg:#f6f3e9;--ink:#143a34;--muted:#526660;--accent:#267566}*{box-sizing:border-box}body{font-family:'DM Sans',sans-serif;color:var(--ink)}.slide{padding:90px 110px}.eyebrow{font-size:25px;letter-spacing:4px;color:var(--muted);margin-bottom:42px}h1{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:92px;line-height:1.07;margin:0 0 52px}h3{font-size:40px;margin:0 0 25px}p,li{font-size:36px;line-height:1.5;margin:20px 0}li{margin:14px 0}.lead{font-size:43px;line-height:1.35}.rule{height:4px;background:var(--ink);width:300px;margin:50px 0}.columns{display:grid;grid-template-columns:1fr 1fr;gap:90px}.flow{display:flex;align-items:center;gap:35px;margin:65px 0}.flow>div{border-top:4px solid var(--accent);padding-top:28px;flex:1}.flow b{font-size:36px}.flow>span{font-size:50px}.footnote{font-size:25px;color:var(--muted);line-height:1.4;margin-top:35px}.command{background:var(--ink);color:#fff;padding:30px 40px;font:42px monospace;width:1050px}.steps{font-size:44px;line-height:1.6;color:var(--accent)}table{border-collapse:collapse;width:100%;font-size:34px;margin:15px 0 40px}th,td{text-align:left;padding:25px 22px;border-bottom:2px solid #b7c5bb}th{font-size:27px;color:var(--muted)}.big{font-size:125px;line-height:1.2;letter-spacing:-5px}.big small{font-size:40px;letter-spacing:0}.page{position:absolute;bottom:38px;right:80px;font-size:24px;color:var(--muted)}.deck-controls{background:#143a34;color:white;padding:10px 20px;border-radius:5px;font-size:14px}.deck-controls button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:5px 14px}.notes{display:none;position:fixed;bottom:80px;left:10%;right:10%;padding:24px;background:#102e2af5;color:white;font-size:20px;z-index:1001}.notes.show{display:block}.slide.visible{animation:appear .25s ease-out}@keyframes appear{from{opacity:.2}to{opacity:1}}.edit-toggle{position:fixed;top:15px;left:15px;z-index:10002;opacity:0;pointer-events:none}.edit-toggle.show,.edit-toggle.active{opacity:1;pointer-events:auto}.edit-hotzone{position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000}[contenteditable=true]{outline:1px dashed #267566}@media print{.notes,.edit-hotzone,.edit-toggle{display:none!important}}
+</style></head><body><div class="deck-viewport"><main class="deck-stage"><section class="slide active visible" data-notes="A quantitative researcher can find many apparent predictors by trying enough tests. The product makes that search visible. 0:45."><div class="eyebrow">HONEST ALPHA / MILESTONE 4</div><h1>Research findings<br>with a test history</h1><p class="lead">A reproducible workspace for investigating return predictors.</p><div class="rule"></div><p>Advanced Practical Data Science<br>December 2026</p><div class="page">HONEST ALPHA · 01 / 12</div></section><section class="slide " data-notes="Explain the input, the output and the user decision. Reserving later months does not mean validation happened. 1:00."><div class="eyebrow">01 / THE USER</div><h1>Which predictors deserve<br>further research?</h1><div class="flow"><div><b>01 · Input</b><p>Monthly panel<br>Candidate predictors<br>Optional hypotheses</p></div><span>→</span><div><b>02 · Investigate</b><p>Prepare the data<br>Count every test<br>Record each decision</p></div><span>→</span><div><b>03 · Review</b><p>Findings and tests<br>Research history<br>Validation status</p></div></div><p class="footnote">Intended user: a quantitative researcher. Output: evidence for research decisions.</p><div class="page">HONEST ALPHA · 02 / 12</div></section><section class="slide " data-notes="Two-minute live demo. Show the synthetic sample, split, previous looks, pipeline stages and export. State clearly what is deterministic. 2:00."><div class="eyebrow">02 / PRODUCT DEMO</div><h1>Upload → investigate → inspect</h1><div class="command">make ms4-up</div><p class="lead">localhost:18770</p><ol><li>Select and prepare the synthetic sample</li><li>Start the investigation; inspect Pipeline and Research record</li><li>Review the ledger, prior looks and exported findings</li></ol><p class="footnote">Default: fixed model responses; real preparation, statistics and PostgreSQL. Separate live-model smoke is recorded.</p><div class="page">HONEST ALPHA · 03 / 12</div></section><section class="slide " data-notes="Frontend assets ship in the API image. Explain the two networks and the boundary between proposing and computing. 1:15."><div class="eyebrow">03 / ARCHITECTURE</div><h1>One local stack; separated responsibilities</h1><div class="flow"><div><b>Browser + API</b><p>Upload<br>Prepare<br>Review evidence</p></div><span>→</span><div><b>Queue + worker</b><p>Metadata only<br>Structured model calls<br>Saved stage records</p></div><span>→</span><div><b>Test service</b><p>Statistical computation<br>Persistent test counting<br>PostgreSQL ledger</p></div></div><p class="lead">The worker has no data mount or database credentials.</p><p class="footnote">The test service mounts prepared data and enforces holdout restrictions in its API.</p><div class="page">HONEST ALPHA · 04 / 12</div></section><section class="slide " data-notes="Explain how family identity follows return panel plus team. Multiple investigations do not reset the ledger. 1:15."><div class="eyebrow">04 / RESEARCH ACCOUNTING</div><h1>A finding has a chain of evidence</h1><div class="steps">Hypothesis → Design → Counted tests<br>↓<br>Audit → Robustness → Conditional checks<br>↓<br>Final claim + linked research record</div><p class="lead">The model proposes. The service computes.<br>Code applies the decision rules.</p><div class="page">HONEST ALPHA · 05 / 12</div></section><section class="slide " data-notes="Describe the ghost-record fix and the failure receipt. Restart persistence is exercised by a browser system test. 1:00."><div class="eyebrow">05 / RELIABILITY</div><h1>Retries preserve the research history</h1><div class="columns"><div><h3>Same request ID</h3><p>Returns the original investigation, including after API restart.</p></div><div><h3>Interrupted worker</h3><p>Preserves partial tests and artifacts. Never silently replays a counted job.</p></div></div><p class="lead">One investigation links to its actual test-counter record.</p><div class="page">HONEST ALPHA · 06 / 12</div></section><section class="slide " data-notes="Keep the prompted comparator visible. Do not claim universal superiority. The original confirmation was frozen before fresh cases. 1:30."><div class="eyebrow">06 / REGISTERED EVALUATION</div><h1>The primary comparison is inconclusive</h1><table><tr><th>Opus · 40 padding cases</th><th>Cases with an unplanted claim</th></tr><tr><td>Free agent</td><td>11 / 40</td></tr><tr><td>Prompted agent</td><td>1 / 40</td></tr><tr><td>Controlled harness</td><td>7 / 40</td></tr></table><p class="lead">Harness − free: −10 percentage points<br>95% interval [−21.4, +0.8]; paired p = .125</p><p class="footnote">Registered fresh suite: 280 cases. Source: ms3_results.json. Models remain separate.</p><div class="page">HONEST ALPHA · 07 / 12</div></section><section class="slide " data-notes="Explain why a single headline success metric would be misleading. The dashboard now respects explicit model combination. 1:00."><div class="eyebrow">07 / TRADEOFFS</div><h1>Detection and cost remain separate outcomes</h1><table><tr><th>Opus approach</th><th>All signals found / 120</th><th>Mean cost / case</th></tr><tr><td>Free agent</td><td>111</td><td>$0.098</td></tr><tr><td>Prompted agent</td><td>89</td><td>$0.110</td></tr><tr><td>Controlled harness</td><td>94</td><td>$0.068</td></tr></table><p class="lead">Fewer claims can reduce false claims<br>and reduce detection.</p><p class="footnote">Detection: single-planted cases. Cost: confirmation suite. Source: ms3_results.json.</p><div class="page">HONEST ALPHA · 08 / 12</div></section><section class="slide " data-notes="Mechanisms: null, copy, overlap, regime change. Same fixed four-look threshold isolates the residualization effect. Wilson intervals use case-level denominators. 1:15."><div class="eyebrow">08 / NEW DIAGNOSTIC</div><h1>Copies, overlapping signals and later periods</h1><div class="big">320 <small>synthetic cases</small></div><div class="columns"><p>4 mechanisms<br>4 correlations<br>20 fixed seeds per cell</p><p>200 firms<br>48 research months<br>24 independent later months</p></div><p class="footnote">Production statistical functions; no model calls. Fixed plan and all raw results retained. Component diagnostic, not full-pipeline evaluation.</p><div class="page">HONEST ALPHA · 09 / 12</div></section><section class="slide " data-notes="At .6 copies are removed while the true signal survives in all 20. At .99 insufficient unique variation removes real signals too. The full pipeline has backward elimination and different conditional accounting. 1:30."><div class="eyebrow">09 / DIAGNOSTIC RESULTS</div><h1>Conditional testing has a power limit</h1><table><tr><th>Case mechanism</th><th>Plain</th><th>Conditional</th></tr><tr><td>Copy · ρ=.6: copy claimed</td><td>20 / 20</td><td>1 / 20</td></tr><tr><td>Copy · ρ=.99: real signal retained</td><td>20 / 20</td><td>5 / 20</td></tr><tr><td>Two real signals · ρ=.99: both retained</td><td>20 / 20</td><td>0 / 20</td></tr></table><p class="lead">Conditional rejection is not proof<br>of no structural contribution.</p><p class="footnote">20 seeds per cell: wide uncertainty. Later confirmation also loses power; see evaluation.md.</p><div class="page">HONEST ALPHA · 10 / 12</div></section><section class="slide " data-notes="Mention permission and cross-connection visibility tests, not only counts. Model smoke: valid report, 11 test requests, $0.0032; not an accuracy estimate. 1:15."><div class="eyebrow">10 / SOFTWARE VERIFICATION</div><h1>341 passing backend tests</h1><div class="columns"><div><div class="big">82.6–95.5<small>%</small></div><p>Backend package coverage<br>50% minimum enforced per package</p></div><div><h3>Every push + pull request</h3><p>Build containers → lint → unit tests<br>→ real PostgreSQL integration<br>→ browser workflow + restart checks</p></div></div><p class="footnote">API 83 · test interface 39 · harness 90 · scorer 28 · generator 101. CI needs no model secrets.</p><div class="page">HONEST ALPHA · 11 / 12</div></section><section class="slide " data-notes="The local product is implemented; scientific and deployment limits are explicit. Invite questions on the evidence and mechanisms. 1:15."><div class="eyebrow">11 / SCOPE AND NEXT EVIDENCE</div><h1>A usable product with explicit limits</h1><div class="columns"><div><h3>Delivered for MS4</h3><p>Reproducible local workflow<br>Durable counted research<br>Traceable findings and failures<br>Documented evaluation tradeoffs</p></div><div><h3>Next</h3><p>Fresh full-pipeline overlap evaluation<br>Grouped-signal alternatives<br>Governed holdout confirmation<br>MS5 authentication and cloud deployment</p></div></div><p class="lead">Local findings are not automatically holdout-validated.</p><div class="page">HONEST ALPHA · 12 / 12</div></section></main></div><nav class="deck-controls" aria-label="Slide navigation"><button id="prev" aria-label="Previous slide">←</button><span id="count"></span><button id="next" aria-label="Next slide">→</button><span> N: notes · E: edit</span></nav><aside class="notes"></aside><div class="edit-hotzone"></div><button class="edit-toggle" id="editToggle">Edit slide text</button><script>
+/* === NAVIGATION, SCALING AND SPEAKER NOTES === */
+class SlidePresentation{constructor(){this.slides=[...document.querySelectorAll('.slide')];this.index=0;this.stage=document.querySelector('.deck-stage');const resize=()=>{const s=Math.min(innerWidth/1920,innerHeight/1080);this.stage.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`};resize();addEventListener('resize',resize);document.addEventListener('keydown',e=>{if(e.target.isContentEditable)return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();this.show(this.index+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();this.show(this.index-1)}if(e.key.toLowerCase()==='n')document.querySelector('.notes').classList.toggle('show')});let x=0;addEventListener('touchstart',e=>x=e.changedTouches[0].clientX);addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x;if(Math.abs(d)>60)this.show(this.index+(d<0?1:-1))});let last=0;addEventListener('wheel',e=>{if(Date.now()-last>700){this.show(this.index+(e.deltaY>0?1:-1));last=Date.now()}});this.show(0)}show(i){this.index=Math.max(0,Math.min(i,this.slides.length-1));this.slides.forEach((s,j)=>{s.classList.toggle('active',j===this.index);s.classList.toggle('visible',j===this.index)});document.querySelector('#count').textContent=`${this.index+1} / ${this.slides.length}`;document.querySelector('.notes').textContent=this.slides[this.index].dataset.notes}}
+const deck=new SlidePresentation();document.querySelector('#prev').onclick=()=>deck.show(deck.index-1);document.querySelector('#next').onclick=()=>deck.show(deck.index+1);
+/* === OPTIONAL INLINE EDITING AND DOWNLOAD === */
+const editable=[...document.querySelectorAll('h1,h3,p,li,td,th')];let editing=false;const toggle=document.querySelector('#editToggle');function edit(){editing=!editing;editable.forEach(e=>e.contentEditable=editing);toggle.classList.toggle('active',editing)}toggle.onclick=edit;const hot=document.querySelector('.edit-hotzone');let hide;for(const el of [hot,toggle]){el.onmouseenter=()=>{clearTimeout(hide);toggle.classList.add('show')};el.onmouseleave=()=>hide=setTimeout(()=>{if(!editing)toggle.classList.remove('show')},400)}hot.onclick=edit;let saved;try{saved=JSON.parse(localStorage.getItem('honest-alpha-ms4-slide-edits'))}catch{}if(Array.isArray(saved))editable.forEach((e,i)=>{if(typeof saved[i]==='string')e.innerHTML=saved[i]});document.addEventListener('input',()=>{if(editing)try{localStorage.setItem('honest-alpha-ms4-slide-edits',JSON.stringify(editable.map(e=>e.innerHTML)))}catch{}});document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'&&!e.target.isContentEditable)edit();if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+document.documentElement.outerHTML],{type:'text/html'}));a.download='honest-alpha-ms4.html';a.click();URL.revokeObjectURL(a.href)}});
+</script></body></html>

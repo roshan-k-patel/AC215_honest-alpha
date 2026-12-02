@@ -35,6 +35,10 @@ STATIC_DIR = Path(__file__).parent / "static"
 def create_app(settings: Settings | None = None, registry=None, chunk_store=None, embedder=None, launcher=None, sample_dir=None) -> FastAPI:
     s = settings or Settings.from_env()
     db = registry or make_registry(s.database_url)
+    if launcher is None and s.queue_enabled:
+        from .queue import QueueLauncher
+        launcher = QueueLauncher(s)
+    sample_dir = sample_dir or s.sample_dir
     uploads = UploadService(s, db)
     store = chunk_store or make_chunk_store(s.database_url)
     emb = embedder or make_embedder(s.llm_api_key, s.embed_model, s.llm_base_url)

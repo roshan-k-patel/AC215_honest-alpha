@@ -1,7 +1,7 @@
 """Frontend integration surface; a deployment supplies its own run launcher.
 
-The normal API remains read/upload capable without a launcher. The opt-in local
-preview uses the existing exploratory baseline, never the planned controlled agent.
+The normal API remains read/upload capable without a launcher. The MS4 stack
+opts into a durable controlled-pipeline queue; the older host preview is exploratory.
 """
 from __future__ import annotations
 
@@ -29,10 +29,11 @@ def attach_workspace(app, settings, registry, launcher=None, sample_dir: Path | 
     def capabilities():
         return {
             "can_start_run": launcher is not None,
-            "analysis_mode": "exploratory" if launcher else None,
+            "analysis_mode": getattr(launcher, "analysis_mode", "exploratory") if launcher else None,
+            "demo_mode": getattr(launcher, "demo_mode", False),
             "model": getattr(launcher, "model", None),
             "sample_available": bool(sample_dir and (sample_dir / "panel.csv").is_file()),
-            "start_message": "Exploratory agent; findings are not automatically holdout-validated." if launcher else
+            "start_message": getattr(launcher, "start_message", "Exploratory agent; findings are not automatically holdout-validated.") if launcher else
                              "New investigations are not enabled on this server. You can upload data and review existing results.",
         }
 

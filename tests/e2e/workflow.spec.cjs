@@ -1,0 +1,67 @@
+const { test, expect } = require('@playwright/test');
+const fs = require('node:fs');
+
+test('upload → counted pipeline → evidence → history survives reload', async ({ page, request }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await expect(page.getByRole('heading', {name: 'Investigations', exact:true})).toBeVisible();
+  await page.getByRole('link', {name:'Start with a dataset'}).click();
+  await page.getByRole('button', {name:'Use the synthetic sample dataset'}).click();
+  await expect(page.getByText('Synthetic sample selected', {exact:false})).toBeVisible();
+  await page.getByRole('button', {name:'Prepare dataset',exact:true}).click();
+  await expect(page.getByRole('heading', {name:'Data preparation'})).toBeVisible();
+  await expect(page.getByText('Deterministic demo: no model API calls or charges.',{exact:false})).toBeVisible();
+  const datasetHash = page.url().split('/').pop();
+  await page.getByRole('button', {name:'Start investigation',exact:true}).click();
+  await expect(page).toHaveURL(/#run\/r-/);
+  const runId = page.url().split('/').pop();
+  await expect.poll(async () => {
+    const r = await request.get(`/runs/${runId}`);
+    const body = await r.json();
+    if (body.launch?.process_error) throw new Error(body.launch.process_error);
+    return body.run?.status;
+  }, {timeout:90000}).toBe('done');
+  await page.reload();
+  await expect(page.getByText('Completed',{exact:true}).first()).toBeVisible();
+  const result = await (await request.get(`/runs/${runId}/export`)).json();
+  expect(result.run.claim_valid).toBe(true);
+  expect(result.tests.length).toBeGreaterThan(0);
+  expect(result.outcome).toBeNull(); // reserving holdout does not mean it was evaluated
+  const counted = await (await request.get(`/runs/${runId}/tests`)).json();
+  expect(counted.tests).toEqual(result.tests);
+  const stages = await (await request.get(`/runs/${runId}/stages`)).json();
+  expect(JSON.stringify(stages)).toContain('hypoth');
+  const runs = await (await request.get('/runs')).json();
+  expect(runs.filter(r => r.run_id === runId)).toHaveLength(1);
+  expect(runs.some(r => r.run_id === result.run.test_interface_run_id)).toBe(false);
+  await page.screenshot({path:'test-results/ms4-investigation.png',fullPage:true});
+  const history = await (await request.get(`/datasets/${datasetHash}/history`)).json();
+  expect(JSON.stringify(history)).toContain('looks');
+  fs.writeFileSync('test-results/system-run.json', JSON.stringify({runId, datasetHash, result, history},null,2));
+  expect(errors).toEqual([]);
+});
+
+test('invalid upload and missing run produce visible, recoverable states', async ({page}) => {
+  await page.goto('/#new');
+  await page.locator('#data-file').setInputFiles({name:'bad.csv',mimeType:'text/csv',buffer:Buffer.from('wrong,column\n1,2\n')});
+  await page.getByRole('button',{name:'Prepare dataset',exact:true}).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Prepare dataset',exact:true})).toBeEnabled();
+  await page.goto('/#run/r-doesnotexist');
+  await expect(page.locator('#content')).toContainText(/not found/i);
+});
+
+test('service restart preserves the completed investigation and counted tests', async ({request}) => {
+  const {execFile} = require('node:child_process');
+  const {promisify} = require('node:util');
+  const saved = JSON.parse(fs.readFileSync('test-results/system-run.json','utf8'));
+  await promisify(execFile)('docker',['compose','-f','compose.ms4.yaml','restart','api','worker']);
+  await expect.poll(async () => {
+    try { return (await request.get('/health')).status(); } catch { return 0; }
+  },{timeout:45000}).toBe(200);
+  const restored = await (await request.get(`/runs/${saved.runId}/export`)).json();
+  expect(restored.run).toEqual(saved.result.run);
+  expect(restored.tests).toEqual(saved.result.tests);
+  expect(restored.launch.state).toBe('finished');
+});

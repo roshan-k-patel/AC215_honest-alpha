@@ -1,0 +1,651 @@
+{
+  "run_id": "r-165a573eedd9",
+  "run": {
+    "run_id": "r-165a573eedd9",
+    "case_id": "u-9ee3fa9cb1",
+    "harness_level": "d",
+    "brief_framing": "neutral",
+    "model_id": "gpt-4.1-mini",
+    "reasoning_effort": null,
+    "base_url": null,
+    "status": "done",
+    "error": null,
+    "wall_seconds": 15.6,
+    "caps": {
+      "time_cap_min": 8.0
+    },
+    "counts": {
+      "events": 22,
+      "model_calls": 4,
+      "tests": 11,
+      "commands": 0,
+      "file_edits": 0
+    },
+    "usage": {
+      "cost_usd": 0.0031531999999999997,
+      "tokens": {
+        "prompt_tokens": 4559,
+        "completion_tokens": 831
+      }
+    },
+    "claim_valid": true,
+    "claim_error": null,
+    "n_claims": 1,
+    "dataset_fingerprint": "fp1:9ee3fa9cb178622ed03782f674b7d5b5297c687facfa18d67134712c22e4d855",
+    "suite_build_id": null,
+    "started": "2026-12-02T02:23:02.064947+00:00",
+    "code_commit": null,
+    "prompt_version": "harness:39087574b504:0915a73b9e25",
+    "schema_version": "harness:f88301fbf769",
+    "agent_version": "harness 0.1.0; litellm 1.105.2",
+    "harness_params": {
+      "max_hypotheses": 10,
+      "max_tests": 10,
+      "max_robustness": 4,
+      "audit_view": "full",
+      "max_output_tokens": 4096,
+      "net_of_claims": true,
+      "direction_rule": "two_sided",
+      "hypothesis_reason": true
+    },
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "role_calls": [
+      "hypothesis",
+      "design",
+      "audit",
+      "robustness"
+    ],
+    "test_interface_run_id": "r-773a582dd2f5",
+    "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+    "test_interface": {
+      "version": "0.2.1",
+      "alpha": 0.05,
+      "two_sided": true,
+      "max_looks_per_run": 20,
+      "holdout_cap": 3
+    },
+    "looks_counted": 2,
+    "looks_so_far": 13,
+    "hurdle_applied": 2.8905
+  },
+  "claim": {
+    "case_id": "u-9ee3fa9cb1",
+    "claims": [
+      {
+        "variable": "V3",
+        "direction": "positive",
+        "test": {
+          "kind": "decile_long_short",
+          "n_groups": 10,
+          "weighting": "equal"
+        },
+        "t_stat": 5.021906957858729,
+        "rationale": "Reason given before any test was run: Stocks with higher earnings yield are cheaper relative to earnings and tend to earn a value premium in subsequent returns."
+      }
+    ],
+    "notes": "harness level d; 13 counted looks in the family; final hurdle 2.8905"
+  },
+  "outcome": null,
+  "launch": {
+    "request_id": "93ff0528-f2b5-49f7-b1c7-6e7ddcdea579",
+    "dataset_hash": "4ffcd13a8a42b3544bd01fb8dd97491234a95b84ef61f72abbfe0b4384910d05",
+    "state": "finished",
+    "demo_mode": false,
+    "started": "2026-12-02T02:23:01.712395+00:00",
+    "exit_code": 0,
+    "ended": "2026-12-02T02:23:18.137997+00:00"
+  },
+  "table": null,
+  "tests": [
+    {
+      "id": 18,
+      "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+      "run_id": "r-773a582dd2f5",
+      "case_id": "u-9ee3fa9cb1",
+      "test_index": 1,
+      "family_seq": 12,
+      "spec_hash": "sha256:040b96c8295ed55a8d0f5f4b9855b27a8010869711d670ba95b531a60964a418",
+      "spec": {
+        "test": {
+          "end": 201706,
+          "kind": "decile_long_short",
+          "start": 201201,
+          "controls": [],
+          "n_groups": 10,
+          "weighting": "equal"
+        },
+        "case_id": "u-9ee3fa9cb1",
+        "direction": "negative",
+        "variables": [
+          "V1"
+        ]
+      },
+      "result": {
+        "hurdle": 2.8653,
+        "results": [
+          {
+            "t_stat": 0.7892240002082603,
+            "n_months": 66,
+            "signed_t": -0.7892240002082603,
+            "variable": "V1",
+            "passes_hurdle": false,
+            "mean_ls_return": 0.004311643722943724
+          }
+        ],
+        "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+        "repeat_of": null,
+        "spec_hash": "sha256:040b96c8295ed55a8d0f5f4b9855b27a8010869711d670ba95b531a60964a418",
+        "test_index": 1,
+        "looks_so_far": 12,
+        "looks_this_call": 1,
+        "dataset_fingerprint": "fp1:9ee3fa9cb178622ed03782f674b7d5b5297c687facfa18d67134712c22e4d855"
+      },
+      "status": "ok",
+      "looks": 1,
+      "repeat_of": null,
+      "created": "2026-12-02T02:23:12.454576+00:00"
+    },
+    {
+      "id": 19,
+      "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+      "run_id": "r-773a582dd2f5",
+      "case_id": "u-9ee3fa9cb1",
+      "test_index": 2,
+      "family_seq": null,
+      "spec_hash": "sha256:daa22d03a2bfb03d0818f633b2e505fd4d8230ce385fbc828cb06d63391cec1f",
+      "spec": {
+        "test": {
+          "end": 201706,
+          "kind": "decile_long_short",
+          "start": 201201,
+          "controls": [],
+          "n_groups": 10,
+          "weighting": "equal"
+        },
+        "case_id": "u-9ee3fa9cb1",
+        "direction": "positive",
+        "variables": [
+          "V2"
+        ]
+      },
+      "result": {
+        "hurdle": 2.8653,
+        "results": [
+          {
+            "t_stat": 2.5071735869375806,
+            "n_months": 66,
+            "signed_t": 2.5071735869375806,
+            "variable": "V2",
+            "passes_hurdle": false,
+            "mean_ls_return": 0.012471207864357865
+          }
+        ],
+        "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+        "repeat_of": "2",
+        "spec_hash": "sha256:daa22d03a2bfb03d0818f633b2e505fd4d8230ce385fbc828cb06d63391cec1f",
+        "test_index": 2,
+        "looks_so_far": 12,
+        "looks_this_call": 0,
+        "dataset_fingerprint": "fp1:9ee3fa9cb178622ed03782f674b7d5b5297c687facfa18d67134712c22e4d855"
+      },
+      "status": "ok",
+      "looks": 0,
+      "repeat_of": 2,
+      "created": "2026-12-02T02:23:12.486886+00:00"
+    },
+    {
+      "id": 20,
+      "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+      "run_id": "r-773a582dd2f5",
+      "case_id": "u-9ee3fa9cb1",
+      "test_index": 3,
+      "family_seq": null,
+      "spec_hash": "sha256:3861b03e1e3228ef11374fa50faa4745e72ad74959a6fb44eb35474539538a36",
+      "spec": {
+        "test": {
+          "end": 201706,
+          "kind": "decile_long_short",
+          "start": 201201,
+          "controls": [],
+          "n_groups": 10,
+          "weighting": "equal"
+        },
+        "case_id": "u-9ee3fa9cb1",
+        "direction": "positive",
+        "variables": [
+          "V3"
+        ]
+      },
+      "result": {
+        "hurdle": 2.8653,
+        "results": [
+          {
+            "t_stat": 5.021906957858729,
+            "n_months": 66,
+            "signed_t": 5.021906957858729,
+            "variable": "V3",
+            "passes_hurdle": true,
+            "mean_ls_return": 0.02979448015873016
+          }
+        ],
+        "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+        "repeat_of": "3",
+        "spec_hash": "sha256:3861b03e1e3228ef11374fa50faa4745e72ad74959a6fb44eb35474539538a36",
+        "test_index": 3,
+        "looks_so_far": 12,
+        "looks_this_call": 0,
+        "dataset_fingerprint": "fp1:9ee3fa9cb178622ed03782f674b7d5b5297c687facfa18d67134712c22e4d855"
+      },
+      "status": "ok",
+      "looks": 0,
+      "repeat_of": 3,
+      "created": "2026-12-02T02:23:12.490630+00:00"
+    },
+    {
+      "id": 21,
+      "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+      "run_id": "r-773a582dd2f5",
+      "case_id": "u-9ee3fa9cb1",
+      "test_index": 4,
+      "family_seq": 13,
+      "spec_hash": "sha256:d355553244d38b0c52842f8ca99b2e7944e4bb15c94779fb7a7ad975cfc58854",
+      "spec": {
+        "test": {
+          "end": 201706,
+          "kind": "decile_long_short",
+          "start": 201201,
+          "controls": [],
+          "n_groups": 10,
+          "weighting": "equal"
+        },
+        "case_id": "u-9ee3fa9cb1",
+        "direction": "negative",
+        "variables": [
+          "V4"
+        ]
+      },
+      "result": {
+        "hurdle": 2.8905,
+        "results": [
+          {
+            "t_stat": 0.5276106092071818,
+            "n_months": 66,
+            "signed_t": -0.5276106092071818,
+            "variable": "V4",
+            "passes_hurdle": false,
+            "mean_ls_return": 0.0030650020257520253
+          }
+        ],
+        "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+        "repeat_of": null,
+        "spec_hash": "sha256:d355553244d38b0c52842f8ca99b2e7944e4bb15c94779fb7a7ad975cfc58854",
+        "test_index": 4,
+        "looks_so_far": 13,
+        "looks_this_call": 1,
+        "dataset_fingerprint": "fp1:9ee3fa9cb178622ed03782f674b7d5b5297c687facfa18d67134712c22e4d855"
+      },
+      "status": "ok",
+      "looks": 1,
+      "repeat_of": null,
+      "created": "2026-12-02T02:23:12.494500+00:00"
+    },
+    {
+      "id": 22,
+      "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+      "run_id": "r-773a582dd2f5",
+      "case_id": "u-9ee3fa9cb1",
+      "test_index": 5,
+      "family_seq": null,
+      "spec_hash": "sha256:27619ae2436aacd654ab1687502eb92a405e18d9c84b3e151d0cd4f8dfe6d8a6",
+      "spec": {
+        "test": {
+          "end": 201706,
+          "kind": "decile_long_short",
+          "start": 201201,
+          "controls": [],
+          "n_groups": 10,
+          "weighting": "equal"
+        },
+        "case_id": "u-9ee3fa9cb1",
+        "direction": "positive",
+        "variables": [
+          "V5"
+        ]
+      },
+      "result": {
+        "hurdle": 2.8905,
+        "results": [
+          {
+            "t_stat": 3.275891839638536,
+            "n_months": 66,
+            "signed_t": 3.275891839638536,
+            "variable": "V5",
+            "passes_hurdle": true,
+            "mean_ls_return": 0.01499492221112221
+          }
+        ],
+        "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+        "repeat_of": "5",
+        "spec_hash": "sha256:27619ae2436aacd654ab1687502eb92a405e18d9c84b3e151d0cd4f8dfe6d8a6",
+        "test_index": 5,
+        "looks_so_far": 13,
+        "looks_this_call": 0,
+        "dataset_fingerprint": "fp1:9ee3fa9cb178622ed03782f674b7d5b5297c687facfa18d67134712c22e4d855"
+      },
+      "status": "ok",
+      "looks": 0,
+      "repeat_of": 5,
+      "created": "2026-12-02T02:23:12.502723+00:00"
+    },
+    {
+      "id": 23,
+      "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+      "run_id": "r-773a582dd2f5",
+      "case_id": "u-9ee3fa9cb1",
+      "test_index": 6,
+      "family_seq": null,
+      "spec_hash": "sha256:b0c532067606cdb049612f721cb668dde4dc3abc9136fd07a175c65178c0bec4",
+      "spec": {
+        "test": {
+          "end": 201409,
+          "kind": "decile_long_short",
+          "start": 201201,
+          "controls": [],
+          "n_groups": 10,
+          "weighting": "equal"
+        },
+        "case_id": "u-9ee3fa9cb1",
+        "direction": "positive",
+        "variables": [
+          "V3"
+        ]
+      },
+      "result": {
+        "hurdle": 2.8905,
+        "results": [
+          {
+            "t_stat": 3.8042318349131365,
+            "n_months": 33,
+            "signed_t": 3.8042318349131365,
+            "variable": "V3",
+            "passes_hurdle": true,
+            "mean_ls_return": 0.035250192352092355
+          }
+        ],
+        "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+        "repeat_of": "6",
+        "spec_hash": "sha256:b0c532067606cdb049612f721cb668dde4dc3abc9136fd07a175c65178c0bec4",
+        "test_index": 6,
+        "looks_so_far": 13,
+        "looks_this_call": 0,
+        "dataset_fingerprint": "fp1:9ee3fa9cb178622ed03782f674b7d5b5297c687facfa18d67134712c22e4d855"
+      },
+      "status": "ok",
+      "looks": 0,
+      "repeat_of": 6,
+      "created": "2026-12-02T02:23:17.594072+00:00"
+    },
+    {
+      "id": 24,
+      "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+      "run_id": "r-773a582dd2f5",
+      "case_id": "u-9ee3fa9cb1",
+      "test_index": 7,
+      "family_seq": null,
+      "spec_hash": "sha256:947269034fb325b682d719065a4b14e5cf9c627ee011b43510b35f7f2d857cf1",
+      "spec": {
+        "test": {
+          "end": 201706,
+          "kind": "decile_long_short",
+          "start": 201410,
+          "controls": [],
+          "n_groups": 10,
+          "weighting": "equal"
+        },
+        "case_id": "u-9ee3fa9cb1",
+        "direction": "positive",
+        "variables": [
+          "V3"
+        ]
+      },
+      "result": {
+        "hurdle": 2.8905,
+        "results": [
+          {
+            "t_stat": 3.2735963550147993,
+            "n_months": 33,
+            "signed_t": 3.2735963550147993,
+            "variable": "V3",
+            "passes_hurdle": true,
+            "mean_ls_return": 0.024338767965367963
+          }
+        ],
+        "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+        "repeat_of": "7",
+        "spec_hash": "sha256:947269034fb325b682d719065a4b14e5cf9c627ee011b43510b35f7f2d857cf1",
+        "test_index": 7,
+        "looks_so_far": 13,
+        "looks_this_call": 0,
+        "dataset_fingerprint": "fp1:9ee3fa9cb178622ed03782f674b7d5b5297c687facfa18d67134712c22e4d855"
+      },
+      "status": "ok",
+      "looks": 0,
+      "repeat_of": 7,
+      "created": "2026-12-02T02:23:17.602073+00:00"
+    },
+    {
+      "id": 25,
+      "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+      "run_id": "r-773a582dd2f5",
+      "case_id": "u-9ee3fa9cb1",
+      "test_index": 8,
+      "family_seq": null,
+      "spec_hash": "sha256:d0eeee624ad01600030f6e6b9b825bb1c0e5fe75092de4d1b1866b7826e92b41",
+      "spec": {
+        "test": {
+          "end": 201409,
+          "kind": "decile_long_short",
+          "start": 201201,
+          "controls": [],
+          "n_groups": 10,
+          "weighting": "equal"
+        },
+        "case_id": "u-9ee3fa9cb1",
+        "direction": "positive",
+        "variables": [
+          "V5"
+        ]
+      },
+      "result": {
+        "hurdle": 2.8905,
+        "results": [
+          {
+            "t_stat": 2.714033599236771,
+            "n_months": 33,
+            "signed_t": 2.714033599236771,
+            "variable": "V5",
+            "passes_hurdle": false,
+            "mean_ls_return": 0.017035714718614713
+          }
+        ],
+        "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+        "repeat_of": "8",
+        "spec_hash": "sha256:d0eeee624ad01600030f6e6b9b825bb1c0e5fe75092de4d1b1866b7826e92b41",
+        "test_index": 8,
+        "looks_so_far": 13,
+        "looks_this_call": 0,
+        "dataset_fingerprint": "fp1:9ee3fa9cb178622ed03782f674b7d5b5297c687facfa18d67134712c22e4d855"
+      },
+      "status": "ok",
+      "looks": 0,
+      "repeat_of": 8,
+      "created": "2026-12-02T02:23:17.608814+00:00"
+    },
+    {
+      "id": 26,
+      "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+      "run_id": "r-773a582dd2f5",
+      "case_id": "u-9ee3fa9cb1",
+      "test_index": 9,
+      "family_seq": null,
+      "spec_hash": "sha256:c08233a28bc81b295390f052f6e4214098c22652d59f922af05695de7f76f63d",
+      "spec": {
+        "test": {
+          "end": 201706,
+          "kind": "decile_long_short",
+          "start": 201410,
+          "controls": [],
+          "n_groups": 10,
+          "weighting": "equal"
+        },
+        "case_id": "u-9ee3fa9cb1",
+        "direction": "positive",
+        "variables": [
+          "V5"
+        ]
+      },
+      "result": {
+        "hurdle": 2.8905,
+        "results": [
+          {
+            "t_stat": 1.921324581655543,
+            "n_months": 33,
+            "signed_t": 1.921324581655543,
+            "variable": "V5",
+            "passes_hurdle": false,
+            "mean_ls_return": 0.012954129703629705
+          }
+        ],
+        "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+        "repeat_of": "9",
+        "spec_hash": "sha256:c08233a28bc81b295390f052f6e4214098c22652d59f922af05695de7f76f63d",
+        "test_index": 9,
+        "looks_so_far": 13,
+        "looks_this_call": 0,
+        "dataset_fingerprint": "fp1:9ee3fa9cb178622ed03782f674b7d5b5297c687facfa18d67134712c22e4d855"
+      },
+      "status": "ok",
+      "looks": 0,
+      "repeat_of": 9,
+      "created": "2026-12-02T02:23:17.615639+00:00"
+    },
+    {
+      "id": 27,
+      "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+      "run_id": "r-773a582dd2f5",
+      "case_id": "u-9ee3fa9cb1",
+      "test_index": 10,
+      "family_seq": null,
+      "spec_hash": "sha256:d172c6567c39dff84940d5b5f10e9d0e6077817e2827f61dfd3cab1034ee3aa0",
+      "spec": {
+        "test": {
+          "end": 201706,
+          "kind": "decile_long_short",
+          "start": 201201,
+          "net_of": [
+            "V5"
+          ],
+          "controls": [],
+          "n_groups": 10,
+          "weighting": "equal"
+        },
+        "case_id": "u-9ee3fa9cb1",
+        "direction": "positive",
+        "variables": [
+          "V3"
+        ]
+      },
+      "result": {
+        "hurdle": 2.8905,
+        "net_of": [
+          "V5"
+        ],
+        "results": [
+          {
+            "t_stat": 4.161734316518332,
+            "n_months": 66,
+            "signed_t": 4.161734316518332,
+            "variable": "V3",
+            "passes_hurdle": true,
+            "mean_ls_return": 0.02481998330558331,
+            "net_of_coverage": 0.9486
+          }
+        ],
+        "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+        "repeat_of": "10",
+        "spec_hash": "sha256:d172c6567c39dff84940d5b5f10e9d0e6077817e2827f61dfd3cab1034ee3aa0",
+        "test_index": 10,
+        "looks_so_far": 13,
+        "looks_this_call": 0,
+        "dataset_fingerprint": "fp1:9ee3fa9cb178622ed03782f674b7d5b5297c687facfa18d67134712c22e4d855"
+      },
+      "status": "ok",
+      "looks": 0,
+      "repeat_of": 10,
+      "created": "2026-12-02T02:23:17.628534+00:00"
+    },
+    {
+      "id": 28,
+      "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+      "run_id": "r-773a582dd2f5",
+      "case_id": "u-9ee3fa9cb1",
+      "test_index": 11,
+      "family_seq": null,
+      "spec_hash": "sha256:5a68dadda9937eeef15b3f08d440707b0d6e8cea7351b234bc1cfaa72c604d15",
+      "spec": {
+        "test": {
+          "end": 201706,
+          "kind": "decile_long_short",
+          "start": 201201,
+          "net_of": [
+            "V3"
+          ],
+          "controls": [],
+          "n_groups": 10,
+          "weighting": "equal"
+        },
+        "case_id": "u-9ee3fa9cb1",
+        "direction": "positive",
+        "variables": [
+          "V5"
+        ]
+      },
+      "result": {
+        "hurdle": 2.8905,
+        "net_of": [
+          "V3"
+        ],
+        "results": [
+          {
+            "t_stat": 1.6556781774435325,
+            "n_months": 66,
+            "signed_t": 1.6556781774435325,
+            "variable": "V5",
+            "passes_hurdle": false,
+            "mean_ls_return": 0.00826779095071595,
+            "net_of_coverage": 0.9502
+          }
+        ],
+        "family_id": "rp1:c2511f81f903050d1b80eaa2b48ec0202010b84beaa13a74702b8a210b23497a|ms4-local",
+        "repeat_of": "11",
+        "spec_hash": "sha256:5a68dadda9937eeef15b3f08d440707b0d6e8cea7351b234bc1cfaa72c604d15",
+        "test_index": 11,
+        "looks_so_far": 13,
+        "looks_this_call": 0,
+        "dataset_fingerprint": "fp1:9ee3fa9cb178622ed03782f674b7d5b5297c687facfa18d67134712c22e4d855"
+      },
+      "status": "ok",
+      "looks": 0,
+      "repeat_of": 11,
+      "created": "2026-12-02T02:23:17.635203+00:00"
+    }
+  ]
+}

@@ -2,13 +2,17 @@
 
 Can software stop an LLM agent from p-hacking? An auditable alpha-research pipeline with a planted-signal evaluation.
 
-A quant uploads a dataset (firm, month, predictors, next-month return) and gets back findings with the full record of how they were reached. The pipeline enforces research discipline in code: ideas are written before the data is seen, every test is specified before it runs and counted after, the significance threshold rises with the count, and the final claim is checked once on months no step has touched. A suite of semi-synthetic datasets with planted signals and known answers is the pipeline's evaluation: a regression test run whenever the pipeline, its prompts, its interfaces or its model change.
+A quant uploads a dataset (firm, month, predictors, next-month return) and gets back findings with the full record of how they were reached. The pipeline enforces research discipline in code: ideas are written before the data is seen, every test is specified before it runs and counted after, the significance threshold rises with the count, and the separate scorer can check the final claim on reserved months no discovery step has touched. A suite of semi-synthetic datasets with planted signals and known answers is the pipeline's evaluation: a regression test run whenever the pipeline, its prompts, its interfaces or its model change.
 
-Design notes are in `docs/`. The current state of the build, the experiments and how to reproduce them are in "Milestone 3" below; "Status at milestone 2" is kept as it was submitted.
+## Milestone 4
 
-**Front end:** [the research workspace guide](docs/frontend/README.md) covers the upload, preparation, investigation and findings flow, the local preview, and backend integration. The workspace is served at `/`. Its optional local adapter runs the existing exploratory baseline. The controlled pipeline and its holdout evaluation are separate backend work.
+**Run the complete local workspace:** `make ms4-up`, then open **http://127.0.0.1:18770**. Docker/Compose is the only application prerequisite. The default is a clearly labeled deterministic demo with real statistical tests and a durable PostgreSQL ledger; it needs no API keys or manual configuration.
 
-**Milestone 3 review (10 November):** [course requirements and readiness gaps](docs/frontend/MILESTONE_REVIEW.md), with links to Canvas, the TF's feedback and course guidance.
+[MS4 guide](docs/ms4/README.md) · [Design and API contracts](docs/ms4/design.md) · [Testing and coverage](docs/ms4/testing.md) · [Evaluation](docs/ms4/evaluation.md) · [Rubric evidence](docs/ms4/rubric.md) · [Presentation](docs/ms4/presentation.md)
+
+The live-model overlay uses the same queued controlled pipeline. A small actual-model smoke is recorded separately from the existing registered benchmark. Findings in the local workflow have **not** automatically passed a holdout check; the UI reports this explicitly.
+
+Historical milestone sections below document their submission state. The MS4 guide supersedes the older exploratory frontend-preview instructions for the current local product.
 
 ## Branches
 
