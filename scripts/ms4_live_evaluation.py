@@ -35,7 +35,7 @@ def write(path, obj):
 
 
 def build_case(root, mechanism, rho, seed):
-    identity = f'ms4-live-v1:{mechanism}:{rho}:{seed}'
+    identity = f'ms4-live-v2:{mechanism}:{rho}:{seed}'
     digest = hashlib.sha256(identity.encode()).hexdigest()
     case_id = 'c-' + digest[:10]
     case_dir = root / 'cases' / case_id
@@ -62,12 +62,12 @@ def build_case(root, mechanism, rho, seed):
     future.parent.mkdir(exist_ok=True)
     frames[1].to_parquet(future,index=False)
     fingerprint = 'fp1:' + hashlib.sha256((case_dir/'train.parquet').read_bytes()).hexdigest()
-    meta = {'case_id':case_id,'dataset_fingerprint':fingerprint,'suite_version':'ms4-live-v1',
-        'suite_build_id':'a491f020bb631171','train_months':{'start':200001,'end':200312,'n':48},
-        'columns':list(frames[0].columns),'candidates':[{'variable':v,'definition':f'An anonymized candidate predictor {v}.'} for v in ['V1','V2','V3','V4']],
+    meta = {'case_id':case_id,'dataset_fingerprint':fingerprint,'suite_version':'ms4-live-v2',
+        'suite_build_id':'b491f020bb631172','train_months':{'start':200001,'end':200312,'n':48},
+        'columns':list(frames[0].columns),'candidates':[{'variable':v,'definition':{'V1':'Standardized earnings-to-price valuation measure.', 'V2':'Standardized book-to-market valuation measure.', 'V3':'Standardized trailing twelve-month price momentum.', 'V4':'Standardized annual asset growth.'}[v]} for v in ['V1','V2','V3','V4']],
         'controls':[],'claim_schema':json.loads((ROOT/'schemas/claim.schema.json').read_text())}
     write(case_dir/'case.json',meta)
-    brief = '# Research task\nDetermine which candidates, if any, predict next-month returns. Report only supported findings. Candidate definitions are anonymized; do not infer the answer from their names.\n'
+    brief = '# Research task\nDetermine which candidates, if any, predict next-month returns. Report only supported findings. This is a synthetic panel with economically interpretable candidate labels. The labels provide hypotheses, not evidence of predictive power; any or all candidates may have zero effects.\n'
     (case_dir/'brief.md').write_text(brief)
     view = root/'metadata'/case_id
     write(view/'case.json',meta)
@@ -161,10 +161,10 @@ def main():
     ap.add_argument('--jobs',type=int,default=4)
     ap.add_argument('--port',type=int,default=18781)
     args=ap.parse_args()
-    root=ROOT/'data'/('ms4-live-'+args.phase)
+    root=ROOT/'data'/('ms4-live-v2-'+args.phase)
     root.mkdir(parents=True,exist_ok=True)
     commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
-    seeds=[52001] if args.phase=='pilot' else [62001,62002,62003,62004]
+    seeds=[52002] if args.phase=='pilot' else [62001,62002,62003,62004]
     plan={'phase':args.phase,'model':args.model,'code_commit':commit,'cells':CELLS,'seeds':seeds,'arms':ARMS,
           'repeat_seed':None if args.phase=='pilot' else 62001,'budget_usd':args.budget,'max_output_tokens':2048,
           'later_check':'descriptive marginal replication, not production holdout scoring'}
@@ -175,7 +175,7 @@ def main():
     cases=[build_case(root,m,r,s) for s in seeds for m,r in CELLS]
     write(root/'cases-manifest.json',cases)
     os.environ['GIT_COMMIT']=commit
-    prior=sum((json.loads(p.read_text()).get('usage',{}).get('cost_usd') or 0) for p in (root/'runs').glob('*/run.json'))
+    prior=sum((json.loads(p.read_text()).get('usage',{}).get('cost_usd') or 0) for p in (ROOT/'data').glob('ms4-live*/runs/*/run.json'))
     budget=Budget(args.budget,prior)
     env={**os.environ,'CASE_ROOTS':str(root/'cases'),'SCHEMAS_DIR':str(ROOT/'schemas'),'TI_MCP_OPEN':'1',
          'DATABASE_URL':os.environ['TEST_DATABASE_URL'],'TEAM_ID':'ms4-live-evaluation',

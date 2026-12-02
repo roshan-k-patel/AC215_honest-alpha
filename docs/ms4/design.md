@@ -6,6 +6,12 @@ The primary user is a quantitative researcher evaluating candidate return predic
 
 The original [wireframe](../wireframe.png), [screens 1–2](../slides/figures/wireframe-screens-1-2.png), and [screens 3–4](../slides/figures/wireframe-screens-3-4.png) show the earlier design. The implemented workspace keeps that upload/preparation/investigation/review flow, and adds dataset history, a test ledger, pipeline stages and export. Screenshots are in [evidence](evidence/).
 
+![Earlier wireframes: upload and preparation](../slides/figures/wireframe-screens-1-2.png)
+
+![Earlier wireframes: investigation and results](../slides/figures/wireframe-screens-3-4.png)
+
+![Implemented investigation workspace](evidence/workspace-investigation.png)
+
 1. Investigations: first-use empty state or searchable prior runs.
 2. New investigation: sample or CSV upload; optional metadata; validation errors keep the form editable.
 3. Dataset: preparation summary, research/embargo/holdout split, prior family looks and launch mode.
@@ -52,7 +58,8 @@ sequenceDiagram
   A->>Q: Publish metadata-only job atomically
   A-->>B: 202 run_id (same ID on retry)
   W->>Q: Claim queued job and mark running
-  W->>T: Explicit test specification
+  W->>T: MCP discovery and counting-policy read
+  W->>T: MCP run_test: explicit specification
   T->>D: Count/log test; preserve repeat semantics
   T-->>W: Statistic, spec hash, count and hurdle
   W->>Q: Stages, transcript, claim, result, completion receipt
@@ -100,3 +107,29 @@ Interactive OpenAPI documentation is available at `/docs`. Statistical test cont
 The browser retains a launch request ID through uncertain HTTP failures. API restart does not forget its receipt. A worker failure preserves partial artifacts, exposes failure to the UI and does not silently rerun counted tests. Files are written through temporary files and atomic renames. PostgreSQL denies the application role UPDATE/DELETE on statistical log tables. Integration tests exercise real permissions and cross-connection visibility.
 
 A failed or unavailable model produces a failed investigation rather than a successful empty claim. Model credentials are confined to the worker. Local fixtures are public and limited to loopback access. Production authentication, a distributed queue and operational recovery tooling are deliberately not claimed by this architecture.
+
+## Data flow and trust boundaries
+
+```mermaid
+flowchart LR
+  Upload[Uploaded CSV] --> Prepare[Validate and chronological split]
+  Prepare --> Research[Research rows]
+  Prepare --> Reserved[Reserved holdout rows]
+  Prepare --> Metadata[Metadata and brief only]
+  Metadata --> Harness[Seven-stage harness]
+  Research --> Service[Statistical service]
+  Harness -->|MCP run_test| Service
+  Service -->|Durable log before response| Ledger[(PostgreSQL)]
+  Service -->|Statistic, count, hurdle, overlap diagnostic| Harness
+  Harness --> Records[Stages, candidate dispositions, final claim]
+  Records --> UI[Browser evidence and export]
+  Reserved -. separate scorer; not discovery .-> Scorer[Holdout scoring]
+```
+
+The prepared volume contains both research and reserved files. The service enforces allowed training months; this is API-level separation, not a physically separate holdout vault. The worker has no prepared-data or database mount. A rejected conditional test does not establish a zero effect; the API now reports predictor overlap and the browser shows candidate-level attrition.
+
+## MCP integration and original contribution
+
+The MS4 worker now uses the standard MCP client over Streamable HTTP. It discovers `run_test`, `list_datasets`, `get_test_count`, and the new read-only `get_interface_settings` before running. All stage computations and thresholds are unchanged. The MCP adapter enforces the run/case pair, verifies the counting family, and fails without REST fallback or automatic test replay. Test computation, canonical repeat handling, persistent counting, and result logging still live in the existing service.
+
+The model, LiteLLM, MCP SDK, FastAPI and PostgreSQL are dependencies. Our contribution is the constrained sequence of research decisions, externally counted tests, escalating family hurdle, bounded conditional elimination, durable evidence and evaluation. The audit wording variant is a separately identified experiment; it is not evidence of a superior model or a new architecture.
