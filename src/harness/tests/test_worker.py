@@ -56,3 +56,13 @@ def test_timeout_kills_child_and_preserves_failure_receipt(tmp_path, monkeypatch
     assert kill.call_count == 1
     assert "TimeoutExpired" in json.loads((folder / "launch.json").read_text())["process_error"]
     assert json.loads((folder / "run.json").read_text())["status"] == "failed"
+
+
+def test_unpinned_live_job_is_refused_before_spending(tmp_path, monkeypatch):
+    folder = job(tmp_path)
+    (folder / "launch.json").write_text(json.dumps({"state": "queued", "demo_mode": False}))
+    spawn = Mock()
+    monkeypatch.setattr(subprocess, "Popen", spawn)
+    execute(folder)
+    assert not spawn.called
+    assert json.loads((folder / "run.json").read_text())["claim_valid"] is False

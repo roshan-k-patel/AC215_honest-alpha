@@ -624,12 +624,15 @@ class Pipeline:
         claims = []
         for v in self.claimed:
             t = by_var[v]
+            decision = next((d for d in self.final if d["variable"] == v), {})
+            attribution = (" Strong predictor overlap was observed: this retained association does not establish a separately identifiable effect."
+                           if decision.get("attribution_warning") else "")
             # the statistic is the stored test interface row; nothing else can supply it
             opposite = t.get("stated_direction", t["direction"]) != t["direction"]
             before = ("Reason given before any test was run: " + reasons.get(v, "") if self.params.hypothesis_reason
                       else "No reason was asked for before the tests.")
             claims.append({"variable": v, "direction": t["direction"], "test": t["test"], "t_stat": t["row"]["t_stat"],
-                           "rationale": ("The data showed the opposite sign to the one predicted. " if opposite else "") + before})
+                           "rationale": ("The data showed the opposite sign to the one predicted. " if opposite else "") + before + attribution})
         claim = {"case_id": self.case["case_id"], "claims": claims,
                  "notes": f"harness level d; {self.looks_so_far} counted looks in the family; final hurdle {self.hurdle}"}
         jsonschema.validate(claim, self.case.get("claim_schema") or self.schemas["claim"])
