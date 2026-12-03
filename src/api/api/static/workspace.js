@@ -317,7 +317,7 @@ function pipelineHTML(stages) {
   const prompts = stages['00_prompts.json'];
   let step = 0;
   const evidence = stages['07_evidence.json'];
-  const disposition = Array.isArray(evidence?.candidates) ? `<section class="panel"><h2>What happened to each candidate</h2><p class="help">A rejected or untested candidate is not proof of a zero effect. These are the research-stage decisions. Reserved-data results, when available, appear separately above.</p><table><thead><tr><th>Candidate</th><th>Last decision</th><th>Evidence</th></tr></thead><tbody>${evidence.candidates.map(row => `<tr><td>${esc(row.variable)}</td><td>${esc(pretty(row.disposition_stage))}</td><td>${esc(row.reason)}${row.attribution_warning ? `<p class="notice warn">${esc(row.attribution_warning)}</p>` : ''}</td></tr>`).join('')}</tbody></table></section>` : '';
+  const disposition = Array.isArray(evidence?.candidates) ? `<section class="panel"><h2>What happened to each candidate</h2><p class="help">A rejected or untested candidate is not proof of a zero effect. These are the research-stage decisions. Reserved-data results, when available, appear separately above.</p><table><thead><tr><th>Candidate</th><th>Last decision</th><th>Evidence</th></tr></thead><tbody>${evidence.candidates.map(row => `<tr><td>${esc(row.variable)}</td><td>${esc(pretty(row.disposition_stage))}</td><td>${esc(row.reason)}${conditionalEvidenceHTML(row.conditional_check)}${row.attribution_warning ? `<p class="notice warn">${esc(row.attribution_warning)}</p>` : ''}</td></tr>`).join('')}</tbody></table></section>` : '';
   return disposition + `<section class="panel evaluation-guide"><h2>What passed between the steps</h2><p class="help">A pipeline run saves one file per step. Each step reads the file before it. Open a step to see the prompt it was given and the JSON it produced. These are the saved files, shown unchanged.</p></section>` +
     names.map(name => {
       const info = STAGE_INFO[name] || {title: pretty(name.replace(/^\d+_/, '').replace(/\.json$/, '')), about: 'A file this run saved with its stages.'};
@@ -482,6 +482,15 @@ async function boot() {
   window.addEventListener('hashchange',route);await route();
 }
 boot();
+
+function conditionalEvidenceHTML(check) {
+  if (!check) return ''; // Historical records may not include this summary.
+  const labels={passed:'Passed',did_not_pass:'Did not pass',not_tested:'Not tested'};
+  const label=labels[check.state];
+  if (!label) return '';
+  const detail=check.state==='not_tested'?'':` Signed t ${number(check.signed_t,3)}; hurdle ${number(check.hurdle,3)}; accounting for ${esc((check.net_of || []).join(', '))}.`;
+  return `<p class="help">Conditional check: <strong>${label}</strong>.${detail}</p>`;
+}
 
 function holdoutHTML(v) {
   if(!v || v.state==='unavailable')return '';

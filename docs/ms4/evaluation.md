@@ -22,6 +22,16 @@ Reducing claims can reduce both false positives and detection. A schema failure 
 
 A retained association does not establish causality. Strongly correlated predictors may contain too little separate information for the conditional procedure to identify individual contributions. The application shows overlap warnings and per-candidate decisions; rejection does not establish a zero effect.
 
+Elimination survival and passing a conditional test are distinct. When both
+remaining candidates fail their conditional checks, the procedure removes the
+weaker one and can retain the last candidate on its original association and the
+final research hurdle. Its finding now explicitly says that its conditional check
+did not pass. The candidate evidence records the last conditional statistic,
+controls and threshold separately, including an explicit not-tested state. This
+explains the existing selection procedure; it does not change its thresholds or
+remove the possibility of retaining a correlated copy. Reserved-data replication
+also cannot establish which of two correlated predictors has a separate effect.
+
 The research procedure uses a family-level count and an escalating significance hurdle. That accounting makes the sequence auditable but is not a general theorem of validity for arbitrary adaptive searches, misspecified tests or external data access.
 
 The [user-data holdout workflow](../holdout.md) checks frozen marginal associations on reserved months with its stated one-sided correction. Benchmark scoring also has access to planted truth, which user uploads do not provide. Keep those outcomes distinct. A pass supports persistence on that reserved sample; a failure or inconclusive result does not imply the same thing as a false planted-truth claim. Human inspection of the original upload can also invalidate an assumption that the reserved sample was previously unseen.

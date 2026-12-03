@@ -139,6 +139,23 @@ def strongest(claims: list[str], strength: dict[str, float], k: int) -> list[str
     return [v for v in claims if v in keep]
 
 
+def conditional_evidence(decision: dict) -> dict:
+    """Describe the last recorded check separately from elimination survival."""
+    values = decision.get("net_signed_t") or []
+    bar = decision.get("net_of_bar", NET_OF_BAR)
+    state = "not_tested" if not values else "passed" if values[-1] > bar else "did_not_pass"
+    return {"state": state, "signed_t": values[-1] if values else None,
+            "hurdle": bar, "net_of": decision.get("net_of", []), "rounds": len(values)}
+
+
+def retention_caution(decision: dict) -> str:
+    if decision.get("claimed") and conditional_evidence(decision)["state"] == "did_not_pass":
+        return ("Retained as the last remaining candidate after elimination, on its original association. "
+                "Its last conditional check did not pass; a separate contribution was not established. "
+                "This does not prove that its effect is zero.")
+    return ""
+
+
 def check_test(base: dict, check: str, case: dict) -> dict:
     """The test request for one robustness check, derived from the claim's own test."""
     t = {k: v for k, v in base.items() if k in ("kind", "n_groups", "weighting")}
@@ -639,6 +656,9 @@ class Pipeline:
             decision = next((d for d in self.final if d["variable"] == v), {})
             attribution = (" Strong predictor overlap was observed: this retained association does not establish a separately identifiable effect."
                            if decision.get("attribution_warning") else "")
+            caution = retention_caution(decision)
+            if caution:
+                attribution += " " + caution
             # the statistic is the stored test interface row; nothing else can supply it
             opposite = t.get("stated_direction", t["direction"]) != t["direction"]
             before = ("Reason given before any test was run: " + reasons.get(v, "") if self.params.hypothesis_reason
@@ -683,8 +703,11 @@ class Pipeline:
                 reason = decision.get("dropped_reason") or "Did not clear the final family hurdle."
             else:
                 stage, reason = "claim", "Retained under the recorded checks; holdout not yet confirmed."
+                if retention_caution(decision):
+                    reason = retention_caution(decision) + " Holdout not yet confirmed."
             rows.append({"variable": v, "disposition_stage": stage, "claimed": v in self.claimed,
-                         "reason": reason, "attribution_warning": decision.get("attribution_warning")})
+                         "reason": reason, "attribution_warning": decision.get("attribution_warning"),
+                         "conditional_check": conditional_evidence(decision) if decision else None})
         evidence = {"candidates": rows, "counts": {s: sum(r["disposition_stage"] == s for r in rows) for s in STAGES},
                     "holdout_confirmed": False,
                     "interpretation": "Failure to retain a variable is not proof that its true effect is zero."}
