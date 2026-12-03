@@ -677,6 +677,11 @@ class Pipeline:
                     "holdout_confirmed": False,
                     "interpretation": "Failure to retain a variable is not proof that its true effect is zero."}
         (self.stages_dir / "07_evidence.json").write_text(json.dumps(evidence, indent=1))
+        # Experimental sidecar only: the baseline claim and its scoring are unchanged.
+        from .signal_groups import group_report
+        conditional = json.loads((self.stages_dir / "06_conditional.json").read_text())
+        (self.stages_dir / "08_signal_groups.json").write_text(json.dumps(group_report(self.claim, conditional), indent=1))
+
 
     def run(self) -> dict:
         self.hypothesis()
