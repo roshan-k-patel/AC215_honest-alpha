@@ -51,7 +51,16 @@ test('upload → counted pipeline → evidence → history survives reload', asy
   expect(history.count_now).toBe(result.run.looks_so_far);
   expect(history.count_now).toBeGreaterThan(0);
   expect(history.n_calls).toBeGreaterThanOrEqual(result.tests.length);
-  fs.writeFileSync('test-results/system-run.json', JSON.stringify({runId, datasetHash, result, history},null,2));
+  await page.getByRole('button',{name:'Freeze findings and evaluate holdout'}).click();
+  await expect(page.locator('#holdout-panel')).toContainText('Validation complete');
+  const validation = await (await request.get(`/runs/${runId}/holdout`)).json();
+  expect(validation.state).toBe('completed');
+  expect(validation.frozen_claim).toEqual(result.claim);
+  expect(await (await request.post(`/runs/${runId}/holdout`)).json()).toEqual(validation);
+  const denied = await request.post('/runs',{data:{dataset_hash:datasetHash,request_id:'f'.repeat(32)}});
+  expect(denied.status()).toBe(409);
+  await page.screenshot({path:'test-results/holdout-validation.png',fullPage:true});
+  fs.writeFileSync('test-results/system-run.json', JSON.stringify({runId, datasetHash, result, history, validation},null,2));
   expect(errors).toEqual([]);
 });
 
@@ -77,4 +86,15 @@ test('service restart preserves the completed investigation and counted tests', 
   expect(restored.run).toEqual(saved.result.run);
   expect(restored.tests).toEqual(saved.result.tests);
   expect(restored.launch.state).toBe('finished');
+  expect(restored.holdout_validation).toEqual(saved.validation);
+});
+
+test('saved validation is distinct from the historical research evidence', async ({page}) => {
+  const saved=JSON.parse(fs.readFileSync('test-results/system-run.json','utf8'));
+  await page.goto(`/#run/${saved.runId}`);
+  await expect(page.locator('#holdout-panel')).toContainText('Validation complete');
+  await page.locator('#tab-pipeline').click();
+  await expect(page.locator('#run-content')).toContainText('These are the research-stage decisions');
+  await expect(page.getByRole('button',{name:'Freeze findings and evaluate holdout'})).toHaveCount(0);
+  await page.screenshot({path:'test-results/holdout-validation.png',fullPage:true});
 });

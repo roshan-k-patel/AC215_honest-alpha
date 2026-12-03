@@ -235,6 +235,21 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
             return JSONResponse({"status": "not found", "run_id": run_id}, status_code=404)
         return out
 
+    @app.get("/runs/{run_id}/holdout")
+    def holdout_status(run_id: str):
+        from .holdout import status
+        return status(s, run_id)
+
+    @app.post("/runs/{run_id}/holdout")
+    def holdout_evaluate(run_id: str):
+        from .holdout import evaluate
+        try:
+            return evaluate(s, run_id)
+        except (ValueError, OSError, KeyError) as e:
+            return JSONResponse({"detail": str(e)}, status_code=409)
+        except Exception:
+            return JSONResponse({"detail": "Holdout evaluation unavailable; no automatic retry."}, status_code=503)
+
     @app.get("/runs/{run_id}/tests")
     def run_tests(run_id: str):
         """The tests this run sent through the counter, looked up under the id it used there."""

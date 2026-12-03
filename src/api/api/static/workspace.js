@@ -202,7 +202,9 @@ async function runView(id, generation, polling=false) {
   if(!hasStages && state.runTab==='pipeline') state.runTab='findings';
   const original=data.run || data.table || {};
   const r={...original, ...(data.launch?.process_error ? {status:data.launch.state==='uncertain'?'interrupted':'failed',error:data.launch.process_error} : {})};
-  const outcome=data.outcome, d=state.datasets.find(d=>d.case_id===r.case_id), active=['running','queued'].includes(r.status);
+  let validation; try { validation=await request(`/runs/${encodeURIComponent(id)}/holdout`); } catch { validation={state:'unavailable'}; }
+  if(generation!==state.generation)return;
+  const outcome=validation?.state==='completed' ? {per_candidate:validation.per_candidate} : data.outcome, d=state.datasets.find(d=>d.case_id===r.case_id), active=['running','queued'].includes(r.status);
   const previousPanel=polling ? $('#run-content') : null, focused=document.activeElement;
   const claims = r.claim_valid === true && Array.isArray(data.claim?.claims) ? data.claim.claims : [];
   const passed=claims.filter(c=>outcome?.per_candidate?.find(v=>v.variable===c.variable)?.passes_holdout===true).length;
@@ -214,7 +216,8 @@ async function runView(id, generation, polling=false) {
     (r.recorded_example ? `<div class="notice">Recorded example from ${date(r.started)}. These are preserved model results. No new investigation was run.</div>`:'') +
     (r.error ? message(new Error(r.error)):'') +
     (active ? `<section id="progress-panel" class="panel" aria-live="polite"><div class="run-status"><span class="spinner" aria-hidden="true"></span><div><h2 style="margin-bottom:4px">Investigation in progress</h2><span class="help">The agent is working on the research sample. You can leave this page and return later.</span></div></div><ol class="step-list"><li><span class="step-number">✓</span><div><strong>Dataset prepared</strong><p>Research sample available; holdout reserved.</p></div></li><li><span class="step-number">2</span><div><strong>Agent investigating</strong><p>Actual activity appears in Research record below.</p></div></li><li><span class="step-number">3</span><div><strong>Findings pending</strong><p>The final report appears when the agent finishes.</p></div></li></ol></section>`:
-    `<div class="run-status">${statusBadge(r)}<span class="help">${date(r.started)} · ${esc(r.model_id || 'Model not recorded')}</span></div><div class="metric-row"><div class="metric"><strong>${r.claim_valid===true?claims.length:'—'}</strong><span>Agent-proposed findings</span></div><div class="metric"><strong>${evaluated ? `${passed} / ${evaluated}` : 'Not run'}</strong><span>Passed / checked on holdout</span></div><div class="metric"><strong>${duration(r.wall_seconds)}</strong><span>Investigation time</span></div></div>`) +
+    `<div class="run-status">${statusBadge(r)}<span class="help">${date(r.started)} · ${esc(r.model_id || 'Model not recorded')}</span></div><div class="metric-row"><div class="metric"><strong>${r.claim_valid===true?claims.length:'—'}</strong><span>Agent-proposed findings</span></div><div class="metric"><strong>${evaluated ? `${passed} / ${evaluated}` : validation?.state==='completed' ? 'Inconclusive' : ['failed','reserved'].includes(validation?.state) ? 'Unavailable' : 'Not run'}</strong><span>Passed / checked on holdout</span></div><div class="metric"><strong>${duration(r.wall_seconds)}</strong><span>Investigation time</span></div></div>`) +
+    holdoutHTML(validation) +
     `<div class="tabs" role="tablist" aria-label="Investigation details"><button id="tab-findings" role="tab" aria-controls="run-content" data-tab="findings" aria-selected="${state.runTab==='findings'}">Findings</button><button id="tab-pipeline" role="tab" aria-controls="run-content" data-tab="pipeline" aria-selected="${state.runTab==='pipeline'}" hidden>Pipeline</button><button id="tab-activity" role="tab" aria-controls="run-content" data-tab="activity" aria-selected="${state.runTab==='activity'}">Research record</button><button id="tab-details" role="tab" aria-controls="run-content" data-tab="details" aria-selected="${state.runTab==='details'}">Run details</button></div><div id="run-content" role="tabpanel" aria-labelledby="tab-${state.runTab}"></div>`;
     fillRunLooks(d, id, generation);
   }
@@ -269,6 +272,12 @@ async function runView(id, generation, polling=false) {
       e.preventDefault(); tabs[next].click(); tabs[next].focus();
     };
   }
+  const validateButton=$('#validate-holdout');
+  if(validateButton) validateButton.onclick=async()=>{
+    validateButton.disabled=true; validateButton.textContent='Evaluating reserved data…';
+    try { await request(`/runs/${encodeURIComponent(id)}/holdout`,{method:'POST'}); await runView(id,generation); }
+    catch(error){ $('#holdout-panel').insertAdjacentHTML('beforeend',message(error)); validateButton.textContent='Reload to inspect validation status'; }
+  };
   await renderTab();
   if(active && generation===state.generation) state.poll=setTimeout(()=>runView(id,generation,true).catch(e=>{if(generation===state.generation){$('#content').insertAdjacentHTML('afterbegin',message(new Error('Progress updates stopped: '+e.message+' Reload to reconnect.')));}}),3000);
 }
@@ -298,7 +307,7 @@ function pipelineHTML(stages) {
   const prompts = stages['00_prompts.json'];
   let step = 0;
   const evidence = stages['07_evidence.json'];
-  const disposition = Array.isArray(evidence?.candidates) ? `<section class="panel"><h2>What happened to each candidate</h2><p class="help">A rejected or untested candidate is not proof of a zero effect. Findings have not been confirmed on the reserved holdout.</p><table><thead><tr><th>Candidate</th><th>Last decision</th><th>Evidence</th></tr></thead><tbody>${evidence.candidates.map(row => `<tr><td>${esc(row.variable)}</td><td>${esc(pretty(row.disposition_stage))}</td><td>${esc(row.reason)}${row.attribution_warning ? `<p class="notice warn">${esc(row.attribution_warning)}</p>` : ''}</td></tr>`).join('')}</tbody></table></section>` : '';
+  const disposition = Array.isArray(evidence?.candidates) ? `<section class="panel"><h2>What happened to each candidate</h2><p class="help">A rejected or untested candidate is not proof of a zero effect. These are the research-stage decisions. Reserved-data results, when available, appear separately above.</p><table><thead><tr><th>Candidate</th><th>Last decision</th><th>Evidence</th></tr></thead><tbody>${evidence.candidates.map(row => `<tr><td>${esc(row.variable)}</td><td>${esc(pretty(row.disposition_stage))}</td><td>${esc(row.reason)}${row.attribution_warning ? `<p class="notice warn">${esc(row.attribution_warning)}</p>` : ''}</td></tr>`).join('')}</tbody></table></section>` : '';
   return disposition + `<section class="panel evaluation-guide"><h2>What passed between the steps</h2><p class="help">A pipeline run saves one file per step. Each step reads the file before it. Open a step to see the prompt it was given and the JSON it produced. These are the saved files, shown unchanged.</p></section>` +
     names.map(name => {
       const info = STAGE_INFO[name] || {title: pretty(name.replace(/^\d+_/, '').replace(/\.json$/, '')), about: 'A file this run saved with its stages.'};
@@ -463,3 +472,11 @@ async function boot() {
   window.addEventListener('hashchange',route);await route();
 }
 boot();
+
+function holdoutHTML(v) {
+  if(!v || v.state==='unavailable')return '';
+  const rows=(v.per_candidate || []).map(c=>`<tr><td>${esc(c.variable)}</td><td>${number(c.holdout_t,3)}</td><td>${c.passes_holdout===null?'Inconclusive':c.passes_holdout?'Passed':'Did not pass'}</td></tr>`).join('');
+  return `<section class="panel" id="holdout-panel"><h2>Reserved-data validation</h2>${v.state==='available' ?
+    '<p class="help">Freeze these findings and evaluate them once on reserved months. This permanently closes new queued research in this family, including reuploads. No model calls are made. This checks persistence of an association, not causality.</p><button class="button primary" id="validate-holdout">Freeze findings and evaluate holdout</button>' :
+    `<p class="notice">${esc(v.reason || v.error || (v.state==='completed'?'Validation complete. Research in this family is closed.':'Validation reserved; automatic retry is disabled.'))}</p>${rows?`<table><thead><tr><th>Predictor</th><th>Holdout t</th><th>Result</th></tr></thead><tbody>${rows}</tbody></table><p class="help">One-sided hurdle ${number(v.hurdle,3)}, corrected across the frozen claims. Passing supports marginal persistence, not a separately identified effect.</p>`:''}<details><summary>Frozen validation receipt</summary><pre class="literal">${esc(JSON.stringify(v,null,2))}</pre></details>`}</section>`;
+}

@@ -4,6 +4,10 @@ Can software stop an LLM agent from p-hacking? An auditable alpha-research pipel
 
 A quant uploads a dataset (firm, month, predictors, next-month return) and gets back findings with the full record of how they were reached. The pipeline enforces research discipline in code: ideas are written before the data is seen, every test is specified before it runs and counted after, the significance threshold rises with the count, and the separate scorer can check the final claim on reserved months no discovery step has touched. A suite of semi-synthetic datasets with planted signals and known answers is the pipeline's evaluation: a regression test run whenever the pipeline, its prompts, its interfaces or its model change.
 
+## Local holdout extension
+
+This branch adds a [governed reserved-data workflow](docs/extensions/governed-holdout.md), isolated from the MS4 submission branch.
+
 ## Milestone 4
 
 **Run the complete local workspace:** `make ms4-up`, then open **http://127.0.0.1:18770**. Docker/Compose is the only application prerequisite. The default is a clearly labeled deterministic demo with real statistical tests and a durable PostgreSQL ledger; it needs no API keys or manual configuration.
