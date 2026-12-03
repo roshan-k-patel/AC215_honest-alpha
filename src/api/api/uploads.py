@@ -12,6 +12,7 @@ the upload folder is removed so a corrected re-upload starts clean.
 from __future__ import annotations
 
 import datetime as dt
+import fcntl
 import hashlib
 import io
 import json
@@ -137,6 +138,15 @@ class UploadService:
     # ---- the whole step -----------------------------------------------------------------
     def ingest(self, up: Upload) -> dict:
         digest = hashlib.sha256(up.data).hexdigest()
+        # Replicas share a POSIX volume. Serialize preparation for this exact CSV:
+        # a second request must never delete another request's partial output.
+        locks = self.s.data_dir / "upload-locks"
+        locks.mkdir(parents=True, exist_ok=True)
+        with (locks / digest).open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            return self._ingest_locked(up, digest)
+
+    def _ingest_locked(self, up: Upload, digest: str) -> dict:
         upload_dir = self.s.uploads_dir / digest
         prepared_dir = self.s.prepared_dir / digest
         if (upload_dir / MANIFEST_FILE).exists() and (prepared_dir / "prepare_manifest.json").exists():

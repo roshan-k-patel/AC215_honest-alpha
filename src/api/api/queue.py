@@ -43,12 +43,19 @@ class QueueLauncher:
         root.mkdir(parents=True, exist_ok=True)
         with (root / ".publish.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
+            pending = total = 0
             for receipt_path in root.glob("r-*/launch.json"):
                 receipt = json.loads(receipt_path.read_text())
+                total += 1
+                pending += receipt.get("state") in ("queued", "running", "uncertain")
                 if receipt["request_id"] == request_id:
                     if receipt["dataset_hash"] != dataset["dataset_hash"]:
                         raise ValueError("This request ID belongs to another dataset.")
                     return {"run_id": receipt_path.parent.name, "existing": True}
+            if pending >= self.settings.max_pending_runs:
+                raise ValueError("The investigation queue is full. Wait for a current investigation to finish.")
+            if self.settings.max_total_runs and total >= self.settings.max_total_runs:
+                raise ValueError("This deployment has reached its investigation limit. Contact the operator.")
             case = self.settings.prepared_dir / dataset["dataset_hash"] / "cases" / dataset["case_id"]
             if not all((case / name).is_file() for name in ("case.json", "brief.md")):
                 raise ValueError("Prepared dataset is unavailable. Upload it again.")

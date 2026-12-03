@@ -87,13 +87,23 @@ def execute(folder, timeout=540):
 
 
 def main():
+    stopping = False
+    def request_stop(signum, frame):
+        nonlocal stopping
+        # PID 1 must explicitly handle SIGTERM. Finish the claimed job within its
+        # timeout, then stop before taking another one. Forced termination still
+        # uses the existing fail-closed recovery path on the next startup.
+        stopping = True
+    signal.signal(signal.SIGTERM, request_stop)
     root = Path(os.environ.get("RUNS_DIR", "/runs"))
     root.mkdir(parents=True, exist_ok=True)
     with (root / ".worker.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         recover(root)
-        while True:
+        while not stopping:
             for path in sorted(root.glob("r-*/launch.json")):
+                if stopping:
+                    break
                 execute(path.parent)
             time.sleep(1)
 

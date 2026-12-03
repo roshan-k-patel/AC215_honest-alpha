@@ -28,6 +28,7 @@ def attach_workspace(app, settings, registry, launcher=None, sample_dir: Path | 
     @app.get("/capabilities")
     def capabilities():
         return {
+            "write_access_required": bool(settings.write_access_token),
             "can_start_run": launcher is not None,
             "analysis_mode": getattr(launcher, "analysis_mode", "exploratory") if launcher else None,
             "demo_mode": getattr(launcher, "demo_mode", False),

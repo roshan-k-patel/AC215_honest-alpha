@@ -1,9 +1,29 @@
 """Interrupted jobs must not re-spend the ledger; process failures are visible."""
 import json
 import subprocess
+import os
+import sys
+import time
 from unittest.mock import Mock
 
 from harness.worker import execute, recover
+
+
+def test_idle_worker_exits_cleanly_on_deployment_termination(tmp_path):
+    process = subprocess.Popen([sys.executable, '-m', 'harness.worker'],
+                               env={**os.environ, 'RUNS_DIR': str(tmp_path)})
+    try:
+        deadline = time.monotonic() + 10
+        while not (tmp_path / '.worker.lock').exists():
+            assert process.poll() is None
+            assert time.monotonic() < deadline
+            time.sleep(.02)
+        process.terminate()
+        assert process.wait(timeout=5) == 0
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait()
 
 
 def job(tmp_path, state="queued"):

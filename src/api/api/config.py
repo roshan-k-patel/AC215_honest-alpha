@@ -33,6 +33,9 @@ class Settings:
     queue_enabled: bool = False
     sample_dir: Path | None = None
     demo_mode: bool = True
+    max_pending_runs: int = 10
+    max_total_runs: int = 0                # zero disables the lifetime cap
+    write_access_token: str | None = None # optional operator credential; never returned to clients
 
     @property
     def uploads_dir(self) -> Path:
@@ -49,6 +52,9 @@ class Settings:
     @classmethod
     def from_env(cls) -> "Settings":
         return cls(
+            write_access_token=os.environ.get("WRITE_ACCESS_TOKEN") or None,
+            max_pending_runs=int(os.environ.get("MAX_PENDING_RUNS", "10")),
+            max_total_runs=int(os.environ.get("MAX_TOTAL_RUNS", "0")),
             holdout_enabled=os.environ.get("ENABLE_HOLDOUT") == "1",
             queue_enabled=os.environ.get("ENABLE_RUN_QUEUE") == "1",
             sample_dir=Path(os.environ["SAMPLE_DIR"]) if os.environ.get("SAMPLE_DIR") else None,

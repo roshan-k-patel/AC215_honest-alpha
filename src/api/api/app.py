@@ -5,6 +5,7 @@ Run: api  (uvicorn with the create_app factory, port 8000)"""
 from __future__ import annotations
 
 import logging
+import secrets
 from pathlib import Path
 
 import glob
@@ -48,6 +49,16 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
     index_is_memory = getattr(store, "store_kind", None) == "memory"
     app = FastAPI(title="Honest Alpha API", version=API_VERSION)
     app.state.settings, app.state.db, app.state.uploads = s, db, uploads
+    if s.write_access_token:
+        @app.middleware("http")
+        async def authorize_writes(request, call_next):
+            if request.method not in {"GET", "HEAD", "OPTIONS"}:
+                supplied = request.headers.get("authorization", "")
+                expected = "Bearer " + s.write_access_token
+                if not secrets.compare_digest(supplied.encode(), expected.encode()):
+                    return JSONResponse({"detail": "Operator access is required to change this workspace."},
+                                        status_code=401, headers={"WWW-Authenticate": "Bearer"})
+            return await call_next(request)
     if s.restore_from_disk and s.database_url is None:
         # no Postgres (the Cloud Run deployment): the files under data_dir are the record
         app.state.restored = restore_from_disk(s, uploads, store, emb)
@@ -70,6 +81,19 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
         return {"ok": True, "version": API_VERSION, "registry": type(db).__name__, "db": db.ping(),
                 "data_dir": str(s.data_dir), "team_id": s.team_id, "git_commit": s.git_commit,
                 "model": s.llm_model, "reasoning_effort": s.reasoning_effort}
+
+    @app.get("/ready")
+    def ready():
+        """A database outage removes the pod from service without a restart loop."""
+        try:
+            available = bool(db.ping())
+        except Exception:
+            available = False
+        return JSONResponse({"ready": available}, status_code=200 if available else 503)
+
+    @app.get("/live")
+    def live():
+        return {"alive": True}
 
     @app.get("/")
     def workspace_page():

@@ -7,6 +7,7 @@ const pretty = s => String(s ?? '').replaceAll('_', ' ').replace(/^./, c => c.to
 const badge = (text, type = '') => `<span class="badge ${type}">${esc(text)}</span>`;
 const state = {datasets: [], runs: [], caps: {}, generation: 0, poll: null, runTab: 'findings', tabRequest: 0, eventFocus: null, ledgerKind: 'research'};
 let names = {};
+let operatorToken = ''; // kept in this page's memory, never a URL or persistent browser storage
 try { const saved = JSON.parse(localStorage.getItem('honest-alpha-dataset-names') || '{}');
   if (saved && typeof saved === 'object' && !Array.isArray(saved)) names = saved;
 } catch {}
@@ -24,10 +25,19 @@ const runName = r => {
 const statusBadge = r => r.status === 'ledger_only' ? badge('Test record only', 'warn') : r.status === 'running' ? badge('Investigating', 'active') : r.status === 'done' && r.claim_valid === false ? badge('Invalid report', 'warn') : r.status === 'done' ? badge('Completed', 'good') : badge(pretty(r.status || 'Unknown'), 'bad');
 
 async function request(path, options = {}) {
+  if (state.caps.write_access_required && !['GET','HEAD','OPTIONS'].includes((options.method || 'GET').toUpperCase())) {
+    if (location.protocol !== 'https:' && !['localhost','127.0.0.1'].includes(location.hostname)) {
+      throw new Error('Use the secure HTTPS address to enable research access.');
+    }
+    if (!operatorToken) operatorToken = window.prompt('Enter the operator access code to change this workspace.') || '';
+    if (!operatorToken) throw new Error('Operator access was not provided.');
+    options = {...options, headers: {...options.headers, Authorization: `Bearer ${operatorToken}`}};
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 90000);
   try {
     const response = await fetch(path, {...options, signal: controller.signal});
+    if (response.status === 401) operatorToken = '';
     const body = await response.json().catch(() => null);
     if (!response.ok) {
       const detail = body?.problems || body?.detail || body?.errors || (response.status === 404 ? 'The requested record was not found.' : `Request failed (${response.status}).`);
@@ -204,7 +214,7 @@ async function runView(id, generation, polling=false) {
   const r={...original, ...(data.launch?.process_error ? {status:data.launch.state==='uncertain'?'interrupted':'failed',error:data.launch.process_error} : {})};
   let validation; try { validation=await request(`/runs/${encodeURIComponent(id)}/holdout`); } catch { validation={state:'unavailable'}; }
   if(generation!==state.generation)return;
-  const outcome=validation?.state==='completed' ? {per_candidate:validation.per_candidate} : data.outcome, d=state.datasets.find(d=>d.case_id===r.case_id), active=['running','queued'].includes(r.status);
+  const outcome=validation?.state==='completed' ? {per_candidate:validation.per_candidate} : data.outcome, d=state.datasets.find(d=>d.case_id===r.case_id), active=['running','queued'].includes(r.status) || ['running','queued'].includes(data.launch?.state);
   const previousPanel=polling ? $('#run-content') : null, focused=document.activeElement;
   const claims = r.claim_valid === true && Array.isArray(data.claim?.claims) ? data.claim.claims : [];
   const passed=claims.filter(c=>outcome?.per_candidate?.find(v=>v.variable===c.variable)?.passes_holdout===true).length;
