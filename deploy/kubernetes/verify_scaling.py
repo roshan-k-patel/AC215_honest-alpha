@@ -40,6 +40,12 @@ def main():
     saved = json.loads(args.evidence.read_text())
     if saved['validation']['state'] != 'completed':
         raise SystemExit('A completed one-shot validation is required before this check')
+    baseline = saved['afterAdversarial']
+    original_tests = saved['result']['tests']
+    assert baseline['tests'][:len(original_tests)] == original_tests
+    refusals = baseline['tests'][len(original_tests):]
+    assert len(refusals) >= 2
+    assert all(row['status'] == 'rejected' and row['looks'] == 0 and row['result'] is None for row in refusals)
     cmd = ['kubectl', '--context', args.context, '-n', args.namespace]
     def k(*arguments):
         return subprocess.run(cmd + list(arguments), check=True, text=True, capture_output=True).stdout
@@ -60,7 +66,7 @@ def main():
             result = json.loads(k('exec', pod['metadata']['name'], '--', 'python', '-c', CODE,
                                   saved['runId'], saved['datasetHash'], saved['result']['launch']['request_id']))
             assert result['run'] == saved['result']['run']
-            assert result['tests'] == saved['result']['tests']
+            assert result['tests'] == baseline['tests']
             assert result['claim'] == saved['result']['claim']
             assert result['validation'] == saved['validation']
             assert result['history']['count_now'] == saved['history']['count_now']

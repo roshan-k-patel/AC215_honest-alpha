@@ -121,6 +121,7 @@ test('direct statistical requests cannot bypass the opened holdout', async ({req
   const {execFile} = require('node:child_process');
   const {promisify} = require('node:util');
   const saved=JSON.parse(fs.readFileSync('test-results/system-run.json','utf8'));
+  const before = await (await request.get(`/runs/${saved.runId}/export`)).json();
   expect(saved.validation.accounting).toBe('postgres-append-only');
   const code = `import json,sys,urllib.request,urllib.error
 req=urllib.request.Request('http://test-interface:8001/tests',data=sys.argv[1].encode(),headers={'Content-Type':'application/json'})
@@ -140,4 +141,16 @@ except urllib.error.HTTPError as e:
   const history=await (await request.get(`/datasets/${saved.datasetHash}/history`)).json();
   expect(history.count_now).toBe(saved.history.count_now);
   expect(await (await request.get(`/runs/${saved.runId}/holdout`)).json()).toEqual(saved.validation);
+  const after = await (await request.get(`/runs/${saved.runId}/export`)).json();
+  expect(after.tests.slice(0,before.tests.length)).toEqual(before.tests);
+  const refusals = after.tests.slice(before.tests.length);
+  expect(refusals).toHaveLength(2);
+  for (const refusal of refusals) {
+    expect(refusal.status).toBe('rejected');
+    expect(refusal.looks).toBe(0);
+    expect(refusal.result).toBeNull();
+  }
+  // Refused attempts are appended to the audit trail without changing research.
+  saved.afterAdversarial = after;
+  fs.writeFileSync('test-results/system-run.json',JSON.stringify(saved,null,2));
 });
