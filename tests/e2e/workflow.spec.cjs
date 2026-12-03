@@ -98,3 +98,27 @@ test('saved validation is distinct from the historical research evidence', async
   await expect(page.getByRole('button',{name:'Freeze findings and evaluate holdout'})).toHaveCount(0);
   await page.screenshot({path:'test-results/holdout-validation.png',fullPage:true});
 });
+
+test('direct statistical requests cannot bypass the opened holdout', async ({request}) => {
+  const {execFile} = require('node:child_process');
+  const {promisify} = require('node:util');
+  const saved=JSON.parse(fs.readFileSync('test-results/system-run.json','utf8'));
+  expect(saved.validation.accounting).toBe('postgres-append-only');
+  const code = `import json,sys,urllib.request,urllib.error
+req=urllib.request.Request('http://test-interface:8001/tests',data=sys.argv[1].encode(),headers={'Content-Type':'application/json'})
+try:
+ r=urllib.request.urlopen(req);print(json.dumps({'status':r.status,'body':json.load(r)}))
+except urllib.error.HTTPError as e:
+ print(json.dumps({'status':e.code,'body':json.load(e)}))`;
+  const spec={...saved.result.tests[0].spec,run_id:saved.result.run.test_interface_run_id};
+  for(const body of [spec,{...spec,test:{...spec.test,n_groups:5}}]) {
+    const {stdout}=await promisify(execFile)('docker',['compose','-f','compose.ms4.yaml','exec','-T','api','python','-c',code,JSON.stringify(body)]);
+    const reply=JSON.parse(stdout);
+    expect(reply.status).toBe(422);
+    expect(reply.body.errors.join(' ')).toContain('closed');
+    expect(reply.body.results).toBeUndefined();
+  }
+  const history=await (await request.get(`/datasets/${saved.datasetHash}/history`)).json();
+  expect(history.count_now).toBe(saved.history.count_now);
+  expect(await (await request.get(`/runs/${saved.runId}/holdout`)).json()).toEqual(saved.validation);
+});

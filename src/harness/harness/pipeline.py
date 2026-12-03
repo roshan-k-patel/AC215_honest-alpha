@@ -297,6 +297,8 @@ class Pipeline:
         fam = read(self.family_id)
         if not isinstance(fam, dict) or fam.get("hurdle") is None or fam.get("looks_so_far") is None:
             raise InterfaceError("Could not verify the final counting-family state; no claim accepted")
+        if fam.get("holdout_looks_used", 0):
+            raise InterfaceError("Research family closed before final claim; no claim accepted")
         if isinstance(fam, dict) and fam.get("hurdle") is not None:
             self.looks_so_far = max(self.looks_so_far, int(fam.get("looks_so_far") or 0))
             self.hurdle = max(self.hurdle or 0.0, float(fam["hurdle"]))

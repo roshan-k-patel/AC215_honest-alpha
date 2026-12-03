@@ -16,6 +16,7 @@ import jsonschema
 import numpy as np
 import pandas as pd
 from generator.stats import bonferroni_hurdle, long_short
+from generator.fingerprint import dataset_fingerprint
 
 from .queue import write_json
 
@@ -54,15 +55,39 @@ def context(s, run_id):
     return folder, launch, prepared, meta, receipt_path(s, panel)
 
 
+def saved_receipt(s, panel, path):
+    if s.database_url:
+        from .holdout_ledger import HoldoutLedger
+        return HoldoutLedger(s.database_url).get(panel + '|' + s.team_id)
+    return read(path) if path.exists() else None
+
+
+def migrate_legacy_receipts(s):
+    """Idempotently import prior file receipts before the upgraded API is ready."""
+    if not s.database_url:
+        return
+    from .holdout_ledger import HoldoutLedger
+    ledger = HoldoutLedger(s.database_url)
+    for path in (s.data_dir / 'validation').glob('*.json'):
+        legacy = read(path)
+        folder, launch, prepared, meta, expected = context(s, legacy['run_id'])
+        run = read(folder / 'run.json')
+        if expected != path or legacy['family_id'] != meta['return_panel_id'] + '|' + s.team_id:
+            raise HoldoutError('Cannot import mismatched legacy holdout identity.')
+        saved, created = ledger.reserve(legacy, run.get('test_interface_run_id') or legacy['run_id'])
+        if created and legacy['state'] in ('completed', 'failed'):
+            ledger.complete({**saved, **legacy})
+
+
 def status(s, run_id):
     if not s.holdout_enabled:
         return {'state': 'unavailable', 'reason': 'Holdout evaluation is disabled.'}
     try:
         folder, launch, prepared, meta, path = context(s, run_id)
-        if path.exists():
-            receipt = read(path)
-            return receipt if receipt['run_id'] == run_id else {
-                'state': 'family_closed', 'run_id': receipt['run_id'],
+        receipt = saved_receipt(s, meta['return_panel_id'], path)
+        if receipt is not None:
+            return receipt if receipt.get('run_id') == run_id else {
+                'state': 'family_closed', 'run_id': receipt.get('run_id'),
                 'reason': 'This research family has already opened its reserved data.'}
         run = read(folder / 'run.json')
         claim = read(folder / 'claim.json') if (folder / 'claim.json').exists() else {}
@@ -82,9 +107,9 @@ def evaluate(s, run_id):
         fcntl.flock(lock, fcntl.LOCK_EX)
         folder, launch, prepared, meta, path = context(s, run_id)
         claim = read(folder / 'claim.json')
-        if path.exists():
-            old = read(path)
-            if old['run_id'] != run_id or old['claim_hash'] != digest(claim):
+        old = saved_receipt(s, meta['return_panel_id'], path)
+        if old is not None:
+            if old.get('run_id') != run_id or old.get('claim_hash') != digest(claim):
                 raise HoldoutError('Family already frozen for another claim snapshot.')
             return old
         if status(s, run_id)['state'] != 'available':
@@ -125,14 +150,31 @@ def evaluate(s, run_id):
             'months': manifest['split']['holdout'], 'direction_policy': 'one-sided in frozen direction; Bonferroni across frozen claims',
             'opened_at': dt.datetime.now(dt.timezone.utc).isoformat(), 'per_candidate': [],
             'interpretation': 'Marginal persistence on reserved data, not causal identification. Research is closed for this family.'}
-        path.parent.mkdir(parents=True, exist_ok=True)
-        write_json(path, receipt)  # fail closed before reading any reserved observation
+        if s.database_url:
+            from .holdout_ledger import HoldoutLedger
+            ledger = HoldoutLedger(s.database_url)
+            receipt, created = ledger.reserve(receipt, run.get('test_interface_run_id') or run_id)
+            if not created:
+                if receipt.get('run_id') != run_id or receipt.get('claim_hash') != digest(claim):
+                    raise HoldoutError('Family already frozen for another claim snapshot.')
+                return receipt
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            write_json(path, receipt)  # explicit no-database test mode only
         try:
             hp = prepared / 'holdout' / case_id / 'holdout.parquet'
             receipt['holdout_sha256'] = hashlib.sha256(hp.read_bytes()).hexdigest()
             df = pd.read_parquet(hp)
-            lo, hi, _ = receipt['months']
-            df = df.loc[df.month.between(lo, hi)]
+            train = pd.read_parquet(prepared / 'cases' / case_id / 'train.parquet')
+            combined = pd.concat([train, df], ignore_index=True)
+            if dataset_fingerprint(combined, sort_by=['permno', 'month']) != receipt['dataset_fingerprint']:
+                raise HoldoutError('Prepared data no longer matches the recorded fingerprint.')
+            lo, hi, count = receipt['months']
+            tm = meta['train_months']
+            if (not df.month.between(lo, hi).all() or df.month.nunique() != count
+                    or not train.month.between(tm['start'], tm['end']).all()
+                    or tm['end'] >= lo or combined.duplicated(['permno', 'month']).any()):
+                raise HoldoutError('Prepared research and holdout boundaries do not match the frozen split.')
             for c in claim['claims']:
                 ls = long_short(df.month.to_numpy(), df[c['variable']].to_numpy(), df.ret_next.to_numpy(), c['test'].get('n_groups', 10))
                 valid = ls.n_months >= 12 and np.isfinite(ls.t)
@@ -145,5 +187,7 @@ def evaluate(s, run_id):
         except Exception:
             # Withhold partial statistics and never reopen automatically.
             receipt.update(state='failed', per_candidate=[], error='Evaluation failed after reservation; no automatic retry. Inspect server records.')
+        if s.database_url:
+            return ledger.complete(receipt)
         write_json(path, receipt)
         return receipt

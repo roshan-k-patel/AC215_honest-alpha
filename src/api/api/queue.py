@@ -52,9 +52,9 @@ class QueueLauncher:
             case = self.settings.prepared_dir / dataset["dataset_hash"] / "cases" / dataset["case_id"]
             if not all((case / name).is_file() for name in ("case.json", "brief.md")):
                 raise ValueError("Prepared dataset is unavailable. Upload it again.")
-            from .holdout import receipt_path
+            from .holdout import receipt_path, saved_receipt
             meta = json.loads((case / "case.json").read_text())
-            if meta.get("return_panel_id") and receipt_path(self.settings, meta["return_panel_id"]).exists():
+            if meta.get("return_panel_id") and saved_receipt(self.settings, meta["return_panel_id"], receipt_path(self.settings, meta["return_panel_id"])) is not None:
                 raise ValueError("Reserved data has been opened; new research in this family is closed.")
             run_id = "r-" + uuid.uuid4().hex[:12]
             staging = root / (".pending-" + run_id)
