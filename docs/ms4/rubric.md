@@ -29,7 +29,7 @@ The harness now actually executes through MCP, including tool discovery, countin
 | Frontend demonstration evidence | `docs/ms4/evidence/` screenshot and live smoke; presentation demo script |
 | Updated project documentation | Root README and `docs/ms4/` |
 | 15-minute presentation and questions | `docs/ms4/presentation.md` |
-| Branch and immutable submission identifier | `milestone4-saul`; use the final full Git commit SHA, not a moving branch URL alone |
+| Branch and immutable submission identifier | `milestone4`; use the final full Git commit SHA, not a moving branch URL alone |
 
 ## Submission and presentation responsibilities
 
