@@ -43,4 +43,10 @@ Settings from the environment: `DATABASE_URL`, `DATA_DIR` (default `/data`; uplo
 
 ## Data it reads and writes
 
-Writes `data/uploads/<sha256>/` and `data/prepared/<sha256>/` (`docs/data-versions.md`). Reads `data/runs/*/run.json` and `claim.json` (written by the baseline), `specs/prepare_v1.yaml`, `specs/brief_template_user.md`, `schemas/upload_manifest.schema.json` and `schemas/claim.schema.json`, all mounted read-only except `data/`. Through the application role it inserts into `cases`, `datasets`, `families` and updates `datasets`; it never writes `tests`, `runs` or `holdout_looks`.
+Writes `data/uploads/<sha256>/` and `data/prepared/<sha256>/` (`docs/data-versions.md`). Reads `data/runs/*/run.json` and `claim.json` (written by the baseline), `specs/prepare_v1.yaml`, `specs/brief_template_user.md`, `schemas/upload_manifest.schema.json` and `schemas/claim.schema.json`, all mounted read-only except `data/`. Through the application role it inserts into `cases`, `datasets`, `families` and updates `datasets`; it does not write statistical `tests`. Governed validation inserts a reservation in `holdout_looks` and a terminal receipt in `holdout_results`; the application role cannot update or delete either table.
+
+## Controlled workspace and reserved-data validation
+
+`compose.ms4.yaml` enables the queue, controlled worker and frozen holdout action. Use `make ms4-up` from the repository root; it applies additive database upgrades before starting the API. See [workspace setup](../../docs/ms4/README.md) and [holdout policy](../../docs/holdout.md).
+
+GET `/runs/{run_id}/holdout` returns eligibility or the saved receipt. POST freezes a valid nonempty claim and evaluates reserved months once. Export includes `holdout_validation` separately from benchmark `outcome`. PostgreSQL reservations and completion rows are authoritative; opening reserved data closes further queue and statistical-service research for that return-panel/team family.

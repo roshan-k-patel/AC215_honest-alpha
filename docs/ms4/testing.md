@@ -1,57 +1,49 @@
 # Testing and reproducibility
 
-## Automated checks
+## Backend checks
 
-`make ms4-up` builds the frontend/API, test interface and harness images and starts their PostgreSQL dependency. `make ms4-check` runs fatal-error lint checks and the five backend package suites with an enforced **50% minimum line coverage per package**, not just an aggregate percentage. `make ms4-e2e` installs locked browser-test dependencies and runs Chromium against the local application.
-
-For the real database integration tests (otherwise skipped):
+With the local application running:
 
 ```sh
-make ms4-up
 TEST_DATABASE_URL=postgresql://app:local-demo-app@localhost:15432/honest_alpha make ms4-check
-make ms4-e2e
 ```
 
-Host prerequisites for checks: `uv`, Python 3.11 (uv can provision it), Node.js/npm and Docker. Running the application itself only needs Docker/Compose. Override `MS4_BASE_URL` for a different browser-test address. The restart test uses the MS4 Compose project.
+`scripts/check_ms4.sh` checks JavaScript syntax, fatal Python lint issues, and the five backend suites with **at least 50% line coverage per package**. `TEST_DATABASE_URL` enables real PostgreSQL integration; these tests are skipped if it is absent. Test tools require `uv`, Python, Node.js/npm and Docker. The application itself requires only Docker/Compose.
 
-## Layers and meaningful failure checks
+The combined suite contains 372 backend checks: API 105, statistical service 39, harness 99, scorer 28 and generator 101. JUnit and coverage XML are written under ignored `test-results/`; fresh CI artifacts record results for the tested commit.
 
-| Layer | Evidence |
+## Browser and system checks
+
+Browser tests open the sample's reserved data and permanently close that sample family. Use a fresh disposable project, separate from a database whose research history you need:
+
+```sh
+export COMPOSE_PROJECT_NAME=honest-alpha-check
+export MS4_PORT=18774
+export MS4_DB_PORT=15436
+export MS4_BASE_URL=http://127.0.0.1:18774
+make ms4-up
+TEST_DATABASE_URL=postgresql://app:local-demo-app@localhost:15436/honest_alpha make ms4-check
+make ms4-e2e
+make ms4-down
+```
+
+Use another project name for a later independent run; existing volume history intentionally survives shutdown. Reusing an opened sample is not a fresh evaluation. `make ms4-e2e` installs locked npm dependencies and Chromium, then runs five system tests. The restart check inherits the same Compose project and ports.
+
+## What is exercised
+
+| Layer | Behavior |
 |---|---|
-| Unit/component | Dataset validation, preparation, schema checks, statistical routines, pipeline stages, scorer, API contracts and errors |
-| Queue/worker | Concurrent duplicate requests publish once; restart retains request IDs; only case.json and brief.md copied; interrupted jobs never automatically replayed; nonzero exits and timeouts exposed |
-| PostgreSQL integration | Real upload registration, repeated tests do not re-spend looks, append-only permissions enforced, writes visible from a second connection |
-| Browser system | Sample upload → preparation → queued pipeline → completed finding → visible Pipeline, Research record and Run details views; stage/test/export endpoints; invalid CSV recovery; missing run error; service restart preserves exact recorded run/tests |
-| Live model integration | A real OpenRouter browser launch through the isolated worker and MCP; receipt in evidence/live-browser-run.json. A separate frozen 90-run confirmation study is reported in live-evaluation.md, including one schema failure. Paid calls are never part of CI. |
+| Unit/component | Upload and preparation validation, schema contracts, statistics, pipeline decisions, scorer, API responses and errors |
+| Queue/worker | Duplicate publication, metadata-only jobs, pinned models, timeout/nonzero exit, saved failure state and interrupted-job recovery without replay |
+| PostgreSQL | Shared counting, repeats, cross-connection visibility, append-only grants, frozen holdout reservations and terminal records |
+| MCP | Real protocol and pipeline execution; wrong identities, failed ledger writes, invalid model output, unavailable final count and closed-family handling |
+| Holdout adversarial checks | Two independent API file roots racing for access; direct statistical bypass; missing database or failed completion; changed data/metadata; deleted legacy files; denied UPDATE/DELETE |
+| Browser/system | Upload → queued research → candidate evidence → freeze/evaluate → closed queue; invalid upload/missing run; restart persistence; historical research versus validation display; direct REST bypass refusal |
 
-**All three browser system tests passed**, including restart persistence.
-
-The browser's default pipeline uses deterministic role replies; production statistical functions, HTTP requests, database and containers are real. Tests assert that an unscored run's outcome stays null. A passing schema-valid claim is not labeled holdout-validated.
-
-## Local validation results
-
-With PostgreSQL enabled, the five backend suites passed **349 tests with no database skips**:
-
-| Package | Tests passed | Line coverage |
-|---|---:|---:|
-| API | 84 | 88.11% |
-| Test interface | 39 | 93.32% |
-| Harness | 97 | 90.71% |
-| Scorer | 28 | 95.51% |
-| Generator | 101 | 82.60% |
-
-The lint gate covers undefined/syntactically invalid and other fatal Python errors (`E9,F63,F7,F82`). It is not a claim that the entire historical repository meets a new style convention. Deprecated upstream test-client warnings do not fail these tests.
-
-JUnit and machine-readable coverage XML are written to `test-results/`. Browser traces, failure screenshots and HTML reports are retained. The checked-in evidence summary identifies what ran; CI uploads the full fresh reports rather than relying on screenshots of green checks.
+The default system tests use deterministic model replies and real production statistics, services, database and containers. Paid model calls are not part of CI. An unscored benchmark `outcome` remains null; user-data validation is a separate `holdout_validation` record.
 
 ## Continuous integration
 
-`.github/workflows/ms4.yml` runs on **every push and pull request**. It builds and starts all application images, runs lint + tests + real PostgreSQL integration with coverage gates, runs browser system tests, and uploads coverage/JUnit/browser/container-log artifacts even if a check fails. CI requires no model/provider secrets, private market data, DVC credentials or cloud account. It stops containers after validation.
+`.github/workflows/ms4.yml` builds all application images on push and pull request, runs backend and real-database checks with coverage gates, and executes Chromium system tests. It retains JUnit, coverage, browser and container-log artifacts on success or failure, then stops the containers. No model key, private market data or cloud account is required.
 
-Do not infer cloud deployment from CI success. The workflow validates build and behavior; public deployment and deployment-on-merge are separate MS5 work.
-
-## New MS4 harness checks
-
-The pipeline runs over the real MCP SDK in tests. Injected ledger-write failure, invalid model output after repair, wrong run/case identity, and an unavailable final count all stop without an accepted claim. Exact duplicate predictors exercise overlap warnings without changing selection thresholds. Live jobs pin their requested model; unpinned live jobs are refused before spending. Timeout and restart recovery mark result metadata invalid while preserving partial evidence. Database-only bookkeeping is labeled "Test record only", not a live investigation.
-
-MCP's HTTP path is exercised by the container browser test and all real experiment calls. The fault-injection tests use the actual pipeline and in-process MCP transport with a failing log double; PostgreSQL permissions/concurrency remain independently covered by database integration tests. Do not call these a full container chaos suite.
+CI validates software behavior and reproducible startup. It does not establish predictive accuracy, identify unique causal effects, or deploy a public service. The lint gate targets fatal errors (`E9,F63,F7,F82`), not a repository-wide formatting standard.

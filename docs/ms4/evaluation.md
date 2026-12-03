@@ -1,41 +1,27 @@
-# Evaluation: evidence and limitations
+# Evaluation method and interpretation
 
-## Registered MS3 comparison remains the model-quality evidence
+Software correctness and research quality answer different questions. Automated tests verify contracts, accounting, persistence and user flows. Planted-signal benchmarks measure whether the research procedure identifies known contributors and avoids unsupported claims.
 
-The fresh confirmation suite has 280 cases: 120 null, 120 single-planted and 40 correlated-padding cases. Keep models separate and retain the prompted baseline. For the Opus comparison, padding cases with an unplanted claim were 11/40 for the free agent, 1/40 for the prompted agent and 7/40 for the harness. The registered harness/free comparison was inconclusive: paired p = 0.125; difference −10 percentage points, 95% interval [−21.4, +0.8]. These are not grounds for a claim of universal harness superiority.
+## Maintained evaluation machinery
 
-Single-planted cases with all planted signals found were 111/120, 89/120 and 94/120 respectively. Mean costs per case were $0.098, $0.110 and $0.068. After the separate holdout check, cases with surviving false claims were 6, 1 and 2 out of 280. These metrics answer different questions: fewer claims can reduce false positives while reducing detection. The results dashboard now displays each selected model and approach separately unless the user explicitly selects combination.
+The [generator](../../src/generator/README.md) builds reproducible cases with known planted signals, null cases and correlated predictors. The research agent receives case metadata and permitted statistical results; the scorer's planted truth is separate from discovery. [Suite tooling](../../scripts/README.md) runs configured agents, preserves failures and scores comparable cases. The [scorer](../../src/scorer/README.md) computes outcomes, scorecards and paired comparisons.
 
-Source artifacts: `src/api/api/static/data/ms3_results.json`, `docs/ms3-confirmation-plan.md`, and the existing MS3 results figures/analysis. The dashboard preserves registered versus exploratory distinctions.
+Compare runs only when suite/data identity, model, harness settings, prompts, schema and other comparability-key fields match the intended comparison. A changed prompt or model is a distinct configuration. Shared seeds and repeated cases are not independent observations. The results interface distinguishes registered and exploratory benchmark records, unscored runs and invalid claims.
 
-## New MS4 conditional-stage diagnostic
+## Report separate outcomes
 
-We followed the [fixed plan](evaluation-plan.md) without tuning after seeing results. This is a component-level simulation using the production rank-residual and long-short functions. It is **not the complete backward-elimination pipeline**, does not include LLM choices/audit, and does not estimate real-market performance. The fixed four-look hurdle is used for both the plain and conditional comparators; the production pipeline has adaptive stage/look accounting and a separate conditional-stage bar.
+- False claims: cases that claim a variable outside the planted truth.
+- Detection: genuine variables retained, or cases in which all planted variables are retained; name the denominator.
+- Operational validity: attempted, completed, invalid and unscored investigations.
+- Resource use: recorded model cost, time and counted statistical looks.
+- Reserved-data results: persistence of frozen findings under the relevant evaluation policy.
 
-320 synthetic cases = four mechanisms × four correlations × 20 seeds. Each has 200 firms, 48 research months and 24 independent later months. All case/variable statistics, not just selected examples, are in [conditional-cases.csv](evidence/conditional-cases.csv). [conditional-summary.json](evidence/conditional-summary.json) includes case-level Wilson 95% intervals. With only 20 seeds per cell these intervals are wide; this exploratory grid has no family-wide multiplicity correction across the reported cells.
+Reducing claims can reduce both false positives and detection. A schema failure is not a valid finding of no signal. Model/provider variation and small samples limit generalization. A passing deterministic browser demonstration is integration evidence, not an estimate of model quality.
 
-| Mechanism / correlation | Plain result | Conditional result | Later confirmation |
-|---|---|---|---|
-| Copied predictor, ρ=0.6 | Unplanted copy claimed in 20/20 cases | 1/20; genuine V1 retained in 20/20 | Copy 0/20; V1 retained 20/20 |
-| Copied predictor, ρ=0.9 | Unplanted copy claimed in 20/20 | 1/20; genuine V1 retained 20/20 | Copy 0/20; V1 retained 19/20 |
-| Copied predictor, ρ=0.99 | Unplanted copy claimed in 20/20 | Copy 0/20; genuine V1 retained only 5/20 | Neither survives in these cases |
-| Two genuine signals, ρ=0.6 | Both found in 20/20 | Both found in 20/20 | Both found in 20/20 |
-| Two genuine signals, ρ=0.9 | Both found in 20/20 | Both found in 20/20 | Both found in 14/20 |
-| Two genuine signals, ρ=0.99 | Both found in 20/20 | Both found in 0/20 | Both found in 0/20 |
-| Signal vanishes in later regime, ρ≤0.9 | Both found in all research cases | Both found in all research cases | Both retained in 0/20 for each correlation |
+## Interpretation of findings
 
-The high-correlation result answers the TF's concern directly. Structural contribution and incremental conditional significance are different targets. Near-collinearity leaves little unique variation, so a conditional failure cannot establish that a predictor was spurious. The user should inspect the reason and tests instead of interpreting rejection as proof of no underlying signal. In future work, evaluate grouped predictors and confidence/stability estimates on a fresh suite before adopting a different rejection policy.
+A retained association does not establish causality. Strongly correlated predictors may contain too little separate information for the conditional procedure to identify individual contributions. The application shows overlap warnings and per-candidate decisions; rejection does not establish a zero effect.
 
-Later confirmation also reduces power: even in the stable overlap mechanism at ρ=0.9, only 14/20 cases retain both signals. The regime-change mechanism illustrates why independent later evidence matters; it does not prove general protection against all market shifts.
+The research procedure uses a family-level count and an escalating significance hurdle. That accounting makes the sequence auditable but is not a general theorem of validity for arbitrary adaptive searches, misspecified tests or external data access.
 
-## Reproduce
-
-```sh
-uv run --project src/test_interface --frozen python scripts/ms4_conditional_diagnostic.py
-```
-
-No model API, private data or cloud job is required. Generated outputs overwrite only this diagnostic's CSV/JSON. The live-model smoke is a separate integration check on the bundled synthetic sample; do not pool it into any benchmark.
-
-## Subsequent full-model evidence
-
-The component diagnostic above has now been followed by a separate [frozen real-model study](live-evaluation.md), including 72 primary confirmation runs and 18 repeats over MCP. Keep these results separate from both the component study and the registered MS3 benchmark. The live study confirms an attribution/detection tradeoff at high predictor overlap and does not justify promoting the audit variant.
+The [user-data holdout workflow](../holdout.md) checks frozen marginal associations on reserved months with its stated one-sided correction. Benchmark scoring also has access to planted truth, which user uploads do not provide. Keep those outcomes distinct. A pass supports persistence on that reserved sample; a failure or inconclusive result does not imply the same thing as a false planted-truth claim. Human inspection of the original upload can also invalidate an assumption that the reserved sample was previously unseen.

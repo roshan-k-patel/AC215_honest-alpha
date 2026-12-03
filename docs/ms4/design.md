@@ -1,22 +1,23 @@
-# MS4 system design
+# Application design
 
 ## User and primary flow
 
 The primary user is a quantitative researcher evaluating candidate return predictors. Input is a CSV of firm identifiers, monthly dates, numeric predictors and next-month returns, plus an optional dictionary and hypotheses. Output is a research record: candidate findings, directions, stage decisions, counted tests, model usage and a clear holdout-validation status. Scale at this milestone is one local worker and one investigator at a time; queued requests run serially.
 
-The original [wireframe](../wireframe.png), [screens 1–2](../slides/figures/wireframe-screens-1-2.png), and [screens 3–4](../slides/figures/wireframe-screens-3-4.png) show the earlier design. The implemented workspace keeps that upload/preparation/investigation/review flow, and adds dataset history, a test ledger, pipeline stages and export. Screenshots are in [evidence](evidence/).
+The original [wireframe](../wireframe.png), [screens 1–2](../images/wireframe-screens-1-2.png), and [screens 3–4](../images/wireframe-screens-3-4.png) show the earlier design. The implemented workspace keeps that upload/preparation/investigation/review flow, and adds dataset history, a test ledger, pipeline stages and export. The current validation view is shown below.
 
-![Earlier wireframes: upload and preparation](../slides/figures/wireframe-screens-1-2.png)
+![Earlier wireframes: upload and preparation](../images/wireframe-screens-1-2.png)
 
-![Earlier wireframes: investigation and results](../slides/figures/wireframe-screens-3-4.png)
+![Earlier wireframes: investigation and results](../images/wireframe-screens-3-4.png)
 
-![Implemented investigation workspace](evidence/workspace-investigation.png)
+![Implemented investigation workspace](../images/holdout-validation.png)
 
 1. Investigations: first-use empty state or searchable prior runs.
 2. New investigation: sample or CSV upload; optional metadata; validation errors keep the form editable.
 3. Dataset: preparation summary, research/embargo/holdout split, prior family looks and launch mode.
 4. Run: progress polling, final findings, explicit failed/interrupted states, stage details and source records.
-5. Ledger/history: shared research family counts persist across investigations. Export preserves claim, run, tests and missing holdout status.
+5. Ledger/history: shared research family counts persist across investigations. Export preserves claim, run, tests and the separate reserved-data validation receipt.
+6. Validation: freeze the final findings, evaluate reserved months once, and retain the closed-family receipt.
 
 ## Solution architecture
 
@@ -35,6 +36,9 @@ flowchart LR
   Data --> TI
   Worker --> Queue
   Queue --> API
+  API --> Validation[Freeze and evaluate reserved data]
+  Data --> Validation
+  Validation --> DB
 ```
 
 The browser and API share one origin and container image: static HTML/CSS/JS is shipped with the backend, so there is no second frontend build or CORS setup. PostgreSQL has a separate container. A short initialization container sets the named-volume ownership for non-root services. API and test interface join the database network; the harness does not. The harness and test interface share a second network. The harness can call model providers through ordinary outbound networking.
@@ -66,6 +70,11 @@ sequenceDiagram
   B->>A: Poll run, then load stages/tests
   A->>D: Read tests using test_interface_run_id
   A-->>B: Findings with linked evidence and holdout status
+  B->>A: POST /runs/{id}/holdout
+  A->>D: Commit frozen reservation under family lock
+  A->>A: Verify prepared content and evaluate reserved months
+  A->>D: Append completion or failure
+  A-->>B: Separate validation receipt; family closed
 ```
 
 ## API contracts
@@ -83,7 +92,9 @@ sequenceDiagram
 | `GET /runs/{id}/tests` | run id | counter id and counted tests | Uses pipeline counter ID |
 | `GET /runs/{id}/stages` | run id | saved stage records | Empty for runs without stage files |
 | `GET /runs/{id}/activity` | optional event index | bounded transcript window | Includes malformed-line count |
-| `GET /runs/{id}/export` | run id | downloadable JSON record | No invented holdout verdict |
+| `GET /runs/{id}/holdout` | run id | eligibility or saved validation receipt | Unavailable, reserved, completed, failed or family closed |
+| `POST /runs/{id}/holdout` | run id | frozen one-shot evaluation receipt | 409 ineligible/conflicting snapshot; 503 unavailable; retry reads saved receipt |
+| `GET /runs/{id}/export` | run id | downloadable JSON including `holdout_validation` | Original research claim preserved |
 
 Interactive OpenAPI documentation is available at `/docs`. Statistical test contracts remain in `schemas/spec.schema.json` and `schemas/result.schema.json`; final claims in `schemas/claim.schema.json`.
 
@@ -95,6 +106,7 @@ Interactive OpenAPI documentation is available at `/docs`. Statistical test cont
 | `src/api/api/app.py`, `workspace.py` | HTTP contracts and capability configuration |
 | `src/api/api/uploads.py` | Upload validation and preparation orchestration |
 | `src/api/api/queue.py` | Idempotent atomic publication, metadata-only inputs |
+| `src/api/api/holdout.py`, `holdout_ledger.py` | Eligibility, frozen evaluation and authoritative append-only reservation/completion |
 | `src/api/api/runs.py` | Reconcile investigation IDs with test counter IDs |
 | `src/harness/harness/worker.py` | Single consumer, timeout, failure receipts and restart recovery |
 | `src/harness/harness/pipeline.py` | Hypothesis → design → tests → audit → robustness → conditional → claim |
@@ -123,13 +135,15 @@ flowchart LR
   Service -->|Statistic, count, hurdle, overlap diagnostic| Harness
   Harness --> Records[Stages, candidate dispositions, final claim]
   Records --> UI[Browser evidence and export]
-  Reserved -. separate scorer; not discovery .-> Scorer[Holdout scoring]
+  Reserved --> Validation[API: frozen reserved-data evaluation]
+  Validation --> Ledger
+  Validation --> UI
 ```
 
 The prepared volume contains both research and reserved files. The service enforces allowed training months; this is API-level separation, not a physically separate holdout vault. The worker has no prepared-data or database mount. A rejected conditional test does not establish a zero effect; the API now reports predictor overlap and the browser shows candidate-level attrition.
 
 ## MCP integration and original contribution
 
-The MS4 worker now uses the standard MCP client over Streamable HTTP. It discovers `run_test`, `list_datasets`, `get_test_count`, and the new read-only `get_interface_settings` before running. All stage computations and thresholds are unchanged. The MCP adapter enforces the run/case pair, verifies the counting family, and fails without REST fallback or automatic test replay. Test computation, canonical repeat handling, persistent counting, and result logging still live in the existing service.
+The controlled worker uses the standard MCP client over Streamable HTTP. It discovers `run_test`, `list_datasets`, `get_test_count`, and the new read-only `get_interface_settings` before running. All stage computations and thresholds are unchanged. The MCP adapter enforces the run/case pair, verifies the counting family, and fails without REST fallback or automatic test replay. Test computation, canonical repeat handling, persistent counting, and result logging still live in the existing service.
 
-The model, LiteLLM, MCP SDK, FastAPI and PostgreSQL are dependencies. Our contribution is the constrained sequence of research decisions, externally counted tests, escalating family hurdle, bounded conditional elimination, durable evidence and evaluation. The audit wording variant is a separately identified experiment; it is not evidence of a superior model or a new architecture.
+The model, LiteLLM, MCP SDK, FastAPI and PostgreSQL are dependencies. Our contribution is the constrained sequence of research decisions, externally counted tests, escalating family hurdle, bounded conditional elimination, durable evidence and evaluation. The [holdout policy](../holdout.md) adds a final frozen check with shared service closure. It preserves the original research claim and statistical selection procedure.
