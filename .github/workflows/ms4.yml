@@ -1,4 +1,4 @@
-name: MS4 validation
+name: Application validation and release
 on:
   push:
   pull_request:
@@ -24,6 +24,8 @@ jobs:
         env:
           TEST_DATABASE_URL: postgresql://app:local-demo-app@localhost:15432/honest_alpha
         run: ./scripts/check_ms4.sh
+      - name: Deployment configuration contracts
+        run: uv run --project src/api --frozen pytest -q deploy/kubernetes/tests
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Browser system tests
@@ -42,3 +44,131 @@ jobs:
             playwright-report/
       - if: always()
         run: docker compose -f compose.ms4.yaml down
+  kubernetes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install verified kind binary
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.33.0 -R kubernetes-sigs/kind -p kind-linux-amd64 -p kind-linux-amd64.sha256sum -D "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          sha256sum -c kind-linux-amd64.sha256sum
+          chmod +x kind-linux-amd64
+          sudo mv kind-linux-amd64 /usr/local/bin/kind
+      - name: Build application images
+        env:
+          IMAGE_PREFIX: honest-alpha
+          IMAGE_TAG: ${{ github.sha }}
+        run: deploy/kubernetes/build.sh
+      - name: Start Kubernetes with persistent volumes
+        env:
+          IMAGE_PREFIX: honest-alpha
+          IMAGE_TAG: ${{ github.sha }}
+          KUBE_CONTEXT: kind-honest-alpha-validation
+        run: |
+          kind create cluster --name honest-alpha-validation --image kindest/node:v1.37.0 --wait 90s
+          kubectl label node honest-alpha-validation-control-plane honest-alpha-storage=true
+          kind load docker-image --name honest-alpha-validation "$IMAGE_PREFIX/api:$IMAGE_TAG" "$IMAGE_PREFIX/test-interface:$IMAGE_TAG" "$IMAGE_PREFIX/harness:$IMAGE_TAG"
+          kubectl create namespace honest-alpha
+          python3 -c 'import secrets; print(secrets.token_urlsafe(36))' > "$RUNNER_TEMP/operator-token"
+          chmod 600 "$RUNNER_TEMP/operator-token"
+          OPERATOR_TOKEN_FILE="$RUNNER_TEMP/operator-token" python3 deploy/kubernetes/create_secrets.py --context "$KUBE_CONTEXT"
+          deploy/kubernetes/deploy.sh
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Test upload, counted research, holdout and restart in Kubernetes
+        env:
+          MS4_BASE_URL: http://127.0.0.1:18771
+          KUBE_CONTEXT: kind-honest-alpha-validation
+        run: |
+          export OPERATOR_TOKEN_FILE="$RUNNER_TEMP/operator-token"
+          deploy/kubernetes/forward.sh > "$RUNNER_TEMP/tunnel.log" 2>&1 &
+          tunnel=$!
+          trap 'kill "$tunnel" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do curl -fsS "$MS4_BASE_URL/ready" && break || sleep 1; done
+          curl -fsS "$MS4_BASE_URL/ready"
+          npm run test:e2e
+          python3 deploy/kubernetes/verify_scaling.py --context "$KUBE_CONTEXT"
+          python3 deploy/kubernetes/verify_isolation.py --context "$KUBE_CONTEXT" > test-results/kubernetes-isolation.json
+      - name: Preserve Kubernetes diagnostics
+        if: always()
+        run: |
+          mkdir -p test-results
+          kubectl -n honest-alpha get pods,pvc,deployments,statefulsets -o wide > test-results/kubernetes.txt || true
+          kubectl -n honest-alpha logs deployment/worker --tail=100 > test-results/worker.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kubernetes-validation
+          path: |
+            test-results/
+            playwright-report/
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [validate, kubernetes]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      group: production-deployment
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    environment: production
+    env:
+      IMAGE_PREFIX: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT }}/honest-alpha
+      IMAGE_TAG: ${{ github.sha }}
+      GIT_COMMIT: ${{ github.sha }}
+      GCP_REGION: ${{ vars.GCP_REGION }}
+      GCP_PROJECT: ${{ vars.GCP_PROJECT }}
+      GKE_CLUSTER: ${{ vars.GKE_CLUSTER }}
+      GKE_LOCATION: ${{ vars.GKE_LOCATION }}
+      PUBLIC_HOSTNAME: ${{ vars.PUBLIC_HOSTNAME }}
+      STORAGE_CLASS: honest-alpha-retained
+      # Public release stays deterministic until a separately reviewed live-model
+      # evaluation is accepted. The statistics, ledger and holdout are real.
+      RESEARCH_MODE: demo
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require configured cloud deployment
+        env:
+          WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+          DEPLOY_ACCOUNT: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+        run: |
+          for name in GCP_REGION GCP_PROJECT GKE_CLUSTER GKE_LOCATION WIF_PROVIDER DEPLOY_ACCOUNT PUBLIC_HOSTNAME; do
+            test -n "${!name}" || { echo "Missing deployment variable: $name" >&2; exit 1; }
+          done
+      - name: Build release images
+        run: deploy/kubernetes/build.sh
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT }}
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Push immutable images
+        run: |
+          gcloud auth configure-docker "$GCP_REGION-docker.pkg.dev" --quiet
+          for component in api test-interface harness; do docker push "$IMAGE_PREFIX/$component:$IMAGE_TAG"; done
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT }}
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/get-gke-credentials@v3
+        with:
+          cluster_name: ${{ vars.GKE_CLUSTER }}
+          location: ${{ vars.GKE_LOCATION }}
+      - name: Migrate and deploy the tested release
+        run: |
+          export KUBE_CONTEXT="$(kubectl config current-context)"
+          deploy/kubernetes/deploy.sh
+          python3 deploy/kubernetes/verify_isolation.py --context "$KUBE_CONTEXT"
+          curl --retry 10 --retry-delay 3 --retry-all-errors --fail "https://$PUBLIC_HOSTNAME/ready"

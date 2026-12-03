@@ -254,7 +254,7 @@ ms4-up: ms4-migrate ## build and start the complete local MS4 demo (no keys or .
 	docker compose -f compose.ms4.yaml up --build -d --wait
 ms4-down:        ## stop MS4 services and retain the research ledger
 	docker compose -f compose.ms4.yaml down
-ms4-check:       ## lint and backend tests, each with >=50% coverage
+ms4-check:       ## lint, all backend tests and >=70% coverage gates
 	./scripts/check_ms4.sh
 ms4-e2e:         ## browser system tests against the running MS4 stack
 	npm ci

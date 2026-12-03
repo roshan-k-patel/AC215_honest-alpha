@@ -1,5 +1,12 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
+const token = process.env.OPERATOR_TOKEN_FILE ? fs.readFileSync(process.env.OPERATOR_TOKEN_FILE,'utf8').trim() : '';
+const kube = process.env.KUBE_CONTEXT;
+const namespace = process.env.KUBE_NAMESPACE || 'honest-alpha';
+test.describe.configure({mode:'serial'});
+test.beforeEach(async ({page}) => {
+  page.on('dialog', dialog => dialog.accept(token));
+});
 
 test('upload → counted pipeline → evidence → history survives reload', async ({ page, request }) => {
   const errors = [];
@@ -20,7 +27,7 @@ test('upload → counted pipeline → evidence → history survives reload', asy
     const r = await request.get(`/runs/${runId}`);
     const body = await r.json();
     if (body.launch?.process_error) throw new Error(body.launch.process_error);
-    return body.run?.status;
+    return body.run?.status === 'done' && body.launch?.state === 'finished' ? 'done' : body.run?.status === 'done' ? 'finalizing' : body.run?.status;
   }, {timeout:90000}).toBe('done');
   await page.reload();
   await expect(page.getByText('Completed',{exact:true}).first()).toBeVisible();
@@ -78,9 +85,20 @@ test('service restart preserves the completed investigation and counted tests', 
   const {execFile} = require('node:child_process');
   const {promisify} = require('node:util');
   const saved = JSON.parse(fs.readFileSync('test-results/system-run.json','utf8'));
-  await promisify(execFile)('docker',['compose','-f','compose.ms4.yaml','restart','api','worker']);
+  if (kube) {
+    const {stdout} = await promisify(execFile)('kubectl',['--context',kube,'-n',namespace,'get','pods','-l','app=api','-o','name']);
+    const oldPods = stdout.trim().split(/\s+/).filter(Boolean);
+    await promisify(execFile)('kubectl',['--context',kube,'-n',namespace,'rollout','restart','deployment/api','deployment/worker']);
+    await promisify(execFile)('kubectl',['--context',kube,'-n',namespace,'rollout','status','deployment/api','--timeout=90s']);
+    await promisify(execFile)('kubectl',['--context',kube,'-n',namespace,'rollout','status','deployment/worker','--timeout=90s']);
+    // Rollout readiness can precede old-pod deletion. Wait for deletion so the
+    // reconnecting local tunnel cannot briefly report the retiring pod healthy.
+    if (oldPods.length) await promisify(execFile)('kubectl',['--context',kube,'-n',namespace,'wait','--for=delete',...oldPods,'--timeout=90s']);
+  } else {
+    await promisify(execFile)('docker',['compose','-f','compose.ms4.yaml','restart','api','worker']);
+  }
   await expect.poll(async () => {
-    try { return (await request.get('/health')).status(); } catch { return 0; }
+    try { return (await request.get('/ready')).status(); } catch { return 0; }
   },{timeout:45000}).toBe(200);
   const restored = await (await request.get(`/runs/${saved.runId}/export`)).json();
   expect(restored.run).toEqual(saved.result.run);
@@ -107,12 +125,13 @@ test('direct statistical requests cannot bypass the opened holdout', async ({req
   const code = `import json,sys,urllib.request,urllib.error
 req=urllib.request.Request('http://test-interface:8001/tests',data=sys.argv[1].encode(),headers={'Content-Type':'application/json'})
 try:
- r=urllib.request.urlopen(req);print(json.dumps({'status':r.status,'body':json.load(r)}))
+ r=urllib.request.urlopen(req,timeout=10);print(json.dumps({'status':r.status,'body':json.load(r)}))
 except urllib.error.HTTPError as e:
  print(json.dumps({'status':e.code,'body':json.load(e)}))`;
   const spec={...saved.result.tests[0].spec,run_id:saved.result.run.test_interface_run_id};
   for(const body of [spec,{...spec,test:{...spec.test,n_groups:5}}]) {
-    const {stdout}=await promisify(execFile)('docker',['compose','-f','compose.ms4.yaml','exec','-T','api','python','-c',code,JSON.stringify(body)]);
+    const command = kube ? ['kubectl',['--context',kube,'-n',namespace,'exec','deployment/api','--','python','-c',code,JSON.stringify(body)]] : ['docker',['compose','-f','compose.ms4.yaml','exec','-T','api','python','-c',code,JSON.stringify(body)]];
+    const {stdout}=await promisify(execFile)(...command);
     const reply=JSON.parse(stdout);
     expect(reply.status).toBe(422);
     expect(reply.body.errors.join(' ')).toContain('closed');

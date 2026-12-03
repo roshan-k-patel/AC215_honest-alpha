@@ -24,6 +24,7 @@ For real model execution, use the [live-model setup](docs/ms4/README.md#real-mod
 - [Application design, data flow and API contracts](docs/ms4/design.md)
 - [Reserved-data policy, persistence and recovery](docs/holdout.md)
 - [Tests, coverage and CI](docs/ms4/testing.md)
+- [Kubernetes deployment, scaling and recovery](deploy/kubernetes/README.md)
 - [Evaluation method and interpretation](docs/ms4/evaluation.md)
 - [Data versions and service mounts](docs/data-versions.md)
 - [Documentation index](docs/README.md)
@@ -53,10 +54,10 @@ TEST_DATABASE_URL=postgresql://app:local-demo-app@localhost:15432/honest_alpha m
 make ms4-e2e
 ```
 
-Host test tools are `uv`, Python, Node.js/npm and Docker. CI builds the containers, runs backend and real-database tests with at least 50% line coverage per backend package, then exercises the browser workflow. Browser tests open the sample's reserved data, so run them against a dedicated disposable Compose project; see the [testing instructions](docs/ms4/testing.md).
+Host test tools are `uv`, Python, Node.js/npm and Docker. CI enforces at least 70% line coverage for each deployed backend package and for all backend code combined, including reference-agent adapters. It exercises the browser workflow in Compose and Kubernetes. Browser tests open the sample's reserved data, so run them against a dedicated verification environment; see the [testing instructions](docs/ms4/testing.md).
 
 The [generator](src/generator/README.md), [suite tools](scripts/README.md) and [scorer](src/scorer/README.md) provide reproducible benchmark evaluation. Model quality is assessed separately from software correctness. A passing build or deterministic demonstration does not establish predictive accuracy.
 
 ## Development
 
-Use `make help` for service and evaluation commands. `compose.yaml` supports the configurable service workflow; `compose.ms4.yaml` supplies the self-contained local application. [Contribution rules](CONTRIBUTING.md) cover review, dependency ownership, data and secrets. The `milestone4` branch is the course submission reference; the submitted identifier is a full commit SHA.
+Use `make help` for service and evaluation commands. `compose.yaml` supports the configurable service workflow; `compose.ms4.yaml` supplies the self-contained local application. [Contribution rules](CONTRIBUTING.md) cover review, dependency ownership, data and secrets. Releases identify a full commit SHA. The configured deployment workflow tests and deploys merges to `main`; cloud identity and infrastructure must be provisioned before enabling a release.

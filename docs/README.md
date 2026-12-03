@@ -10,6 +10,7 @@
 - [Generator specification](suite-generation-spec.md) and [evaluation datasheet](eval-datasheet.md): suite construction and interpretation.
 - [Statistical interface](test-interface-proposal.md) and [scorer](scorer-proposal.md): domain contracts and accounting decisions.
 - [Retrieval over the run log](retrieval-flow.md): search, source events and retrieval limits.
-- [Deployment configuration](deployment.md): supported service deployment commands.
+- [Kubernetes deployment](../deploy/kubernetes/README.md): complete application, persistent volumes, scaling, identity and recovery.
+- [Cloud Run API deployment](deployment.md): the earlier API and recorded-results service.
 
 Schemas under `schemas/` define cases, uploads, test specifications/results, claims, outcomes and comparability keys. Service-specific README files under `src/` document their configuration and tests. PostgreSQL migrations and grants live under `db/`.
