@@ -129,7 +129,7 @@ def build_server(service: TestService, pins: dict | None = None) -> Server:
     async def on_call_tool(ctx, params: types.CallToolRequestParams) -> types.CallToolResult:
         args = {**(params.arguments or {}), **pins}        # a pinned field wins over what the caller sent
         if params.name == GET_INTERFACE_SETTINGS:
-            return _result({"version": INTERFACE_VERSION, "alpha": service.s.alpha,
+            return _result({"version": INTERFACE_VERSION, "team_id": service.s.team_id, "alpha": service.s.alpha,
                             "two_sided": service.s.two_sided, "max_looks_per_run": service.s.max_looks_per_run,
                             "holdout_cap": service.s.holdout_cap})
         if params.name == RUN_TEST:

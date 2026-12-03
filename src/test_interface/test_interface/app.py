@@ -58,7 +58,7 @@ def create_app(settings: Settings | None = None, log_backend=None) -> FastAPI:
         # the settings behind every bar and count this service returns, so a run can record them
         return {"ok": True, "version": INTERFACE_VERSION, "log": type(service.log).__name__, "cases": len(service.store.list()),
                 "mcp": access != "off", "mcp_access": access,
-                "settings": {"alpha": s.alpha, "two_sided": s.two_sided, "max_looks_per_run": s.max_looks_per_run,
+                "settings": {"team_id": s.team_id, "alpha": s.alpha, "two_sided": s.two_sided, "max_looks_per_run": s.max_looks_per_run,
                              "holdout_cap": s.holdout_cap}}
 
     if s.mcp_only:

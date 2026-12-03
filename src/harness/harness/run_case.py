@@ -183,6 +183,9 @@ def run(args, model: ModelClient | None = None, ti: TestInterfaceClient | None =
         read_settings = getattr(ti, "settings", None)      # absent only on the tests' scripted stand-ins
         if read_settings is not None:
             interface = read_settings()
+            pipe.interface_settings = interface
+            if params.direction_rule == "two_sided" and interface.get("two_sided") is not True:
+                raise InterfaceError("Two-sided direction selection requires a two-sided statistical-service hurdle")
         has_case = getattr(ti, "has_case", None)
         if has_case is not None and not has_case(case["case_id"]):
             raise InterfaceError(f"case {case['case_id']} is not served by the test interface "

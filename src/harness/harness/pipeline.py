@@ -32,6 +32,7 @@ import jsonschema
 
 from .config import MAX_CONDITIONAL_LOOKS, HarnessParams, canonical
 from .model import ModelClient, extract_json
+from .receipts import check_family, check_result, require
 from .ti import InterfaceError, TestInterfaceClient
 
 STAGES = ("hypothesis", "design", "execution", "audit", "robustness", "conditional", "claim")
@@ -209,6 +210,8 @@ class Pipeline:
         self.looks_counted = 0                   # looks this run added to the family
         self.looks_so_far = 0                    # the family's count after the last response
         self.hurdle: float | None = None         # the bar in the last response
+        self.interface_settings = None
+        self.last_test_index = 0
 
     # -- plumbing ---------------------------------------------------------------------------
     def _enter(self, stage: str) -> None:
@@ -266,6 +269,16 @@ class Pipeline:
         code, body = self.ti.post_test({**entry["spec"], "run_id": self.ti_run_id})
         entry.update(status_code=code, result=body, row=None, errors=None)
         if code == 200:
+            panel = self.case.get("return_panel_id")
+            if panel:
+                team = (self.interface_settings or {}).get("team_id")
+                require(bool(team), "service did not identify the research team")
+                expected_family = f"{panel}|{team}"
+            else:
+                expected_family = f"{self.ti_run_id}|{self.case['case_id']}"
+            check_result(body, entry["spec"], self.case, self.schemas["result"], expected_family,
+                         self.looks_so_far, self.last_test_index, self.interface_settings)
+            self.last_test_index = body["test_index"]
             entry["status"] = "ok"
             entry["row"] = next((r for r in body["results"] if r["variable"] == entry["variable"]), None)
             self.family_id = body["family_id"]
@@ -292,18 +305,15 @@ class Pipeline:
         """Before the final decision, read the family's count and bar from the test interface. On a
         family shared across runs, another run may have added looks since this run's last response."""
         read = getattr(self.ti, "family", None)
-        if not self.family_id or read is None:
+        if not self.family_id:
             return
+        require(read is not None, "final family accounting is unavailable")
         fam = read(self.family_id)
-        if not isinstance(fam, dict) or fam.get("hurdle") is None or fam.get("looks_so_far") is None:
-            raise InterfaceError("Could not verify the final counting-family state; no claim accepted")
-        if fam.get("holdout_looks_used", 0):
-            raise InterfaceError("Research family closed before final claim; no claim accepted")
-        if isinstance(fam, dict) and fam.get("hurdle") is not None:
-            self.looks_so_far = max(self.looks_so_far, int(fam.get("looks_so_far") or 0))
-            self.hurdle = max(self.hurdle or 0.0, float(fam["hurdle"]))
-            self.rec.event("HarnessDecisionEvent", {"stage": stage, "decision": "family read before the final bar",
-                                                    "looks_so_far": self.looks_so_far, "final_hurdle": self.hurdle})
+        check_family(fam, self.family_id, self.looks_so_far, self.interface_settings)
+        self.looks_so_far = fam["looks_so_far"]
+        self.hurdle = max(self.hurdle or 0.0, float(fam["hurdle"]))
+        self.rec.event("HarnessDecisionEvent", {"stage": stage, "decision": "family read before the final bar",
+                                                "looks_so_far": self.looks_so_far, "final_hurdle": self.hurdle})
 
     def _spec(self, variable: str, direction: str, test: dict) -> dict:
         spec = {"case_id": self.case["case_id"], "variables": [variable], "direction": direction, "test": test}

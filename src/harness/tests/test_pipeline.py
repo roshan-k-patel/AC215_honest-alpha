@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from conftest import BRIEF, REPO, Spy, harness_view, run_harness, stage
+from conftest import BRIEF, REPO, Spy, harness_view, run_harness, stage, scripted_identity
 from generator.stats import bonferroni_hurdle, long_short
 
 from harness.config import HarnessParams, load_prompts, load_schemas
@@ -235,9 +235,13 @@ class ScriptedInterface:
         self.n += 1
         t = self.signed[(v, "start" in spec["test"] or spec["test"].get("n_groups", 10) != 10)]
         h = self.hurdles[min(self.n, len(self.hurdles)) - 1]
-        return 200, {"test_index": self.n, "spec_hash": "sha256:" + f"{self.n:064x}", "family_id": f"{spec['run_id']}|{spec['case_id']}",
-                     "dataset_fingerprint": "fp1:" + "a" * 64, "looks_this_call": 1, "looks_so_far": self.n, "hurdle": h, "repeat_of": None,
+        return 200, {"test_index": self.n, **scripted_identity(spec), "family_id": f"{spec['run_id']}|{spec['case_id']}",
+                     "looks_this_call": 1, "looks_so_far": self.n, "hurdle": h, "repeat_of": None,
                      "results": [{"variable": v, "t_stat": t, "signed_t": t, "mean_ls_return": 0.01, "n_months": 48, "passes_hurdle": t > h}]}
+
+    def family(self, family_id):
+        return {"family_id": family_id, "looks_so_far": self.n,
+                "hurdle": self.hurdles[min(self.n, len(self.hurdles)) - 1], "holdout_looks_used": 0}
 
 
 def test_a_claim_is_held_to_the_final_bar_after_every_look(env):

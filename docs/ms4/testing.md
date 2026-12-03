@@ -39,10 +39,22 @@ Use another project name for a later independent run; existing volume history in
 | Queue/worker | Duplicate publication, metadata-only jobs, pinned models, timeout/nonzero exit, saved failure state and interrupted-job recovery without replay |
 | PostgreSQL | Shared counting, repeats, cross-connection visibility, append-only grants, frozen holdout reservations and terminal records |
 | MCP | Real protocol and pipeline execution; wrong identities, failed ledger writes, invalid model output, unavailable final count and closed-family handling |
+| Statistical receipts | REST and MCP responses bound to dataset, research family, canonical test, requested variables and controls; finite signed statistics, consistent count/hurdle/repeat state; incomplete final closure state stops publication |
 | Holdout adversarial checks | Two independent API file roots racing for access; direct statistical bypass; missing database or failed completion; changed data/metadata; deleted legacy files; denied UPDATE/DELETE |
 | Browser/system | Upload → queued research → candidate evidence → freeze/evaluate → closed queue; invalid upload/missing run; restart persistence; historical research versus validation display; direct REST bypass refusal |
 
 The default system tests use deterministic model replies and real production statistics, services, database and containers. Paid model calls are not part of CI. An unscored benchmark `outcome` remains null; user-data validation is a separate `holdout_validation` record.
+
+`src/harness/tests/test_receipt_integrity.py` injects faults after the real service
+has committed a test. Invalid responses stop the runner without a claim or replay,
+and the original counted look remains in the service ledger. Normal REST/MCP and
+same-family repeat tests separately check that valid research still completes.
+Two-sided direction selection also requires a two-sided service policy before any
+model call. The result schema participates in the recorded schema version.
+These checks detect protocol and configuration faults within the trusted service
+boundary; they do not authenticate statistics from a compromised service or prove
+predictive accuracy. A failed request may already have committed a look: inspect
+the authoritative ledger, not only the last verified count in the failed run.
 
 ## Continuous integration
 
