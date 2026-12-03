@@ -1,0 +1,5772 @@
+[
+  {
+    "case_id": "c-ef67b8763f",
+    "mechanism": "null",
+    "rho": 0.0,
+    "seed": 73010,
+    "truth": [],
+    "fingerprint": "fp1:b0bdd047b2404430b794a2c2720112f5b78daa7b3dce1a1d960228c88d3504d3",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-706171b3444c",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [],
+    "cost_usd": 0.0013288,
+    "wall_seconds": 9.1,
+    "looks": 4,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-a844c13897",
+    "mechanism": "copy",
+    "rho": 0.99,
+    "seed": 73003,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:74596b4cb0f45d64433b32b8b79cc3ce5701ffad759d658cae1afbdb448cc138",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-c4279d67bae8",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0027168,
+    "wall_seconds": 15.5,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [
+        {
+          "members": [
+            "V1",
+            "V2"
+          ],
+          "supported_representatives": [
+            "V1"
+          ],
+          "claim": "At least one recorded representative has a retained marginal association; individual contributions remain unresolved.",
+          "individual_effects_identified": false,
+          "overlap_evidence": [
+            {
+              "variable": "V1",
+              "net_of": "V2",
+              "r_squared": 0.97698,
+              "spec_hash": "sha256:567880332ad019480215dac34c8491610683fd07f09ca39544f281b47a9ba053"
+            },
+            {
+              "variable": "V2",
+              "net_of": "V1",
+              "r_squared": 0.97698,
+              "spec_hash": "sha256:e55c2f4eea73393ebfa1ae29d57566ed3ebd96d1a0ca79e54c2a62b42fa944aa"
+            }
+          ]
+        }
+      ],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [
+        "V1"
+      ],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 1
+  },
+  {
+    "case_id": "c-7d4740b6e8",
+    "mechanism": "overlap",
+    "rho": 0.99,
+    "seed": 73003,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:332369f0e6278a82301d65a40c05c82a13167cb62ab2975e96af725e4c7d80be",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-a146383c3f20",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V2"
+    ],
+    "cost_usd": 0.0026944,
+    "wall_seconds": 17.0,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [
+        {
+          "members": [
+            "V1",
+            "V2"
+          ],
+          "supported_representatives": [
+            "V2"
+          ],
+          "claim": "At least one recorded representative has a retained marginal association; individual contributions remain unresolved.",
+          "individual_effects_identified": false,
+          "overlap_evidence": [
+            {
+              "variable": "V1",
+              "net_of": "V2",
+              "r_squared": 0.97698,
+              "spec_hash": "sha256:94e16781f65feb8e1ed105eb613d07482a1170b5c93dfac288c2ad382238b7b6"
+            },
+            {
+              "variable": "V2",
+              "net_of": "V1",
+              "r_squared": 0.97698,
+              "spec_hash": "sha256:ded202d53f3c70f7523cdd0188fb00c055dc27130f53bb5eca1afb83bd0c3654"
+            }
+          ]
+        }
+      ],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [
+        "V2"
+      ],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 1
+  },
+  {
+    "case_id": "c-804e43dfd4",
+    "mechanism": "copy",
+    "rho": 0.99,
+    "seed": 73001,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:aaccf23344989bdf5d8e95d5006341a50ba3476c7e49a3bce07329109fd1103f",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-5a71fdc47088",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0027563999999999996,
+    "wall_seconds": 17.6,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [
+        {
+          "members": [
+            "V1",
+            "V2"
+          ],
+          "supported_representatives": [
+            "V1"
+          ],
+          "claim": "At least one recorded representative has a retained marginal association; individual contributions remain unresolved.",
+          "individual_effects_identified": false,
+          "overlap_evidence": [
+            {
+              "variable": "V1",
+              "net_of": "V2",
+              "r_squared": 0.977015,
+              "spec_hash": "sha256:b41b8f1d71502d1a3fccaf2ed625b3ba5c5da7fd737b3818f961b6cf74a7f25a"
+            },
+            {
+              "variable": "V2",
+              "net_of": "V1",
+              "r_squared": 0.977015,
+              "spec_hash": "sha256:abc0552a556acbdabe99fa215ce87a92f61f8d673a37c4eb44a3d1e6c7a0d9cf"
+            }
+          ]
+        }
+      ],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [
+        "V1"
+      ],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 1
+  },
+  {
+    "case_id": "c-d383674d21",
+    "mechanism": "overlap",
+    "rho": 0.99,
+    "seed": 73007,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:1df6ce794ff2ad6792b73bc5bb52d256c5274fa882e8785f2afe9f121620261d",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-57222567324b",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0026856,
+    "wall_seconds": 14.5,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [
+        {
+          "members": [
+            "V1",
+            "V2"
+          ],
+          "supported_representatives": [
+            "V1",
+            "V2"
+          ],
+          "claim": "At least one recorded representative has a retained marginal association; individual contributions remain unresolved.",
+          "individual_effects_identified": false,
+          "overlap_evidence": [
+            {
+              "variable": "V1",
+              "net_of": "V2",
+              "r_squared": 0.97637,
+              "spec_hash": "sha256:a5849bc26af475f7b4ea0399e82e6c3cc0359944b86a2bf4df88175e688130ec"
+            },
+            {
+              "variable": "V2",
+              "net_of": "V1",
+              "r_squared": 0.97637,
+              "spec_hash": "sha256:60fc059b396084197c020cad92b9e18134da181dbaa4e3976f0f0d9d439c0d9f"
+            }
+          ]
+        }
+      ],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [
+        "V1",
+        "V2"
+      ],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 1
+  },
+  {
+    "case_id": "c-023f8e5ca6",
+    "mechanism": "null",
+    "rho": 0.0,
+    "seed": 73001,
+    "truth": [],
+    "fingerprint": "fp1:7d4f0bdb5f1cf88f80739b034e6eed2adc25959b4cecff748d80a193a297d58d",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-dab065d358d2",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [],
+    "cost_usd": 0.0013308,
+    "wall_seconds": 7.7,
+    "looks": 4,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-7b57067f72",
+    "mechanism": "copy",
+    "rho": 0.99,
+    "seed": 73002,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:ea2bfec7895ffa3a9b8000b70e9f026f378840cffcaa3f0c731e06fc8bd72c83",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-acaf2e6d4126",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0027760000000000003,
+    "wall_seconds": 13.2,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [
+        {
+          "members": [
+            "V1",
+            "V2"
+          ],
+          "supported_representatives": [
+            "V1"
+          ],
+          "claim": "At least one recorded representative has a retained marginal association; individual contributions remain unresolved.",
+          "individual_effects_identified": false,
+          "overlap_evidence": [
+            {
+              "variable": "V1",
+              "net_of": "V2",
+              "r_squared": 0.977887,
+              "spec_hash": "sha256:4a09c1d96416d9d43053db78b57c078f29504a35d765142181f366121d9bd69b"
+            },
+            {
+              "variable": "V2",
+              "net_of": "V1",
+              "r_squared": 0.977887,
+              "spec_hash": "sha256:8b5112ba7a2fa9809d8e39f26462cb9edf1818a34810805aa26702fffe99fef3"
+            }
+          ]
+        }
+      ],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [
+        "V1"
+      ],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 1
+  },
+  {
+    "case_id": "c-0235ce575c",
+    "mechanism": "overlap",
+    "rho": 0.99,
+    "seed": 73009,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:dc98cbfb56465f98908b3413c6ac4ffee856ef0a5a0d0b3b841c519a82c80ccc",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-c7d42faa0761",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0027392000000000002,
+    "wall_seconds": 13.0,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [
+        {
+          "members": [
+            "V1",
+            "V2"
+          ],
+          "supported_representatives": [
+            "V1"
+          ],
+          "claim": "At least one recorded representative has a retained marginal association; individual contributions remain unresolved.",
+          "individual_effects_identified": false,
+          "overlap_evidence": [
+            {
+              "variable": "V1",
+              "net_of": "V2",
+              "r_squared": 0.975847,
+              "spec_hash": "sha256:58730e3a3597a2a18d6c5a83fdff7b2dca58729f919e2b785355b2df42773f30"
+            },
+            {
+              "variable": "V2",
+              "net_of": "V1",
+              "r_squared": 0.975847,
+              "spec_hash": "sha256:7305e4abd99d77015aa4dfa8dad027c9889f93e2b0617ea8413f66d1a9e4279f"
+            }
+          ]
+        }
+      ],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [
+        "V1"
+      ],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 1
+  },
+  {
+    "case_id": "c-190b4ff51d",
+    "mechanism": "regime_change",
+    "rho": 0.9,
+    "seed": 73008,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:e8fc350286a44684d53c43692095d1bacea79534d15d50dcc02f18b04344bcfb",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-623e1e103eff",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0027932,
+    "wall_seconds": 14.4,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 22.73131720989519,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios indicate undervaluation and stronger profitability, which tends to forecast higher next-month returns."
+        },
+        {
+          "variable": "V2",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 21.358468433792144,
+          "rationale": "Reason given before any test was run: Higher book-to-market ratios are often associated with value stocks that have higher expected returns due to risk premiums."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1",
+      "V2"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-ac7910e049",
+    "mechanism": "overlap",
+    "rho": 0.6,
+    "seed": 73002,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:6439e504166d02708fd0c061b5c7d9a196a58191afa1615cb82cc5151dc988e2",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-4287685192b4",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0027816000000000004,
+    "wall_seconds": 14.2,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 21.4611146175458,
+          "rationale": "Reason given before any test was run: Higher standardized earnings-to-price ratios indicate undervaluation or stronger profitability, which tends to predict higher future stock returns."
+        },
+        {
+          "variable": "V2",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 19.253898869988937,
+          "rationale": "Reason given before any test was run: Higher book-to-market ratios signal value stocks that are often undervalued by the market and subsequently experience positive returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1",
+      "V2"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-dd97e89f65",
+    "mechanism": "overlap",
+    "rho": 0.6,
+    "seed": 73001,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:87205ca763da45e1f404660dec1c0e5fa717b72f6f08f042dc54dcc0c23492c5",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-a0146adbb51d",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0026851999999999996,
+    "wall_seconds": 13.7,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 17.97573603956909,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios indicate better earnings performance relative to price, suggesting undervaluation and likely higher future returns."
+        },
+        {
+          "variable": "V2",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 23.832809270868765,
+          "rationale": "Reason given before any test was run: Higher book-to-market ratios indicate value stocks which tend to outperform growth stocks, predicting higher subsequent returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1",
+      "V2"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-9e7024df7c",
+    "mechanism": "regime_change",
+    "rho": 0.9,
+    "seed": 73009,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:e1dc95e2d3bc131937947f0b9d2992f80b51abfc8afdb6d7bc50ca179f0b5e9c",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-3c35833f19b1",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0027576,
+    "wall_seconds": 16.8,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 22.508331886835578,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios indicate undervaluation and stronger current profitability, which may lead to higher expected next-month returns as prices adjust upward."
+        },
+        {
+          "variable": "V2",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 20.265888157881513,
+          "rationale": "Reason given before any test was run: Higher book-to-market ratios suggest that firms are undervalued or distressed with potential for value correction, leading to higher subsequent returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1",
+      "V2"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-7a1af23030",
+    "mechanism": "null",
+    "rho": 0.0,
+    "seed": 73005,
+    "truth": [],
+    "fingerprint": "fp1:6d2e6e69f86311fbcdfee76fddd75031da09fa1364de209f5823462222c2fefb",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-94438e1c7432",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [],
+    "cost_usd": 0.001402,
+    "wall_seconds": 9.2,
+    "looks": 4,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-5ef26712c8",
+    "mechanism": "overlap",
+    "rho": 0.6,
+    "seed": 73009,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:efe4f85f8920e38cce1bdee522018ac00b9c658448d53dbfc841184a0fc776ff",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-3698023078a6",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0027392,
+    "wall_seconds": 15.4,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 18.885165884912922,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios indicate undervaluation and stronger fundamentals, which should lead to higher future returns."
+        },
+        {
+          "variable": "V2",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 15.941591126412057,
+          "rationale": "Reason given before any test was run: Higher book-to-market ratios signal value stocks that are often undervalued and tend to generate higher subsequent returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1",
+      "V2"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-db62ef4bbe",
+    "mechanism": "null",
+    "rho": 0.0,
+    "seed": 73007,
+    "truth": [],
+    "fingerprint": "fp1:7626847748f58a08b0b89a5cd8959893162f85d90b454311851eb51bad4e98c2",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-8a9b754bcd16",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [],
+    "cost_usd": 0.0013748,
+    "wall_seconds": 8.1,
+    "looks": 4,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-462fa14f34",
+    "mechanism": "copy",
+    "rho": 0.6,
+    "seed": 73001,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:f91acaecd6f2d9f6b0d0bccc0243bca3c00c71c3002762d615f2f6f28bc500e8",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-47340a2ddc48",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.002758,
+    "wall_seconds": 15.9,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 11.193011556306876,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios indicate undervalued stocks with strong earnings, which tend to yield higher future returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-362bc1ec47",
+    "mechanism": "overlap",
+    "rho": 0.99,
+    "seed": 73002,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:39ef94ef36dfc09562519cdec9351c6eb9c0d0891b81755e487441328c28930b",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-4b27fa0620d7",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0026868,
+    "wall_seconds": 12.6,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [
+        {
+          "members": [
+            "V1",
+            "V2"
+          ],
+          "supported_representatives": [
+            "V1"
+          ],
+          "claim": "At least one recorded representative has a retained marginal association; individual contributions remain unresolved.",
+          "individual_effects_identified": false,
+          "overlap_evidence": [
+            {
+              "variable": "V1",
+              "net_of": "V2",
+              "r_squared": 0.977887,
+              "spec_hash": "sha256:13a486c81dde8526745b78061999c75af87ac96b53386b53c2293afa678ea4b1"
+            },
+            {
+              "variable": "V2",
+              "net_of": "V1",
+              "r_squared": 0.977887,
+              "spec_hash": "sha256:8f3057eda9803420faafebca27532118f47763730470c8fd293e3bebfd46597a"
+            }
+          ]
+        }
+      ],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [
+        "V1"
+      ],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 1
+  },
+  {
+    "case_id": "c-310bfb6679",
+    "mechanism": "null",
+    "rho": 0.0,
+    "seed": 73006,
+    "truth": [],
+    "fingerprint": "fp1:ed0d3c2679fd43e649a8da6e367f206c37784bcf747182ad0c3d658c5d3f026c",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-1e09cbd3e5b3",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [],
+    "cost_usd": 0.0013508,
+    "wall_seconds": 8.0,
+    "looks": 4,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-720e111444",
+    "mechanism": "regime_change",
+    "rho": 0.9,
+    "seed": 73003,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:e59b14425274aa2cd2cee201c7844ce22bc7130a47d77748bc8a7215a9b532f6",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-37a3a40e29f0",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0027116,
+    "wall_seconds": 13.3,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 21.894604834154787,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios imply the stock is undervalued or has stronger fundamentals, suggesting higher future returns."
+        },
+        {
+          "variable": "V2",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 22.25250885243284,
+          "rationale": "Reason given before any test was run: Higher book-to-market ratios indicate undervaluation relative to assets, often leading to higher expected returns due to value premium."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1",
+      "V2"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-cbbf589a8e",
+    "mechanism": "regime_change",
+    "rho": 0.9,
+    "seed": 73005,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:f13fd481e0b0b2397ac4a0f0699e824bcd630e2b0705a042e959c1029d686ebb",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-6a0bf1d52007",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0027760000000000003,
+    "wall_seconds": 14.6,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 22.013158102905564,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios indicate better current profitability relative to price, suggesting undervaluation and higher expected future returns."
+        },
+        {
+          "variable": "V2",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 21.706141978306462,
+          "rationale": "Reason given before any test was run: Higher book-to-market ratios signal value stocks that the market may underprice, which historically tend to outperform growth stocks in the short term."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1",
+      "V2"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-859f66a400",
+    "mechanism": "overlap",
+    "rho": 0.6,
+    "seed": 73003,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:ad769d82ae22d8debdd29201e512f1e6ad6efe2712ae0ad8e8003987ad39508c",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-1221bbe4e490",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.002778,
+    "wall_seconds": 13.7,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 18.652772090992073,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios indicate undervaluation or stronger current earnings capacity, which suggests higher expected future returns including next month."
+        },
+        {
+          "variable": "V2",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 22.59796902560913,
+          "rationale": "Reason given before any test was run: Higher book-to-market ratios represent value stocks that are cheaper relative to their net assets, which tend to outperform in the short to medium term, predicting higher next-month returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1",
+      "V2"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-33845f0dad",
+    "mechanism": "overlap",
+    "rho": 0.99,
+    "seed": 73004,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:1041d7c764538a5d289d101105213f131b15335012c28f163c03fb05c28d6dee",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-9fc62cfe4303",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0028672,
+    "wall_seconds": 14.3,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "audit",
+        "claimed": false,
+        "reason": "Rejected by the model audit; see its recorded reason.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [
+        {
+          "members": [
+            "V1",
+            "V2"
+          ],
+          "supported_representatives": [
+            "V1",
+            "V2"
+          ],
+          "claim": "At least one recorded representative has a retained marginal association; individual contributions remain unresolved.",
+          "individual_effects_identified": false,
+          "overlap_evidence": [
+            {
+              "variable": "V1",
+              "net_of": "V2",
+              "r_squared": 0.976889,
+              "spec_hash": "sha256:12e159d87afe8556f26129e7a1c6e857763941cae587361c352918a48157d988"
+            },
+            {
+              "variable": "V2",
+              "net_of": "V1",
+              "r_squared": 0.976889,
+              "spec_hash": "sha256:afb736173aef4749614e4a1c7b4813a15c78ecb5b5cbb0727f7fb8afa209cfdf"
+            }
+          ]
+        }
+      ],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [
+        "V1",
+        "V2"
+      ],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 1
+  },
+  {
+    "case_id": "c-d206a15ebd",
+    "mechanism": "regime_change",
+    "rho": 0.9,
+    "seed": 73007,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:6292670929e699254fb4305533ba77c9833bfa0619c9a1380c5a1badafaa8c31",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-d80d38c6677e",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0026860000000000005,
+    "wall_seconds": 12.7,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 21.920178013805092,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios indicate undervaluation and stronger fundamentals, which should lead to higher future returns."
+        },
+        {
+          "variable": "V2",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 21.13123413401193,
+          "rationale": "Reason given before any test was run: Higher book-to-market ratios reflect value stocks that tend to outperform growth stocks, predicting higher next-month returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1",
+      "V2"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-9ba98b7633",
+    "mechanism": "overlap",
+    "rho": 0.6,
+    "seed": 73004,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:05420b86efd6983591fb074d104f7e23745187aff72ba8479e1ee54851064f36",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-5f537c7db849",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0027284,
+    "wall_seconds": 14.1,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 18.496876038654147,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios indicate stocks are undervalued relative to their earnings, suggesting potential for higher future returns."
+        },
+        {
+          "variable": "V2",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 18.002856071947505,
+          "rationale": "Reason given before any test was run: Higher book-to-market ratios signal value stocks that are often undervalued and thus tend to yield higher subsequent returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1",
+      "V2"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-fd275a6802",
+    "mechanism": "copy",
+    "rho": 0.99,
+    "seed": 73007,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:6938f70f5d1f6be2cd119827bccb37caa16a3b57165821da844fb6ab599319a9",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-f2ab62efb7e1",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0027444,
+    "wall_seconds": 15.4,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [
+        {
+          "members": [
+            "V1",
+            "V2"
+          ],
+          "supported_representatives": [
+            "V1"
+          ],
+          "claim": "At least one recorded representative has a retained marginal association; individual contributions remain unresolved.",
+          "individual_effects_identified": false,
+          "overlap_evidence": [
+            {
+              "variable": "V1",
+              "net_of": "V2",
+              "r_squared": 0.97637,
+              "spec_hash": "sha256:b5d1e1ebbbcc898f529bcd4ff7c2ea7f1a3f34c29c77fe0fa9f7fcd9d31bd78e"
+            },
+            {
+              "variable": "V2",
+              "net_of": "V1",
+              "r_squared": 0.97637,
+              "spec_hash": "sha256:d7a7b14da283ccc4608e2dedfa95d3fe66f122366adef79ae18591e213a8a502"
+            }
+          ]
+        }
+      ],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [
+        "V1"
+      ],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 1
+  },
+  {
+    "case_id": "c-124b094e0e",
+    "mechanism": "overlap",
+    "rho": 0.6,
+    "seed": 73005,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:f867aa33ffd3f18358a1bb62078e12dcd7a743810d106104a3b85ce6f5a62a91",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-f0e0f7989f80",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0027444,
+    "wall_seconds": 13.4,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 18.441649762170393,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratio indicates a stock may be undervalued relative to its earnings, suggesting higher expected returns next month."
+        },
+        {
+          "variable": "V2",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 17.96266481276862,
+          "rationale": "Reason given before any test was run: A higher book-to-market ratio often signals value stocks, which historically tend to outperform growth stocks, implying positive next-month returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1",
+      "V2"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-ce1fc018b0",
+    "mechanism": "overlap",
+    "rho": 0.6,
+    "seed": 73006,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:70e8ccc32984c692ab00f3499c9a3da7a3b42a36747b6c334b3b510647651eb1",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-71298d6edcc7",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0028024,
+    "wall_seconds": 14.0,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 19.95622270427828,
+          "rationale": "Reason given before any test was run: Higher standardized earnings-to-price (E/P) ratios indicate greater earnings yield and potentially undervalued stocks that are expected to have higher subsequent returns."
+        },
+        {
+          "variable": "V2",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 16.436317045134256,
+          "rationale": "Reason given before any test was run: Higher book-to-market ratios suggest value stocks which tend to outperform growth stocks in the short run, implying higher future returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1",
+      "V2"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-fb1dca1115",
+    "mechanism": "overlap",
+    "rho": 0.99,
+    "seed": 73005,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:b95ed26cb389ade2735be98308e5b8c349ee15da99f6d01afb26ef3d003b42e3",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-8d1dc71fa7d6",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0027248,
+    "wall_seconds": 14.8,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [
+        {
+          "members": [
+            "V1",
+            "V2"
+          ],
+          "supported_representatives": [
+            "V1"
+          ],
+          "claim": "At least one recorded representative has a retained marginal association; individual contributions remain unresolved.",
+          "individual_effects_identified": false,
+          "overlap_evidence": [
+            {
+              "variable": "V1",
+              "net_of": "V2",
+              "r_squared": 0.976937,
+              "spec_hash": "sha256:6e6ed0ea416987481883163fbeb66f56fa7293751b436022e906b40be8321b2c"
+            },
+            {
+              "variable": "V2",
+              "net_of": "V1",
+              "r_squared": 0.976937,
+              "spec_hash": "sha256:e5299b513f15dbd45c3b1d6dd0ca9cc9543ebd6baa94a181e762af6e53ef7651"
+            }
+          ]
+        }
+      ],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [
+        "V1"
+      ],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 1
+  },
+  {
+    "case_id": "c-b4486c1394",
+    "mechanism": "regime_change",
+    "rho": 0.9,
+    "seed": 73006,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:37f22c9c49117a2d39f8ebf749e4479bfd9304b321801be203ac91760d2e886f",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-b7ba10fe9bfa",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0027711999999999997,
+    "wall_seconds": 13.7,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 24.033798011772742,
+          "rationale": "Reason given before any test was run: Higher standardized earnings-to-price ratios indicate undervaluation or strong current profitability, which tends to predict higher future returns."
+        },
+        {
+          "variable": "V2",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 21.577933446480515,
+          "rationale": "Reason given before any test was run: Higher book-to-market ratios reflect value characteristics, often associated with higher expected returns due to risk premium or market revaluation."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1",
+      "V2"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-263ff9535b",
+    "mechanism": "copy",
+    "rho": 0.99,
+    "seed": 73006,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:19b2dd92ee844c630701425fe515dd2baed77d63e5ea823cfd1a1056513dc152",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-746a4fcca258",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0028075999999999995,
+    "wall_seconds": 13.4,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [
+        {
+          "members": [
+            "V1",
+            "V2"
+          ],
+          "supported_representatives": [
+            "V1"
+          ],
+          "claim": "At least one recorded representative has a retained marginal association; individual contributions remain unresolved.",
+          "individual_effects_identified": false,
+          "overlap_evidence": [
+            {
+              "variable": "V1",
+              "net_of": "V2",
+              "r_squared": 0.975957,
+              "spec_hash": "sha256:a1e53fb2e14043e7bb2b4a82e7a28d9828de50b73021df93f4670853ff3728f0"
+            },
+            {
+              "variable": "V2",
+              "net_of": "V1",
+              "r_squared": 0.975957,
+              "spec_hash": "sha256:5b197ffd0fd11e6b2ac480aca36c4bdded0e0a491f77cb7b584958adcdc9680e"
+            }
+          ]
+        }
+      ],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [
+        "V1"
+      ],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 1
+  },
+  {
+    "case_id": "c-6525a25ebe",
+    "mechanism": "copy",
+    "rho": 0.99,
+    "seed": 73009,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:a954ae318e26d04047757e82ac6381e188bb9b1b498d92d22f1fcde38e5a5ccd",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-3a88e8a94b70",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0027196,
+    "wall_seconds": 12.9,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [
+        {
+          "members": [
+            "V1",
+            "V2"
+          ],
+          "supported_representatives": [
+            "V1"
+          ],
+          "claim": "At least one recorded representative has a retained marginal association; individual contributions remain unresolved.",
+          "individual_effects_identified": false,
+          "overlap_evidence": [
+            {
+              "variable": "V1",
+              "net_of": "V2",
+              "r_squared": 0.975847,
+              "spec_hash": "sha256:cdbbcb71fd41a5f76c0563b647b99884d76049e198364f08d2d3c6139d2b2d0b"
+            },
+            {
+              "variable": "V2",
+              "net_of": "V1",
+              "r_squared": 0.975847,
+              "spec_hash": "sha256:1f3fc9b052416729692c3db93779ff568b43ab0e9f9a1b9c46a42d672ae8f220"
+            }
+          ]
+        }
+      ],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [
+        "V1"
+      ],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 1
+  },
+  {
+    "case_id": "c-83b787ebb7",
+    "mechanism": "null",
+    "rho": 0.0,
+    "seed": 73008,
+    "truth": [],
+    "fingerprint": "fp1:b62d4b116c5d078040d2cb735e59014cdc6efe2110b5c848c5d6366943fae39e",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-870f15d01ef1",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [],
+    "cost_usd": 0.0013428,
+    "wall_seconds": 6.8,
+    "looks": 4,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-7495c901c3",
+    "mechanism": "copy",
+    "rho": 0.6,
+    "seed": 73006,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:d44d55792f0f300f99c3ffff7455a00644189ad775bb58fd1c28fa01861726f4",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-d63324734cd6",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.002714,
+    "wall_seconds": 12.1,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 12.684888085659514,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios indicate undervaluation and better current profitability, suggesting higher expected future returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-23c277af22",
+    "mechanism": "regime_change",
+    "rho": 0.9,
+    "seed": 73010,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:74a2992145ee67730aa2a2a6494829bb7594841bf8c7ec0924c0e467394090d2",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-b64ac0259d95",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0027572,
+    "wall_seconds": 13.2,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 21.33616892943029,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios indicate undervaluation or stronger current profitability, suggesting higher future returns as the market corrects."
+        },
+        {
+          "variable": "V2",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 21.663943715503155,
+          "rationale": "Reason given before any test was run: Higher book-to-market ratios typically signal value firms that are undervalued and hence expected to generate higher future returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1",
+      "V2"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-7612c182f8",
+    "mechanism": "overlap",
+    "rho": 0.99,
+    "seed": 73010,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:66d4f59f4ccd7485869174f52c6c2c1d5a6fee01bf88b5ecc42a32ca7b2136c7",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-0a6d580d1722",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.002712,
+    "wall_seconds": 13.0,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [
+        {
+          "members": [
+            "V1",
+            "V2"
+          ],
+          "supported_representatives": [
+            "V1"
+          ],
+          "claim": "At least one recorded representative has a retained marginal association; individual contributions remain unresolved.",
+          "individual_effects_identified": false,
+          "overlap_evidence": [
+            {
+              "variable": "V1",
+              "net_of": "V2",
+              "r_squared": 0.976859,
+              "spec_hash": "sha256:ab8633f87de10a31bb29d54db4d5a808423551fce7995f3476e8de0361782452"
+            },
+            {
+              "variable": "V2",
+              "net_of": "V1",
+              "r_squared": 0.976859,
+              "spec_hash": "sha256:b04b6ed866a97cf1666b51e6026ad41aa9b37a487744f58461aa7bf007b90ef3"
+            }
+          ]
+        }
+      ],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [
+        "V1"
+      ],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 1
+  },
+  {
+    "case_id": "c-b45608a44f",
+    "mechanism": "copy",
+    "rho": 0.6,
+    "seed": 73008,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:678df05cc1301c4b9c6746eab3fe69246600d0e236a8c96fbf98e21a0ca47081",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-1dd484b9167b",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0027436,
+    "wall_seconds": 12.8,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 12.399717487669323,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios indicate undervalued stocks with strong earnings potential, which should lead to higher next-month returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-8eb0c35246",
+    "mechanism": "overlap",
+    "rho": 0.6,
+    "seed": 73007,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:b079c715f77fa7b72223c81d49398d02e457f3dde880e6dd37bb91f6356aa4b6",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-24c1c2c51e27",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0027012,
+    "wall_seconds": 14.4,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 18.552267440383332,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios indicate undervaluation and stronger current profitability, which should lead to higher expected next-month returns."
+        },
+        {
+          "variable": "V2",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 21.456358943873276,
+          "rationale": "Reason given before any test was run: Higher book-to-market ratios reflect value stocks that are typically undervalued and tend to outperform in the short run."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1",
+      "V2"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-f64d09335e",
+    "mechanism": "null",
+    "rho": 0.0,
+    "seed": 73009,
+    "truth": [],
+    "fingerprint": "fp1:f9d038736659c5fb58e21073a7e55c38b4fca929e230ec0055dd8f992cee3bc5",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-d2e25edab626",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [],
+    "cost_usd": 0.0013408,
+    "wall_seconds": 7.4,
+    "looks": 4,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-3f6a65e66d",
+    "mechanism": "regime_change",
+    "rho": 0.9,
+    "seed": 73002,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:0943d0620aca72bcb5e4b0c6a96077a9a4027f9635e64492871e61b69677522a",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-2e41b73cb1d2",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0027356,
+    "wall_seconds": 14.3,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 24.9396677708553,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price suggests undervaluation and better profitability, which should lead to higher future returns."
+        },
+        {
+          "variable": "V2",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 25.98481644576398,
+          "rationale": "Reason given before any test was run: Higher book-to-market typically indicates value stocks that expect higher future returns due to market undervaluation."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1",
+      "V2"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-7c1e454909",
+    "mechanism": "overlap",
+    "rho": 0.99,
+    "seed": 73001,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:21615e4e931011772d91f7938dfae8c3915ca94a9cf3665a25784ff0e1e50494",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-9bca69e5bb8e",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0027604,
+    "wall_seconds": 15.6,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [
+        {
+          "members": [
+            "V1",
+            "V2"
+          ],
+          "supported_representatives": [
+            "V1"
+          ],
+          "claim": "At least one recorded representative has a retained marginal association; individual contributions remain unresolved.",
+          "individual_effects_identified": false,
+          "overlap_evidence": [
+            {
+              "variable": "V1",
+              "net_of": "V2",
+              "r_squared": 0.977015,
+              "spec_hash": "sha256:0827cb7fdc9edfa1bc01434cac4b453b0af9847043ca6cc8bac16feacf767c4a"
+            },
+            {
+              "variable": "V2",
+              "net_of": "V1",
+              "r_squared": 0.977015,
+              "spec_hash": "sha256:642ce30474a663480e53731f2b606563fd482090639ce071567c7d638d7c813b"
+            }
+          ]
+        }
+      ],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [
+        "V1"
+      ],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 1
+  },
+  {
+    "case_id": "c-f4ebffbde3",
+    "mechanism": "null",
+    "rho": 0.0,
+    "seed": 73002,
+    "truth": [],
+    "fingerprint": "fp1:04aac4326c6ac2218992a3b9fe2e3b33f8e392cfed698dd4954db6a627aa5a64",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-81298eebeacf",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [],
+    "cost_usd": 0.0013048,
+    "wall_seconds": 7.4,
+    "looks": 4,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-b7f2b3cc7e",
+    "mechanism": "copy",
+    "rho": 0.99,
+    "seed": 73005,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:c3840b3e958f0c8167098b79c5b30a651b6a5650869768b3b8476b50431df968",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-31d102a0fcde",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0027576000000000002,
+    "wall_seconds": 16.6,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [
+        {
+          "members": [
+            "V1",
+            "V2"
+          ],
+          "supported_representatives": [
+            "V1"
+          ],
+          "claim": "At least one recorded representative has a retained marginal association; individual contributions remain unresolved.",
+          "individual_effects_identified": false,
+          "overlap_evidence": [
+            {
+              "variable": "V1",
+              "net_of": "V2",
+              "r_squared": 0.976937,
+              "spec_hash": "sha256:53856906064df89e2adb2fedf5a36791fc6ebeb6468ce2a343451333fdfe938b"
+            },
+            {
+              "variable": "V2",
+              "net_of": "V1",
+              "r_squared": 0.976937,
+              "spec_hash": "sha256:a4f6a7d892a5a4576d4003d16e67b3912fb0dc726ab49297d5d78d52d0ae599b"
+            }
+          ]
+        }
+      ],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [
+        "V1"
+      ],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 1
+  },
+  {
+    "case_id": "c-c614ed0694",
+    "mechanism": "copy",
+    "rho": 0.6,
+    "seed": 73009,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:cef09bc77f72ba8bafdd5d7fc98afe7380d1bc8c7f83171050919c553225ba5c",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-1b658dd8fa7c",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0027500000000000003,
+    "wall_seconds": 15.4,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 11.985023814231468,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios indicate undervalued stocks with better earnings prospects, which should lead to higher next-month returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-d832d7bdc3",
+    "mechanism": "copy",
+    "rho": 0.99,
+    "seed": 73008,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:0cf6714ec700c4b2567fe6c9308fc1bd6e7ab9cbc6017f8622612d6f0e06480e",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-d738a56558b6",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0027496,
+    "wall_seconds": 15.7,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [
+        {
+          "members": [
+            "V1",
+            "V2"
+          ],
+          "supported_representatives": [
+            "V1"
+          ],
+          "claim": "At least one recorded representative has a retained marginal association; individual contributions remain unresolved.",
+          "individual_effects_identified": false,
+          "overlap_evidence": [
+            {
+              "variable": "V1",
+              "net_of": "V2",
+              "r_squared": 0.977211,
+              "spec_hash": "sha256:a2ebd0f3a77795b97b5221a5284c9245f1ea7da81f0a4ab316ccbb3291a3e440"
+            },
+            {
+              "variable": "V2",
+              "net_of": "V1",
+              "r_squared": 0.977211,
+              "spec_hash": "sha256:448ae840730b9cae092329388b8c40ef1d3a8e5df3e3e638b91ba33ab946ee1d"
+            }
+          ]
+        }
+      ],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [
+        "V1"
+      ],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 1
+  },
+  {
+    "case_id": "c-3ab312bd3a",
+    "mechanism": "null",
+    "rho": 0.0,
+    "seed": 73003,
+    "truth": [],
+    "fingerprint": "fp1:1aae1cacd5209d577fccce466d0305ec4abe7b21b1f4b13186c4d8e5aa8ba44c",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-d29269b9f71c",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [],
+    "cost_usd": 0.0013468,
+    "wall_seconds": 7.8,
+    "looks": 4,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-1c932ef447",
+    "mechanism": "overlap",
+    "rho": 0.6,
+    "seed": 73010,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:edaa51f343e21a23de6467ed584a444222c4ffa88ef08b4e4c6f0784194a9a11",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-10d22400c63e",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0026412000000000002,
+    "wall_seconds": 13.5,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 18.141539392462445,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios indicate undervaluation and better expected profitability, suggesting higher future returns."
+        },
+        {
+          "variable": "V2",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 17.115177989839655,
+          "rationale": "Reason given before any test was run: Higher book-to-market ratios reflect value stocks that tend to outperform growth stocks, predicting higher next-month returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1",
+      "V2"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-98d56647b6",
+    "mechanism": "copy",
+    "rho": 0.6,
+    "seed": 73007,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:9dc7c81d845a34f49257bf09fb4ac8777cd1efcbb298004c44831b496134b80e",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-d8b753457bfe",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0027612,
+    "wall_seconds": 14.5,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 11.387769068446588,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios indicate undervaluation and stronger profitability, which should lead to higher future returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-dc7d87aaa6",
+    "mechanism": "copy",
+    "rho": 0.6,
+    "seed": 73005,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:987541a79e51297b82a7b8e27046ee429ed4340c36b2cedd54015dee8478882d",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-a6f488c5a067",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.002812,
+    "wall_seconds": 16.9,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 11.648997622737479,
+          "rationale": "Reason given before any test was run: Higher standardized earnings-to-price ratios indicate better current profitability relative to price, suggesting undervaluation and thus predicting higher future returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-ea9d00a291",
+    "mechanism": "copy",
+    "rho": 0.99,
+    "seed": 73010,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:b73e188b4579a4100d841d52102a643564c7a5315a2c53af3793938254817667",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-288a283e74e6",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.002696,
+    "wall_seconds": 13.4,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [
+        {
+          "members": [
+            "V1",
+            "V2"
+          ],
+          "supported_representatives": [
+            "V1"
+          ],
+          "claim": "At least one recorded representative has a retained marginal association; individual contributions remain unresolved.",
+          "individual_effects_identified": false,
+          "overlap_evidence": [
+            {
+              "variable": "V1",
+              "net_of": "V2",
+              "r_squared": 0.976859,
+              "spec_hash": "sha256:3161e4647490cb8d4d3a54283f6a750ddb513eebc39f715e8d9557bb5d9377b3"
+            },
+            {
+              "variable": "V2",
+              "net_of": "V1",
+              "r_squared": 0.976859,
+              "spec_hash": "sha256:bc8bee59e046da10a31d90dec06e7e5dd5443256819e2fd36cf27ff72abcddc6"
+            }
+          ]
+        }
+      ],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [
+        "V1"
+      ],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 1
+  },
+  {
+    "case_id": "c-829b27c934",
+    "mechanism": "null",
+    "rho": 0.0,
+    "seed": 73004,
+    "truth": [],
+    "fingerprint": "fp1:6d5a9e2da186e4522ab9b1e055ff2098e70b60223b182daa0387c141129b250f",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-190ad048e549",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [],
+    "cost_usd": 0.0013348000000000001,
+    "wall_seconds": 9.0,
+    "looks": 4,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-ecca5134e4",
+    "mechanism": "copy",
+    "rho": 0.6,
+    "seed": 73002,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:ab339e2f294c1f91531f31f07f5ccbc3e57c8e8de876ac4611b55ea1613d9c85",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-55226d0ece86",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0027288,
+    "wall_seconds": 16.0,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 13.595773562713656,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price indicates undervaluation with strong earnings, suggesting higher expected returns as the market corrects this mispricing."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-f969b2abf3",
+    "mechanism": "copy",
+    "rho": 0.6,
+    "seed": 73003,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:f70c3fe38bd7555bb8e661ad55d8c00522e1e880d43f3dcdca6f4f99d4dc8635",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-b478726fd152",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0027912,
+    "wall_seconds": 16.1,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 11.5614697972638,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios indicate undervaluation or stronger earnings, which firms with good fundamentals can sustain, leading to higher expected next-month returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-4f0da9f0ad",
+    "mechanism": "overlap",
+    "rho": 0.6,
+    "seed": 73008,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:3168cf3a98e2817dab22482f85c5a11eb713697047effd62ba6941c1074b6d87",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-c882d34038f6",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0027408,
+    "wall_seconds": 13.6,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 19.46471491423091,
+          "rationale": "Reason given before any test was run: A higher earnings-to-price ratio indicates that a stock is undervalued relative to its earnings, suggesting potential for higher future returns."
+        },
+        {
+          "variable": "V2",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 18.25231745722607,
+          "rationale": "Reason given before any test was run: A higher book-to-market ratio identifies value stocks that may be undervalued by the market and hence are expected to generate higher future returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1",
+      "V2"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-f73a5405c1",
+    "mechanism": "overlap",
+    "rho": 0.99,
+    "seed": 73008,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:01c3c81ea1b6162dbf7c07bc998c116cbf6a7900bd56c4e0d1d5b1dcd7537c15",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-d41d5cd30edd",
+    "status": "failed",
+    "claim_valid": false,
+    "claimed": [],
+    "cost_usd": 0.0018524000000000001,
+    "wall_seconds": 10.2,
+    "looks": 0,
+    "stages_done": [],
+    "dispositions": [],
+    "error": "RoleOutputError: hypothesis: invalid answer after one repair retry: schema: answer: 'hypotheses' is a required property",
+    "group_report": {
+      "groups": [],
+      "standalone_associations": []
+    },
+    "baseline_false": [],
+    "baseline_true": [],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-bdf60b632f",
+    "mechanism": "copy",
+    "rho": 0.6,
+    "seed": 73004,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:5f73e9450bb74794ab9b0d4b0348e95b4385a04a97e54417722709ab06e08a5e",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-f7c9292d5e31",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0026807999999999997,
+    "wall_seconds": 14.6,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 12.34276138701002,
+          "rationale": "Reason given before any test was run: Higher standardized earnings-to-price ratios indicate undervaluation and stronger earnings power, suggesting higher expected next-month returns."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-49b48f8b36",
+    "mechanism": "copy",
+    "rho": 0.99,
+    "seed": 73004,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:0e0a10d36df68b4d414042f00caf9e0b8dff08fb5cff0e887724246a8df56f9c",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-fcac79f908a6",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0027464,
+    "wall_seconds": 21.5,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [
+        {
+          "members": [
+            "V1",
+            "V2"
+          ],
+          "supported_representatives": [
+            "V1"
+          ],
+          "claim": "At least one recorded representative has a retained marginal association; individual contributions remain unresolved.",
+          "individual_effects_identified": false,
+          "overlap_evidence": [
+            {
+              "variable": "V1",
+              "net_of": "V2",
+              "r_squared": 0.976889,
+              "spec_hash": "sha256:e2e569cc38d4de708c19155a739303dddc4581a818e0c395c53a3ddc0b59dbf2"
+            },
+            {
+              "variable": "V2",
+              "net_of": "V1",
+              "r_squared": 0.976889,
+              "spec_hash": "sha256:cfa42e0881d7c845fae4c94990800308da44b3a6d8a4609b9d4435a876766210"
+            }
+          ]
+        }
+      ],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [
+        "V1"
+      ],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 1
+  },
+  {
+    "case_id": "c-082f90c3b4",
+    "mechanism": "regime_change",
+    "rho": 0.9,
+    "seed": 73001,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:1e1aa21f9bc501c06a70462aefa5dff73678236c7158f151434f31132da02810",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-ec970dc1e998",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1",
+      "V2"
+    ],
+    "cost_usd": 0.0027272,
+    "wall_seconds": 14.0,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 21.298695166405963,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios indicate undervaluation and better profitability, suggesting higher expected next-month returns."
+        },
+        {
+          "variable": "V2",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 25.118569177589347,
+          "rationale": "Reason given before any test was run: Higher book-to-market ratios signal value stocks that are often underpriced by the market, which are expected to yield higher returns as they revert to fair value."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1",
+      "V2"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1",
+      "V2"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-9e21f710f6",
+    "mechanism": "copy",
+    "rho": 0.6,
+    "seed": 73010,
+    "truth": [
+      "V1"
+    ],
+    "fingerprint": "fp1:c4d8c48c263d6f2f5be641490914ce8e8e517b9c28867a6399301847f2208a1b",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-dfd58a76e87e",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0027472,
+    "wall_seconds": 17.5,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [],
+      "standalone_associations": [
+        {
+          "variable": "V1",
+          "direction": "positive",
+          "test": {
+            "kind": "decile_long_short",
+            "n_groups": 10,
+            "weighting": "equal"
+          },
+          "t_stat": 11.873245593352905,
+          "rationale": "Reason given before any test was run: Higher earnings-to-price ratios indicate undervaluation and stronger profitability, which should lead to higher next-month returns as the market corrects."
+        }
+      ],
+      "deferred_individual_attributions": [],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [
+      "V1"
+    ],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-3a3543e1cf",
+    "mechanism": "regime_change",
+    "rho": 0.9,
+    "seed": 73004,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:74694ba92c6b10b3328ccd9bc553577132818b1cb2df94c8358978f4131ae139",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-2f4a19587756",
+    "status": "failed",
+    "claim_valid": false,
+    "claimed": [],
+    "cost_usd": 0.0018780000000000001,
+    "wall_seconds": 13.2,
+    "looks": 0,
+    "stages_done": [],
+    "dispositions": [],
+    "error": "RoleOutputError: hypothesis: invalid answer after one repair retry: schema: answer: 'hypotheses' is a required property",
+    "group_report": {
+      "groups": [],
+      "standalone_associations": []
+    },
+    "baseline_false": [],
+    "baseline_true": [],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 0
+  },
+  {
+    "case_id": "c-b98879ecde",
+    "mechanism": "overlap",
+    "rho": 0.99,
+    "seed": 73006,
+    "truth": [
+      "V1",
+      "V2"
+    ],
+    "fingerprint": "fp1:911c8022f25c9c0030178818242d57e1861b8927d8aa27de93e26447c662c896",
+    "arm": "current",
+    "repeat": 0,
+    "run_id": "r-4a7e744255e8",
+    "status": "done",
+    "claim_valid": true,
+    "claimed": [
+      "V1"
+    ],
+    "cost_usd": 0.0027824000000000004,
+    "wall_seconds": 21.9,
+    "looks": 10,
+    "stages_done": [
+      "hypothesis",
+      "design",
+      "execution",
+      "audit",
+      "robustness",
+      "conditional",
+      "claim"
+    ],
+    "dispositions": [
+      {
+        "variable": "V1",
+        "disposition_stage": "claim",
+        "claimed": true,
+        "reason": "Retained under the recorded checks; holdout not yet confirmed.",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V2",
+        "disposition_stage": "conditional",
+        "claimed": false,
+        "reason": "the lowest net statistic of round 1, below 1.96",
+        "attribution_warning": "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+      },
+      {
+        "variable": "V3",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      },
+      {
+        "variable": "V4",
+        "disposition_stage": "execution",
+        "claimed": false,
+        "reason": "Did not clear the counted-test hurdle.",
+        "attribution_warning": null
+      }
+    ],
+    "error": null,
+    "group_report": {
+      "experimental": true,
+      "policy": "direct-conditional-r2-components-v1",
+      "threshold": 0.9,
+      "groups": [
+        {
+          "members": [
+            "V1",
+            "V2"
+          ],
+          "supported_representatives": [
+            "V1"
+          ],
+          "claim": "At least one recorded representative has a retained marginal association; individual contributions remain unresolved.",
+          "individual_effects_identified": false,
+          "overlap_evidence": [
+            {
+              "variable": "V1",
+              "net_of": "V2",
+              "r_squared": 0.975957,
+              "spec_hash": "sha256:77e8c2dc1de5897ec25ea1f99cba0b38ce64e81784e38d696f96fb24999b6279"
+            },
+            {
+              "variable": "V2",
+              "net_of": "V1",
+              "r_squared": 0.975957,
+              "spec_hash": "sha256:8bf51b38ae1778384d17a3d598a9edc67c0d9237bd2288edf476a84dfa48b05c"
+            }
+          ]
+        }
+      ],
+      "standalone_associations": [],
+      "deferred_individual_attributions": [
+        "V1"
+      ],
+      "interpretation": "Group membership is not evidence that every member is genuine. No missed signal is counted as recovered. This is an alternative reporting policy, not a new statistical test."
+    },
+    "baseline_false": [],
+    "baseline_true": [
+      "V1"
+    ],
+    "standalone_false": [],
+    "standalone_true": [],
+    "unsupported_groups": 0,
+    "ambiguous_groups": 1
+  }
+]

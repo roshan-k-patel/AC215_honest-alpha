@@ -1,0 +1,88 @@
+{
+  "n_runs": 60,
+  "valid": 58,
+  "seed_blocks": 10,
+  "model_calls": 216,
+  "recorded_cost_usd": 0.1488556,
+  "counted_looks": 520,
+  "cells": [
+    {
+      "mechanism": "copy",
+      "rho": 0.6,
+      "runs": 10,
+      "valid": 10,
+      "baseline_false_cases": 0,
+      "baseline_true": 10,
+      "possible_true": 10,
+      "standalone_false_cases": 0,
+      "standalone_true": 10,
+      "ambiguous_groups": 0,
+      "unsupported_groups": 0
+    },
+    {
+      "mechanism": "copy",
+      "rho": 0.99,
+      "runs": 10,
+      "valid": 10,
+      "baseline_false_cases": 0,
+      "baseline_true": 10,
+      "possible_true": 10,
+      "standalone_false_cases": 0,
+      "standalone_true": 0,
+      "ambiguous_groups": 10,
+      "unsupported_groups": 0
+    },
+    {
+      "mechanism": "null",
+      "rho": 0.0,
+      "runs": 10,
+      "valid": 10,
+      "baseline_false_cases": 0,
+      "baseline_true": 0,
+      "possible_true": 0,
+      "standalone_false_cases": 0,
+      "standalone_true": 0,
+      "ambiguous_groups": 0,
+      "unsupported_groups": 0
+    },
+    {
+      "mechanism": "overlap",
+      "rho": 0.6,
+      "runs": 10,
+      "valid": 10,
+      "baseline_false_cases": 0,
+      "baseline_true": 20,
+      "possible_true": 20,
+      "standalone_false_cases": 0,
+      "standalone_true": 20,
+      "ambiguous_groups": 0,
+      "unsupported_groups": 0
+    },
+    {
+      "mechanism": "overlap",
+      "rho": 0.99,
+      "runs": 10,
+      "valid": 9,
+      "baseline_false_cases": 0,
+      "baseline_true": 11,
+      "possible_true": 20,
+      "standalone_false_cases": 0,
+      "standalone_true": 0,
+      "ambiguous_groups": 9,
+      "unsupported_groups": 0
+    },
+    {
+      "mechanism": "regime_change",
+      "rho": 0.9,
+      "runs": 10,
+      "valid": 9,
+      "baseline_false_cases": 0,
+      "baseline_true": 18,
+      "possible_true": 20,
+      "standalone_false_cases": 0,
+      "standalone_true": 18,
+      "ambiguous_groups": 0,
+      "unsupported_groups": 0
+    }
+  ]
+}
