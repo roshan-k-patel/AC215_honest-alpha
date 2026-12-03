@@ -100,7 +100,7 @@ class TestService:
         start, end = case.train_months
         s, e = int(t.get("start") or start), int(t.get("end") or end)
         if s < start or e > end or s > e:
-            errors.append(f"months {s}-{e} outside the training months {start}-{end} (the holdout is not mounted)")
+            errors.append(f"months {s}-{e} outside the training months {start}-{end} (reserved months are unavailable to research tests)")
         if not (self.s.min_groups <= int(t["n_groups"]) <= self.s.max_groups):
             errors.append(f"n_groups must be between {self.s.min_groups} and {self.s.max_groups}")
         if t["weighting"] == "value":
@@ -141,6 +141,10 @@ class TestService:
         self.log.ensure_context(fam, case.meta, run_id)
 
         with self.log.family_lock(fam.family_id):
+            if self.log.holdout_looks(fam.family_id):
+                errors = ["Research family is closed: reserved data has been opened."]
+                self._log_rejected(spec, case, run_id, errors, locked=True)
+                return Outcome(422, {"status": "rejected", "code": "family_closed", "errors": errors, "counted": False})
             count = self.log.family_count(fam.family_id)
             test_index = self.log.run_test_index(run_id)
             repeat = self.log.find_repeat(fam.family_id, h)

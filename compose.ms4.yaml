@@ -34,6 +34,7 @@ services:
       SCHEMAS_DIR: /schemas
       SAMPLE_DIR: /sample
       ENABLE_RUN_QUEUE: "1"
+      ENABLE_HOLDOUT: "1"
       HARNESS_DEMO: "1"
       TEAM_ID: ms4-local
       GIT_COMMIT: ${GIT_COMMIT:-unrecorded}

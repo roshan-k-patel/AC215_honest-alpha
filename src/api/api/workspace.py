@@ -108,6 +108,8 @@ def attach_workspace(app, settings, registry, launcher=None, sample_dir: Path | 
         result = get_run(settings.runs_dir, registry, run_id)
         if result is None:
             raise HTTPException(404, "Investigation not found.")
+        from .holdout import status
+        result["holdout_validation"] = status(settings, run_id)
         return JSONResponse(result, headers={"Content-Disposition": f'attachment; filename="{run_id}.json"'})
 
     @app.get("/runs/{run_id}/transcript")

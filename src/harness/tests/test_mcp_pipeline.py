@@ -59,3 +59,23 @@ def test_invalid_audit_over_mcp_preserves_counted_tests_without_claim(env):
     assert code == 1 and record["looks_counted"] == 5
     assert record["role_calls"].count("audit") == 2
     assert not (out / "claim.json").exists()
+
+
+def test_opened_holdout_closes_direct_mcp_research(env, monkeypatch):
+    monkeypatch.setattr(env.mem, 'holdout_looks', lambda _: 1)
+    code, out, record = run_harness(env, run_id='r-abcd', ti=client(env))
+    # The model cannot sidestep the UI's queue by using its statistical tool.
+    assert record['looks_counted'] == 0
+    assert all(row.status == 'rejected' and row.looks == 0 for row in env.mem.rows)
+    assert code == 1 and not record['claim_valid']
+    assert not (out/'claim.json').exists()
+
+
+def test_holdout_opening_before_final_count_invalidates_claim(env, monkeypatch):
+    ti = client(env)
+    original = ti.family
+    monkeypatch.setattr(ti, 'family', lambda family: {**original(family), 'holdout_looks_used': 1})
+    code, out, record = run_harness(env, run_id='r-abcd', ti=ti)
+    assert code == 1 and not record['claim_valid']
+    assert record['looks_counted'] > 0
+    assert not (out/'claim.json').exists()

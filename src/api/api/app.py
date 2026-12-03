@@ -35,6 +35,9 @@ STATIC_DIR = Path(__file__).parent / "static"
 def create_app(settings: Settings | None = None, registry=None, chunk_store=None, embedder=None, launcher=None, sample_dir=None) -> FastAPI:
     s = settings or Settings.from_env()
     db = registry or make_registry(s.database_url)
+    if s.database_url:
+        from .holdout import migrate_legacy_receipts
+        migrate_legacy_receipts(s)
     if launcher is None and s.queue_enabled:
         from .queue import QueueLauncher
         launcher = QueueLauncher(s)
@@ -234,6 +237,21 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
         if out is None:
             return JSONResponse({"status": "not found", "run_id": run_id}, status_code=404)
         return out
+
+    @app.get("/runs/{run_id}/holdout")
+    def holdout_status(run_id: str):
+        from .holdout import status
+        return status(s, run_id)
+
+    @app.post("/runs/{run_id}/holdout")
+    def holdout_evaluate(run_id: str):
+        from .holdout import evaluate
+        try:
+            return evaluate(s, run_id)
+        except (ValueError, OSError, KeyError) as e:
+            return JSONResponse({"detail": str(e)}, status_code=409)
+        except Exception:
+            return JSONResponse({"detail": "Holdout evaluation unavailable; no automatic retry."}, status_code=503)
 
     @app.get("/runs/{run_id}/tests")
     def run_tests(run_id: str):
