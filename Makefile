@@ -246,8 +246,11 @@ run: env-check    ## the MS2 chain end to end: suite -> services up -> free agen
 clean:            ## remove python caches
 	find . -name __pycache__ -type d -prune -exec rm -rf {} +
 
-.PHONY: ms4-up ms4-down ms4-check ms4-e2e
-ms4-up:          ## build and start the complete local MS4 demo (no keys or .env)
+.PHONY: ms4-up ms4-migrate ms4-down ms4-check ms4-e2e
+ms4-migrate:     ## apply additive local database upgrades without resetting history
+	docker compose -f compose.ms4.yaml up -d --wait postgres
+	docker compose -f compose.ms4.yaml exec -T postgres psql -U honest -d honest_alpha -v ON_ERROR_STOP=1 < db/04-holdout-results.sql
+ms4-up: ms4-migrate ## build and start the complete local MS4 demo (no keys or .env)
 	docker compose -f compose.ms4.yaml up --build -d --wait
 ms4-down:        ## stop MS4 services and retain the research ledger
 	docker compose -f compose.ms4.yaml down
