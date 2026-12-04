@@ -13,7 +13,7 @@ import pandas as pd
 import psycopg
 import pytest
 
-from api.holdout import evaluate, status, migrate_legacy_receipts, receipt_path
+from api.holdout import evaluate, status, summaries, migrate_legacy_receipts, receipt_path
 from api.holdout_ledger import HoldoutLedger
 from api.queue import QueueLauncher
 from .test_holdout import fixture
@@ -97,6 +97,7 @@ def test_completion_write_failure_withholds_statistics_and_never_recomputes(pg,m
     with pytest.raises(OSError):evaluate(s,rid)
     receipt=status(s,rid)
     assert receipt['state']=='reserved' and receipt['per_candidate']==[]
+    assert summaries(s, [rid])[rid] == {'state': 'reserved'}
     h.unlink()
     assert evaluate(s,rid)==receipt
     assert service.run(spec).status_code==422
@@ -128,6 +129,15 @@ def test_wrong_database_counter_identity_refused_before_holdout(pg):
     rp=s.runs_dir/rid/'run.json';run=json.loads(rp.read_text());run['test_interface_run_id']='r-nonexistent';rp.write_text(json.dumps(run))
     with pytest.raises(ValueError,match='statistical run'):evaluate(s,rid)
     assert HoldoutLedger(URL).get(run['family_id']) is None
+
+
+def test_bulk_list_reads_authoritative_receipt_and_handles_missing_family(pg):
+    s, rid, ds, h, service, spec = pg
+    saved = evaluate(s, rid)
+    assert HoldoutLedger(URL).get_many([saved['family_id'], 'absent-family']) == {saved['family_id']: saved}
+    assert HoldoutLedger(URL).get_many([]) == {}
+    h.unlink()
+    assert summaries(s, [rid])[rid] == {'state': 'completed', 'passed': 1, 'checked': 1, 'inconclusive': 0}
 
 
 def test_completed_record_cannot_change_the_frozen_policy(pg):

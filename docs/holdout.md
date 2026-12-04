@@ -6,6 +6,8 @@ A completed local queued investigation with valid, nonempty findings offers **Fr
 
 GET `/runs/{run_id}/holdout` returns availability or the saved receipt. POST to the same route freezes and evaluates the claim; retries return the same saved result. Unsupported claims or conflicting snapshots return 409. A failed reservation write never reads the holdout. Failure after reservation withholds partial results and consumes access; no automatic retry. A process crash can leave `reserved`, which also consumes access and is never silently replayed.
 
+The investigation list reports agent-proposed findings separately from the number that passed reserved-data validation. GET `/runs` includes a compact `holdout_validation` summary for queued investigations, read from the same authoritative receipts as the detail page. Inconclusive results, failed evaluation, unavailable status and a family frozen for another run remain distinct. A ledger outage does not relabel a previous validation as untested or reuse a local file result. Summaries use one batched ledger read and never reopen reserved data.
+
 ## Statistical policy
 
 This is a new, explicit local-product policy, not an invocation of the synthetic benchmark scorer. That scorer requires planted truth that user data do not have. The evaluator reuses `generator.stats.long_short` with each frozen claim's grouping and direction on all reserved months, ignoring its original research dates. Only equal-weight marginal tests are supported. Require at least 12 usable monthly spreads and a finite t-statistic; otherwise mark the individual result inconclusive.

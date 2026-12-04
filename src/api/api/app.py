@@ -253,7 +253,11 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
 
     @app.get("/runs")
     def runs():
-        return list_runs(s.runs_dir, db, suite_versions())
+        from .holdout import summaries
+        records = list_runs(s.runs_dir, db, suite_versions())
+        validation = summaries(s, [r['run_id'] for r in records])
+        return [{**r, **({'holdout_validation': validation[r['run_id']]} if r['run_id'] in validation else {})}
+                for r in records]
 
     @app.get("/runs/{run_id}")
     def run(run_id: str):

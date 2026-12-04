@@ -62,6 +62,51 @@ def saved_receipt(s, panel, path):
     return read(path) if path.exists() else None
 
 
+def summaries(s, run_ids):
+    """Small list-view results from the same authoritative receipts as run detail.
+
+    A missing or unreadable receipt must never become a successful validation.
+    Another run's family closure is not validation of this run's findings.
+    """
+    output, contexts = {}, {}
+    for run_id in run_ids:
+        if not (s.runs_dir / run_id / 'launch.json').is_file():
+            continue  # benchmark/scorer records keep their separate semantics
+        output[run_id] = {'state': 'unavailable'}
+        if not s.holdout_enabled:
+            continue
+        try:
+            _, _, _, meta, path = context(s, run_id)
+            contexts[run_id] = (meta['return_panel_id'] + '|' + s.team_id, path)
+        except (HoldoutError, OSError, ValueError, KeyError):
+            continue
+    try:
+        if s.database_url:
+            from .holdout_ledger import HoldoutLedger
+            receipts = HoldoutLedger(s.database_url).get_many({family for family, _ in contexts.values()})
+        else:
+            receipts = {family: read(path) for family, path in contexts.values() if path.exists()}
+        for run_id, (family, _) in contexts.items():
+            receipt = receipts.get(family)
+            if receipt is None:
+                output[run_id] = {'state': 'not_evaluated'}
+            elif receipt.get('run_id') != run_id:
+                output[run_id] = {'state': 'family_closed', 'run_id': receipt.get('run_id')}
+            elif receipt.get('state') == 'completed':
+                results = receipt.get('per_candidate', [])
+                output[run_id] = {'state': 'completed',
+                    'passed': sum(c.get('passes_holdout') is True for c in results),
+                    'checked': len(results),
+                    'inconclusive': sum(c.get('passes_holdout') is None for c in results)}
+            elif receipt.get('state') in ('failed', 'reserved'):
+                output[run_id] = {'state': receipt['state']}
+    except Exception:
+        # No database-to-file fallback: show unavailable instead of stale success
+        # or a false assertion that validation has never been attempted.
+        return {run_id: {'state': 'unavailable'} for run_id in output}
+    return output
+
+
 def migrate_legacy_receipts(s):
     """Idempotently import prior file receipts before the upgraded API is ready."""
     if not s.database_url:

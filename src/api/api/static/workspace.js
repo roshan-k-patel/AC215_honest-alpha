@@ -60,9 +60,18 @@ async function refreshData() {
   const [datasets, runs] = await Promise.all([request('/datasets'), request('/runs')]);
   state.datasets = datasets; state.runs = runs;
 }
+function validationSummary(r) {
+  const v = r.holdout_validation;
+  if (v?.state === 'completed') return `${number(v.passed)} / ${number(v.checked)} passed holdout${v.inconclusive ? ` · ${number(v.inconclusive)} inconclusive` : ''}`;
+  if (v?.state === 'failed') return 'Holdout evaluation failed';
+  if (v?.state === 'reserved') return 'Holdout reserved; result unavailable';
+  if (v?.state === 'family_closed') return 'Family closed; another claim was frozen';
+  if (v?.state === 'unavailable') return 'Holdout status unavailable';
+  return r.scored ? 'Scorer results available' : r.status === 'done' ? 'Holdout not evaluated' : 'Awaiting results';
+}
 function runTable(runs) {
   if (!runs.length) return empty('No investigations to show', 'Upload a dataset to start an investigation, or change your filters.', '<a class="button" href="#new">Upload a dataset</a>');
-  return `<div class="table-wrap"><table><thead><tr><th>Investigation</th><th>Status</th><th>Findings</th><th>Started</th><th></th></tr></thead><tbody>${runs.map(r => `<tr><td><a href="#run/${encodeURIComponent(r.run_id)}">${esc(runName(r))}</a><span class="subline">${r.recorded_example ? 'Recorded example' : esc(r.model_id || 'Model pending')} · ${esc(r.run_id)}</span></td><td>${statusBadge(r)}</td><td>${r.claim_valid === true ? number(r.n_claims) : '—'}<span class="subline">${r.scored ? 'Scorer results available' : r.status === 'done' ? 'Holdout not evaluated' : 'Awaiting results'}</span></td><td class="nowrap">${date(r.started)}</td><td><a href="#run/${encodeURIComponent(r.run_id)}" aria-label="Open ${esc(runName(r))}">View</a></td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="table-wrap"><table><thead><tr><th>Investigation</th><th>Status</th><th>Agent-proposed findings</th><th>Started</th><th></th></tr></thead><tbody>${runs.map(r => `<tr><td><a href="#run/${encodeURIComponent(r.run_id)}">${esc(runName(r))}</a><span class="subline">${r.recorded_example ? 'Recorded example' : esc(r.model_id || 'Model pending')} · ${esc(r.run_id)}</span></td><td>${statusBadge(r)}</td><td>${r.claim_valid === true ? number(r.n_claims) : '—'}<span class="subline">${esc(validationSummary(r))}</span></td><td class="nowrap">${date(r.started)}</td><td><a href="#run/${encodeURIComponent(r.run_id)}" aria-label="Open ${esc(runName(r))}">View</a></td></tr>`).join('')}</tbody></table></div>`;
 }
 function overview() {
   $('#content').innerHTML = head('Investigations', 'Explore your data. Understand what the evidence supports.') + `

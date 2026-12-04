@@ -20,6 +20,10 @@ class HoldoutLedger:
             'select h.id, h.result, r.result from holdout_looks h '
             'left join holdout_results r on r.holdout_id=h.id '
             'where h.family_id=%s order by h.seq limit 1', (family,)).fetchone()
+        return HoldoutLedger._receipt(row, family)
+
+    @staticmethod
+    def _receipt(row, family):
         if row is None:
             return None
         # Existing legacy reservations without a snapshot still close the family.
@@ -30,6 +34,18 @@ class HoldoutLedger:
     def get(self, family):
         with psycopg.connect(self.url) as conn:
             return self._get(conn, family)
+
+    def get_many(self, families):
+        """Read the first reservation for each requested family in one snapshot."""
+        if not families:
+            return {}
+        with psycopg.connect(self.url) as conn:
+            rows = conn.execute(
+                'select distinct on (h.family_id) h.family_id, h.id, h.result, r.result '
+                'from holdout_looks h left join holdout_results r on r.holdout_id=h.id '
+                'where h.family_id = any(%s) order by h.family_id, h.seq',
+                (list(families),)).fetchall()
+        return {row[0]: self._receipt(row[1:], row[0]) for row in rows}
 
     def reserve(self, receipt, counter_run_id):
         with psycopg.connect(self.url) as conn:

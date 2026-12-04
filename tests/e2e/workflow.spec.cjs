@@ -116,6 +116,11 @@ test('saved validation is distinct from the historical research evidence', async
   await expect(page.locator('#run-content')).toContainText('These are the research-stage decisions');
   await expect(page.getByRole('button',{name:'Freeze findings and evaluate holdout'})).toHaveCount(0);
   await page.screenshot({path:'test-results/holdout-validation.png',fullPage:true});
+  await page.goto('/#overview');
+  const row = page.getByRole('row').filter({hasText:saved.runId});
+  const passed = saved.validation.per_candidate.filter(c=>c.passes_holdout===true).length;
+  await expect(row).toContainText(`${passed} / ${saved.validation.per_candidate.length} passed holdout`);
+  await expect(row).not.toContainText('Holdout not evaluated');
 });
 
 test('direct statistical requests cannot bypass the opened holdout', async ({request}) => {
