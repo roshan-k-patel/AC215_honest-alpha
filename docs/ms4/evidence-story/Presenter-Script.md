@@ -2,7 +2,7 @@
 
 **14:00 planned presentation, all inside the slides, leaving one minute of the 15-minute slot.** Slides 19–20 are Q&A only.
 
-Each slide below has **key points** (glance at these) and a **script to read verbatim**. Words in [brackets] are stage directions, not lines. The same text is in the PowerPoint speaker notes. Keep the slide time budgets below and rehearse once to confirm delivery pace.
+Each slide has **What to cover** (3–5 high-level bullets), then a **Verbatim transcript** in paragraphs, then **Sources**. The PowerPoint contains the same structure. The transcript starts with the main point, explains the visible slide and connects it to the next step. Keep the time budgets and rehearse once.
 
 ## Before the meeting
 
@@ -30,444 +30,458 @@ Slide 18 ends with this question, so his answer shapes the MS5 plan: *"For a hos
 
 **0:00–0:30 · Speaker 1**
 
-**Key points**
+**What to cover**
 
-- Open with the question on the slide.
-- One line on what Honest Alpha is: a research agent with a record you can inspect.
+- Introduce Honest Alpha and the team.
+- Frame the problem: a promising result can hide a long search.
+- Promise an inspectable record of how the finding was earned.
 
-**Say this**
+**Verbatim transcript**
 
-> Hi, we're Saul, Roshan and Brandon, and this is Honest Alpha.
+Hi, we're Saul, Roshan and Brandon. This is Honest Alpha.
 
-> So, quick question to start. Say a colleague walks up with a stock predictor that looks amazing. What's the first thing you'd want to know?
+Imagine a researcher brings you a stock predictor that looks impressive. Before trusting it, you would want to know how many other ideas they tried.
 
-> For us it's: how many other ideas did you try before this one worked? That's what this project is about. Honest Alpha is a research agent that keeps a record you can actually go and inspect.
+Honest Alpha is a research agent that keeps that history attached to its findings. We'll show the product, how we enforce its research rules, and what our experiments taught us.
 
-Sources: Cover artwork: src/api/api/static/art/observatory.webp
+**Sources**
+
+Cover artwork: src/api/api/static/art/observatory.webp
 
 ## 2. The winning result hides the search
 
 **0:30–1:25 · Speaker 1**
 
-**Key points**
+**What to cover**
 
-- Search manufactures winners: 20 tries at a 5% cutoff gives a 64% chance of at least one fluke.
-- The report shows the winner and hides the other 19.
-- Our user is a quant researcher who needs to see the whole search, not just the result.
+- Repeated testing creates apparent winners even when nothing is real.
+- Explain the 64% example and its independence assumption.
+- Connect the hidden search to the quantitative researcher’s decision.
+- Motivate recording every attempt, especially in automated research.
 
-**Say this**
+**Verbatim transcript**
 
-> Here's the problem in one picture. Imagine you test twenty predictors, and none of them actually does anything. Pure noise.
+A winning result can be misleading when we cannot see the search behind it.
 
-> If you use the usual five percent cutoff, there's about a sixty-four percent chance that at least one of them still looks significant. [Point at the gold square.] That's this one. And that's the one that ends up in the report. The other nineteen just quietly disappear.
+The squares represent twenty independent tests of predictors with no real effect. With a five percent cutoff for each test, there is about a sixty-four percent chance that at least one looks significant. The highlighted square is the apparent winner. Reporting only that result hides the other attempts that helped produce it.
 
-> And AI agents make this worse, not better, because they can try ideas really fast. So the question isn't only "is this result good?" It's "what did it take to get here?"
+An agent can search through ideas quickly, which makes that accounting especially important. Our user is a quantitative researcher deciding which findings deserve further investigation. They need to see the result in the context of the whole search. That is the problem our product addresses.
 
-> That's who we built for: a quant researcher who needs to see the whole search, not just the winner.
+**Sources**
 
-Sources: 1 − 0.95^20 = 0.6415; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evaluation.md
+1 − 0.95^20 = 0.6415; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evaluation.md
 
 ## 3. The product makes the evidence inspectable
 
 **1:25–2:15 · Speaker 1**
 
-**Key points**
+**What to cover**
 
-- The report puts candidate, evidence and decision side by side.
-- Input: a monthly firm panel. Output: findings with the search attached (here, 11 counted tests).
-- Say it plainly: the deployed app uses fixed model replies; the statistics, ledger and holdout are real.
+- Orient the audience: candidate on the left, evidence in the middle, decision on the right.
+- Explain the input and the research record the user receives.
+- Connect the example’s result to its eleven counted tests and separate holdout check.
+- Identify fixed model replies in this deployment, with real statistics and persistence.
 
-**Say this**
+**Verbatim transcript**
 
-> So what does the researcher actually get? This is our report page.
+The product gives a researcher the evidence needed to review a finding.
 
-> They upload a monthly panel of firms, with candidate predictors and next month's returns, and what comes back looks like this.
+They upload monthly company data with candidate predictors and next-month returns. This report shows what comes back. On the left is the candidate, earnings yield. The middle shows the statistical evidence from research and from the reserved months. On the right are the validation decision and the search count: eleven tests went into this investigation.
 
-> On the left is the candidate, here it's earnings yield. In the middle is the evidence: it cleared the research test with a t of about five, and then, on months it had never seen, about two point two. And on the right is the decision, plus the count. Eleven tests went into this search.
+The reviewer can see both why the candidate passed and how much searching preceded it. In this deployed example, the model's replies are fixed for repeatability. Data preparation, statistics, the ledger and holdout evaluation are real. The next screenshots follow this saved investigation through the application.
 
-> So you're not just seeing a number, you're seeing how it was earned. Quick note: in the deployed app the model's replies are fixed, so it's repeatable, but the statistics, the ledger and the holdout are all the real thing. Let me walk you through how this one was earned, step by step.
+**Sources**
 
-Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/src/api/api/static/workspace.js; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/design.md
+https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/src/api/api/static/workspace.js; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/design.md
 
 ## 4. Step 1: the reserved months are locked first
 
 **2:15–2:35 · Speaker 1**
 
-**Key points**
+**What to cover**
 
-- Upload a monthly panel: 66 research months, a 1-month gap, 29 reserved months.
-- The reserved months stay locked until the very end.
+- Reserve the final evaluation data before research begins.
+- Point out the 66 research months, one-month gap and 29 reserved months.
+- Explain why later data must stay outside the research loop.
 
-**Say this**
+**Verbatim transcript**
 
-> Step one. You upload your data, here a monthly panel from 2012 to 2019 with five candidate predictors.
+We first set aside data for an independent final check. This screen shows sixty-six research months, a one-month gap and twenty-nine reserved months. Research uses only the earlier period. Keeping the later months outside that loop gives us a way to test the frozen finding on data it did not use to develop.
 
-> Before anything runs, the app shows you the split. Sixty-six months for research, a one-month gap, and twenty-nine months locked away. Nobody touches those yet, not the agent, and not us.
+**Sources**
 
-Sources: https://honest-alpha-api-545275608783.us-central1.run.app/#dataset/df33aabb4111952acaf8d951769f66e6257fab8fed9dc363056e91c451eb53f2
+https://honest-alpha-api-545275608783.us-central1.run.app/#dataset/df33aabb4111952acaf8d951769f66e6257fab8fed9dc363056e91c451eb53f2
 
 ## 5. Step 2: every test is counted, and the bar rises
 
 **2:35–3:05 · Speaker 1**
 
-**Key points**
+**What to cover**
 
-- Every test gets a row in the ledger: 11 for this investigation.
-- The hurdle rises with each test, from 1.96 to 2.84.
-- V5 at t = 2.71 clears the usual 1.96, but at test 8 the bar is 2.73, so it doesn't count.
+- Show that every test has a row in the ledger.
+- Explain why the passing threshold rises as the search grows.
+- Use V5 to show how accounting changes a decision.
 
-**Say this**
+**Verbatim transcript**
 
-> Step two. The agent starts testing, and this is the ledger. Every single test gets a row.
+The ledger makes the size of the search affect the decision. Each test gets a row, and the passing threshold rises from 1.96 to about 2.84 across these eleven tests.
 
-> Watch the hurdle column. The first test needs 1.96, the usual bar. By the eleventh test, it needs 2.84.
+Look at V5 at test eight. Its statistic is 2.71, above the usual 1.96 cutoff but below the current threshold of 2.73. This particular test therefore fails. Recording the search changes what we accept as evidence.
 
-> So look at this one. V5, at test eight, has a t of 2.71. In a normal paper, that's a finding. Here, the bar is already 2.73, so it doesn't count. That's the whole idea in one row.
+**Sources**
 
-Sources: https://honest-alpha-api-545275608783.us-central1.run.app/#ledger/r-2525d8561266
+https://honest-alpha-api-545275608783.us-central1.run.app/#ledger/r-2525d8561266
 
 ## 6. Step 3: every candidate's fate is on the record
 
 **3:05–3:30 · Speaker 1**
 
-**Key points**
+**What to cover**
 
-- The evidence trail shows where each candidate stopped and why.
-- V1, V2, V4 never cleared the counted-test bar; V3 survived the conditional check; V5 dropped once V3 is held fixed.
+- Show where each candidate stopped and why.
+- Explain the contribution check using V3 and V5.
+- Connect the evidence trail to a reviewer’s question about rejected candidates.
 
-**Say this**
+**Verbatim transcript**
 
-> Step three. This is the evidence trail. For every candidate, you can see where it stopped and why.
+This view explains each candidate's outcome. V1, V2 and V4 did not clear the counted-test threshold. V3 survived the additional contribution check, while V5 failed when we accounted for V3.
 
-> V1, V2 and V4 never cleared the counted-test bar. V3, earnings yield, survived, including the check where we hold V5 fixed. And V5 didn't survive once we accounted for V3.
+That check asks whether a candidate adds information beyond another finding. A reviewer can trace both accepted and rejected candidates to the evidence behind the decision.
 
-> So if someone asks, "why wasn't this a finding?", the answer is right here.
+**Sources**
 
-Sources: https://honest-alpha-api-545275608783.us-central1.run.app/#run/r-898be5602aff
+https://honest-alpha-api-545275608783.us-central1.run.app/#run/r-898be5602aff
 
 ## 7. Step 4: the reserved months are opened once
 
 **3:30–3:55 · Speaker 1**
 
-**Key points**
+**What to cover**
 
-- Freeze the finding, then open the 29 reserved months once.
-- V3: t = 2.17 against a 1.645 bar. Passed.
-- A separate receipt is saved and the family closes: new investigations are refused.
+- Freeze the finding before opening the reserved months.
+- Read the separate validation result: 2.17 versus a 1.645 threshold.
+- Explain one-time access and closure of the research family.
 
-**Say this**
+**Verbatim transcript**
 
-> Step four, the final exam. We freeze the finding, then open the reserved months exactly once.
+Now we test the frozen finding on the reserved months. Earnings yield scores 2.17 against the specified 1.645 threshold, so it passes this check.
 
-> Earnings yield comes in at 2.17, against a bar of 1.645, so it passes. That result goes on its own receipt, separate from the original finding.
+The app saves a separate validation receipt and closes the research family. Further investigations on that family are refused. That prevents us from using the final check as another round of research feedback.
 
-> And now this research family is closed. Try to start another investigation on the same data, and the app refuses. No going back to keep fishing.
+**Sources**
 
-Sources: https://honest-alpha-api-545275608783.us-central1.run.app/#run/r-898be5602aff; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/holdout.md
+https://honest-alpha-api-545275608783.us-central1.run.app/#run/r-898be5602aff; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/holdout.md
 
 ## 8. CI repeats this walkthrough on every push
 
 **3:55–4:15 · Speaker 1**
 
-**Key points**
+**What to cover**
 
-- The same walkthrough runs in GitHub Actions on every push, under Docker Compose and Kubernetes.
-- It checks export = ledger, the frozen claim, the closed family, and survival after a restart.
-- Handoff to Speaker 2.
+- Show the successful Compose and Kubernetes CI jobs.
+- Explain that the browser test repeats the user workflow automatically.
+- Highlight evidence consistency and persistence through restart.
 
-**Say this**
+**Verbatim transcript**
 
-> And we didn't just click through this once. This exact walkthrough runs in GitHub Actions on every push, under Docker Compose and on Kubernetes.
+The workflow also runs automatically. These green jobs build and test the application in Docker Compose and Kubernetes on every push and pull request.
 
-> It checks that the export matches the ledger, that the receipt keeps the original claim, that a closed family gets refused, and that all of it survives restarting the servers.
+The browser test checks the ledger, frozen claim and family closure, then restarts the services to check persistence. That turns the walkthrough into a repeatable acceptance test. Next, we'll explain the architecture behind it.
 
-> So that's the product. Now [Speaker 2] is going to show you what's under the hood.
+**Sources**
 
-Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/actions/runs/48330943163; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/tests/e2e/workflow.spec.cjs; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/.github/workflows/ms4.yml
+https://github.com/roshan-k-patel/AC215_honest-alpha/actions/runs/48330943163; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/tests/e2e/workflow.spec.cjs; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/.github/workflows/ms4.yml
 
 ## 9. The model proposes and our services enforce
 
 **4:15–5:20 · Speaker 2**
 
-**What the audience should understand**
+**What to cover**
 
-Explain why model judgment needs enforceable research rules.
+- Explain the division of responsibility between model judgment and enforced rules.
+- Walk through propose, specify, measure and challenge.
+- Define MCP and the saved test receipts in plain language.
+- State what we built and why an agent is useful.
 
-**Key points**
+**Verbatim transcript**
 
-- The model chooses ideas and follow-ups. Our code owns statistics and publication rules.
-- MCP is the tool protocol. A receipt is the saved record of a computed test.
+The core design lets the model make research choices while our services enforce the rules.
 
-**Say this**
+Follow the four steps. The model proposes a hypothesis and gives a reason for testing it. It specifies the test before seeing the result. Our statistical service computes that result, and the model can then choose bounded follow-up checks. MCP is the protocol used to call those tools.
 
-> Imagine the model finds something promising and wants to try three variations. That flexibility is useful, but every extra attempt changes how impressive the eventual winner really is.
+The two panels show the division of responsibility. The model chooses which ideas deserve attention. Code owns the test count, the rising hurdle and the checks on saved evidence before publication.
 
-> Our harness organizes that search. The model proposes an idea and specifies a test before seeing its result. A separate service computes the statistics and records the attempt. MCP is the protocol the model uses to call those tools.
+Our contribution is the harness that coordinates and constrains this process. An agent is useful because hypotheses and follow-ups depend on context and earlier evidence. Those choices remain flexible while the accounting rules stay under software control.
 
-> The model can then choose bounded follow-ups. Our code enforces the limits, raises the statistical hurdle as the search grows, and checks the saved test records before publishing a claim.
+**Sources**
 
-> We use an agent because proposing research ideas and interpreting earlier evidence need contextual judgment. We built the harness so that judgment operates inside rules the model cannot rewrite.
-
-Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/src/harness/harness/pipeline.py; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/design.md
+https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/src/harness/harness/pipeline.py; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/design.md
 
 ## 10. Every test enters the record before its result returns
 
 **5:20–6:25 · Speaker 2**
 
-**What the audience should understand**
+**What to cover**
 
-Explain how we prevent an inconvenient test from disappearing.
+- Explain why recording must happen before the result returns.
+- Follow the browser, API, worker, test service and database sequence.
+- Distinguish a new test from an exact repeat.
+- Connect service permissions and holdout closure to enforcement.
 
-**Key points**
+**Verbatim transcript**
 
-- Record the test before returning its result.
-- Repeats reuse saved evidence. Holdout access closes further research.
+The research rules matter only if the system can enforce them. This diagram shows the order that prevents a disappointing test from disappearing.
 
-**Say this**
+The browser uploads the data. The API prepares it, queues a job and returns a run identifier. The worker asks the statistical service for a test. Before returning the answer, that service commits the counted attempt to PostgreSQL, our durable ledger.
 
-> The accounting only helps if the system actually enforces it. Could an agent see a disappointing result and leave it out of the record?
+That ordering means the model receives the result only after the attempt is on the record. An exact repeat reuses the saved answer without adding another look.
 
-> Follow one request. The browser uploads data. The API prepares it and queues an investigation. The worker requests a statistical test. Before the test service returns the answer, it commits the attempt to PostgreSQL, our durable ledger.
+The worker has no raw-data mount or database credentials. The API separately controls access to the holdout and closes the research family after reservation. Each service has a specific responsibility that supports the research policy.
 
-> That order matters: the model gets the result only after the service has counted it. An exact repeat returns the saved answer without adding another look.
+**Sources**
 
-> The worker has neither raw-data access nor database credentials. At the end, the API opens the reserved months once and closes the research family. Those service boundaries make the research rules enforceable.
-
-Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/design.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/holdout.md
+https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/design.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/holdout.md
 
 ## 11. The shared research record runs on GCP
 
 **6:25–7:40 · Speaker 2**
 
-**What the audience should understand**
+**What to cover**
 
-Connect Kubernetes and cloud deployment to shared, persistent evidence.
+- Explain the cloud’s value: one shared, persistent research record.
+- Trace HTTPS through Cloud Run into the GKE workloads.
+- Explain Kubernetes service discovery, health checks and pod replacement.
+- State the demonstrated scope: API replicas scaled on one node with consistent receipts.
+- Mention local reproduction and multi-node work as the next step.
 
-**Key points**
+**Verbatim transcript**
 
-- Cloud Run provides HTTPS. GKE runs the application workloads.
-- Persistent volumes preserve evidence through pod replacement.
-- One node, with API replica consistency tested from one to two and back.
+We deployed the system so the team can share one research record that outlives any individual laptop.
 
-**Say this**
+Start at the left of the diagram. Cloud Run provides the normal HTTPS link and forwards privately into GKE, Google's managed Kubernetes. Inside are the API and UI, the investigation worker, the statistical test service and PostgreSQL.
 
-> A research record has to survive closing a laptop or replacing a server. That is why we deployed this as a shared cloud service.
+Kubernetes handles service discovery, health checks and pod replacement. Persistent volumes keep the data and saved evidence when a pod is replaced.
 
-> Follow the diagram from the browser. Cloud Run provides the HTTPS entry point and forwards privately to GKE, Google's managed Kubernetes. Inside, the API serves the UI, the worker runs investigations, the test service computes statistics, and PostgreSQL stores the ledger.
+We tested scaling the API from one replica to two and back. Both replicas returned the same holdout receipt and eleven counted tests. That demonstrates consistent access to the record on our current single node. Multi-node placement remains the next step. For local reproduction, the application also starts with the single command make ms4-up.
 
-> Kubernetes manages service discovery, health checks and pod replacement. Persistent volumes keep the evidence when a pod is replaced. For local reproduction, the same application starts with make ms4-up.
+**Sources**
 
-> We tested the API at one replica, then two, then one again. Both replicas returned the same holdout receipt and eleven counted tests. That demonstrates consistent access to the shared record on our current single node. Multi-node placement is the next step.
-
-Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/deploy/https-gateway/README.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/deploy/kubernetes/README.md; GKE inspection, 2026-12-09: four healthy workload pods
+https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/deploy/https-gateway/README.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/deploy/kubernetes/README.md; GKE inspection, 2026-12-09: four healthy workload pods
 
 ## 12. We test the promises users depend on
 
 **7:40–8:40 · Speaker 2**
 
-**What the audience should understand**
+**What to cover**
 
-Distinguish a reliable application from a good research method.
+- Organize tests around promises the user relies on.
+- Cover retries, receipt integrity, holdout races and restart persistence.
+- State CI build, lint, test and coverage checks.
+- Separate software correctness from research quality.
 
-**Key points**
+**Verbatim transcript**
 
-- Connect each test to a user consequence.
-- Show CI builds, lint, database tests, browser tests and coverage.
-- Transition: can the system distinguish real findings from misleading ones?
+Our tests focus on failures that would make the research record unreliable.
 
-**Say this**
+Read the table as promises to the user. A retry should not create a second investigation. Invalid test receipts should not become published evidence. Competing requests should not reopen reserved months. A restart should not erase the record.
 
-> If a retry creates another investigation, or a restart loses the search history, the evidence becomes misleading. Our tests target those consequences.
+We test those behaviors at several levels, including forty-four receipt-integrity tests, real PostgreSQL integration and browser acceptance tests. Every push and pull request runs builds, lint and automated tests. The submitted build recorded 86.22 percent backend line coverage. CI requires seventy percent, above the course's fifty percent threshold.
 
-> We check that retries reuse the original investigation. Forty-four receipt-integrity tests check that invalid evidence cannot become a published claim. Concurrent requests cannot reopen reserved months. Browser tests run the user flow and restart the services to check persistence.
+This establishes evidence about application behavior. We then need a different evaluation to ask whether the research method finds useful signals and avoids misleading claims. That is the purpose of the next section.
 
-> Every push and pull request builds the containers, runs lint and backend tests, and runs browser acceptance tests in Compose and Kubernetes. The submitted build had 86.22 percent backend coverage, with a seventy percent gate in CI.
+**Sources**
 
-> That checks application behavior. We also need to know whether the research method keeps useful signals and rejects misleading ones. [Speaker 3] will show how we measure that.
-
-Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/.github/workflows/ms4.yml; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/src/harness/tests/test_receipt_integrity.py; https://github.com/roshan-k-patel/AC215_honest-alpha/actions/runs/47234956821; https://harvard-iacs.github.io/2026-AC215/milestone4/
+https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/.github/workflows/ms4.yml; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/src/harness/tests/test_receipt_integrity.py; https://github.com/roshan-k-patel/AC215_honest-alpha/actions/runs/47234956821; https://harvard-iacs.github.io/2026-AC215/milestone4/
 
 ## 13. A benchmark needs known answers
 
 **8:40–9:50 · Speaker 3**
 
-**What the audience should understand**
+**What to cover**
 
-Explain the answer key and the two mistakes the benchmark measures.
+- Explain why synthetic datasets provide an answer key the agent cannot see.
+- Define the two errors: false discoveries and missed genuine findings.
+- Group the existing tiers by what they test instead of reading every row.
+- Distinguish a correlated copy from two genuine overlapping contributors.
+- Identify tiers 7 and 8 as planned additions.
 
-**Key points**
+**Verbatim transcript**
 
-- Measure false discoveries and missed genuine predictors together.
-- A copy shares an existing signal. Two overlapping genuine predictors both contribute.
-- Existing tiers are 0–6. Tiers 7 and 8 are proposed additions.
+To evaluate the research method, we need to know which findings should survive. We generate datasets with known effects and keep that answer key hidden from the agent.
 
-**Say this**
+The table tests two costly mistakes: accepting false discoveries and discarding real ones. Tier zero contains no real signal. Tiers one through three make a genuine signal progressively weaker.
 
-> To judge research quality, we need to know which findings should survive. Real user data rarely gives us that answer key, so we generate datasets with known effects and keep the key hidden from the agent.
+Tier four adds a correlated copy. It looks useful because it shares information with the original predictor. Tiers five and six are different: both similar predictors really contribute. A useful check should reject the copy without automatically discarding genuine overlap.
 
-> The table tests two costly mistakes: accepting a false discovery and throwing away a real one. Tier zero has no signal. Tiers one through three make a real signal progressively harder to find.
+Those are our seven existing tiers, numbered zero through six. The proposed tiers seven and eight add changing relationships and larger searches. Together, these cases let us measure what a safeguard catches and what useful evidence it loses.
 
-> Tier four adds a copy of a real predictor. It looks useful because it shares the original signal. Tiers five and six make the distinction harder: both similar predictors really contribute. A good check should reject the copy while retaining both genuine contributors.
+**Sources**
 
-> Those are the existing tiers. The proposed additions test changing relationships over time and larger searches. This gives the experiments a purpose: measure what each safeguard catches and what useful evidence it loses.
-
-Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/specs/suite_v3_dev.yaml; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/specs/suite_v3_twin.yaml; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms3-experiment-log.md
+https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/specs/suite_v3_dev.yaml; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/specs/suite_v3_twin.yaml; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms3-experiment-log.md
 
 ## 14. The settings study explains which controls mattered
 
 **9:50–10:35 · Speaker 3**
 
-**What the audience should understand**
+**What to cover**
 
-Show what the earlier settings study tells us about search and screening.
+- Place the exploratory W&B screen after the design freeze.
+- Describe the scope: seven settings, 32 configurations and 1,920 runs.
+- Explain the two main effects shown by the charts.
+- Define the re-test as checking additional information beyond other findings.
+- Bridge to the newer experiment that isolates that check.
 
-**Key points**
+**Verbatim transcript**
 
-- Design choices came before this exploratory screen.
-- 33.5 percentage points is an absolute change in retention rate.
-- Define re-testing before showing the newer comparison.
+The earlier W&B screen asks which settings change the balance between discovery and false claims. We ran it after freezing the design: seven settings, thirty-two configurations and 1,920 runs.
 
-**Say this**
+The left chart shows that allowing ten ideas instead of five increased genuine-signal retention by 33.5 percentage points. On the right, re-testing reduced copy claims by twenty-five points.
 
-> Which settings change that balance? This is the earlier W&B study Patrick asked to see. After freezing the design, we screened seven settings across 1,920 runs.
+Re-testing asks whether a candidate adds information beyond the other findings. A copy can look convincing by itself, so this check matters. The next experiment isolates it with a newer model and measures both its benefit and cost.
 
-> Allowing ten ideas instead of five increased the share of genuine signals found by 33.5 percentage points. The re-test step reduced copy claims by twenty-five points.
+**Sources**
 
-> That step asks whether a candidate adds information beyond the other findings. It matters because a copy can look convincing on its own. The next experiment isolates this check with a newer model and measures both its benefit and its cost.
-
-Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms3-experiment-log.md; https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/4bpube9e; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/evidence/ms3/confirm/analysis.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms3-confirmation-plan.md#2-what-is-frozen-and-why-the-screen-comes-after; The held-out p = 0.039 is a secondary, unadjusted comparison against counting-only. The seven-factor screen is exploratory.
+https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms3-experiment-log.md; https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/4bpube9e; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/evidence/ms3/confirm/analysis.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms3-confirmation-plan.md#2-what-is-frozen-and-why-the-screen-comes-after; The held-out p = 0.039 is a secondary, unadjusted comparison against counting-only. The seven-factor screen is exploratory.
 
 ## 15. Re-testing reduces false claims but loses real signals
 
 **10:35–11:40 · Speaker 3**
 
-**What the audience should understand**
+**What to cover**
 
-Show the benefit and cost of the conditional re-test.
+- Introduce the risk of counting shared information as separate discoveries.
+- Explain the conditional re-test before discussing the numbers.
+- Compare the same model and cases with the check off and on.
+- Read both outcomes: fewer false-claim cases, fewer genuine predictors retained.
+- Conclude with the next question: which useful signals did we lose?
 
-**Key points**
+**Verbatim transcript**
 
-- The check asks whether a candidate adds information beyond accepted findings.
-- False-claim cases: 8 of 24 to 3 of 24. Genuine predictors retained: 32 to 26.
-- These are different units. The next question is which useful predictors were lost.
+A candidate can look useful while mostly repeating information we already found. Treating it as another independent discovery could mislead the researcher.
 
-**Say this**
+The conditional re-test asks whether it still adds information after accounting for the other findings. We tested the same model on the same twenty-four cases, changing whether that check was enabled.
 
-> Suppose we already found one useful predictor. A second one looks good too, but it may mostly repeat the same information. Claiming both as separate discoveries could mislead the researcher.
+The left chart shows the benefit: cases with a false claim fell from eight to three. The right chart shows the cost: genuine predictors retained fell from thirty-two to twenty-six. The charts use different units, datasets on the left and individual predictors on the right.
 
-> The conditional re-test asks: does this candidate still add information after accounting for the other findings?
+So this check reduced misleading findings in the sample, but discarded useful ones too. The decision is how to keep that protection while losing fewer real signals. To answer it, we need to understand those six losses.
 
-> We compared the same model on the same twenty-four cases, switching that check off and on. On the left, cases with a false claim fell from eight to three. On the right, genuine predictors retained fell from thirty-two to twenty-six.
+**Sources**
 
-> So the check helped reject misleading findings, but also discarded useful ones. The charts count different things: affected datasets on the left, individual predictors on the right.
-
-> This small comparison tells us what to investigate next: can we keep the protection while losing fewer real signals? We start by looking at those six losses.
-
-Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/experiment-records.json; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/experiment-summary.json; Original experiment commit e0acc462b1fc6e70a63922bdf58c60abe3eb31da, 2026-12-02 UTC
+https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/experiment-records.json; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/experiment-summary.json; Original experiment commit e0acc462b1fc6e70a63922bdf58c60abe3eb31da, 2026-12-02 UTC
 
 ## 16. We need to separate copies from genuine overlap
 
 **11:40–12:35 · Speaker 3**
 
-**What the audience should understand**
+**What to cover**
 
-Translate the experiment into specific failure modes and research priorities.
+- Locate the six lost genuine predictors: four in overlap cases and two in copy cases.
+- Explain why borrowed signal and genuine overlap require different decisions.
+- Read the remaining copy failures and retained overlapping predictors.
+- Treat later-period persistence as a separate question.
+- Use these results to motivate the next evaluation.
 
-**Key points**
+**Verbatim transcript**
 
-- Six lost genuine predictors: two in copy cases, four in overlap cases.
-- Three of eight copy cases still contain a false claim.
-- Later-period failure motivates temporal validation, a separate question from attribution.
+The breakdown tells us where to improve. Four of the six lost genuine predictors came from overlapping-signal cases, and two came from copy cases. We need a better way to separate borrowed information from genuine contributions.
 
-**Say this**
+On the left, copies still caused false claims in three of eight cases. In the middle, we retained twelve of sixteen genuine overlapping predictors. Those two panels show the tension the re-test must manage.
 
-> Four of the six lost genuine predictors came from cases where two real contributors looked similar. The other two came from the copy cases. So our next challenge is separating borrowed signal from genuine overlap without discarding useful findings.
+The last panel asks a separate question: does the relationship persist? In the changing-relationship cases, none of eight research-period findings passed the later check. A useful association during research can disappear later. That is why we evaluate persistence separately and include changing relationships in the next benchmark.
 
-> The first panel shows the remaining false claims: copies still slipped through in three of eight copy cases. The middle panel shows the cost: we kept twelve of sixteen genuine overlapping predictors.
+**Sources**
 
-> The final panel asks a different question: will a finding persist? In the changing-relationship cases, none of eight research-period findings passed the later check. That motivates testing future performance separately from whether a predictor contributed during research.
-
-> Together, these results identify what to improve and what to measure next.
-
-Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/analyze_results.py; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/experiment-summary.json; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evaluation.md
+https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/analyze_results.py; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/experiment-summary.json; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evaluation.md
 
 ## 17. The next sweep must preserve more useful findings
 
 **12:35–13:00 · Speaker 3**
 
-**What the audience should understand**
+**What to cover**
 
-Explain what the next sweep will change and how success will be judged.
+- Tune re-testing to reduce false claims while preserving useful findings.
+- Add changing relationships and larger searches as tiers 7 and 8.
+- Tune on development data, freeze the choice, then confirm against a strong baseline.
 
-**Key points**
+**Verbatim transcript**
 
-- Tune the re-test policy against false claims and genuine retention together.
-- Add temporal change and larger search scenarios, then confirm on fresh data.
+The next sweep should improve the balance we just saw. We will tune re-testing to reject copies while keeping genuine overlap. Tiers seven and eight add changing relationships and larger searches.
 
-**Say this**
+The bottom row sets the discipline: tune on practice data, freeze the choice, then confirm against a strong baseline on fresh data. Success requires both fewer false claims and useful findings retained.
 
-> Next we will tune the re-test policy to reject copies while retaining genuine overlapping signals. Tier seven adds changing relationships, and tier eight adds larger searches.
+**Sources**
 
-> We will tune on practice data, freeze the choice, and compare it with a strong baseline on fresh data. Success means fewer false claims while retaining useful findings. Simply making fewer claims is not enough.
-
-Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/specs/suite_v3_twin.yaml; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms3-confirmation-plan.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/evidence/ms3/confirm/analysis.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/Next-Sweep.md
+https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/specs/suite_v3_twin.yaml; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms3-confirmation-plan.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/evidence/ms3/confirm/analysis.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/Next-Sweep.md
 
 ## 18. Since MS3: each piece of feedback has an answer
 
 **13:00–14:00 · Speaker 3**
 
-**Key points**
+**What to cover**
 
-- Walk the three columns: what Patrick asked at MS3, where it lives now, the MS5 plan.
-- Close on the opening question: you can see exactly how a finding was earned.
-- Ask Patrick the question on the slide, then take questions.
+- Connect Patrick’s feedback to the MS4 evidence shown today.
+- Distinguish completed work from the MS5 plan.
+- Return to the value: findings with an inspectable research history.
+- Ask how a hosted-model project should satisfy the MS5 validation gate.
 
-**Say this**
+**Verbatim transcript**
 
-> So, to wrap up. Last time you asked us for clearer stats, the W&B results, harder test cases, checks on later periods, evidence in the UI, and CI.
+The feedback from MS3 shaped what we built and what we chose to show today.
 
-> On the left is what you asked for, in the middle is where each one lives today, and on the right is the plan for MS5: running across multiple nodes, automatic release when we merge to main, a model validation gate, and the tier seven and eight sweep.
+The left column lists the requests. The middle points to the evidence: clearer statistical comparisons, the W&B study, harder cases, later-period checks, an inspectable report and automated tests. These now sit inside a working application.
 
-> We started with one question: what makes a finding worth trusting? Our answer is that you can see exactly how it was earned.
+The right column is the MS5 plan: multi-node GKE deployment, automatic release on merge, a model validation gate and the expanded sweep.
 
-> And we actually have one question for you. For a project like ours, where we use a hosted model and don't train it, what should count as the MS5 retraining and validation gate? Would an automatic benchmark run with set thresholds, on every model or prompt change, be enough?
+We began by asking what makes a finding worth trusting. Our contribution is a record that lets a researcher examine how that finding was earned.
 
-> Thanks. Happy to take questions.
+We have one question for you: because we use a hosted model, what should count as the MS5 retraining and validation gate? Would a benchmark with preset thresholds, run on model or prompt changes, meet that requirement?
 
-Sources: https://harvard-iacs.github.io/2026-AC215/milestone4/; https://notes.wisprflow.ai/shared/z7-evVRU2wUpRb9uenCq2BBg2_aEH5FHGoIbNO-lXsw; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/Coverage-and-QA.md
+**Sources**
+
+https://harvard-iacs.github.io/2026-AC215/milestone4/; https://notes.wisprflow.ai/shared/z7-evVRU2wUpRb9uenCq2BBg2_aEH5FHGoIbNO-lXsw; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/Coverage-and-QA.md
 
 ## 19. Appendix: the interface evolved around the decision
 
 **Q&A only · Anyone**
 
-**Key points**
+**What to cover**
 
-- Use if asked about the UI or the wireframe requirement.
-- Same flow as the MS1/MS2 wireframe; candidate, evidence and decision now come first.
+- Compare the original wireframe with the implemented product.
+- Show continuity in the upload, investigation and review workflow.
+- Explain why candidate, evidence and decision now lead the layout.
 
-**Say this**
+**Verbatim transcript**
 
-> If it helps to see how the UI evolved: on the left is our wireframe from MS1 and MS2. Upload, run, memo.
+This comparison shows how the product evolved from the original wireframes.
 
-> On the right is what we actually built. It's the same flow, but now the candidate, its evidence and the decision come first, instead of a page of run statistics.
+The left side established the basic flow: upload data, run an investigation and review the output. The right side is the implemented workspace. It keeps that flow but organizes the result around the reviewer's decision: which candidate survived, what supports it and what happened on reserved data.
 
-Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/images/wireframe-screens-1-2.png; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/ui-redesign.md
+That change makes the evidence easier to inspect without asking a reviewer to reconstruct the investigation from a long activity log.
+
+**Sources**
+
+https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/images/wireframe-screens-1-2.png; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/ui-redesign.md
 
 ## 20. Appendix: API contracts and code ownership
 
 **Q&A only · Anyone**
 
-**Key points**
+**What to cover**
 
-- Use for API or code-organization questions.
-- POST /datasets, POST /runs (repeat request ID gives the same run), GET /runs/{id}, POST /runs/{id}/holdout. OpenAPI at /docs.
+- Explain the API through the primary user workflow.
+- Highlight repeat-safe launches and one-time holdout semantics.
+- Locate frontend, API, harness and statistical-service responsibilities in the code.
+- Point to OpenAPI and the one-command local setup for deeper inspection.
 
-**Say this**
+**Verbatim transcript**
 
-> Quick tour of the API. POST /datasets uploads a CSV. POST /runs starts an investigation and returns a run ID, and if you repeat the same request ID, you get the same run back.
+The API follows the user's workflow. POST datasets uploads and prepares data. POST runs starts an investigation and returns its identifier. Repeating the same request identifier retrieves that investigation instead of creating another.
 
-> GET /runs/{id} gives you the saved evidence, and POST /runs/{id}/holdout freezes the claim and validates it, once. The full OpenAPI spec is at /docs.
+The GET endpoints return saved findings, tests and stages. The holdout endpoint freezes and validates an eligible finding once. Export keeps the research claim and its separate validation record together.
 
-> On the code side: src/api is the frontend and HTTP, src/harness is the orchestration, and src/test_interface is MCP and the ledger.
+The bottom of the slide maps those responsibilities to the code: the API package contains the frontend and HTTP layer, the harness orchestrates research, and the test service computes and records statistics. The generator and scorer support evaluation. Full contracts are available at slash docs, and make ms4-up starts the local application.
 
-Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/design.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/README.md
+**Sources**
+
+https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/design.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/README.md
+
