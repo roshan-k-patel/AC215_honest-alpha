@@ -314,7 +314,7 @@ The table tests two costly mistakes: accepting false discoveries and discarding 
 
 Tier four adds a correlated copy. It looks useful because it shares information with the original predictor. That was the original five-tier suite, numbered zero through four. Tiers five and six already exist as exploratory extensions: both similar predictors really contribute. A useful check should reject the copy without automatically discarding genuine overlap. That distinction prevents an easy but unhelpful solution: rejecting almost everything. We want a system that protects researchers while still finding useful relationships.
 
-We therefore already have seven tiers, numbered zero through six. Tiers seven and eight are planned benchmark additions for changing relationships and larger searches. They are not completed tiers. The later sweep slide focuses on those next additions.
+We therefore already have seven tiers, numbered zero through six. The table also marks tiers seven and eight as planned additions for changing relationships and larger searches. They are not completed tiers. First, we will look at the results that motivate the next study.
 
 **Sources**
 
@@ -394,22 +394,22 @@ The last panel asks a separate question: does the relationship persist? In the c
 
 https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/analyze_results.py; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/experiment-summary.json; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evaluation.md
 
-## 17. The next sweep must preserve more useful findings
+## 17. What we test next
 
 **12:35–13:00 · Speaker 3**
 
 **What to cover**
 
-- Tune re-testing to reduce false claims while preserving useful findings.
-- Keep existing tiers 0–6, including exploratory overlap tiers 5 and 6.
-- Proposed tiers 7 and 8 add changing relationships and larger searches; they are not yet implemented benchmark tiers.
-- Tune on development data, freeze the choice, then confirm against a strong baseline.
+- Improve the re-test policy: reject copies while retaining genuine overlapping signals.
+- Extend the benchmark using the planned cases already shown on slide 13.
+- Tune on development data, freeze the design and confirm against a strong baseline on fresh data.
+- Judge false claims and genuine-signal retention together.
 
 **Verbatim transcript**
 
-We keep the existing tiers zero through six, including the overlap tests in five and six. Seven and eight are planned additions for changing relationships and larger searches. We will tune re-testing to preserve genuine overlap while rejecting copies.
+The next study follows directly from those failures. First, improve re-testing so it rejects copies without discarding genuine overlap. Second, extend the benchmark with the planned cases already shown.
 
-The bottom row sets the discipline: tune on practice data, freeze the choice, then confirm against a strong baseline on fresh data. Success requires both fewer false claims and useful findings retained.
+The bottom row shows how we will judge progress: tune on development data, freeze the design, then confirm against a strong baseline on fresh data. We need fewer false claims while retaining useful findings.
 
 **Sources**
 
