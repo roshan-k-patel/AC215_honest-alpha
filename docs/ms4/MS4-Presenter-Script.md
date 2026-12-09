@@ -44,6 +44,8 @@
 
 “Here’s where the control comes from. FastAPI serves the browser UI and prepares the upload. It publishes a job in the shared queue. The worker gets the job and runs the harness. The model can propose ideas, but the harness has to request the actual statistic through the test service over MCP.”
 
+“Why agentic? The agent adapts candidate hypotheses and follow-up choices to earlier evidence. A fixed list of tests can be scripted. The LLM helps explore an open-ended set of ideas, while deterministic services compute the statistics and enforce the test count.
+
 “The worker has no raw-data mount or database credentials. The test service can read prepared data and writes the count to PostgreSQL. The API serves the saved run back to the browser. A better model could make better proposals. We’d still want the statistical record to come from outside the model.”
 
 ## 7. One investigation from upload to evidence · 7:15–8:35
@@ -64,18 +66,24 @@
 
 “The gain is fewer unsupported claims in this sample. The cost is that some real predictors drop out, especially when predictors overlap. The study reuses four seed blocks, so I’d describe the result as evidence on these cases. In the shipped audit configuration separately, one run failed schema validation before it reached the audit step. We kept it in the denominator.”
 
-## 10. What runs where on GCP · 11:05–13:15
+## 10. The MS4 application runs on GKE · 11:05–13:15
 
-“Here’s the earlier deployment on Google Cloud. The public Cloud Run service served the browser UI and API in one container. The harness ran as a separate private Cloud Run job with three containers. An operator launched it, and the job exported run artifacts and its test log to Cloud Storage. Publishing the run back to the console took a manual step. The job database was scoped to that task, so another job started a fresh count. Cloud Logging gave us the operational logs.”
+“Here is the deployment we just demonstrated. The browser connects through a private tunnel to the API service, which serves the UI and publishes a job to the persistent queue. One worker picks it up and calls the test service over MCP. That service reads prepared data and records tests in PostgreSQL. The API also reads the ledger to show results. All four workloads run on one GKE node.”
 
-“We’ve now deployed the submitted MS4 app to GKE. The app has an integrated queue and a persistent PostgreSQL ledger for a research family. All five browser acceptance tests passed on GKE. We scaled the API from one pod to two and back on one node. Both pods returned the same holdout receipt and count of 11.”
+**Point to the storage line:** “The prepared data, queue and run artifacts, and database use persistent volumes. Replacing a pod preserves that evidence. The worker has access to the queue and artifacts, but cannot read the raw data or access PostgreSQL directly.”
 
-“We’re showing the deployment privately over port-forwarding. For MS5, we’ll verify an automatic release from main. To put API replicas on separate nodes, we’ll add shared storage for the queue and artifacts and repeat the same consistency checks. Happy to take questions.”
+“Why cloud? We want a shared service and research record that lives beyond one researcher’s laptop process. Teammates can connect to the same deployed system and inspect the same evidence. Today that access requires an authorized tunnel.”
+
+“All five browser tests passed on GKE. We scaled the API from one pod to two and back. Both replicas returned the same holdout receipt and count of 11. That demonstrates consistency across API replicas on one node. It does not yet establish resilience across multiple nodes.”
+
+“For MS5, we’ll add storage suitable for multiple nodes, repeat those checks across nodes, and verify automatic releases. Happy to take questions.”
 
 ## Q&A reference
 
 | Likely question | Answer to lead with | Where to go |
 |---|---|---|
+| Why agentic instead of a script? | The agent adapts hypotheses and follow-up choices to prior evidence. Deterministic services compute the statistics and enforce the count. A fixed test list can be scripted. | Slide 6 |
+| Why cloud instead of a laptop? | A shared deployment keeps jobs and evidence independent of one laptop process. Today teammates need an authorized tunnel. Multi-node resilience remains MS5 work. | Slide 10 |
 | Can the public console launch the old GCP job? | The earlier public service could prepare uploads and display records. A project operator launched the private job and published its results. The submitted app wires launch to its own worker queue. | Slide 10, [Cloud Run deployment](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/3273b0748f92e9983646783af8669591bfaf1aad/docs/deployment.md) |
 | What happens if two requests hit different API pods? | The GKE replicas share the persisted ledger and artifacts. The scaling check verified that both returned the same saved run, receipt, and count of 11. This is one storage node with one research worker. | Slide 12, [CI artifacts](https://github.com/roshan-k-patel/AC215_honest-alpha/actions/runs/47234956821#artifacts) |
 | Does a stronger model replace the harness? | It can improve proposals and review. The test service still supplies independently recorded statistics, repeat handling, and failure behavior. | Slides 6–7 and 13 |
