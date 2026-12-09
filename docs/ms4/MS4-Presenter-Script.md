@@ -4,7 +4,7 @@
 
 ### Set up before the meeting
 
-- From the submitted commit `3273b07`, start the app with `make ms4-up`. Open `http://127.0.0.1:18770` and check readiness. Use a fresh demo namespace or Compose project for the one-shot holdout. Keep a completed investigation open separately.
+- The submitted commit `3273b07` is running privately on GKE. Over the localhost tunnel, open the [fresh prepared dataset](http://127.0.0.1:18781/#dataset/df33aabb4111952acaf8d951769f66e6257fab8fed9dc363056e91c451eb53f2) and a [completed investigation](http://127.0.0.1:18781/#run/r-8598d4af4068) as the fallback. If the tunnel needs to be restarted, load the GKE kubeconfig and use `kubectl --context gke_ac215-508515_us-central1-a_honest-alpha-ms4-demo -n honest-alpha port-forward service/api 18781:80`. Docker Compose with `make ms4-up` is the local fallback.
 - Pre-open the [successful Kubernetes job](https://github.com/roshan-k-patel/AC215_honest-alpha/actions/runs/47234956821/job/144711496532), its [run artifacts](https://github.com/roshan-k-patel/AC215_honest-alpha/actions/runs/47234956821#artifacts), and the [code for the acceptance test](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/3273b0748f92e9983646783af8669591bfaf1aad/tests/e2e/workflow.spec.cjs). Expand the Kubernetes step named **Test upload, counted research, holdout and restart in Kubernetes**.
 - Assign one person to share the screen. If the run stalls, use the completed tab immediately. The deck includes the screenshot from the submitted commit’s CI run if the app is unavailable.
 
@@ -24,7 +24,7 @@
 
 ## 4. Live demo · 2:10–4:35
 
-**On screen:** Choose the synthetic sample, prepare it, show the date split, and start the investigation. Open the completed result. Show one candidate, the test ledger, then the holdout receipt.
+**On screen:** Open the fresh prepared synthetic dataset in the GKE demo, show the date split, and start the investigation. Open the completed result. Show one candidate, the test ledger, then the holdout receipt.
 
 “We’re using fixed model replies here. The statistics, database, queue, and browser are the same components the application uses. That gives us a repeatable demonstration.”
 
@@ -68,16 +68,16 @@
 
 “Here’s the earlier deployment on Google Cloud. The public Cloud Run service served the browser UI and API in one container. The harness ran as a separate private Cloud Run job with three containers. An operator launched it, and the job exported run artifacts and its test log to Cloud Storage. Publishing the run back to the console took a manual step. The job database was scoped to that task, so another job started a fresh count. Cloud Logging gave us the operational logs.”
 
-“Below that is the MS4 configuration we tested. The app now has an integrated queue and a persistent PostgreSQL ledger for a research family. In the submitted commit’s Kubernetes CI, we scaled the API from one pod to two on one node and back. Both pods returned the same evidence and count of 11.”
+“We’ve now deployed the submitted MS4 app to GKE. The app has an integrated queue and a persistent PostgreSQL ledger for a research family. All five browser acceptance tests passed on GKE. We scaled the API from one pod to two and back on one node. Both pods returned the same holdout receipt and count of 11.”
 
-“For MS5, the next step is a GKE release and a real deploy-on-merge. To put the API replicas on separate nodes, we need shared storage that preserves the queue and artifacts, then we can rerun the same consistency checks. Happy to take questions.”
+“We’re showing the deployment privately over port-forwarding. For MS5, we’ll verify an automatic release from main. To put API replicas on separate nodes, we’ll add shared storage for the queue and artifacts and repeat the same consistency checks. Happy to take questions.”
 
 ## Q&A reference
 
 | Likely question | Answer to lead with | Where to go |
 |---|---|---|
 | Can the public console launch the old GCP job? | The earlier public service could prepare uploads and display records. A project operator launched the private job and published its results. The submitted app wires launch to its own worker queue. | Slide 10, [Cloud Run deployment](https://github.com/roshan-k-patel/AC215_honest-alpha/blob/3273b0748f92e9983646783af8669591bfaf1aad/docs/deployment.md) |
-| What happens if two requests hit different API pods? | The CI replicas share the persisted ledger and artifacts. The scaling check verifies both return the same saved run, receipt, and counted looks. This is one storage node with one research worker. | Slide 12, [CI artifacts](https://github.com/roshan-k-patel/AC215_honest-alpha/actions/runs/47234956821#artifacts) |
+| What happens if two requests hit different API pods? | The GKE replicas share the persisted ledger and artifacts. The scaling check verified that both returned the same saved run, receipt, and count of 11. This is one storage node with one research worker. | Slide 12, [CI artifacts](https://github.com/roshan-k-patel/AC215_honest-alpha/actions/runs/47234956821#artifacts) |
 | Does a stronger model replace the harness? | It can improve proposals and review. The test service still supplies independently recorded statistics, repeat handling, and failure behavior. | Slides 6–7 and 13 |
 | Do reruns give identical results? | A valid repeated test specification on the same prepared data gets the recorded result. A new live model run can choose different candidates, and the ledger preserves what actually happened. | Slides 7 and 13 |
 | Could a copied predictor pass holdout? | Yes. A correlated copy can still have a marginal association in reserved months. That leaves unique attribution and causality open. | Slides 4, 9, and 13 |
@@ -89,4 +89,5 @@
 - [AC215 Milestone 4 rubric](https://harvard-iacs.github.io/2026-AC215/milestone4/)
 - [Patrick’s December 4 meeting](https://notes.wisprflow.ai/shared/z7-evVRU2wUpRb9uenCq2BBg2_aEH5FHGoIbNO-lXsw)
 - [Submitted MS4 commit and design](https://github.com/roshan-k-patel/AC215_honest-alpha/tree/3273b0748f92e9983646783af8669591bfaf1aad/docs/ms4)
+- [Verified GKE cluster](https://console.cloud.google.com/kubernetes/clusters/details/us-central1-a/honest-alpha-ms4-demo/details?project=ac215-508515)
 - [Exact-commit CI and artifacts](https://github.com/roshan-k-patel/AC215_honest-alpha/actions/runs/47234956821)
