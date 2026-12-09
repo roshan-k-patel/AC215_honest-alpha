@@ -234,7 +234,7 @@ test('arrival, workspace and report form a connected product journey', async ({p
   await page.goto('/');
   await expect(page.getByRole('heading',{name:'Evidence before conviction.'})).toBeVisible();
   await expect(page.locator('.arrival-image')).toBeVisible();
-  expect(await page.locator('.arrival-image').evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+  await expect.poll(()=>page.locator('.arrival-image').evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
   await page.screenshot({path:'test-results/overhaul-landing.png',fullPage:true});
   await page.getByRole('link',{name:'Explore a saved report',exact:true}).click();
   await expect(page.locator('.finding-inspector')).toBeVisible();
