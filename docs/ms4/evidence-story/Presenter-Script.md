@@ -302,9 +302,9 @@ https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/.github/wor
 
 - Explain why synthetic datasets provide an answer key the agent cannot see.
 - Define the two errors: false discoveries and missed genuine findings.
-- Group the existing tiers by what they test instead of reading every row.
-- Distinguish a correlated copy from two genuine overlapping contributors.
-- Identify tiers 7 and 8 as planned additions.
+- Original suite: tiers 0–4, five tiers because numbering starts at zero.
+- Tiers 5 and 6 already exist as exploratory tests of two genuine overlapping contributors.
+- Tiers 7 and 8 are planned benchmark additions, not completed tiers.
 
 **Verbatim transcript**
 
@@ -312,9 +312,9 @@ To evaluate the research method, we need to know which findings should survive. 
 
 The table tests two costly mistakes: accepting false discoveries and discarding real ones. Tier zero contains no real signal. Tiers one through three make a genuine signal progressively weaker.
 
-Tier four adds a correlated copy. It looks useful because it shares information with the original predictor. Tiers five and six are different: both similar predictors really contribute. A useful check should reject the copy without automatically discarding genuine overlap. That distinction prevents an easy but unhelpful solution: rejecting almost everything. We want a system that protects researchers while still finding useful relationships.
+Tier four adds a correlated copy. It looks useful because it shares information with the original predictor. That was the original five-tier suite, numbered zero through four. Tiers five and six already exist as exploratory extensions: both similar predictors really contribute. A useful check should reject the copy without automatically discarding genuine overlap. That distinction prevents an easy but unhelpful solution: rejecting almost everything. We want a system that protects researchers while still finding useful relationships.
 
-Those are our seven existing tiers, numbered zero through six. The proposed tiers seven and eight add changing relationships and larger searches. Together, these cases let us measure what a safeguard catches and what useful evidence it loses.
+We therefore already have seven tiers, numbered zero through six. Tiers seven and eight are planned benchmark additions for changing relationships and larger searches. They are not completed tiers. The later sweep slide focuses on those next additions.
 
 **Sources**
 
@@ -401,12 +401,13 @@ https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/ev
 **What to cover**
 
 - Tune re-testing to reduce false claims while preserving useful findings.
-- Add changing relationships and larger searches as tiers 7 and 8.
+- Keep existing tiers 0–6, including exploratory overlap tiers 5 and 6.
+- Proposed tiers 7 and 8 add changing relationships and larger searches; they are not yet implemented benchmark tiers.
 - Tune on development data, freeze the choice, then confirm against a strong baseline.
 
 **Verbatim transcript**
 
-The next sweep should improve the balance we just saw. We will tune re-testing to reject copies while keeping genuine overlap. Tiers seven and eight add changing relationships and larger searches.
+We keep the existing tiers zero through six, including the overlap tests in five and six. Seven and eight are planned additions for changing relationships and larger searches. We will tune re-testing to preserve genuine overlap while rejecting copies.
 
 The bottom row sets the discipline: tune on practice data, freeze the choice, then confirm against a strong baseline on fresh data. Success requires both fewer false claims and useful findings retained.
 
