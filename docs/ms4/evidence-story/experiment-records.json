@@ -1,0 +1,2127 @@
+{
+  "source": "data/ms4-live-v2-confirmation/results.json",
+  "source_sha256": "54f32dd46504d85c7080c705800cf0ce7ec973692768668cb88806bf697e0a46",
+  "plan": {
+    "phase": "confirmation",
+    "model": "openrouter/openai/gpt-4.1-mini",
+    "code_commit": "e0acc462b1fc6e70a63922bdf58c60abe3eb31da",
+    "cells": [
+      [
+        "null",
+        0.0
+      ],
+      [
+        "copy",
+        0.6
+      ],
+      [
+        "copy",
+        0.99
+      ],
+      [
+        "overlap",
+        0.6
+      ],
+      [
+        "overlap",
+        0.99
+      ],
+      [
+        "regime_change",
+        0.9
+      ]
+    ],
+    "seeds": [
+      62001,
+      62002,
+      62003,
+      62004
+    ],
+    "arms": [
+      "current",
+      "evidence_audit",
+      "no_conditional"
+    ],
+    "repeat_seed": 62001,
+    "budget_usd": 5,
+    "max_output_tokens": 2048,
+    "later_check": "descriptive marginal replication, not production holdout scoring"
+  },
+  "records": [
+    {
+      "case_id": "c-69618621df",
+      "mechanism": "null",
+      "rho": 0.0,
+      "seed": 62003,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-476327ea4e31",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [],
+      "truth": [],
+      "cost_usd": 0.0013148,
+      "wall_seconds": 6.8,
+      "looks": 4,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-dc88b9aab2",
+      "mechanism": "null",
+      "rho": 0.0,
+      "seed": 62002,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-c8a3abc91fe0",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [],
+      "truth": [],
+      "cost_usd": 0.0013248000000000001,
+      "wall_seconds": 7.3,
+      "looks": 4,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-8af99ae958",
+      "mechanism": "copy",
+      "rho": 0.99,
+      "seed": 62002,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-61f8d55d5d71",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0027524,
+      "wall_seconds": 11.4,
+      "looks": 10,
+      "future_passed": [
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-eefbdbb6ae",
+      "mechanism": "overlap",
+      "rho": 0.6,
+      "seed": 62002,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-4d4c84920449",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027664,
+      "wall_seconds": 12.3,
+      "looks": 10,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-35f889e252",
+      "mechanism": "overlap",
+      "rho": 0.99,
+      "seed": 62001,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-95b98c62a125",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027815999999999995,
+      "wall_seconds": 10.0,
+      "looks": 10,
+      "future_passed": [
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-9de89674bf",
+      "mechanism": "copy",
+      "rho": 0.99,
+      "seed": 62004,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-9511fa83a456",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0028047999999999997,
+      "wall_seconds": 13.1,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-6b4abf6762",
+      "mechanism": "overlap",
+      "rho": 0.6,
+      "seed": 62001,
+      "arm": "no_conditional",
+      "repeat": 1,
+      "run_id": "r-380ca89d0b45",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.00272,
+      "wall_seconds": 10.4,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-6b4abf6762",
+      "mechanism": "overlap",
+      "rho": 0.6,
+      "seed": 62001,
+      "arm": "current",
+      "repeat": 1,
+      "run_id": "r-023a20b47d7c",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027592,
+      "wall_seconds": 12.3,
+      "looks": 10,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-d27db6f262",
+      "mechanism": "overlap",
+      "rho": 0.99,
+      "seed": 62004,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-6a317277226a",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027592,
+      "wall_seconds": 10.1,
+      "looks": 10,
+      "future_passed": [
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-7c7867ff8e",
+      "mechanism": "null",
+      "rho": 0.0,
+      "seed": 62001,
+      "arm": "current",
+      "repeat": 1,
+      "run_id": "r-da6d30193d48",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [],
+      "truth": [],
+      "cost_usd": 0.0013568,
+      "wall_seconds": 8.7,
+      "looks": 4,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-7c7867ff8e",
+      "mechanism": "null",
+      "rho": 0.0,
+      "seed": 62001,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-776cef66d9f0",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [],
+      "truth": [],
+      "cost_usd": 0.0013408,
+      "wall_seconds": 5.9,
+      "looks": 4,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-35f889e252",
+      "mechanism": "overlap",
+      "rho": 0.99,
+      "seed": 62001,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-211ccf6fc15f",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.002728,
+      "wall_seconds": 11.4,
+      "looks": 10,
+      "future_passed": [
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-7c7867ff8e",
+      "mechanism": "null",
+      "rho": 0.0,
+      "seed": 62001,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-54b861bd21af",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [],
+      "truth": [],
+      "cost_usd": 0.0013227999999999998,
+      "wall_seconds": 5.7,
+      "looks": 4,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-222b4ecce2",
+      "mechanism": "copy",
+      "rho": 0.6,
+      "seed": 62003,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-90865e90ff39",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0027708,
+      "wall_seconds": 11.4,
+      "looks": 10,
+      "future_passed": [
+        "V1"
+      ]
+    },
+    {
+      "case_id": "c-8af99ae958",
+      "mechanism": "copy",
+      "rho": 0.99,
+      "seed": 62002,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-43531cd98ece",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0027963999999999997,
+      "wall_seconds": 12.3,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-4ca1603d15",
+      "mechanism": "regime_change",
+      "rho": 0.9,
+      "seed": 62001,
+      "arm": "no_conditional",
+      "repeat": 1,
+      "run_id": "r-c96a9df7e092",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.002762,
+      "wall_seconds": 12.9,
+      "looks": 8,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-d27db6f262",
+      "mechanism": "overlap",
+      "rho": 0.99,
+      "seed": 62004,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-4851dc7385bd",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027879999999999997,
+      "wall_seconds": 11.0,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-807bf313fe",
+      "mechanism": "copy",
+      "rho": 0.99,
+      "seed": 62003,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-0df2f63d13d5",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0027324,
+      "wall_seconds": 10.4,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-6b4cfc89e4",
+      "mechanism": "copy",
+      "rho": 0.99,
+      "seed": 62001,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-eb86dfa2accb",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.00278,
+      "wall_seconds": 11.8,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-4ca1603d15",
+      "mechanism": "regime_change",
+      "rho": 0.9,
+      "seed": 62001,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-daa26830109f",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027812,
+      "wall_seconds": 12.0,
+      "looks": 10,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-bf672757a4",
+      "mechanism": "copy",
+      "rho": 0.6,
+      "seed": 62004,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-6bb8ddc807b2",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0027711999999999997,
+      "wall_seconds": 11.3,
+      "looks": 10,
+      "future_passed": [
+        "V1"
+      ]
+    },
+    {
+      "case_id": "c-0d6f52fc29",
+      "mechanism": "overlap",
+      "rho": 0.99,
+      "seed": 62002,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-3faa928a3a02",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0028304,
+      "wall_seconds": 11.9,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-35f889e252",
+      "mechanism": "overlap",
+      "rho": 0.99,
+      "seed": 62001,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-382b143b6c25",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.002764,
+      "wall_seconds": 11.0,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-6b4cfc89e4",
+      "mechanism": "copy",
+      "rho": 0.99,
+      "seed": 62001,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-6b11aae0a6f4",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0027216000000000002,
+      "wall_seconds": 11.0,
+      "looks": 10,
+      "future_passed": [
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-8d94b1e622",
+      "mechanism": "overlap",
+      "rho": 0.6,
+      "seed": 62004,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-99c62badd2a9",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0028372000000000002,
+      "wall_seconds": 11.1,
+      "looks": 10,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-ed7ff65483",
+      "mechanism": "copy",
+      "rho": 0.6,
+      "seed": 62001,
+      "arm": "current",
+      "repeat": 1,
+      "run_id": "r-fdc4cb192f6e",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0027400000000000002,
+      "wall_seconds": 11.7,
+      "looks": 10,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-69618621df",
+      "mechanism": "null",
+      "rho": 0.0,
+      "seed": 62003,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-a6e4ae424d79",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [],
+      "truth": [],
+      "cost_usd": 0.0013268,
+      "wall_seconds": 5.6,
+      "looks": 4,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-716e9504d5",
+      "mechanism": "overlap",
+      "rho": 0.6,
+      "seed": 62003,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-92538a03a384",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0028068,
+      "wall_seconds": 10.5,
+      "looks": 10,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-d27db6f262",
+      "mechanism": "overlap",
+      "rho": 0.99,
+      "seed": 62004,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-67cc5eed90db",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0026792,
+      "wall_seconds": 10.5,
+      "looks": 10,
+      "future_passed": [
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-5c3c54ce91",
+      "mechanism": "copy",
+      "rho": 0.6,
+      "seed": 62002,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-3e4bedd9b87b",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0027911999999999998,
+      "wall_seconds": 10.1,
+      "looks": 10,
+      "future_passed": [
+        "V1"
+      ]
+    },
+    {
+      "case_id": "c-6b4cfc89e4",
+      "mechanism": "copy",
+      "rho": 0.99,
+      "seed": 62001,
+      "arm": "no_conditional",
+      "repeat": 1,
+      "run_id": "r-f0f030ef16e1",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0027992,
+      "wall_seconds": 10.1,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-ed7ff65483",
+      "mechanism": "copy",
+      "rho": 0.6,
+      "seed": 62001,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-84b2124a0250",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0027032000000000002,
+      "wall_seconds": 11.6,
+      "looks": 10,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-ed7ff65483",
+      "mechanism": "copy",
+      "rho": 0.6,
+      "seed": 62001,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-99e420d77886",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0028472000000000003,
+      "wall_seconds": 11.8,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-0d6f52fc29",
+      "mechanism": "overlap",
+      "rho": 0.99,
+      "seed": 62002,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-e319fee83795",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0026936,
+      "wall_seconds": 11.5,
+      "looks": 10,
+      "future_passed": [
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-807bf313fe",
+      "mechanism": "copy",
+      "rho": 0.99,
+      "seed": 62003,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-5297d85952c6",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0027836,
+      "wall_seconds": 14.2,
+      "looks": 10,
+      "future_passed": [
+        "V1"
+      ]
+    },
+    {
+      "case_id": "c-2d0cccb8e9",
+      "mechanism": "regime_change",
+      "rho": 0.9,
+      "seed": 62004,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-5f8bfdcc7248",
+      "status": "failed",
+      "claim_valid": false,
+      "claimed": [],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0018524000000000001,
+      "wall_seconds": 7.7,
+      "looks": 0,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-35f889e252",
+      "mechanism": "overlap",
+      "rho": 0.99,
+      "seed": 62001,
+      "arm": "no_conditional",
+      "repeat": 1,
+      "run_id": "r-250f3b7c358c",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.002784,
+      "wall_seconds": 10.4,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-8d94b1e622",
+      "mechanism": "overlap",
+      "rho": 0.6,
+      "seed": 62004,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-b33232268f8b",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027852000000000003,
+      "wall_seconds": 10.9,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-f10bec8f15",
+      "mechanism": "null",
+      "rho": 0.0,
+      "seed": 62004,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-decccc924989",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [],
+      "truth": [],
+      "cost_usd": 0.0013348000000000001,
+      "wall_seconds": 5.8,
+      "looks": 4,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-7c7867ff8e",
+      "mechanism": "null",
+      "rho": 0.0,
+      "seed": 62001,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-b441e23cd94d",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [],
+      "truth": [],
+      "cost_usd": 0.001312,
+      "wall_seconds": 6.1,
+      "looks": 4,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-fc972f254b",
+      "mechanism": "regime_change",
+      "rho": 0.9,
+      "seed": 62003,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-8291c0d510ff",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027816000000000004,
+      "wall_seconds": 9.8,
+      "looks": 10,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-5c28b36763",
+      "mechanism": "regime_change",
+      "rho": 0.9,
+      "seed": 62002,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-f9af877e7533",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027936000000000002,
+      "wall_seconds": 10.8,
+      "looks": 8,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-6b4abf6762",
+      "mechanism": "overlap",
+      "rho": 0.6,
+      "seed": 62001,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-76813513a715",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0028464000000000002,
+      "wall_seconds": 11.4,
+      "looks": 10,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-bf672757a4",
+      "mechanism": "copy",
+      "rho": 0.6,
+      "seed": 62004,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-2b75203e5c67",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.002796,
+      "wall_seconds": 12.5,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-2d0cccb8e9",
+      "mechanism": "regime_change",
+      "rho": 0.9,
+      "seed": 62004,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-3235b4dc0045",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027816,
+      "wall_seconds": 10.7,
+      "looks": 10,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-5c3c54ce91",
+      "mechanism": "copy",
+      "rho": 0.6,
+      "seed": 62002,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-e555e2daab33",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.002744,
+      "wall_seconds": 11.3,
+      "looks": 10,
+      "future_passed": [
+        "V1"
+      ]
+    },
+    {
+      "case_id": "c-716e9504d5",
+      "mechanism": "overlap",
+      "rho": 0.6,
+      "seed": 62003,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-985b24539332",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0028364,
+      "wall_seconds": 10.1,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-2c77cbb04c",
+      "mechanism": "overlap",
+      "rho": 0.99,
+      "seed": 62003,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-074109de2038",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027908,
+      "wall_seconds": 11.4,
+      "looks": 10,
+      "future_passed": [
+        "V1"
+      ]
+    },
+    {
+      "case_id": "c-222b4ecce2",
+      "mechanism": "copy",
+      "rho": 0.6,
+      "seed": 62003,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-0a08cfb57a1d",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0026971999999999994,
+      "wall_seconds": 11.1,
+      "looks": 10,
+      "future_passed": [
+        "V1"
+      ]
+    },
+    {
+      "case_id": "c-5c28b36763",
+      "mechanism": "regime_change",
+      "rho": 0.9,
+      "seed": 62002,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-fbbda576cf0b",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027096,
+      "wall_seconds": 11.5,
+      "looks": 10,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-6b4cfc89e4",
+      "mechanism": "copy",
+      "rho": 0.99,
+      "seed": 62001,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-6d1478e44099",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0027264,
+      "wall_seconds": 10.3,
+      "looks": 10,
+      "future_passed": [
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-ed7ff65483",
+      "mechanism": "copy",
+      "rho": 0.6,
+      "seed": 62001,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-2e89923c0611",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0028000000000000004,
+      "wall_seconds": 10.3,
+      "looks": 10,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-0d6f52fc29",
+      "mechanism": "overlap",
+      "rho": 0.99,
+      "seed": 62002,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-58ad42a5a2aa",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027424000000000003,
+      "wall_seconds": 11.6,
+      "looks": 10,
+      "future_passed": [
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-6b4abf6762",
+      "mechanism": "overlap",
+      "rho": 0.6,
+      "seed": 62001,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-a85ebb13f918",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0028336,
+      "wall_seconds": 11.7,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-716e9504d5",
+      "mechanism": "overlap",
+      "rho": 0.6,
+      "seed": 62003,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-d6697e08b9f1",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027884,
+      "wall_seconds": 10.3,
+      "looks": 10,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-eefbdbb6ae",
+      "mechanism": "overlap",
+      "rho": 0.6,
+      "seed": 62002,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-b73bfff2428d",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027864,
+      "wall_seconds": 10.3,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-8d94b1e622",
+      "mechanism": "overlap",
+      "rho": 0.6,
+      "seed": 62004,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-b291cecc432e",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027948,
+      "wall_seconds": 10.3,
+      "looks": 10,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-bf672757a4",
+      "mechanism": "copy",
+      "rho": 0.6,
+      "seed": 62004,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-3f3ae5b19eb1",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0026872,
+      "wall_seconds": 10.4,
+      "looks": 10,
+      "future_passed": [
+        "V1"
+      ]
+    },
+    {
+      "case_id": "c-2d0cccb8e9",
+      "mechanism": "regime_change",
+      "rho": 0.9,
+      "seed": 62004,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-b9300c82e5d5",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027928,
+      "wall_seconds": 11.4,
+      "looks": 8,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-9de89674bf",
+      "mechanism": "copy",
+      "rho": 0.99,
+      "seed": 62004,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-5cda26bac517",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0027672,
+      "wall_seconds": 11.9,
+      "looks": 10,
+      "future_passed": [
+        "V1"
+      ]
+    },
+    {
+      "case_id": "c-dc88b9aab2",
+      "mechanism": "null",
+      "rho": 0.0,
+      "seed": 62002,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-cf3840bb11f6",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [],
+      "truth": [],
+      "cost_usd": 0.0013188,
+      "wall_seconds": 5.8,
+      "looks": 4,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-eefbdbb6ae",
+      "mechanism": "overlap",
+      "rho": 0.6,
+      "seed": 62002,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-3d6e50a49a1a",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0026952,
+      "wall_seconds": 9.3,
+      "looks": 10,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-35f889e252",
+      "mechanism": "overlap",
+      "rho": 0.99,
+      "seed": 62001,
+      "arm": "evidence_audit",
+      "repeat": 1,
+      "run_id": "r-f2186ccfded6",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027640000000000004,
+      "wall_seconds": 10.5,
+      "looks": 10,
+      "future_passed": [
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-7c7867ff8e",
+      "mechanism": "null",
+      "rho": 0.0,
+      "seed": 62001,
+      "arm": "evidence_audit",
+      "repeat": 1,
+      "run_id": "r-50a0d239f7dd",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [],
+      "truth": [],
+      "cost_usd": 0.0013227999999999998,
+      "wall_seconds": 5.4,
+      "looks": 4,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-2c77cbb04c",
+      "mechanism": "overlap",
+      "rho": 0.99,
+      "seed": 62003,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-9bcab07ad3b4",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.00275,
+      "wall_seconds": 10.8,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-69618621df",
+      "mechanism": "null",
+      "rho": 0.0,
+      "seed": 62003,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-5b323559c250",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [],
+      "truth": [],
+      "cost_usd": 0.0013488,
+      "wall_seconds": 6.6,
+      "looks": 4,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-ed7ff65483",
+      "mechanism": "copy",
+      "rho": 0.6,
+      "seed": 62001,
+      "arm": "evidence_audit",
+      "repeat": 1,
+      "run_id": "r-f7847fc2c2b4",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0027743999999999998,
+      "wall_seconds": 9.9,
+      "looks": 10,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-f10bec8f15",
+      "mechanism": "null",
+      "rho": 0.0,
+      "seed": 62004,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-85965a380c17",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [],
+      "truth": [],
+      "cost_usd": 0.0013448,
+      "wall_seconds": 5.2,
+      "looks": 4,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-222b4ecce2",
+      "mechanism": "copy",
+      "rho": 0.6,
+      "seed": 62003,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-ddfe5d86a7a7",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.002782,
+      "wall_seconds": 9.4,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-9de89674bf",
+      "mechanism": "copy",
+      "rho": 0.99,
+      "seed": 62004,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-49190f440c79",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0027096,
+      "wall_seconds": 10.1,
+      "looks": 10,
+      "future_passed": [
+        "V1"
+      ]
+    },
+    {
+      "case_id": "c-6b4cfc89e4",
+      "mechanism": "copy",
+      "rho": 0.99,
+      "seed": 62001,
+      "arm": "current",
+      "repeat": 1,
+      "run_id": "r-3b85aad16d12",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0027616,
+      "wall_seconds": 10.2,
+      "looks": 10,
+      "future_passed": [
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-4ca1603d15",
+      "mechanism": "regime_change",
+      "rho": 0.9,
+      "seed": 62001,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-60a74c81752f",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027428,
+      "wall_seconds": 9.7,
+      "looks": 10,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-4ca1603d15",
+      "mechanism": "regime_change",
+      "rho": 0.9,
+      "seed": 62001,
+      "arm": "current",
+      "repeat": 1,
+      "run_id": "r-8ea5a3b3c433",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027308000000000002,
+      "wall_seconds": 9.4,
+      "looks": 10,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-6b4abf6762",
+      "mechanism": "overlap",
+      "rho": 0.6,
+      "seed": 62001,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-575c45838bcf",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.002768,
+      "wall_seconds": 10.5,
+      "looks": 10,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-4ca1603d15",
+      "mechanism": "regime_change",
+      "rho": 0.9,
+      "seed": 62001,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-68678a129c0e",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.002774,
+      "wall_seconds": 10.1,
+      "looks": 8,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-7c7867ff8e",
+      "mechanism": "null",
+      "rho": 0.0,
+      "seed": 62001,
+      "arm": "no_conditional",
+      "repeat": 1,
+      "run_id": "r-631d283b4b41",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [],
+      "truth": [],
+      "cost_usd": 0.0013587999999999999,
+      "wall_seconds": 5.6,
+      "looks": 4,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-f10bec8f15",
+      "mechanism": "null",
+      "rho": 0.0,
+      "seed": 62004,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-e74697ec90c1",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [],
+      "truth": [],
+      "cost_usd": 0.0013188,
+      "wall_seconds": 4.9,
+      "looks": 4,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-fc972f254b",
+      "mechanism": "regime_change",
+      "rho": 0.9,
+      "seed": 62003,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-5a9e3538fe5f",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027823999999999995,
+      "wall_seconds": 9.5,
+      "looks": 8,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-dc88b9aab2",
+      "mechanism": "null",
+      "rho": 0.0,
+      "seed": 62002,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-1bcb0097e5e4",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [],
+      "truth": [],
+      "cost_usd": 0.0013428,
+      "wall_seconds": 5.1,
+      "looks": 4,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-4ca1603d15",
+      "mechanism": "regime_change",
+      "rho": 0.9,
+      "seed": 62001,
+      "arm": "evidence_audit",
+      "repeat": 1,
+      "run_id": "r-936be8e0afb6",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0028139999999999997,
+      "wall_seconds": 9.7,
+      "looks": 10,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-6b4cfc89e4",
+      "mechanism": "copy",
+      "rho": 0.99,
+      "seed": 62001,
+      "arm": "evidence_audit",
+      "repeat": 1,
+      "run_id": "r-bbdf36b6b2a0",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0028263999999999997,
+      "wall_seconds": 10.5,
+      "looks": 10,
+      "future_passed": [
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-35f889e252",
+      "mechanism": "overlap",
+      "rho": 0.99,
+      "seed": 62001,
+      "arm": "current",
+      "repeat": 1,
+      "run_id": "r-098aeedd095f",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027159999999999997,
+      "wall_seconds": 9.3,
+      "looks": 10,
+      "future_passed": [
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-5c28b36763",
+      "mechanism": "regime_change",
+      "rho": 0.9,
+      "seed": 62002,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-61d18fc53566",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0028312,
+      "wall_seconds": 10.3,
+      "looks": 10,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-8af99ae958",
+      "mechanism": "copy",
+      "rho": 0.99,
+      "seed": 62002,
+      "arm": "evidence_audit",
+      "repeat": 0,
+      "run_id": "r-7c07aa2fe76b",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0027787999999999997,
+      "wall_seconds": 9.1,
+      "looks": 10,
+      "future_passed": [
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-fc972f254b",
+      "mechanism": "regime_change",
+      "rho": 0.9,
+      "seed": 62003,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-e77050f03231",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.002772,
+      "wall_seconds": 10.8,
+      "looks": 10,
+      "future_passed": []
+    },
+    {
+      "case_id": "c-807bf313fe",
+      "mechanism": "copy",
+      "rho": 0.99,
+      "seed": 62003,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-1a696c273a38",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0026972,
+      "wall_seconds": 9.5,
+      "looks": 10,
+      "future_passed": [
+        "V1"
+      ]
+    },
+    {
+      "case_id": "c-2c77cbb04c",
+      "mechanism": "overlap",
+      "rho": 0.99,
+      "seed": 62003,
+      "arm": "current",
+      "repeat": 0,
+      "run_id": "r-667bfc0762d2",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027267999999999997,
+      "wall_seconds": 10.4,
+      "looks": 10,
+      "future_passed": [
+        "V1"
+      ]
+    },
+    {
+      "case_id": "c-6b4abf6762",
+      "mechanism": "overlap",
+      "rho": 0.6,
+      "seed": 62001,
+      "arm": "evidence_audit",
+      "repeat": 1,
+      "run_id": "r-a39132190ddc",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1",
+        "V2"
+      ],
+      "cost_usd": 0.0027352,
+      "wall_seconds": 9.0,
+      "looks": 10,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-5c3c54ce91",
+      "mechanism": "copy",
+      "rho": 0.6,
+      "seed": 62002,
+      "arm": "no_conditional",
+      "repeat": 0,
+      "run_id": "r-f92b24708487",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0027792,
+      "wall_seconds": 9.8,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    },
+    {
+      "case_id": "c-ed7ff65483",
+      "mechanism": "copy",
+      "rho": 0.6,
+      "seed": 62001,
+      "arm": "no_conditional",
+      "repeat": 1,
+      "run_id": "r-2758f754d1a3",
+      "status": "done",
+      "claim_valid": true,
+      "claimed": [
+        "V1",
+        "V2"
+      ],
+      "truth": [
+        "V1"
+      ],
+      "cost_usd": 0.0027264,
+      "wall_seconds": 9.6,
+      "looks": 8,
+      "future_passed": [
+        "V1",
+        "V2"
+      ]
+    }
+  ]
+}

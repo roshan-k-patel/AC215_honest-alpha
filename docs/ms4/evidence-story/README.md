@@ -1,0 +1,25 @@
+# The Evidence Story
+
+[Open the new MS4 deck](../Honest-Alpha-MS4-The-Evidence-Story.pptx) · [Presenter script](Presenter-Script.md) · [Criteria and Q&A](Coverage-and-QA.md) · [Next sweep proposal](Next-Sweep.md)
+
+![Presentation cover](preview.png)
+
+**17 slides: 13-slide narrative, four Q&A appendices. Planned time: 13:25 including the live demo.** This is a separate presentation; the original `Honest-Alpha-MS4.pptx` and its script are preserved.
+
+The talk begins with the researcher and the hidden cost of search, shows the product and acceptance walkthrough, explains our custom harness and actual GCP architecture, then uses benchmark evidence to motivate the next evaluation. It distinguishes shipped behavior from proposals and does not claim multi-node deployment or verified automatic cloud release.
+
+## Sources and reproduction
+
+The deck contains native editable text, diagrams, tables and two charts with embedded data workbooks. Native speaker notes carry the speaking cues and source links. `build-deck.mjs` contains the authoring source and uses the bundled `@oai/artifact-tool` library plus presentation skill helpers. Set `PRESENTATIONS_SKILL_DIR`, `REPO_ROOT`, and optionally `DECK_BUILD_DIR`; make the artifact package available in Node's module resolution. Run from the repository root. The builder emits a draft and slide PNGs to the build directory; the delivered file additionally passed the presentation finalizer, which adds portable chart workbooks. No dependency installation or model credential is required to recalculate the experiment evidence.
+
+```sh
+python3 docs/ms4/evidence-story/analyze_results.py
+```
+
+`experiment-records.json` contains only the fields needed to reproduce the presentation's descriptive comparison, including invalid attempts and repeat identifiers. It records the SHA-256 of the original local experiment results and the original plan. `experiment-summary.json` is checked against those records. The raw run folders remain in the original local experiment directory; this compact extract is not a substitute for the full research archive.
+
+`report.png` is the actual application screenshot used in the deck. Cover art comes from the repository's original product artwork. The earlier wireframe is in `docs/images/`. All 17 slide renders were visually reviewed. Package, layout, fonts, notes and embedded chart references passed the finalizer. PowerPoint opened the exported deck; further native inspection was interrupted by the desktop-control connection, so cross-application behavior is not asserted beyond those checks.
+
+## Evidence freshness
+
+The targeted receipt suite passed **44 tests** during this presentation task. GKE inspection found one healthy node and all four workloads running. The HTTPS walkthrough has two successful end-to-end checks from the immediately preceding gateway deployment work. The 86.22% coverage figure is explicitly the submitted baseline, not a new exact-head calculation. No paid model calls were made for this deck, and the public demo's mode was not changed.
