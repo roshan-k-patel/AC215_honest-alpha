@@ -1,16 +1,13 @@
 # The Evidence Story: MS4 presenter script
 
-**14:00 planned presentation, including a two-minute demo, leaving one minute of the 15-minute slot.** Slides 15–16 are Q&A only.
+**14:00 planned presentation, all inside the slides, leaving one minute of the 15-minute slot.** Slides 19–20 are Q&A only.
 
-Each slide below has **key points** (glance at these) and a **script to read verbatim**. Words in [brackets] are stage directions, not lines. The same text is in the PowerPoint speaker notes. Read aloud, the script runs about 12 minutes; the rest is clicking in the demo and pauses.
+Each slide below has **key points** (glance at these) and a **script to read verbatim**. Words in [brackets] are stage directions, not lines. The same text is in the PowerPoint speaker notes. Read aloud, the script runs about 12 minutes; the rest is transitions and pauses.
 
-## Before screen sharing
+## Before the meeting
 
-- Open https://honest-alpha-api-545275608783.us-central1.run.app/#new and enter the operator code privately.
-- Keep saved run `#run/r-898be5602aff` open in a second tab.
-- Backup if the sample upload is slow: prepared dataset `#dataset/df33aabb4111952acaf8d951769f66e6257fab8fed9dc363056e91c451eb53f2` has 0 counted looks and its own data family, so it can be launched once. Checked December 9, 9:30 a.m. ET. Don't use it for rehearsal, or it won't be fresh for the meeting.
-- Open https://github.com/roshan-k-patel/AC215_honest-alpha/actions/runs/48311286404 and `tests/e2e/workflow.spec.cjs`.
-- One presenter drives the browser. If a step stalls for more than 20 seconds, switch to the saved run. Keep the walkthrough to two minutes.
+- There is no live demo. Slides 4–8 walk through a real saved investigation with screenshots from the deployed app, then the CI run that repeats it.
+- Optional, for Q&A only: keep https://honest-alpha-api-545275608783.us-central1.run.app/#run/r-898be5602aff open in a background tab. Browse only; don't launch anything.
 - Every teammate should review Coverage-and-QA.md. Present multi-node placement and automatic release as the MS5 plan.
 
 ## Who presents what
@@ -19,15 +16,15 @@ Every teammate should be able to answer a question on any section; Patrick can d
 
 | Speaker | Block | Slides | Time | Name |
 |---|---|---|---|---|
-| Speaker 1 | Problem, product and live demo | 1–4 | 0:00–4:15 | ____ |
-| Speaker 2 | Harness, request flow, GCP and tests | 5–8 | 4:15–8:40 | ____ |
-| Speaker 3 | Benchmark, W&B study, results, next sweep and close | 9–14 | 8:40–14:00 | ____ |
+| Speaker 1 | Problem, product and screenshot walkthrough | 1–8 | 0:00–4:15 | ____ |
+| Speaker 2 | Harness, request flow, GCP and tests | 9–12 | 4:15–8:40 | ____ |
+| Speaker 3 | Benchmark, W&B study, results, next sweep and close | 13–18 | 8:40–14:00 | ____ |
 
 The script hands over with "[Speaker 2]" and "[Speaker 3]"; say the teammate's name there.
 
 ## Close with one question for Patrick
 
-Slide 14 ends with this question, so his answer shapes the MS5 plan: *"For a hosted-model harness, what should count as the MS5 retraining and validation gate? Would a versioned synthetic benchmark with preset thresholds for invalid runs, false claims and genuine-signal retention, run automatically on any model or prompt change, satisfy it?"*
+Slide 18 ends with this question, so his answer shapes the MS5 plan: *"For a hosted-model harness, what should count as the MS5 retraining and validation gate? Would a versioned synthetic benchmark with preset thresholds for invalid runs, false claims and genuine-signal retention, run automatically on any model or prompt change, satisfy it?"*
 
 ## 1. What makes a finding worth trusting?
 
@@ -78,7 +75,7 @@ Sources: 1 − 0.95^20 = 0.6415; https://github.com/roshan-k-patel/AC215_honest-
 
 - The report puts candidate, evidence and decision side by side.
 - Input: a monthly firm panel. Output: findings with the search attached (here, 11 counted tests).
-- Say it plainly: demo model replies are fixed; the statistics, ledger and holdout are real.
+- Say it plainly: the deployed app uses fixed model replies; the statistics, ledger and holdout are real.
 
 **Say this**
 
@@ -88,40 +85,107 @@ Sources: 1 − 0.95^20 = 0.6415; https://github.com/roshan-k-patel/AC215_honest-
 
 > On the left is the candidate, here it's earnings yield. In the middle is the evidence: it cleared the research test with a t of about five, and then, on months it had never seen, about two point two. And on the right is the decision, plus the count. Eleven tests went into this search.
 
-> So you're not just seeing a number, you're seeing how it was earned. Quick note: in the demo the model's replies are fixed, so it's repeatable, but the statistics, the ledger and the holdout are all the real thing. Let me just show you.
+> So you're not just seeing a number, you're seeing how it was earned. Quick note: in the deployed app the model's replies are fixed, so it's repeatable, but the statistics, the ledger and the holdout are all the real thing. Let me walk you through how this one was earned, step by step.
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/src/api/api/static/workspace.js; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/design.md
 
-## 4. Watch one investigation become an audit trail
+## 4. Step 1: the reserved months are locked first
 
-**2:15–4:15 · Speaker 1**
+**2:15–2:35 · Speaker 1**
 
 **Key points**
 
-- Live on the HTTPS link: load sample, show the split, launch, trace one candidate, freeze, open the holdout.
-- Then switch to the green GitHub Actions run: the same flow, automated, including a restart.
-- Fallbacks: over 20 seconds, open saved run r-898be5602aff. Slow upload, launch #dataset/df33aabb4111. At 4:15, move on.
+- Upload a monthly panel: 66 research months, a 1-month gap, 29 reserved months.
+- The reserved months stay locked until the very end.
+
+**Say this**
+
+> Step one. You upload your data, here a monthly panel from 2012 to 2019 with five candidate predictors.
+
+> Before anything runs, the app shows you the split. Sixty-six months for research, a one-month gap, and twenty-nine months locked away. Nobody touches those yet, not the agent, and not us.
+
+Sources: https://honest-alpha-api-545275608783.us-central1.run.app/#dataset/df33aabb4111952acaf8d951769f66e6257fab8fed9dc363056e91c451eb53f2
+
+## 5. Step 2: every test is counted, and the bar rises
+
+**2:35–3:05 · Speaker 1**
+
+**Key points**
+
+- Every test gets a row in the ledger: 11 for this investigation.
+- The hurdle rises with each test, from 1.96 to 2.84.
+- V5 at t = 2.71 clears the usual 1.96, but at test 8 the bar is 2.73, so it doesn't count.
+
+**Say this**
+
+> Step two. The agent starts testing, and this is the ledger. Every single test gets a row.
+
+> Watch the hurdle column. The first test needs 1.96, the usual bar. By the eleventh test, it needs 2.84.
+
+> So look at this one. V5, at test eight, has a t of 2.71. In a normal paper, that's a finding. Here, the bar is already 2.73, so it doesn't count. That's the whole idea in one row.
+
+Sources: https://honest-alpha-api-545275608783.us-central1.run.app/#ledger/r-2525d8561266
+
+## 6. Step 3: every candidate's fate is on the record
+
+**3:05–3:30 · Speaker 1**
+
+**Key points**
+
+- The evidence trail shows where each candidate stopped and why.
+- V1, V2, V4 never cleared the counted-test bar; V3 survived the conditional check; V5 dropped once V3 is held fixed.
+
+**Say this**
+
+> Step three. This is the evidence trail. For every candidate, you can see where it stopped and why.
+
+> V1, V2 and V4 never cleared the counted-test bar. V3, earnings yield, survived, including the check where we hold V5 fixed. And V5 didn't survive once we accounted for V3.
+
+> So if someone asks, "why wasn't this a finding?", the answer is right here.
+
+Sources: https://honest-alpha-api-545275608783.us-central1.run.app/#run/r-898be5602aff
+
+## 7. Step 4: the reserved months are opened once
+
+**3:30–3:55 · Speaker 1**
+
+**Key points**
+
+- Freeze the finding, then open the 29 reserved months once.
+- V3: t = 2.17 against a 1.645 bar. Passed.
+- A separate receipt is saved and the family closes: new investigations are refused.
+
+**Say this**
+
+> Step four, the final exam. We freeze the finding, then open the reserved months exactly once.
+
+> Earnings yield comes in at 2.17, against a bar of 1.645, so it passes. That result goes on its own receipt, separate from the original finding.
+
+> And now this research family is closed. Try to start another investigation on the same data, and the app refuses. No going back to keep fishing.
+
+Sources: https://honest-alpha-api-545275608783.us-central1.run.app/#run/r-898be5602aff; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/holdout.md
+
+## 8. CI repeats this walkthrough on every push
+
+**3:55–4:15 · Speaker 1**
+
+**Key points**
+
+- The same walkthrough runs in GitHub Actions on every push, under Docker Compose and Kubernetes.
+- It checks export = ledger, the frozen claim, the closed family, and survival after a restart.
 - Handoff to Speaker 2.
 
 **Say this**
 
-> [Switch to the browser. The HTTPS link is open and the operator code is already entered.]
+> And we didn't just click through this once. This exact walkthrough runs in GitHub Actions on every push, under Docker Compose and on Kubernetes.
 
-> Okay, this is the live app, running on Google Cloud. I'm going to load a sample dataset. [Click the sample.]
-
-> Before anything runs, you can see the split. These earlier months are for research, and these later ones are locked away. Nobody gets to touch them yet. [Launch.]
-
-> Now it's running, and every test the agent asks for gets counted as it goes. [Open the result.] Here's what it found. Let's click into one candidate, and here's the actual test behind it: its statistic, and where it sat in the count.
-
-> Now the fun part. I'm going to freeze this finding and open the reserved months. [Click evaluate.] This is one shot. You get a separate receipt, and this whole family of research is now closed, so you can't go back and keep fishing.
-
-> [Switch to the GitHub Actions tab.] And this isn't just a demo we rehearsed. This exact flow runs automatically in CI on every push. It checks that the export matches the ledger, that the frozen claim is the original one, and it even restarts the servers to make sure nothing got lost. [Back to the slides.]
+> It checks that the export matches the ledger, that the receipt keeps the original claim, that a closed family gets refused, and that all of it survives restarting the servers.
 
 > So that's the product. Now [Speaker 2] is going to show you what's under the hood.
 
-Sources: https://honest-alpha-api-545275608783.us-central1.run.app/#new; https://honest-alpha-api-545275608783.us-central1.run.app/#run/r-898be5602aff; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/tests/e2e/workflow.spec.cjs; https://github.com/roshan-k-patel/AC215_honest-alpha/actions/runs/48311286404
+Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/actions/runs/48330943163; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/tests/e2e/workflow.spec.cjs; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/.github/workflows/ms4.yml
 
-## 5. The model proposes and our services enforce
+## 9. The model proposes and our services enforce
 
 **4:15–5:20 · Speaker 2**
 
@@ -144,7 +208,7 @@ Sources: https://honest-alpha-api-545275608783.us-central1.run.app/#new; https:/
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/src/harness/harness/pipeline.py; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/design.md
 
-## 6. A result must cross a durable boundary
+## 10. A result must cross a durable boundary
 
 **5:20–6:25 · Speaker 2**
 
@@ -167,7 +231,7 @@ Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/sr
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/design.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/holdout.md
 
-## 7. The shared research record runs on GCP
+## 11. The shared research record runs on GCP
 
 **6:25–7:40 · Speaker 2**
 
@@ -190,7 +254,7 @@ Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/do
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/deploy/https-gateway/README.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/deploy/kubernetes/README.md; GKE inspection, 2026-12-09: four healthy workload pods
 
-## 8. We test the promises users depend on
+## 12. We test the promises users depend on
 
 **7:40–8:40 · Speaker 2**
 
@@ -205,7 +269,7 @@ Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/de
 
 > So how do we know it works? We wrote our tests around the promises a user is relying on.
 
-> If you retry, you don't get a second investigation. The model can't sneak in a made-up receipt; we've got forty-four tests that feed it bad receipts and check that it stops. Reserved months can't be opened twice, even if two requests race each other. And evidence survives a restart; that's the browser test you saw earlier.
+> If you retry, you don't get a second investigation. The model can't sneak in a made-up receipt; we've got forty-four tests that feed it bad receipts and check that it stops. Reserved months can't be opened twice, even if two requests race each other. And evidence survives a restart; that's the CI test from a minute ago.
 
 > All of it runs in GitHub Actions on every push and pull request. The submitted build had about eighty-six percent backend coverage, CI enforces seventy, and the course asks for fifty.
 
@@ -213,7 +277,7 @@ Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/de
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/.github/workflows/ms4.yml; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/src/harness/tests/test_receipt_integrity.py; https://github.com/roshan-k-patel/AC215_honest-alpha/actions/runs/47234956821; https://harvard-iacs.github.io/2026-AC215/milestone4/
 
-## 9. A benchmark needs known answers
+## 13. A benchmark needs known answers
 
 **8:40–9:50 · Speaker 3**
 
@@ -235,7 +299,7 @@ Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/.g
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/specs/suite_v3_dev.yaml; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/specs/suite_v3_twin.yaml; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms3-experiment-log.md
 
-## 10. The settings study explains which controls mattered
+## 14. The settings study explains which controls mattered
 
 **9:50–10:35 · Speaker 3**
 
@@ -258,7 +322,7 @@ Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/sp
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms3-experiment-log.md; https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/4bpube9e; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/evidence/ms3/confirm/analysis.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms3-confirmation-plan.md#2-what-is-frozen-and-why-the-screen-comes-after; The held-out p = 0.039 is a secondary, unadjusted comparison against counting-only. The seven-factor screen is exploratory.
 
-## 11. Conditional checks cut false claims from 8 to 3
+## 15. Conditional checks cut false claims from 8 to 3
 
 **10:35–11:40 · Speaker 3**
 
@@ -281,7 +345,7 @@ Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/do
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/experiment-records.json; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/experiment-summary.json; Original experiment commit e0acc462b1fc6e70a63922bdf58c60abe3eb31da, 2026-12-02 UTC
 
-## 12. The failures tell us what to test next
+## 16. The failures tell us what to test next
 
 **11:40–12:35 · Speaker 3**
 
@@ -306,7 +370,7 @@ Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/do
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/analyze_results.py; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/experiment-summary.json; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evaluation.md
 
-## 13. The next sweep targets those failures
+## 17. The next sweep targets those failures
 
 **12:35–13:00 · Speaker 3**
 
@@ -323,7 +387,7 @@ Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/do
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/specs/suite_v3_twin.yaml; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms3-confirmation-plan.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/evidence/ms3/confirm/analysis.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/Next-Sweep.md
 
-## 14. Since MS3: each piece of feedback has an answer
+## 18. Since MS3: each piece of feedback has an answer
 
 **13:00–14:00 · Speaker 3**
 
@@ -347,7 +411,7 @@ Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/sp
 
 Sources: https://harvard-iacs.github.io/2026-AC215/milestone4/; https://notes.wisprflow.ai/shared/z7-evVRU2wUpRb9uenCq2BBg2_aEH5FHGoIbNO-lXsw; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/Coverage-and-QA.md
 
-## 15. Appendix: the interface evolved around the decision
+## 19. Appendix: the interface evolved around the decision
 
 **Q&A only · Anyone**
 
@@ -364,7 +428,7 @@ Sources: https://harvard-iacs.github.io/2026-AC215/milestone4/; https://notes.wi
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/images/wireframe-screens-1-2.png; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/ui-redesign.md
 
-## 16. Appendix: API contracts and code ownership
+## 20. Appendix: API contracts and code ownership
 
 **Q&A only · Anyone**
 

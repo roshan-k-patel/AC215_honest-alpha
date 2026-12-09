@@ -4,7 +4,7 @@
 
 ![Presentation cover](preview.png)
 
-**16 slides: 14-slide narrative, two Q&A appendices. Planned time: 14:00 including the live demo.** This is a separate presentation; the original `Honest-Alpha-MS4.pptx` and its script are preserved.
+**20 slides: 18-slide narrative, two Q&A appendices. Planned time: 14:00. No live demo: slides 4–8 walk through a saved investigation with screenshots from the deployed app.** This is a separate presentation; the original `Honest-Alpha-MS4.pptx` and its script are preserved.
 
 The talk begins with the researcher and the hidden cost of search, shows the product and acceptance walkthrough, explains our custom harness and actual GCP architecture, then uses benchmark evidence to motivate the next evaluation.
 
@@ -26,7 +26,7 @@ The targeted receipt suite passed **44 tests** during this presentation task. GK
 
 ## December 9 additions
 
-Slide 10 shows the MS3 Weights & Biases settings study (chart exported from W&B run `factorial-screen`; numbers from `docs/ms3-experiment-log.md` and `evidence/ms3/confirm/analysis.md`). Slide 14 maps Patrick's MS3 feedback to MS4 work and the MS5 plan. Both were edited directly in the PowerPoint, so `build-deck.mjs` no longer regenerates the delivered file exactly.
+Slide 14 (originally slide 10) shows the MS3 Weights & Biases settings study (chart exported from W&B run `factorial-screen`; numbers from `docs/ms3-experiment-log.md` and `evidence/ms3/confirm/analysis.md`). Slide 18 (originally slide 14) maps Patrick's MS3 feedback to MS4 work and the MS5 plan. Both were edited directly in the PowerPoint, so `build-deck.mjs` no longer regenerates the delivered file exactly.
 
 ### Chronology and presentation clarifications
 
@@ -34,4 +34,8 @@ The W&B screen ran after the design freeze. Earlier development selected ten hyp
 
 ### Talk track
 
-Every slide's speaker notes, and the matching sections of `Presenter-Script.md`, now have two parts: a few key points to glance at, and a conversational script to read verbatim, split across three speakers with handoffs at slides 5 and 9.
+Every slide's speaker notes, and the matching sections of `Presenter-Script.md`, now have two parts: a few key points to glance at, and a conversational script to read verbatim, split across three speakers with handoffs at slides 9 and 13.
+
+### Screenshot walkthrough instead of a live demo
+
+Slides 4–7 are screenshots of the deployed GKE app, captured read-only (no investigation launched, no holdout opened): prepared dataset `df33aabb…`, the test ledger for `r-2525d8561266`, and the evidence trail and holdout receipt of saved investigation `r-898be5602aff`. Slide 8 lists the passing GitHub Actions jobs from run 48330943163 and what the browser test asserts.
