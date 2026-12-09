@@ -1,27 +1,40 @@
-# View the MS4 UI on GKE
+# Use Honest Alpha over HTTPS
 
-The shared deployment is in project `ac215-508515`, cluster
-`honest-alpha-ms4-demo`, zone `us-central1-a`, namespace `honest-alpha`.
-The GKE API now has a public load balancer for reviewing the synthetic demo:
+Open **https://honest-alpha-api-545275608783.us-central1.run.app/#home**.
+No Google Cloud CLI, Kubernetes access or tunnel is needed.
 
-- Landing page: http://34.63.209.252/#home
-- Research library: http://34.63.209.252/#overview
-- Saved investigation: http://34.63.209.252/#run/r-8598d4af4068
+- Research library: https://honest-alpha-api-545275608783.us-central1.run.app/#overview
+- Upload / new investigation: https://honest-alpha-api-545275608783.us-central1.run.app/#new
+- Saved GKE report: https://honest-alpha-api-545275608783.us-central1.run.app/#run/r-8598d4af4068
 
-No tunnel is required to browse these links. This is HTTP, not HTTPS: the UI
-refuses operator-code entry on this public origin. Use the secure local tunnel
-below for uploads, research launches and holdout evaluation. Do not send the
-operator code over the public HTTP connection.
+Reading records is public. Uploading data, starting research and evaluating
+holdout requires the existing shared operator access code. The browser prompts
+when a write is needed and keeps the code only in page memory. Share the code
+separately in the team's private channel; do not commit it or add it to a URL.
 
-The address belongs to the existing GKE service and remains allocated while that
-load balancer exists. Future manifest deployments must set `PUBLIC_ACCESS=1`
-to retain the public service. A controlled domain and managed certificate are
-needed before offering operator actions over a normal HTTPS link.
+The shared deployment still uses fixed model responses with real statistical
+tests and a persistent ledger. HTTPS does not switch the research model to live
+inference. Freezing findings closes further research on that data family.
 
-## Operator access over a secure tunnel
+## Deployment
 
-With Google Cloud CLI, the GKE authentication plugin, kubectl, and an account
-already authorized for this cluster:
+The existing Cloud Run service `honest-alpha-api` now acts as an Nginx HTTPS
+gateway. Direct VPC egress connects it to GKE's internal `api-gateway` load
+balancer. The API, worker, statistical service, database and artifacts remain on
+GKE in `ac215-508515`, cluster `honest-alpha-ms4-demo`, zone `us-central1-a`,
+namespace `honest-alpha`. Previous Cloud Run application revisions and their
+stored data were not deleted.
+
+The old public HTTP load balancer is retired after HTTPS verification. Keep
+`PUBLIC_ACCESS` unset when applying the ordinary GKE manifests. The separate
+internal `api-gateway` service stays in place across those non-pruning applies.
+See [gateway deployment and rollback notes](../../deploy/https-gateway/README.md).
+The gateway permits uploads up to 32 MiB, has at most two instances, and can scale
+to zero. An initial visit after inactivity can take longer.
+
+## Optional operator tunnel
+
+This remains available for diagnostics; teammates do not need it for normal use.
 
 ```sh
 gcloud container clusters get-credentials honest-alpha-ms4-demo \
@@ -30,23 +43,4 @@ kubectl --context gke_ac215-508515_us-central1-a_honest-alpha-ms4-demo \
   -n honest-alpha port-forward service/api 18781:80
 ```
 
-Keep that terminal running, then open:
-
-- Landing page: http://127.0.0.1:18781/#home
-- Research library: http://127.0.0.1:18781/#overview
-- Saved GKE investigation: http://127.0.0.1:18781/#run/r-8598d4af4068
-
-These localhost links work on each teammate's machine after starting their own
-tunnel. They do not depend on another teammate's laptop. Reconnect the tunnel
-if its selected pod is replaced by a deployment.
-
-Browsing records needs no operator token. Uploading, launching research and
-freezing findings require the existing operator access code, shared separately
-through the team's private channel. Do not commit it or put it in a URL.
-The shared demo uses synthetic data and fixed model responses; its statistical
-tests and persistent ledger are real. Freezing a finding permanently closes
-research on that data family.
-
-The UI redesign is packaged in the API image. Worker and statistical-service
-images do not need rebuilding for an exclusively frontend release. The rollout
-preserves the existing database, prepared datasets and run artifacts.
+Then open http://127.0.0.1:18781. Restart the tunnel if its selected pod is replaced.

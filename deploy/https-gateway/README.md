@@ -3,8 +3,8 @@
 Cloud Run terminates HTTPS on its default `run.app` hostname. Nginx forwards
 requests, including the browser's operator Authorization header, over Direct VPC
 egress to the internal GKE `api-gateway` load balancer. The gateway holds no
-operator token, model key, data volume or database credentials. Its service
-account has no project roles. API write authorization stays in GKE.
+operator token, model key, data volume or database credentials. It reuses the existing Cloud Run runtime identity; no new IAM roles are granted.
+API write authorization stays in GKE.
 
 Uploads are limited to 32 MiB by the gateway; Cloud Run HTTP/1 request limits also
 apply. Proxy requests time out after 300 seconds. Research execution remains an
@@ -15,7 +15,9 @@ a cold start. This is one shared workspace, with public reads and operator write
 ## Deploy
 
 Use the existing GKE context and authenticated Docker Artifact Registry access.
-Create `honest-alpha-gateway` service account once without project roles. The
+The existing public `honest-alpha-api` Cloud Run service is reused. Its old
+revision remains available for rollback; old storage is not deleted. Its volume
+mount and application secrets are detached from the gateway revision. The
 checked-in internal service assumes default VPC, us-central1 default subnet
 `10.128.0.0/20`; adjust these together for a different environment.
 
