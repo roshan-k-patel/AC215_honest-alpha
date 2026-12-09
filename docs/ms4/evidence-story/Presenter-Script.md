@@ -1,6 +1,6 @@
 # The Evidence Story: MS4 presenter script
 
-**13:25 planned presentation, including a two-minute demo.** Slides 14–15 are Q&A only. Notes are also embedded in the PowerPoint.
+**14:00 planned presentation, including a two-minute demo, leaving one minute of the 15-minute slot.** Slides 15–16 are Q&A only. Notes are also embedded in the PowerPoint.
 
 ## Before screen sharing
 
@@ -19,11 +19,11 @@ Every teammate should be able to answer a question on any section; Patrick can d
 |---|---|---|---|
 | Problem, product and live demo | 1–4 | 0:00–4:15 | ____ |
 | Harness, request flow, GCP and tests | 5–8 | 4:15–8:40 | ____ |
-| Benchmark, results, next sweep and close | 9–13 | 8:40–13:25 | ____ |
+| Benchmark, W&B study, results, next sweep and close | 9–14 | 8:40–14:00 | ____ |
 
 ## Close with one question for Patrick
 
-Slide 13 ends with this question, so his answer shapes the MS5 plan: *"For a hosted-model harness, what should count as the MS5 retraining and validation gate? Would a versioned synthetic benchmark with preset thresholds for invalid runs, false claims and genuine-signal retention, run automatically on any model or prompt change, satisfy it?"*
+Slide 14 ends with this question, so his answer shapes the MS5 plan: *"For a hosted-model harness, what should count as the MS5 retraining and validation gate? Would a versioned synthetic benchmark with preset thresholds for invalid runs, false claims and genuine-signal retention, run automatically on any model or prompt change, satisfy it?"*
 
 ## 1. What makes a finding worth trusting?
 
@@ -52,6 +52,8 @@ Sources: 1 − 0.95^20 = 0.6415; https://github.com/roshan-k-patel/AC215_honest-
 1:25–2:15. The researcher uploads a monthly firm panel with candidate predictors and next-month returns, and can add definitions and hypotheses. Preparation shows the chronological split between research and reserved months.
 
 The report puts the candidate on the left, its statistical evidence in the center, and the decision beside it. A reviewer sees why this candidate survived without reading a model transcript.
+
+The library keeps every prior investigation. Loading, failure, empty and inconclusive states are all explicit in the interface.
 
 If asked about the "stub model" label in the screenshot: the public demo runs with fixed model replies, labelled `stub`; the statistics, ledger and holdout are the real services. The library keeps every prior investigation. Loading, failure, empty and inconclusive states are all explicit in the interface.
 
@@ -133,11 +135,23 @@ Our seven-factor sweep varies the harness itself: direction rule, conditional ch
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/specs/suite_v3_dev.yaml; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/specs/suite_v3_twin.yaml; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms3-experiment-log.md
 
-## 10. Conditional checks cut false claims from 8 to 3
+## 10. Weights & Biases: the settings study picked our design
 
-**9:35–10:40**
+**9:35–10:20**
 
-9:35–10:40. This is a live-model experiment with GPT-4.1-mini through OpenRouter. The two evidence-audit arms differ only in whether the conditional check runs.
+9:35–10:20. At MS3 Patrick asked to see the W&B results directly and how experimentation led to the final configuration. This is that study: seven harness settings, 32 configurations, 60 practice datasets, 1,920 runs, every one logged to Weights & Biases.
+
+Two settings mattered. Allowing ten ideas instead of five found a third more of the planted signals with no rise in false claims, and that holds after adjusting for all seven settings. The re-test step cut copy claims by 25 points, and the held-out test confirmed the direction: copy claims fell from 35% to 17.5%, p = 0.039.
+
+We locked both into the frozen design before the final test. The next slide revisits the re-test step with a newer model.
+
+Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms3-experiment-log.md; https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/4bpube9e; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/evidence/ms3/confirm/analysis.md
+
+## 11. Conditional checks cut false claims from 8 to 3
+
+**10:20–11:25**
+
+10:20–11:25. This is a live-model experiment with GPT-4.1-mini through OpenRouter. The two evidence-audit arms differ only in whether the conditional check runs.
 
 On the same 24 cases, cases with a false claim fell from eight to three, and genuine planted predictors retained went from 32 to 26 of 32. Every run in both arms produced a valid claim.
 
@@ -145,11 +159,11 @@ The conditional check cuts false claims by more than half. The next slide shows 
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/experiment-records.json; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/experiment-summary.json; Original experiment commit e0acc462b1fc6e70a63922bdf58c60abe3eb31da, 2026-12-02 UTC
 
-## 11. The failures tell us what to test next
+## 12. The failures tell us what to test next
 
-**10:40–11:35**
+**11:25–12:20**
 
-10:40–11:35. The aggregate hides the failure modes. With the check on, three of eight copy cases still produced a false claim, and a correlated copy can replicate on later data too.
+11:25–12:20. The aggregate hides the failure modes. With the check on, three of eight copy cases still produced a false claim, and a correlated copy can replicate on later data too.
 
 For genuinely overlapping predictors, the procedure kept 12 of 16. Under regime change it kept all eight research-period predictors, and none held up in the later period.
 
@@ -157,11 +171,11 @@ These three failure modes define the next round: sharper attribution between cor
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/analyze_results.py; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/experiment-summary.json; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evaluation.md
 
-## 12. The next sweep targets those failures
+## 13. The next sweep targets those failures
 
-**11:35–12:35**
+**12:20–13:10**
 
-11:35–12:35. Tier seven turns the regime-change failure into a versioned test. Tier eight scales the search with many correlated null candidates and repeated runs, stressing both search discipline and family accounting.
+12:20–13:10. Tier seven turns the regime-change failure into a versioned test. Tier eight scales the search with many correlated null candidates and repeated runs, stressing both search discipline and family accounting.
 
 Tune on the existing correlated-pair tiers: hypothesis budget and conditional policy first, then audit wording. Compare against a free agent given the same rules in prose.
 
@@ -169,11 +183,11 @@ Freeze data, scoring and promotion criteria before the confirmation run. Keep de
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/specs/suite_v3_twin.yaml; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms3-confirmation-plan.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/evidence/ms3/confirm/analysis.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/Next-Sweep.md
 
-## 13. MS4 turns the method into a working product
+## 14. Since MS3: each piece of feedback has an answer
 
-**12:35–13:25**
+**13:10–14:00**
 
-12:35–13:25. We now have an upload-to-evidence product, a custom MCP harness, a durable ledger with one-shot validation, automated tests, and shared HTTPS access on GKE. Every one of those choices serves the user’s need to inspect a result.
+13:10–14:00. Close the loop on MS3. Patrick asked for clearer statistics, the W&B results, harder copy and overlap cases, checks on later periods, evidence in the frontend, and CI. The middle column shows where each answer lives: intervals and denominators throughout, the settings study on slide 10, the failure breakdown on slide 12, the one-shot holdout, the new report, and the automated tests.
 
 For MS5: multi-node storage and placement, automatic release on merge to main, and the tier 7–8 sweep with a frozen confirmation run.
 
@@ -183,7 +197,7 @@ Then ask the question on the slide: would a versioned synthetic benchmark with p
 
 Sources: https://harvard-iacs.github.io/2026-AC215/milestone4/; https://notes.wisprflow.ai/shared/z7-evVRU2wUpRb9uenCq2BBg2_aEH5FHGoIbNO-lXsw; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/Coverage-and-QA.md
 
-## 14. Appendix: the interface evolved around the decision
+## 15. Appendix: the interface evolved around the decision
 
 **Q&A only**
 
@@ -191,7 +205,7 @@ Use this slide for the wireframe requirement. The upload, preparation, investiga
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/images/wireframe-screens-1-2.png; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/ui-redesign.md
 
-## 15. Appendix: API contracts and code ownership
+## 16. Appendix: API contracts and code ownership
 
 **Q&A only**
 

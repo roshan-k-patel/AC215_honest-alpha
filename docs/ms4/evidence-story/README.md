@@ -4,7 +4,7 @@
 
 ![Presentation cover](preview.png)
 
-**15 slides: 13-slide narrative, two Q&A appendices. Planned time: 13:25 including the live demo.** This is a separate presentation; the original `Honest-Alpha-MS4.pptx` and its script are preserved.
+**16 slides: 14-slide narrative, two Q&A appendices. Planned time: 14:00 including the live demo.** This is a separate presentation; the original `Honest-Alpha-MS4.pptx` and its script are preserved.
 
 The talk begins with the researcher and the hidden cost of search, shows the product and acceptance walkthrough, explains our custom harness and actual GCP architecture, then uses benchmark evidence to motivate the next evaluation.
 
@@ -23,3 +23,7 @@ python3 docs/ms4/evidence-story/analyze_results.py
 ## Evidence freshness
 
 The targeted receipt suite passed **44 tests** during this presentation task. GKE inspection found one healthy node and all four workloads running. The HTTPS walkthrough has two successful end-to-end checks from the immediately preceding gateway deployment work. The 86.22% coverage figure is explicitly the submitted baseline, not a new exact-head calculation. No paid model calls were made for this deck, and the public demo's mode was not changed.
+
+## December 9 additions
+
+Slide 10 shows the MS3 Weights & Biases settings study (chart exported from W&B run `factorial-screen`; numbers from `docs/ms3-experiment-log.md` and `evidence/ms3/confirm/analysis.md`). Slide 14 maps Patrick's MS3 feedback to MS4 work and the MS5 plan. Both were edited directly in the PowerPoint, so `build-deck.mjs` no longer regenerates the delivered file exactly.
