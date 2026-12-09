@@ -2,7 +2,23 @@
 
 The shared deployment is in project `ac215-508515`, cluster
 `honest-alpha-ms4-demo`, zone `us-central1-a`, namespace `honest-alpha`.
-It uses a private ClusterIP service; there is no public website address.
+The GKE API now has a public load balancer for reviewing the synthetic demo:
+
+- Landing page: http://34.63.209.252/#home
+- Research library: http://34.63.209.252/#overview
+- Saved investigation: http://34.63.209.252/#run/r-8598d4af4068
+
+No tunnel is required to browse these links. This is HTTP, not HTTPS: the UI
+refuses operator-code entry on this public origin. Use the secure local tunnel
+below for uploads, research launches and holdout evaluation. Do not send the
+operator code over the public HTTP connection.
+
+The address belongs to the existing GKE service and remains allocated while that
+load balancer exists. Future manifest deployments must set `PUBLIC_ACCESS=1`
+to retain the public service. A controlled domain and managed certificate are
+needed before offering operator actions over a normal HTTPS link.
+
+## Operator access over a secure tunnel
 
 With Google Cloud CLI, the GKE authentication plugin, kubectl, and an account
 already authorized for this cluster:
