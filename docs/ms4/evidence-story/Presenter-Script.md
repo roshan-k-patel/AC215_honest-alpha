@@ -294,27 +294,27 @@ This establishes evidence about application behavior. We then need a different e
 
 https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/.github/workflows/ms4.yml; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/src/harness/tests/test_receipt_integrity.py; https://github.com/roshan-k-patel/AC215_honest-alpha/actions/runs/47234956821; https://harvard-iacs.github.io/2026-AC215/milestone4/
 
-## 13. A benchmark needs known answers
+## 13. Our expanded benchmark design
 
 **8:40–9:50 · Speaker 3**
 
 **What to cover**
 
-- Explain why synthetic datasets provide an answer key the agent cannot see.
-- Define the two errors: false discoveries and missed genuine findings.
-- Original suite: tiers 0–4, five tiers because numbering starts at zero.
-- Tiers 5 and 6 already exist as exploratory tests of two genuine overlapping contributors.
-- Tiers 7 and 8 are planned benchmark additions, not completed tiers.
+- Explain why the benchmark uses known answers hidden from the agent.
+- Group tiers 0–3 as no-signal and progressively weaker-signal cases.
+- Distinguish a correlated copy in tier 4 from genuine overlap in tiers 5–6.
+- Explain how tiers 7–8 challenge persistence and control as the search grows.
+- Measure false claims and genuine findings retained together.
 
 **Verbatim transcript**
 
-To evaluate the research method, we need to know which findings should survive. We generate datasets with known effects and keep that answer key hidden from the agent.
+Our expanded benchmark design covers tiers zero through eight. Each scenario asks whether the system can distinguish useful findings from misleading ones. We use known answers that the agent cannot see, so we can measure both false claims and genuine findings retained.
 
-The table tests two costly mistakes: accepting false discoveries and discarding real ones. Tier zero contains no real signal. Tiers one through three make a genuine signal progressively weaker.
+Read the table in groups. Tier zero has no real signal. Tiers one through three make a genuine signal progressively weaker. Tier four introduces a correlated copy that looks useful because it shares the original predictor's information.
 
-Tier four adds a correlated copy. It looks useful because it shares information with the original predictor. That was the original five-tier suite, numbered zero through four. Tiers five and six already exist as exploratory extensions: both similar predictors really contribute. A useful check should reject the copy without automatically discarding genuine overlap. That distinction prevents an easy but unhelpful solution: rejecting almost everything. We want a system that protects researchers while still finding useful relationships.
+Tiers five and six test a different problem: two similar predictors both genuinely contribute. A useful check should reject a copy without automatically discarding genuine overlap.
 
-We therefore already have seven tiers, numbered zero through six. The table also marks tiers seven and eight as planned additions for changing relationships and larger searches. They are not completed tiers. First, we will look at the results that motivate the next study.
+Tiers seven and eight broaden the design to relationships that change over time and searches with more correlated candidates and repeated investigations. The next sweep will use this expanded design to evaluate performance across scenarios. First, the results so far show which trade-offs deserve attention.
 
 **Sources**
 
@@ -400,16 +400,16 @@ https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/ev
 
 **What to cover**
 
-- Improve the re-test policy: reject copies while retaining genuine overlapping signals.
-- Extend the benchmark using the planned cases already shown on slide 13.
-- Tune on development data, freeze the design and confirm against a strong baseline on fresh data.
-- Judge false claims and genuine-signal retention together.
+- Improve re-testing to reject copies while retaining genuine overlapping signals.
+- Use the expanded benchmark to assess performance across scenarios.
+- Tune on development data, freeze the choice and confirm against a strong baseline on fresh data.
+- Judge false claims and useful findings retained together.
 
 **Verbatim transcript**
 
-The next study follows directly from those failures. First, improve re-testing so it rejects copies without discarding genuine overlap. Second, extend the benchmark with the planned cases already shown.
+We will use this expanded benchmark to improve the re-test policy. The aim is to reject copies while preserving genuine overlapping signals.
 
-The bottom row shows how we will judge progress: tune on development data, freeze the design, then confirm against a strong baseline on fresh data. We need fewer false claims while retaining useful findings.
+The bottom row shows how we will judge progress: tune on development data, freeze the selected configuration, then confirm against a strong baseline on fresh held-out cases. We will measure both false claims and genuine findings retained. Making fewer claims alone would not establish that the method improved.
 
 **Sources**
 
