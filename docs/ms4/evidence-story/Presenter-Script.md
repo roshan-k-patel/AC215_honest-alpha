@@ -6,9 +6,24 @@
 
 - Open https://honest-alpha-api-545275608783.us-central1.run.app/#new and enter the operator code privately.
 - Keep saved run `#run/r-898be5602aff` and the screenshot on slide 3 ready.
+- Backup if the sample upload is slow: prepared dataset `#dataset/df33aabb4111952acaf8d951769f66e6257fab8fed9dc363056e91c451eb53f2` has 0 counted looks and its own data family, so it can be launched once. Checked December 9, 9:30 a.m. ET. Don't use it for rehearsal, or it won't be fresh for the meeting.
 - Open https://github.com/roshan-k-patel/AC215_honest-alpha/actions/runs/48311286404 and `tests/e2e/workflow.spec.cjs`.
 - One presenter drives the browser. If a step stalls for more than 20 seconds, switch to the saved evidence. Do not exceed the two-minute walkthrough.
 - Every teammate should review Coverage-and-QA.md. Do not say multi-node or automatic cloud release has been demonstrated.
+
+## Who presents what
+
+Every teammate should be able to answer a question on any section; Patrick can direct repo-level questions to anyone. Fill in the owners and rehearse the handoffs once.
+
+| Block | Slides | Time | Owner |
+|---|---|---|---|
+| Problem, product and live demo | 1–4 | 0:00–4:15 | ____ |
+| Harness, request flow, GCP and tests | 5–8 | 4:15–8:40 | ____ |
+| Benchmark, results, next sweep and close | 9–13 | 8:40–13:25 | ____ |
+
+## Close with one question for Patrick
+
+Slide 13 ends with this question, so his answer shapes the MS5 plan: *"For a hosted-model harness, what should count as the MS5 retraining and validation gate? Would a versioned synthetic benchmark with preset thresholds for invalid runs, false claims and genuine-signal retention, run automatically on any model or prompt change, satisfy it?"*
 
 ## 1. What makes a finding worth trusting?
 
@@ -36,7 +51,7 @@ Sources: Illustration: 1 − 0.95^20 = 0.6415; independence assumed; https://git
 
 The redesigned report puts the candidate on the left, its statistical evidence in the center, and the decision beside it. This lets a reviewer ask why this candidate survived without reading an entire model transcript.
 
-The library preserves prior investigations. Loading, failure, empty and inconclusive states are explicit. The output supports further research; an association is not a causal claim or a trading recommendation.
+If asked about the "stub model" text in the screenshot: the public demo uses fixed model replies, labelled `stub`; the statistics, ledger and holdout are real. The library preserves prior investigations. Loading, failure, empty and inconclusive states are explicit. The output supports further research; an association is not a causal claim or a trading recommendation.
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/src/api/api/static/workspace.js; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/design.md
 
@@ -168,7 +183,7 @@ The written MS4 criteria emphasize local integration, design documentation, CI a
 
 The next research step is a frozen enhanced sweep targeting copies, genuine overlap and changing regimes. The next infrastructure step is storage and scheduling across nodes, followed by the same acceptance checks.
 
-Close: the question we started with was what makes a finding worth trusting. Our contribution is that the person judging the finding can see how it was earned. Then invite questions.
+Close: the question we started with was what makes a finding worth trusting. Our contribution is that the person judging the finding can see how it was earned. Then ask the question on the slide about the MS5 validation gate, and invite questions.
 
 Sources: https://harvard-iacs.github.io/2026-AC215/milestone4/; https://notes.wisprflow.ai/shared/z7-evVRU2wUpRb9uenCq2BBg2_aEH5FHGoIbNO-lXsw; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/Coverage-and-QA.md
 
