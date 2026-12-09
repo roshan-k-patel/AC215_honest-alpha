@@ -125,11 +125,11 @@ Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/.g
 
 ## 9. A benchmark needs known answers
 
-**8:40–9:35**
+**8:40–9:50**
 
-8:40–9:35. User uploads have no answer key, so we evaluate on generated cases with planted effects. The scorer holds the answer key and the agent never sees it, so we measure false claims and missed predictors separately.
+8:40–9:50. User uploads have no answer key, so we evaluate on generated cases with planted effects. Every tier comes from our suite spec files and plants a known answer among ten candidate predictors. The scorer holds the key and the agent never sees it, so we measure false claims and missed predictors separately.
 
-The suite has tiers zero through six: no signal, three signal strengths, a real signal beside a correlated copy, and two genuine correlated signals at two strengths.
+Walk the table top to bottom. Tier zero has nothing to find. Tiers one to three plant one real signal at falling strength. Tier four adds a correlated copy of the real signal. Tiers five and six plant two genuine signals that are correlated with each other. Tiers seven and eight are next: a real effect that fades or reverses after the research period, and a much larger search with many correlated null candidates and repeated runs.
 
 Our seven-factor sweep varies the harness itself: direction rule, conditional check, audit wording, hypothesis budget, reasoning effort, audit visibility and whether a reason is required.
 
@@ -137,9 +137,9 @@ Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/sp
 
 ## 10. Weights & Biases: the settings study picked our design
 
-**9:35–10:20**
+**9:50–10:35**
 
-9:35–10:20. At MS3 Patrick asked to see the W&B results directly and how experimentation led to the final configuration. This is that study: seven harness settings, 32 configurations, 60 practice datasets, 1,920 runs, every one logged to Weights & Biases.
+9:50–10:35. At MS3 Patrick asked to see the W&B results directly and how experimentation led to the final configuration. This is that study: seven harness settings, 32 configurations, 60 practice datasets, 1,920 runs, every one logged to Weights & Biases.
 
 Two settings mattered. Allowing ten ideas instead of five found a third more of the planted signals with no rise in false claims, and that holds after adjusting for all seven settings. The re-test step cut copy claims by 25 points, and the held-out test confirmed the direction: copy claims fell from 35% to 17.5%, p = 0.039.
 
@@ -149,9 +149,9 @@ Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/do
 
 ## 11. Conditional checks cut false claims from 8 to 3
 
-**10:20–11:25**
+**10:35–11:40**
 
-10:20–11:25. This is a live-model experiment with GPT-4.1-mini through OpenRouter. The two evidence-audit arms differ only in whether the conditional check runs.
+10:35–11:40. This is a live-model experiment with GPT-4.1-mini through OpenRouter. The two evidence-audit arms differ only in whether the conditional check runs.
 
 On the same 24 cases, cases with a false claim fell from eight to three, and genuine planted predictors retained went from 32 to 26 of 32. Every run in both arms produced a valid claim.
 
@@ -161,9 +161,9 @@ Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/do
 
 ## 12. The failures tell us what to test next
 
-**11:25–12:20**
+**11:40–12:35**
 
-11:25–12:20. The aggregate hides the failure modes. With the check on, three of eight copy cases still produced a false claim, and a correlated copy can replicate on later data too.
+11:40–12:35. The aggregate hides the failure modes. With the check on, three of eight copy cases still produced a false claim, and a correlated copy can replicate on later data too.
 
 For genuinely overlapping predictors, the procedure kept 12 of 16. Under regime change it kept all eight research-period predictors, and none held up in the later period.
 
@@ -173,9 +173,9 @@ Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/do
 
 ## 13. The next sweep targets those failures
 
-**12:20–13:10**
+**12:35–13:10**
 
-12:20–13:10. Tier seven turns the regime-change failure into a versioned test. Tier eight scales the search with many correlated null candidates and repeated runs, stressing both search discipline and family accounting.
+12:35–13:10. Tiers seven and eight from the benchmark slide turn the regime-change and search-size failures into versioned tests.
 
 Tune on the existing correlated-pair tiers: hypothesis budget and conditional policy first, then audit wording. Compare against a free agent given the same rules in prose.
 
