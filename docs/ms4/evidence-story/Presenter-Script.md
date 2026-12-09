@@ -2,7 +2,7 @@
 
 **14:00 planned presentation, all inside the slides, leaving one minute of the 15-minute slot.** Slides 19–20 are Q&A only.
 
-Each slide has **What to cover** (3–5 high-level bullets), then a **Verbatim transcript** in paragraphs, then **Sources**. The PowerPoint contains the same structure. The transcript starts with the main point, explains the visible slide and connects it to the next step. Keep the time budgets and rehearse once.
+Each slide has **What to cover** (3–5 high-level bullets), then a **Verbatim transcript** in paragraphs, then **Sources**. The PowerPoint contains the same structure. The transcript starts with the main point, explains the visible slide and connects it to the next step. The expanded main transcript is about 2,050 words. Target 14–15 minutes at roughly 145–150 words per minute, and rehearse once with pauses and slide transitions. The timestamps below are pacing targets.
 
 ## Before the meeting
 
@@ -65,7 +65,7 @@ A winning result can be misleading when we cannot see the search behind it.
 
 The squares represent twenty independent tests of predictors with no real effect. With a five percent cutoff for each test, there is about a sixty-four percent chance that at least one looks significant. The highlighted square is the apparent winner. Reporting only that result hides the other attempts that helped produce it.
 
-An agent can search through ideas quickly, which makes that accounting especially important. Our user is a quantitative researcher deciding which findings deserve further investigation. They need to see the result in the context of the whole search. That is the problem our product addresses.
+An agent can search through ideas quickly, which makes that accounting especially important. Our user is a quantitative researcher deciding which findings deserve further investigation. They need to see the result in the context of the whole search. That is the problem our product addresses. Without the denominator, a reviewer cannot tell whether the result appeared on the first attempt or after many unsuccessful variations.
 
 **Sources**
 
@@ -78,13 +78,14 @@ An agent can search through ideas quickly, which makes that accounting especiall
 **What to cover**
 
 - Orient the audience: candidate on the left, evidence in the middle, decision on the right.
+- Explain how the original upload-and-report wireframe evolved around the reviewer’s decision.
 - Explain the input and the research record the user receives.
 - Connect the example’s result to its eleven counted tests and separate holdout check.
 - Identify fixed model replies in this deployment, with real statistics and persistence.
 
 **Verbatim transcript**
 
-The product gives a researcher the evidence needed to review a finding.
+The product gives a researcher the evidence needed to review a finding. We evolved the original upload-and-report wireframe around the reviewer’s decision: the candidate, its evidence and what happened on reserved data.
 
 They upload monthly company data with candidate predictors and next-month returns. This report shows what comes back. On the left is the candidate, earnings yield. The middle shows the statistical evidence from research and from the reserved months. On the right are the validation decision and the search count: eleven tests went into this investigation.
 
@@ -209,7 +210,7 @@ The core design lets the model make research choices while our services enforce 
 
 Follow the four steps. The model proposes a hypothesis and gives a reason for testing it. It specifies the test before seeing the result. Our statistical service computes that result, and the model can then choose bounded follow-up checks. MCP is the protocol used to call those tools.
 
-The two panels show the division of responsibility. The model chooses which ideas deserve attention. Code owns the test count, the rising hurdle and the checks on saved evidence before publication.
+The two panels show the division of responsibility. The model chooses which ideas deserve attention. Code owns the test count, the rising hurdle and the checks on saved evidence before publication. A request to be careful in a prompt cannot itself enforce a test budget or verify a statistic. Those responsibilities belong to the services.
 
 Our contribution is the harness that coordinates and constrains this process. An agent is useful because hypotheses and follow-ups depend on context and earlier evidence. Those choices remain flexible while the accounting rules stay under software control.
 
@@ -234,7 +235,7 @@ The research rules matter only if the system can enforce them. This diagram show
 
 The browser uploads the data. The API prepares it, queues a job and returns a run identifier. The worker asks the statistical service for a test. Before returning the answer, that service commits the counted attempt to PostgreSQL, our durable ledger.
 
-That ordering means the model receives the result only after the attempt is on the record. An exact repeat reuses the saved answer without adding another look.
+That ordering means the model receives the result only after the attempt is on the record. An exact repeat reuses the saved answer without adding another look. Returning a run identifier also lets the browser track a long investigation without holding one HTTP request open until all the research finishes.
 
 The worker has no raw-data mount or database credentials. The API separately controls access to the holdout and closes the research family after reservation. Each service has a specific responsibility that supports the research policy.
 
@@ -260,7 +261,7 @@ We deployed the system so the team can share one research record that outlives a
 
 Start at the left of the diagram. Cloud Run provides the normal HTTPS link and forwards privately into GKE, Google's managed Kubernetes. Inside are the API and UI, the investigation worker, the statistical test service and PostgreSQL.
 
-Kubernetes handles service discovery, health checks and pod replacement. Persistent volumes keep the data and saved evidence when a pod is replaced.
+Kubernetes handles service discovery, health checks and pod replacement. Persistent volumes keep the data and saved evidence when a pod is replaced. Cloud Run is the front door. The investigation worker and evidence store remain in Kubernetes, so the diagram shows where the actual work happens.
 
 We tested scaling the API from one replica to two and back. Both replicas returned the same holdout receipt and eleven counted tests. That demonstrates consistent access to the record on our current single node. Multi-node placement remains the next step. For local reproduction, the application also starts with the single command make ms4-up.
 
@@ -285,7 +286,7 @@ Our tests focus on failures that would make the research record unreliable.
 
 Read the table as promises to the user. A retry should not create a second investigation. Invalid test receipts should not become published evidence. Competing requests should not reopen reserved months. A restart should not erase the record.
 
-We test those behaviors at several levels, including forty-four receipt-integrity tests, real PostgreSQL integration and browser acceptance tests. Every push and pull request runs builds, lint and automated tests. The submitted build recorded 86.22 percent backend line coverage. CI requires seventy percent, above the course's fifty percent threshold.
+We test those behaviors at several levels, including forty-four receipt-integrity tests, real PostgreSQL integration and browser acceptance tests. Every push and pull request runs builds, lint and automated tests. The submitted build recorded 86.22 percent backend line coverage. CI requires seventy percent, above the course's fifty percent threshold. The browser tests matter because individual components can pass while their combined user flow still fails. They exercise the connections the user actually depends on.
 
 This establishes evidence about application behavior. We then need a different evaluation to ask whether the research method finds useful signals and avoids misleading claims. That is the purpose of the next section.
 
@@ -311,7 +312,7 @@ To evaluate the research method, we need to know which findings should survive. 
 
 The table tests two costly mistakes: accepting false discoveries and discarding real ones. Tier zero contains no real signal. Tiers one through three make a genuine signal progressively weaker.
 
-Tier four adds a correlated copy. It looks useful because it shares information with the original predictor. Tiers five and six are different: both similar predictors really contribute. A useful check should reject the copy without automatically discarding genuine overlap.
+Tier four adds a correlated copy. It looks useful because it shares information with the original predictor. Tiers five and six are different: both similar predictors really contribute. A useful check should reject the copy without automatically discarding genuine overlap. That distinction prevents an easy but unhelpful solution: rejecting almost everything. We want a system that protects researchers while still finding useful relationships.
 
 Those are our seven existing tiers, numbered zero through six. The proposed tiers seven and eight add changing relationships and larger searches. Together, these cases let us measure what a safeguard catches and what useful evidence it loses.
 
@@ -335,7 +336,7 @@ https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/specs/suite
 
 The earlier W&B screen asks which settings change the balance between discovery and false claims. We ran it after freezing the design: seven settings, thirty-two configurations and 1,920 runs.
 
-The left chart shows that allowing ten ideas instead of five increased genuine-signal retention by 33.5 percentage points. On the right, re-testing reduced copy claims by twenty-five points.
+The left chart shows that allowing ten ideas instead of five increased genuine-signal retention by 33.5 percentage points. On the right, re-testing reduced copy claims by twenty-five points. The screen explains the effects of choices made during earlier development. It did not select a new configuration after we had already frozen the design.
 
 Re-testing asks whether a candidate adds information beyond the other findings. A copy can look convincing by itself, so this check matters. The next experiment isolates it with a newer model and measures both its benefit and cost.
 
@@ -363,7 +364,7 @@ The conditional re-test asks whether it still adds information after accounting 
 
 The left chart shows the benefit: cases with a false claim fell from eight to three. The right chart shows the cost: genuine predictors retained fell from thirty-two to twenty-six. The charts use different units, datasets on the left and individual predictors on the right.
 
-So this check reduced misleading findings in the sample, but discarded useful ones too. The decision is how to keep that protection while losing fewer real signals. To answer it, we need to understand those six losses.
+So this check reduced misleading findings in the sample, but discarded useful ones too. The decision is how to keep that protection while losing fewer real signals. To answer it, we need to understand those six losses. Keeping every candidate would preserve detection but leave the copy problem. Rejecting too aggressively would improve apparent safety while making the tool less useful.
 
 **Sources**
 
@@ -387,7 +388,7 @@ The breakdown tells us where to improve. Four of the six lost genuine predictors
 
 On the left, copies still caused false claims in three of eight cases. In the middle, we retained twelve of sixteen genuine overlapping predictors. Those two panels show the tension the re-test must manage.
 
-The last panel asks a separate question: does the relationship persist? In the changing-relationship cases, none of eight research-period findings passed the later check. A useful association during research can disappear later. That is why we evaluate persistence separately and include changing relationships in the next benchmark.
+The last panel asks a separate question: does the relationship persist? In the changing-relationship cases, none of eight research-period findings passed the later check. A useful association during research can disappear later. That is why we evaluate persistence separately and include changing relationships in the next benchmark. Passing an earlier statistical threshold therefore cannot substitute for checking later data. The two checks answer different questions about the same proposed finding.
 
 **Sources**
 
@@ -430,7 +431,7 @@ The feedback from MS3 shaped what we built and what we chose to show today.
 
 The left column lists the requests. The middle points to the evidence: clearer statistical comparisons, the W&B study, harder cases, later-period checks, an inspectable report and automated tests. These now sit inside a working application.
 
-The right column is the MS5 plan: multi-node GKE deployment, automatic release on merge, a model validation gate and the expanded sweep.
+The right column is the MS5 plan: multi-node GKE deployment, automatic release on merge, a model validation gate and the expanded sweep. The application now makes the research process visible and testable. The next milestone strengthens deployment and uses the evaluation to guide changes to that process.
 
 We began by asking what makes a finding worth trusting. Our contribution is a record that lets a researcher examine how that finding was earned.
 
@@ -440,7 +441,7 @@ We have one question for you: because we use a hosted model, what should count a
 
 https://harvard-iacs.github.io/2026-AC215/milestone4/; https://notes.wisprflow.ai/shared/z7-evVRU2wUpRb9uenCq2BBg2_aEH5FHGoIbNO-lXsw; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/Coverage-and-QA.md
 
-## 19. Appendix: the interface evolved around the decision
+## 19. Backup: the interface evolved around the decision
 
 **Q&A only · Anyone**
 
@@ -462,7 +463,7 @@ That change makes the evidence easier to inspect without asking a reviewer to re
 
 https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/images/wireframe-screens-1-2.png; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/ui-redesign.md
 
-## 20. Appendix: API contracts and code ownership
+## 20. Backup: API contracts and code ownership
 
 **Q&A only · Anyone**
 
@@ -484,4 +485,3 @@ The bottom of the slide maps those responsibilities to the code: the API package
 **Sources**
 
 https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/design.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/README.md
-
