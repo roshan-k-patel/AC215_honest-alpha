@@ -31,3 +31,7 @@ Slide 10 shows the MS3 Weights & Biases settings study (chart exported from W&B 
 ### Chronology and presentation clarifications
 
 The W&B screen ran after the design freeze. Earlier development selected ten hypotheses and conditional re-testing; the screen explains those controls and informs the next iteration. The slides and notes briefly identify fixed model replies in the demo, API replica testing on one GKE node, and the four shared seed blocks behind the descriptive MS4 comparison. The expanded tier table and feedback-to-MS4 close remain unchanged.
+
+### Talk track
+
+Every slide's speaker notes, and the matching sections of `Presenter-Script.md`, now have two parts: a few key points to glance at, and a conversational script to read verbatim, split across three speakers with handoffs at slides 5 and 9.
