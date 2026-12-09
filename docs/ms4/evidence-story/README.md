@@ -4,9 +4,9 @@
 
 ![Presentation cover](preview.png)
 
-**17 slides: 13-slide narrative, four Q&A appendices. Planned time: 13:25 including the live demo.** This is a separate presentation; the original `Honest-Alpha-MS4.pptx` and its script are preserved.
+**15 slides: 13-slide narrative, two Q&A appendices. Planned time: 13:25 including the live demo.** This is a separate presentation; the original `Honest-Alpha-MS4.pptx` and its script are preserved.
 
-The talk begins with the researcher and the hidden cost of search, shows the product and acceptance walkthrough, explains our custom harness and actual GCP architecture, then uses benchmark evidence to motivate the next evaluation. It distinguishes shipped behavior from proposals and does not claim multi-node deployment or verified automatic cloud release.
+The talk begins with the researcher and the hidden cost of search, shows the product and acceptance walkthrough, explains our custom harness and actual GCP architecture, then uses benchmark evidence to motivate the next evaluation.
 
 ## Sources and reproduction
 
@@ -18,7 +18,7 @@ python3 docs/ms4/evidence-story/analyze_results.py
 
 `experiment-records.json` contains only the fields needed to reproduce the presentation's descriptive comparison, including invalid attempts and repeat identifiers. It records the SHA-256 of the original local experiment results and the original plan. `experiment-summary.json` is checked against those records. The raw run folders remain in the original local experiment directory; this compact extract is not a substitute for the full research archive.
 
-`report.png` is the actual application screenshot used in the deck. Cover art comes from the repository's original product artwork. The earlier wireframe is in `docs/images/`. All 17 slide renders were visually reviewed. Package, layout, fonts, notes and embedded chart references passed the finalizer. PowerPoint opened the exported deck; further native inspection was interrupted by the desktop-control connection, so cross-application behavior is not asserted beyond those checks.
+`report.png` is the actual application screenshot used in the deck. Cover art comes from the repository's original product artwork. The earlier wireframe is in `docs/images/`. All slide renders were visually reviewed. Package, layout, fonts, notes and embedded chart references passed the finalizer. PowerPoint opened the exported deck; further native inspection was interrupted by the desktop-control connection, so cross-application behavior is not asserted beyond those checks.
 
 ## Evidence freshness
 
