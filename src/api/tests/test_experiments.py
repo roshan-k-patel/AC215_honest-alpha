@@ -177,10 +177,10 @@ def test_stages_is_empty_for_a_run_without_them_and_404_for_an_unknown_run(env):
 
 
 # ---- (d) one interface, (e) no launcher in this stack
-def test_workspace_links_to_the_earlier_pages_and_they_link_back(env):
+def test_workspace_navigation_and_historical_deep_links(env):
     client, _ = env
     home = client.get("/").text
-    for href in ('href="/evaluation.html"', 'href="/log.html"', 'href="/static/runs.html"', 'href="#experiments"'):
+    for href in ('href="#overview"', 'href="#datasets"', 'href="#ledger"', 'href="#experiments"'):
         assert href in home, href
     for page in ("/static/runs.html", "/evaluation.html", "/evaluation_run.html", "/run.html", "/log.html"):
         text = client.get(page).text
