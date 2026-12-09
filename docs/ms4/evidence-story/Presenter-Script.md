@@ -55,8 +55,6 @@ The report puts the candidate on the left, its statistical evidence in the cente
 
 The library keeps every prior investigation. Loading, failure, empty and inconclusive states are all explicit in the interface.
 
-If asked about the "stub model" label in the screenshot: the public demo runs with fixed model replies, labelled `stub`; the statistics, ledger and holdout are the real services. The library keeps every prior investigation. Loading, failure, empty and inconclusive states are all explicit in the interface.
-
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/src/api/api/static/workspace.js; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/design.md
 
 ## 4. Watch one investigation become an audit trail
@@ -65,7 +63,7 @@ Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/sr
 
 2:15–4:15. Open the HTTPS link and enter the operator code before screen sharing. Start with a fresh synthetic sample, show preparation and the date split, launch, then trace one retained candidate to its statistic, family count and stage decision.
 
-Everything on screen is the deployed pipeline on GKE: preparation, MCP statistics, the PostgreSQL ledger and the holdout.
+The demo uses fixed model replies with real preparation, MCP statistics, the PostgreSQL ledger and holdout on GKE.
 
 Freeze the finding and evaluate the reserved months. Show the separate receipt and the closed family. If the run takes over 20 seconds, open saved run r-898be5602aff. If the upload is slow, launch prepared dataset #dataset/df33aabb4111 directly.
 
@@ -107,7 +105,7 @@ Prepared data, run artifacts and the database sit on persistent volumes, so repl
 
 Why cloud? The team shares one service and one research record that outlives any laptop. Kubernetes gives us service discovery, health probes, pod replacement and controlled rollouts.
 
-We scaled the API from one replica to two and back. Every replica returned the same holdout receipt and the same 11 counted looks.
+We scaled the API from one replica to two and back on one GKE node. Every replica returned the same holdout receipt and 11 counted looks. Multi-node placement is the next step.
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/deploy/https-gateway/README.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/deploy/kubernetes/README.md; GKE inspection, 2026-12-09: four healthy workload pods
 
@@ -135,17 +133,17 @@ Our seven-factor sweep varies the harness itself: direction rule, conditional ch
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/specs/suite_v3_dev.yaml; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/specs/suite_v3_twin.yaml; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms3-experiment-log.md
 
-## 10. Weights & Biases: the settings study picked our design
+## 10. The settings study explains which controls mattered
 
 **9:50–10:35**
 
-9:50–10:35. At MS3 Patrick asked to see the W&B results directly and how experimentation led to the final configuration. This is that study: seven harness settings, 32 configurations, 60 practice datasets, 1,920 runs, every one logged to Weights & Biases.
+9:50–10:35. Patrick asked to see the W&B evidence directly. Earlier development experiments selected ten hypotheses and conditional re-testing. We froze that design before this exploratory screen of seven settings, 32 configurations and 60 practice datasets.
 
-Two settings mattered. Allowing ten ideas instead of five found a third more of the planted signals with no rise in false claims, and that holds after adjusting for all seven settings. The re-test step cut copy claims by 25 points, and the held-out test confirmed the direction: copy claims fell from 35% to 17.5%, p = 0.039.
+Two effects stand out: ten ideas versus five increased genuine-signal retention by 33.5 percentage points, and conditional re-testing reduced copy claims by 25 points. A separate held-out comparison also favored re-testing: 35% to 17.5%, p = 0.039.
 
-We locked both into the frozen design before the final test. The next slide revisits the re-test step with a newer model.
+The screen explains the controls we had already chosen and informs the next iteration. The next slide revisits re-testing with a newer model.
 
-Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms3-experiment-log.md; https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/4bpube9e; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/evidence/ms3/confirm/analysis.md
+Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms3-experiment-log.md; https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/4bpube9e; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/evidence/ms3/confirm/analysis.md; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms3-confirmation-plan.md#2-what-is-frozen-and-why-the-screen-comes-after; The held-out p = 0.039 is a secondary, unadjusted comparison against counting-only. The seven-factor screen is exploratory.
 
 ## 11. Conditional checks cut false claims from 8 to 3
 
@@ -155,7 +153,7 @@ Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/do
 
 On the same 24 cases, cases with a false claim fell from eight to three, and genuine planted predictors retained went from 32 to 26 of 32. Every run in both arms produced a valid claim.
 
-The conditional check cuts false claims by more than half. The next slide shows exactly where the six lost predictors come from.
+In this sample, false-claim cases fell by more than half. These 24 cases share four seed blocks, so this is a descriptive comparison. The next slide shows where the six lost predictors come from.
 
 Sources: https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/experiment-records.json; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/experiment-summary.json; Original experiment commit e0acc462b1fc6e70a63922bdf58c60abe3eb31da, 2026-12-02 UTC
 

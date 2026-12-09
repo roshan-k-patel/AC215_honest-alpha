@@ -27,3 +27,7 @@ The targeted receipt suite passed **44 tests** during this presentation task. GK
 ## December 9 additions
 
 Slide 10 shows the MS3 Weights & Biases settings study (chart exported from W&B run `factorial-screen`; numbers from `docs/ms3-experiment-log.md` and `evidence/ms3/confirm/analysis.md`). Slide 14 maps Patrick's MS3 feedback to MS4 work and the MS5 plan. Both were edited directly in the PowerPoint, so `build-deck.mjs` no longer regenerates the delivered file exactly.
+
+### Chronology and presentation clarifications
+
+The W&B screen ran after the design freeze. Earlier development selected ten hypotheses and conditional re-testing; the screen explains those controls and informs the next iteration. The slides and notes briefly identify fixed model replies in the demo, API replica testing on one GKE node, and the four shared seed blocks behind the descriptive MS4 comparison. The expanded tier table and feedback-to-MS4 close remain unchanged.
