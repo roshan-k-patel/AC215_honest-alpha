@@ -17,6 +17,7 @@ REGION=${REGION:-us-central1}
 REPO=${REPO:-roshan-k-patel/AC215_honest-alpha}
 CLUSTER=${CLUSTER:-honest-alpha-ms4-demo}
 CLUSTER_LOCATION=${CLUSTER_LOCATION:-us-central1-a}
+PUBLIC_URL=${PUBLIC_URL:-https://honest-alpha-api-545275608783.us-central1.run.app}
 POOL=github
 PROVIDER=github-actions
 ACCOUNT=github-deployer
@@ -59,10 +60,11 @@ gh variable set GKE_CLUSTER -R "$REPO" -b "$CLUSTER"
 gh variable set GKE_LOCATION -R "$REPO" -b "$CLUSTER_LOCATION"
 gh variable set GCP_WIF_PROVIDER -R "$REPO" -b "$provider"
 gh variable set GCP_DEPLOY_SERVICE_ACCOUNT -R "$REPO" -b "$email"
+gh variable set PUBLIC_URL -R "$REPO" -b "$PUBLIC_URL"
 gh api -X PUT "repos/$REPO/environments/production" \
   -F 'deployment_branch_policy[protected_branches]=false' \
   -F 'deployment_branch_policy[custom_branch_policies]=true' >/dev/null
 gh api -X POST "repos/$REPO/environments/production/deployment-branch-policies" \
   -f name=main -f type=branch >/dev/null 2>&1 || true
 
-echo "Done. Still to set by hand: the PUBLIC_HOSTNAME repository variable."
+echo "Done. PUBLIC_HOSTNAME stays unset while the Cloud Run gateway serves HTTPS."

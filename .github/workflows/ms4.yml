@@ -130,7 +130,11 @@ jobs:
       GCP_PROJECT: ${{ vars.GCP_PROJECT }}
       GKE_CLUSTER: ${{ vars.GKE_CLUSTER }}
       GKE_LOCATION: ${{ vars.GKE_LOCATION }}
+      # Leave PUBLIC_HOSTNAME unset while the Cloud Run gateway serves HTTPS. When set, the release
+      # adds a public GKE Ingress and a managed certificate for that host.
       PUBLIC_HOSTNAME: ${{ vars.PUBLIC_HOSTNAME }}
+      # The HTTPS address users reach. The release must answer /ready there before the job passes.
+      PUBLIC_URL: ${{ vars.PUBLIC_URL }}
       STORAGE_CLASS: honest-alpha-retained
       # Public release stays deterministic until a separately reviewed live-model
       # evaluation is accepted. The statistics, ledger and holdout are real.
@@ -142,7 +146,7 @@ jobs:
           WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
           DEPLOY_ACCOUNT: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
         run: |
-          for name in GCP_REGION GCP_PROJECT GKE_CLUSTER GKE_LOCATION WIF_PROVIDER DEPLOY_ACCOUNT PUBLIC_HOSTNAME; do
+          for name in GCP_REGION GCP_PROJECT GKE_CLUSTER GKE_LOCATION WIF_PROVIDER DEPLOY_ACCOUNT PUBLIC_URL; do
             test -n "${!name}" || { echo "Missing deployment variable: $name" >&2; exit 1; }
           done
       - name: Build release images
@@ -171,4 +175,4 @@ jobs:
           export KUBE_CONTEXT="$(kubectl config current-context)"
           deploy/kubernetes/deploy.sh
           python3 deploy/kubernetes/verify_isolation.py --context "$KUBE_CONTEXT"
-          curl --retry 10 --retry-delay 3 --retry-all-errors --fail "https://$PUBLIC_HOSTNAME/ready"
+          curl --retry 10 --retry-delay 3 --retry-all-errors --fail "$PUBLIC_URL/ready"

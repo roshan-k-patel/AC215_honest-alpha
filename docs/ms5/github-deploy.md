@@ -32,7 +32,8 @@ Set on the repository. The deploy job reads them as `vars.*`.
 | `GKE_LOCATION` | `us-central1-a` |
 | `GCP_WIF_PROVIDER` | the provider name above |
 | `GCP_DEPLOY_SERVICE_ACCOUNT` | the deploy account above |
-| `PUBLIC_HOSTNAME` | **not set yet**. The host the job checks with `https://<host>/ready` after the release. |
+| `PUBLIC_URL` | `https://honest-alpha-api-545275608783.us-central1.run.app`, the Cloud Run gateway. The job checks `<url>/ready` after the release. |
+| `PUBLIC_HOSTNAME` | Leave unset. When set, the release adds a public GKE Ingress and a managed certificate for that host, beside the gateway. |
 
 The job stops at its first step until every variable is set.
 
