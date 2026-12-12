@@ -1,0 +1,134 @@
+{
+  "current": {
+    "overall": {
+      "attempts": 24,
+      "valid": 23,
+      "false_claim_cases": 3,
+      "true_predictors": 24,
+      "planted_predictors": 32,
+      "later_passed": 21
+    },
+    "mechanisms": {
+      "copy": {
+        "attempts": 8,
+        "valid": 8,
+        "false_claim_cases": 3,
+        "true_predictors": 6,
+        "planted_predictors": 8,
+        "later_passed": 9
+      },
+      "null": {
+        "attempts": 4,
+        "valid": 4,
+        "false_claim_cases": 0,
+        "true_predictors": 0,
+        "planted_predictors": 0,
+        "later_passed": 0
+      },
+      "overlap": {
+        "attempts": 8,
+        "valid": 8,
+        "false_claim_cases": 0,
+        "true_predictors": 12,
+        "planted_predictors": 16,
+        "later_passed": 12
+      },
+      "regime_change": {
+        "attempts": 4,
+        "valid": 3,
+        "false_claim_cases": 0,
+        "true_predictors": 6,
+        "planted_predictors": 8,
+        "later_passed": 0
+      }
+    }
+  },
+  "evidence_audit": {
+    "overall": {
+      "attempts": 24,
+      "valid": 24,
+      "false_claim_cases": 3,
+      "true_predictors": 26,
+      "planted_predictors": 32,
+      "later_passed": 21
+    },
+    "mechanisms": {
+      "copy": {
+        "attempts": 8,
+        "valid": 8,
+        "false_claim_cases": 3,
+        "true_predictors": 6,
+        "planted_predictors": 8,
+        "later_passed": 9
+      },
+      "null": {
+        "attempts": 4,
+        "valid": 4,
+        "false_claim_cases": 0,
+        "true_predictors": 0,
+        "planted_predictors": 0,
+        "later_passed": 0
+      },
+      "overlap": {
+        "attempts": 8,
+        "valid": 8,
+        "false_claim_cases": 0,
+        "true_predictors": 12,
+        "planted_predictors": 16,
+        "later_passed": 12
+      },
+      "regime_change": {
+        "attempts": 4,
+        "valid": 4,
+        "false_claim_cases": 0,
+        "true_predictors": 8,
+        "planted_predictors": 8,
+        "later_passed": 0
+      }
+    }
+  },
+  "no_conditional": {
+    "overall": {
+      "attempts": 24,
+      "valid": 24,
+      "false_claim_cases": 8,
+      "true_predictors": 32,
+      "planted_predictors": 32,
+      "later_passed": 32
+    },
+    "mechanisms": {
+      "copy": {
+        "attempts": 8,
+        "valid": 8,
+        "false_claim_cases": 8,
+        "true_predictors": 8,
+        "planted_predictors": 8,
+        "later_passed": 16
+      },
+      "null": {
+        "attempts": 4,
+        "valid": 4,
+        "false_claim_cases": 0,
+        "true_predictors": 0,
+        "planted_predictors": 0,
+        "later_passed": 0
+      },
+      "overlap": {
+        "attempts": 8,
+        "valid": 8,
+        "false_claim_cases": 0,
+        "true_predictors": 16,
+        "planted_predictors": 16,
+        "later_passed": 16
+      },
+      "regime_change": {
+        "attempts": 4,
+        "valid": 4,
+        "false_claim_cases": 0,
+        "true_predictors": 8,
+        "planted_predictors": 8,
+        "later_passed": 0
+      }
+    }
+  }
+}

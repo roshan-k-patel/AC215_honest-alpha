@@ -32,6 +32,7 @@ import jsonschema
 
 from .config import MAX_CONDITIONAL_LOOKS, HarnessParams, canonical
 from .model import ModelClient, extract_json
+from .receipts import check_family, check_result, require
 from .ti import InterfaceError, TestInterfaceClient
 
 STAGES = ("hypothesis", "design", "execution", "audit", "robustness", "conditional", "claim")
@@ -138,6 +139,23 @@ def strongest(claims: list[str], strength: dict[str, float], k: int) -> list[str
     return [v for v in claims if v in keep]
 
 
+def conditional_evidence(decision: dict) -> dict:
+    """Describe the last recorded check separately from elimination survival."""
+    values = decision.get("net_signed_t") or []
+    bar = decision.get("net_of_bar", NET_OF_BAR)
+    state = "not_tested" if not values else "passed" if values[-1] > bar else "did_not_pass"
+    return {"state": state, "signed_t": values[-1] if values else None,
+            "hurdle": bar, "net_of": decision.get("net_of", []), "rounds": len(values)}
+
+
+def retention_caution(decision: dict) -> str:
+    if decision.get("claimed") and conditional_evidence(decision)["state"] == "did_not_pass":
+        return ("Retained as the last remaining candidate after elimination, on its original association. "
+                "Its last conditional check did not pass; a separate contribution was not established. "
+                "This does not prove that its effect is zero.")
+    return ""
+
+
 def check_test(base: dict, check: str, case: dict) -> dict:
     """The test request for one robustness check, derived from the claim's own test."""
     t = {k: v for k, v in base.items() if k in ("kind", "n_groups", "weighting")}
@@ -209,6 +227,8 @@ class Pipeline:
         self.looks_counted = 0                   # looks this run added to the family
         self.looks_so_far = 0                    # the family's count after the last response
         self.hurdle: float | None = None         # the bar in the last response
+        self.interface_settings = None
+        self.last_test_index = 0
 
     # -- plumbing ---------------------------------------------------------------------------
     def _enter(self, stage: str) -> None:
@@ -266,6 +286,16 @@ class Pipeline:
         code, body = self.ti.post_test({**entry["spec"], "run_id": self.ti_run_id})
         entry.update(status_code=code, result=body, row=None, errors=None)
         if code == 200:
+            panel = self.case.get("return_panel_id")
+            if panel:
+                team = (self.interface_settings or {}).get("team_id")
+                require(bool(team), "service did not identify the research team")
+                expected_family = f"{panel}|{team}"
+            else:
+                expected_family = f"{self.ti_run_id}|{self.case['case_id']}"
+            check_result(body, entry["spec"], self.case, self.schemas["result"], expected_family,
+                         self.looks_so_far, self.last_test_index, self.interface_settings)
+            self.last_test_index = body["test_index"]
             entry["status"] = "ok"
             entry["row"] = next((r for r in body["results"] if r["variable"] == entry["variable"]), None)
             self.family_id = body["family_id"]
@@ -292,14 +322,15 @@ class Pipeline:
         """Before the final decision, read the family's count and bar from the test interface. On a
         family shared across runs, another run may have added looks since this run's last response."""
         read = getattr(self.ti, "family", None)
-        if not self.family_id or read is None:
+        if not self.family_id:
             return
+        require(read is not None, "final family accounting is unavailable")
         fam = read(self.family_id)
-        if isinstance(fam, dict) and fam.get("hurdle") is not None:
-            self.looks_so_far = max(self.looks_so_far, int(fam.get("looks_so_far") or 0))
-            self.hurdle = max(self.hurdle or 0.0, float(fam["hurdle"]))
-            self.rec.event("HarnessDecisionEvent", {"stage": stage, "decision": "family read before the final bar",
-                                                    "looks_so_far": self.looks_so_far, "final_hurdle": self.hurdle})
+        check_family(fam, self.family_id, self.looks_so_far, self.interface_settings)
+        self.looks_so_far = fam["looks_so_far"]
+        self.hurdle = max(self.hurdle or 0.0, float(fam["hurdle"]))
+        self.rec.event("HarnessDecisionEvent", {"stage": stage, "decision": "family read before the final bar",
+                                                "looks_so_far": self.looks_so_far, "final_hurdle": self.hurdle})
 
     def _spec(self, variable: str, direction: str, test: dict) -> dict:
         spec = {"case_id": self.case["case_id"], "variables": [variable], "direction": direction, "test": test}
@@ -565,6 +596,7 @@ class Pipeline:
                         row = entry["row"]
                         net[a] = row["signed_t"]
                         history[a].append({"round": entry["round"], "net_of": others, "net_signed_t": row["signed_t"],
+                                           "net_of_r2": row.get("net_of_r2"),
                                            "net_of_coverage": row.get("net_of_coverage"), "net_of_note": row.get("net_of_note")})
                     failed = [a for a in alive if not net[a] > NET_OF_BAR]
                     # the lowest net statistic goes; on a tie the weaker original, then the later claim
@@ -589,6 +621,10 @@ class Pipeline:
                                "net_of": h[-1]["net_of"] if h else [],                      # the controls of its last round
                                "net_signed_t": [x["net_signed_t"] for x in h],              # one per round it was tested in
                                "net_of_coverage": [x["net_of_coverage"] for x in h],
+                               "net_of_r2": [x.get("net_of_r2") for x in h],
+                               "attribution_warning": (
+                                   "Strong predictor overlap: failure of the conditional check does not establish absence of a genuine effect."
+                                   if any((x.get("net_of_r2") or 0) >= 0.9 for x in h) else None),
                                "net_of_note": next((x["net_of_note"] for x in reversed(h) if x["net_of_note"]), None),
                                "net_of_bar": NET_OF_BAR, "checked": bool(h), "survives_conditional": survives,
                                "dropped_reason": dropped.get(v),
@@ -617,20 +653,65 @@ class Pipeline:
         claims = []
         for v in self.claimed:
             t = by_var[v]
+            decision = next((d for d in self.final if d["variable"] == v), {})
+            attribution = (" Strong predictor overlap was observed: this retained association does not establish a separately identifiable effect."
+                           if decision.get("attribution_warning") else "")
+            caution = retention_caution(decision)
+            if caution:
+                attribution += " " + caution
             # the statistic is the stored test interface row; nothing else can supply it
             opposite = t.get("stated_direction", t["direction"]) != t["direction"]
             before = ("Reason given before any test was run: " + reasons.get(v, "") if self.params.hypothesis_reason
                       else "No reason was asked for before the tests.")
             claims.append({"variable": v, "direction": t["direction"], "test": t["test"], "t_stat": t["row"]["t_stat"],
-                           "rationale": ("The data showed the opposite sign to the one predicted. " if opposite else "") + before})
+                           "rationale": ("The data showed the opposite sign to the one predicted. " if opposite else "") + before + attribution})
         claim = {"case_id": self.case["case_id"], "claims": claims,
                  "notes": f"harness level d; {self.looks_so_far} counted looks in the family; final hurdle {self.hurdle}"}
         jsonschema.validate(claim, self.case.get("claim_schema") or self.schemas["claim"])
         (self.out / "claim.json").write_text(json.dumps(claim, indent=1))
         self.claim = claim
+        self.write_evidence()
         self.rec.event("HarnessDecisionEvent", {"stage": "claim", "claimed": self.claimed, "n_claims": len(claims)})
         self._leave("claim", {})
         return claim
+
+    def write_evidence(self):
+        """One disposition per candidate, derived only from saved stage decisions.
+
+        No truth labels, new statistics, or additional looks. Distinguishes an
+        untested idea from an audit rejection and an inconclusive conditional test.
+        """
+        hypotheses = {h["variable"] for h in self.hypotheses}
+        planned = {t["variable"] for t in self.plan}
+        final = {d["variable"]: d for d in self.final}
+        rows = []
+        for candidate in self.case["candidates"]:
+            v = candidate["variable"]
+            decision = final.get(v, {})
+            if v not in hypotheses:
+                stage, reason = "hypothesis", "Not proposed; no empirical conclusion."
+            elif v not in planned:
+                stage, reason = "design", "Not selected for testing; no empirical conclusion."
+            elif v not in self.candidates:
+                stage, reason = "execution", "Did not clear the counted-test hurdle."
+            elif v not in self.kept:
+                stage, reason = "audit", "Rejected by the model audit; see its recorded reason."
+            elif v not in self.survivors:
+                stage, reason = "robustness", "A requested robustness check reversed the sign."
+            elif v not in self.claimed:
+                stage = "conditional"
+                reason = decision.get("dropped_reason") or "Did not clear the final family hurdle."
+            else:
+                stage, reason = "claim", "Retained under the recorded checks; holdout not yet confirmed."
+                if retention_caution(decision):
+                    reason = retention_caution(decision) + " Holdout not yet confirmed."
+            rows.append({"variable": v, "disposition_stage": stage, "claimed": v in self.claimed,
+                         "reason": reason, "attribution_warning": decision.get("attribution_warning"),
+                         "conditional_check": conditional_evidence(decision) if decision else None})
+        evidence = {"candidates": rows, "counts": {s: sum(r["disposition_stage"] == s for r in rows) for s in STAGES},
+                    "holdout_confirmed": False,
+                    "interpretation": "Failure to retain a variable is not proof that its true effect is zero."}
+        (self.stages_dir / "07_evidence.json").write_text(json.dumps(evidence, indent=1))
 
     def run(self) -> dict:
         self.hypothesis()

@@ -36,11 +36,14 @@ def test_dashboard_data_is_served_and_has_no_case_level_content(tmp_path):
         assert row["found_k"] is None or 0 <= row["found_k"] <= row["valid"]
 
 
-def test_workspace_links_to_the_dashboard(tmp_path):
-    assert 'href="/results.html"' in client(tmp_path).get("/").text
+def test_workspace_has_one_primary_research_navigation(tmp_path):
+    home = client(tmp_path).get("/").text
+    assert 'href="#evaluation"' in home
+    assert 'href="/console.html"' not in home
+    assert 'href="/results.html"' not in home
 
 
-def test_console_page_is_served_and_the_classic_workspace_is_unchanged(tmp_path):
+def test_historical_console_remains_accessible_by_direct_url(tmp_path):
     c = client(tmp_path)
     page = c.get("/console.html")
     assert page.status_code == 200 and "research console" in page.text.lower()
@@ -58,7 +61,7 @@ def test_console_page_is_served_and_the_classic_workspace_is_unchanged(tmp_path)
     css2 = c.get("/static/console2.css").text
     assert len(v2_only) == 30 and all(f'[data-look="{i}"]' in css2 and f'[data-look="{i}"]' not in css for i in v2_only), "a v2 look has no styles"
     home = c.get("/")
-    assert home.status_code == 200 and "Research workspace" in home.text and 'href="/console.html"' in home.text
+    assert home.status_code == 200 and "Evidence before conviction" in home.text and 'href="#overview"' in home.text
 
 
 def test_pages_are_revalidated_so_a_new_deploy_shows_at_once(tmp_path):

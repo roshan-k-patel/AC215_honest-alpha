@@ -165,7 +165,7 @@ def load_schemas(directory: Path | None = None, hypothesis_reason: bool = True) 
     `schema_version` over the result differs from the baseline's."""
     d = Path(directory) if directory else SCHEMAS_DIR
     out = {name: json.loads((d / f"{name}.schema.json").read_text())
-           for name in ("hypotheses", "audit", "robustness", "spec", "claim")}
+           for name in ("hypotheses", "audit", "robustness", "spec", "result", "claim")}
     if not hypothesis_reason:
         out["hypotheses"] = hypotheses_schema_without_reason(out["hypotheses"])
     spec_test = out["spec"]["properties"]["test"]
@@ -189,6 +189,6 @@ def load_schemas(directory: Path | None = None, hypothesis_reason: bool = True) 
 
 def schema_version(schemas: dict[str, dict], claim_schema: dict | None = None) -> str:
     """'harness:<12 hex>' over the role schemas, the test request schema and the claim schema."""
-    body = {name: schemas[name] for name in ("hypotheses", "design", "audit", "robustness", "spec")}
+    body = {name: schemas[name] for name in ("hypotheses", "design", "audit", "robustness", "spec", "result")}
     body["claim"] = claim_schema if claim_schema is not None else schemas["claim"]
     return "harness:" + _sha(canonical(body))[:12]

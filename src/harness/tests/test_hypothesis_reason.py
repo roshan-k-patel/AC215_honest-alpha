@@ -16,10 +16,10 @@ from conftest import Spy, run_harness, stage
 from harness.config import (HarnessParams, _sha, canonical, load_prompts, load_schemas, prompt_version, prompts_sha,
                             schema_version)
 
-# The baseline's key at origin/milestone3 (9ebf740), before this lever existed. Adding the lever must
-# not move either value, or every earlier baseline run would stop being comparable with a new one.
+# The role prompts remain the original baseline. Receipt validation now participates
+# in schema identity; toggling the default hypothesis lever must not move either key.
 BASELINE_PROMPT_VERSION = "harness:39087574b504:862ce279be15"
-BASELINE_SCHEMA_VERSION = "harness:f88301fbf769"
+BASELINE_SCHEMA_VERSION = "harness:e40c324a48c9"
 OFF = ("--no-hypothesis-reason",)
 HARNESS_DIR = Path(__file__).resolve().parents[1]
 EARLIER_SWITCHES = ("net_of_claims", "direction_rule", "hypothesis_reason")

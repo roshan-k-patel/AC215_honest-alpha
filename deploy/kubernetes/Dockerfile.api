@@ -1,0 +1,4 @@
+ARG API_BASE
+FROM ${API_BASE}
+COPY --chown=1000:1000 specs /specs
+COPY --chown=1000:1000 sample /sample

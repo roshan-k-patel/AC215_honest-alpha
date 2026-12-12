@@ -7,6 +7,7 @@ import re
 
 import pytest
 from conftest import Spy, run_harness, stage
+from generator.stats import bonferroni_hurdle
 
 from harness.config import HarnessParams, prompt_version
 from harness.run_case import interface_run_id
@@ -96,9 +97,12 @@ def test_the_final_bar_counts_looks_another_run_added_to_the_family(env):
     class OthersLook(TestInterfaceClient):
         def family(self, family_id):
             fam = super().family(family_id)
-            return {**fam, "looks_so_far": fam["looks_so_far"] + 40, "hurdle": 99.9}   # as if 40 looks arrived meanwhile
-    code, out, run = run_harness(env, case_id="u-0000000001", run_id="r-0005", ti=OthersLook(env.client))
-    assert code == 0 and run["hurdle_applied"] == 99.9 and run["looks_so_far"] == 9 + 40
+            count = fam["looks_so_far"] + 40
+            return {**fam, "looks_so_far": count, "hurdle": round(bonferroni_hurdle(count), 4)}
+    model = Spy({"hypothesis": {"hypotheses": [{"variable": "V5", "direction": "positive", "reason": "marginal signal"}]}})
+    code, out, run = run_harness(env, case_id="u-0000000001", run_id="r-0005", ti=OthersLook(env.client),
+                                 model=model, extra=("--max-robustness", "0"))
+    assert code == 0 and run["hurdle_applied"] == round(bonferroni_hurdle(41), 4) and run["looks_so_far"] == 41
     assert run["n_claims"] == 0 and all(d["passes_final_hurdle"] is False for d in stage(out, "06_conditional.json")["decisions"])
 
 
@@ -159,7 +163,7 @@ def test_the_retry_library_is_installed():
 def test_a_run_records_the_test_interface_settings(env):
     _, _, run = run_harness(env)
     assert run["test_interface"] == {"version": run["test_interface"]["version"], "alpha": 0.05, "two_sided": True,
-                                     "max_looks_per_run": 20, "holdout_cap": 3}
+                                     "max_looks_per_run": 20, "holdout_cap": 3, "team_id": "team-t"}
     assert run["test_interface"]["version"]
 
 

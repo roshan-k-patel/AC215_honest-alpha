@@ -13,6 +13,10 @@ services:
       SCHEMAS_DIR: /schemas
       TEAM_ID: ${TEAM_ID:-team-honest-alpha}
       GIT_COMMIT: ${GIT_COMMIT:-}
+      # /mcp: with TI_MCP_TOKEN set (../secrets, make mcp-token) every request must carry it. With no
+      # token it is open here, because this port is bound to 127.0.0.1 and the networks are private.
+      TI_MCP_TOKEN: ${TI_MCP_TOKEN:-}
+      TI_MCP_OPEN: ${TI_MCP_OPEN:-1}
     volumes:
       - ../../data/suite/${SUITE_VERSION:-v1}/cases:/cases:ro
       - ../../data/prepared:/prepared:ro

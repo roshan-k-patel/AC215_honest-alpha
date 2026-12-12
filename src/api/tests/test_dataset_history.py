@@ -76,9 +76,10 @@ def _three_runs(db: MemoryRegistry, runs: Path) -> None:
     _claim(runs, "r-0003", [])
 
 
-def test_history_counts_every_look_at_the_returns_run_by_run(env):
+def test_history_counts_current_team_even_if_another_team_uploaded_first(env):
     client, s, db = env
     _three_runs(db, s.runs_dir)
+    db.datasets[H1]["team_id"] = "first-uploader-other-team"
     h = client.get(f"/datasets/{H1}/history").json()
     assert h["family_id"] == FAMILY and h["case_id"] == "u-0000000001"
     assert h["count_now"] == 5 and h["bar_now"] == pytest.approx(bonferroni_hurdle(5), abs=1e-4)

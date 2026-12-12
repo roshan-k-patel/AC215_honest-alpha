@@ -16,7 +16,7 @@ export GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
 .PHONY: help env-check config db db-wait db-check db-psql db-reset up down logs \
-        image suite sanity verify prepare-demo baseline-image baseline harness-image harness ti-image ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard suite-run suite-validity track compare arm backup-runs test check run pull push clean
+        image suite sanity verify prepare-demo baseline-image baseline harness-image harness ti-image mcp-token ti-smoke ti-smoke-upload ti-test-db api-smoke ingest ask scorer-image score scorecard suite-run suite-validity track demo-upload demo-zip compare arm backup-runs test check run pull push clean
 
 help:             ## list targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -128,6 +128,11 @@ harness: env-check ## the pipeline on one case: make harness CASE=data/suite/$$S
 TI_URL ?= http://127.0.0.1:$${TI_PORT:-8001}
 ti-image:         ## build the test interface image
 	$(COMPOSE) build test_interface
+mcp-token:        ## create the MCP sign-in token in ../secrets (never printed); agents send it as "Authorization: Bearer <token>"
+	@test -f $(SECRETS) || { echo "no $(SECRETS)"; exit 1; }
+	@if grep -qE '^TI_MCP_TOKEN=.+' $(SECRETS); then echo "TI_MCP_TOKEN is already set in $(SECRETS). Take that line out first to replace it."; \
+	  else printf '\nTI_MCP_TOKEN=%s\n' "$$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')" >> $(SECRETS) && \
+	  echo "TI_MCP_TOKEN written to $(SECRETS). Restart the service to apply it: make up"; fi
 ti-smoke: db      ## POST the correct test on one eval case and print the counted result
 	@$(COMPOSE) up -d test_interface >/dev/null && for i in $$(seq 1 30); do curl -sf $(TI_URL)/health >/dev/null && break; sleep 1; done
 	@C=$$(curl -s $(TI_URL)/cases | python3 -c 'import sys,json; cs=json.load(sys.stdin); print(cs[0]["case_id"] if cs else "")'); \
@@ -193,6 +198,12 @@ suite-run: env-check ## one arm on every case: make suite-run SUITE=data/suite/v
 	@test -n "$(TAG)" || { echo "usage: make suite-run SUITE=data/suite/v3_dev ARM=baseline TAG=<label> [JOBS=4] [LIMIT=n] [SMOKE=1]"; exit 1; }
 	python3 scripts/suite_run.py --suite $(SUITE) --arm $(ARM) --tag $(TAG) --jobs $(JOBS) --framing $(FRAMING) $(if $(LIMIT),--limit $(LIMIT),) $(if $(SMOKE),--smoke,) $(if $(RETRY),--retry-failed,)
 
+# ---- research mode on one uploaded dataset, end to end (needs `make up` and a model key)
+demo-upload:      ## look at a dataset in pandas, upload it, run the harness on it, read the finding: make demo-upload [SEED=7]
+	uv run --project src/generator python demo/run_demo.py $(if $(SEED),--seed $(SEED),)
+demo-zip:         ## write the example dataset as one standard zip to upload in the console: make demo-zip [SEED=2026]
+	uv run --project src/generator python demo/make_dataset.py --seed $(or $(SEED),2026) --out demo/data --zip demo/data/example-dataset.zip
+
 # ---- experiment tracking and paired comparison (host: wandb is an optional extra of the scorer)
 # Settings come from .env (WANDB_PROJECT, WANDB_ENTITY, WANDB_MODE); the scorer reads the key itself.
 SCORER_HOST = cd src/scorer && uv run --frozen --extra wandb scorer
@@ -234,3 +245,18 @@ run: env-check    ## the MS2 chain end to end: suite -> services up -> free agen
 
 clean:            ## remove python caches
 	find . -name __pycache__ -type d -prune -exec rm -rf {} +
+
+.PHONY: ms4-up ms4-migrate ms4-down ms4-check ms4-e2e
+ms4-migrate:     ## apply additive local database upgrades without resetting history
+	docker compose -f compose.ms4.yaml up -d --wait postgres
+	docker compose -f compose.ms4.yaml exec -T postgres psql -U honest -d honest_alpha -v ON_ERROR_STOP=1 < db/04-holdout-results.sql
+ms4-up: ms4-migrate ## build and start the complete local MS4 demo (no keys or .env)
+	docker compose -f compose.ms4.yaml up --build -d --wait
+ms4-down:        ## stop MS4 services and retain the research ledger
+	docker compose -f compose.ms4.yaml down
+ms4-check:       ## lint, all backend tests and >=70% coverage gates
+	./scripts/check_ms4.sh
+ms4-e2e:         ## browser system tests against the running MS4 stack
+	npm ci
+	npx playwright install chromium
+	npm run test:e2e

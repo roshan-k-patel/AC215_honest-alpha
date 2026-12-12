@@ -9,6 +9,7 @@ dependencies = [
     "litellm==1.105.2",
     # LiteLLM retries a failed call (num_retries) through tenacity and does not declare it as a
     # dependency. Without it, the first transient API error ends the run with an import error.
+    "mcp>=2.3,<3",
     "tenacity>=8.2",
 ]
 

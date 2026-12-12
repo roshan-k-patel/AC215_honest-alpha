@@ -12,6 +12,7 @@ the upload folder is removed so a corrected re-upload starts clean.
 from __future__ import annotations
 
 import datetime as dt
+import fcntl
 import hashlib
 import io
 import json
@@ -65,6 +66,58 @@ class Upload:
     return_col: str | None = None
 
 
+# ---- the standard bundle: one zip in place of the three separate files
+# panel.csv is required; dictionary.csv and hypotheses.yaml are optional. The names are fixed, so a
+# bundle made by one person uploads the same way for another. Files may sit at the top of the zip
+# or inside one folder. Anything else in the zip (a README, macOS metadata) is ignored.
+BUNDLE_DATA = "panel.csv"
+BUNDLE_DICTIONARY = "dictionary.csv"
+BUNDLE_HYPOTHESES = ("hypotheses.yaml", "hypotheses.yml", "hypotheses.json")
+BUNDLE_MAX_MEMBERS = 50
+BUNDLE_MAX_BYTES = 256 * 1024 * 1024          # of unpacked data, across the files that are read
+
+
+def is_zip(blob: bytes) -> bool:
+    return blob[:4] == b"PK\x03\x04"
+
+
+def unpack_bundle(blob: bytes) -> dict:
+    """The files of a standard bundle, read in memory: {"data": ..., "dictionary": ..., "hypotheses": ...}.
+    Nothing is written to disk, so a member's path cannot reach outside the upload. The unpacked size
+    is checked from the zip's own listing before any member is read."""
+    import zipfile
+
+    try:
+        z = zipfile.ZipFile(io.BytesIO(blob))
+    except zipfile.BadZipFile:
+        raise UploadError(["The zip file cannot be read."]) from None
+    members = [m for m in z.infolist() if not m.is_dir() and not m.filename.startswith("__MACOSX/")
+               and not Path(m.filename).name.startswith(".")]
+    if len(members) > BUNDLE_MAX_MEMBERS:
+        raise UploadError([f"The zip holds {len(members)} files. A bundle holds at most {BUNDLE_MAX_MEMBERS}."])
+    if any(m.flag_bits & 0x1 for m in members):
+        raise UploadError(["The zip is password-protected. Upload it without a password."])
+    depth = {len(Path(m.filename).parts) for m in members}
+    by_name: dict[str, list] = {}
+    for m in members:
+        if len(Path(m.filename).parts) == min(depth, default=1):      # the top level, or the one folder everything sits in
+            by_name.setdefault(Path(m.filename).name.lower(), []).append(m)
+    wanted = {"data": [BUNDLE_DATA], "dictionary": [BUNDLE_DICTIONARY], "hypotheses": list(BUNDLE_HYPOTHESES)}
+    picked = {}
+    for role, names in wanted.items():
+        found = [m for n in names for m in by_name.get(n, [])]
+        if len(found) > 1:
+            raise UploadError([f"The zip holds more than one file for the {role}: {', '.join(m.filename for m in found)}."])
+        if found:
+            picked[role] = found[0]
+    if "data" not in picked:
+        raise UploadError([f"The zip has no {BUNDLE_DATA}. A bundle holds {BUNDLE_DATA}, and optionally "
+                           f"{BUNDLE_DICTIONARY} and {BUNDLE_HYPOTHESES[0]}."])
+    if sum(m.file_size for m in picked.values()) > BUNDLE_MAX_BYTES:
+        raise UploadError([f"The zip unpacks to more than {BUNDLE_MAX_BYTES // (1024 * 1024)} MB."])
+    return {role: z.read(m) for role, m in picked.items()}
+
+
 # accepted names for a column when the spec default is absent and the form names none
 COMMON_NAMES = {
     "firm_id": ("permno", "firm", "firm_id", "firmid", "id", "ticker", "gvkey", "cusip", "security_id", "stock"),
@@ -85,6 +138,15 @@ class UploadService:
     # ---- the whole step -----------------------------------------------------------------
     def ingest(self, up: Upload) -> dict:
         digest = hashlib.sha256(up.data).hexdigest()
+        # Replicas share a POSIX volume. Serialize preparation for this exact CSV:
+        # a second request must never delete another request's partial output.
+        locks = self.s.data_dir / "upload-locks"
+        locks.mkdir(parents=True, exist_ok=True)
+        with (locks / digest).open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            return self._ingest_locked(up, digest)
+
+    def _ingest_locked(self, up: Upload, digest: str) -> dict:
         upload_dir = self.s.uploads_dir / digest
         prepared_dir = self.s.prepared_dir / digest
         if (upload_dir / MANIFEST_FILE).exists() and (prepared_dir / "prepare_manifest.json").exists():

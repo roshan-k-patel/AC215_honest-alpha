@@ -13,10 +13,20 @@ Which data each container reads, where it comes from and how it is versioned. Da
 | `data/prepared/<hash>/` | `generator prepare --upload data/uploads/<hash>` | `prepare_manifest.json`: input file sha256s, upload hash, `prepare_spec_hash`, `dataset_fingerprint` | User upload in the eval-case layout: `cases/<u-id>/`, `holdout/<u-id>/`, no answer key |
 | `data/suite/v1/` | DVC stages `build_suite`, `sanity` (frozen: released) | `suite_manifest.json`: `suite_build_id`, spec / base panel / signal doc / seed / code / template hashes, sha256 of every file | `cases/`, `briefs/`, `holdout/`, `answer_keys/`, `sanity/` |
 | `data/suite/v2/` | DVC stages `build_suite_v2`, `sanity_v2` | as v1 | as v1; 40 cases (tiers 0–3, 10 each) |
+| `data/suite/v3_dev/` | DVC stages `build_suite_v3_dev`, `sanity_v3_dev` (frozen: released) | as v1; build `826db1e439a43c0e` | as v1; 60 cases: 20 no-signal, 10 in each of tiers 1 to 3, 10 padding (a real signal beside a correlated copy). The development suite: every tuning comparison of milestone 3 ran on it |
+| `data/suite/v3_holdout/` | DVC stages `build_suite_v3_holdout`, `sanity_v3_holdout` (frozen: released) | as v1; build `bdf89831c1b3b3a5` | as v1; 120 cases: 40 no-signal, 20 in each of tiers 1 to 3, 20 padding. Fresh: not run or read before the tag `ms3-design-frozen` |
+| `data/suite/v3_null/` | DVC stages `build_suite_v3_null`, `sanity_v3_null` (frozen: released) | as v1; build `21c67e7030cbe002` | as v1; 80 no-signal cases. Fresh, as v3_holdout |
+| `data/suite/v3_signal/` | DVC stages `build_suite_v3_signal`, `sanity_v3_signal` (frozen: released) | as v1; build `4a6beffb9208d63c` | as v1; 80 cases: 20 in each of tiers 1 to 3, 20 padding. Fresh, as v3_holdout |
+| `data/suite/v3_twin/` | DVC stages `build_suite_v3_twin`, `sanity_v3_twin` | as v1; build `550b794847f363a2` | as v1; 20 cases with two real, correlated signals. Exploratory: its sanity report fails one of seven checks (a label collision, see the experiment log) and the tier has not been reviewed by its owner |
+| `data/suite/v3_all/` | copied from the three fresh suites and v3_dev by hand for the confirmation; outside DVC | the cases keep their own `suite_build_id` | `cases/`, `briefs/` and `answer_keys/` of every v3 case in one folder, so one test interface serves them all (`SUITE_VERSION=v3_all`) |
 
 Current base panel: **simulated returns** (`returns_source: simulated`), because WRDS access is not ready. The canonical suite v1 is build `0c148ff0aa4ba0e4` (21 Oct, fresh team seed, raw files byte-identical to the committed pointer), adopted in place of the 20 Oct build `d3c5697f45f5fd04` whose objects were never pushed; the pilot runs and the evidence refer to it. Suite v2 is build `a6dd0b367345fa7f` (21 Oct, `specs/suite_v2.yaml`): the same base panel as v1 (rebuilt from the team seed, byte-identical to the locked `data/base`), tiers 0–3 with 10 cases each, every planted tier calibrated on the holdout t (2.9, 2.3, 1.9). Its draws use `seed_namespace: v2`, i.e. sha256(team seed : v2), so it shares no case with v1 although both use the team seed and the same case IDs. Both suites are in the bucket: `dvc pull` on a fresh clone fetches v1 and v2 and `dvc status -c` is clean (verified 21 Oct).
 
 Switching to CRSP is `returns_source: crsp` in the spec plus the CRSP extract; everything downstream is unchanged, and the spec hash and build id change, so the two versions can never be confused.
+
+The three fresh suites, v3_holdout, v3_null and v3_signal, are the 280 held-out cases of the milestone 3 confirmation (120 no-signal, 120 in tiers 1 to 3, 40 padding). They share one specification apart from their tiers and seed namespaces, so cases are pooled by tier.
+
+What is outside DVC on purpose: run folders (`data/runs/`, archived to `gs://honest-alpha-dvc/backups/`, because `outcome.json` names the planted variable), user uploads and their prepared form (addressed by the sha256 of the data file), and the three development cases copied to `gs://honest-alpha-api-data/cloud-harness/` for the Cloud Run job.
 
 ## Which container sees which version
 

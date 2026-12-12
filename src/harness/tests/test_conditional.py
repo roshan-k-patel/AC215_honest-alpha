@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 import pytest
-from conftest import BRIEF, CLAIM_SCHEMA, REPO, Spy, run_harness, stage
+from conftest import BRIEF, CLAIM_SCHEMA, REPO, Spy, run_harness, stage, scripted_identity
 from fastapi.testclient import TestClient
 from generator.stats import bonferroni_hurdle
 from generator.synthetic import month_range
@@ -79,6 +79,24 @@ def _claims(out: Path) -> list[str]:
 
 def _hyp(*pairs) -> dict:
     return {"hypotheses": [{"variable": v, "direction": d, "reason": "x"} for v, d in pairs]}
+
+
+def test_high_overlap_is_reported_without_promoting_a_failed_claim(copy_env):
+    path = copy_env.root / CASE / "train.parquet"
+    frame = pd.read_parquet(path)
+    frame["V2"] = frame["V1"]  # exact tie: later copy is deterministically removed
+    frame.to_parquet(path, index=False)
+    code, out, record = run_harness(copy_env, case_id=CASE, extra=ON)
+    assert code == 0
+    decisions = stage(out, "06_conditional.json")["decisions"]
+    copy = next(d for d in decisions if d["variable"] == "V2")
+    assert any(r is not None and r > .9 for r in copy["net_of_r2"])
+    assert copy["attribution_warning"] and not copy["claimed"]
+    evidence = stage(out, "07_evidence.json")
+    assert next(r for r in evidence["candidates"] if r["variable"] == "V2")["attribution_warning"]
+    claim = json.loads((out / "claim.json").read_text())
+    assert "does not establish a separately identifiable effect" in next(c for c in claim["claims"] if c["variable"] == "V1")["rationale"]
+    assert record["looks_counted"] == sum(r.looks for r in copy_env.mem.rows)
 
 
 # ---- the stage off, and the stage on: a copy beside the real predictor -----------------------------
@@ -213,14 +231,19 @@ class Scripted:
         self.calls.append((v, tuple(others or ()), spec["direction"]))
         t = self.net(v, tuple(others)) if others else self.plain[v]
         h = self.hurdles[min(self.n, len(self.hurdles)) - 1] if self.hurdles else round(bonferroni_hurdle(self.n), 4)
-        row = {"variable": v, "t_stat": t, "signed_t": t, "mean_ls_return": 0.01, "n_months": 48, "passes_hurdle": t > h}
-        body = {"test_index": self.n, "spec_hash": "sha256:" + f"{self.n:064x}", "family_id": f"{spec['run_id']}|{spec['case_id']}",
-                "dataset_fingerprint": "fp1:" + "a" * 64, "looks_this_call": 1, "looks_so_far": self.n, "hurdle": h,
+        signed = t * (1 if spec['direction'] == 'positive' else -1)
+        row = {"variable": v, "t_stat": t, "signed_t": signed, "mean_ls_return": 0.01, "n_months": 48, "passes_hurdle": signed > h}
+        body = {"test_index": self.n, **scripted_identity(spec), "family_id": f"{spec['run_id']}|{spec['case_id']}",
+                "looks_this_call": 1, "looks_so_far": self.n, "hurdle": h,
                 "repeat_of": None, "results": [row]}
         if others:
             row["net_of_coverage"] = 0.8
             body["net_of"] = list(others)
         return 200, body
+
+    def family(self, family_id):
+        h = self.hurdles[min(self.n, len(self.hurdles)) - 1] if self.hurdles else round(bonferroni_hurdle(self.n), 4)
+        return {"family_id": family_id, "looks_so_far": self.n, "hurdle": h, "holdout_looks_used": 0}
 
 
 def _run_scripted(env, variables, ti, run_id="r-aaaa", extra=ON, robustness=NO_CHECKS):

@@ -5,6 +5,7 @@ Run: api  (uvicorn with the create_app factory, port 8000)"""
 from __future__ import annotations
 
 import logging
+import secrets
 from pathlib import Path
 
 import glob
@@ -25,7 +26,7 @@ from .benchmark import benchmark
 from .evaluation import case_tiers, evaluation, evaluation_run
 from .log import build_groups, dataset_history, summary_line
 from .runs import get_run, list_runs, run_counted_tests
-from .uploads import Upload, UploadConflict, UploadError, UploadService
+from .uploads import Upload, UploadConflict, UploadError, UploadService, is_zip, unpack_bundle
 from .workspace import attach_workspace
 
 log = logging.getLogger("api")
@@ -35,12 +36,29 @@ STATIC_DIR = Path(__file__).parent / "static"
 def create_app(settings: Settings | None = None, registry=None, chunk_store=None, embedder=None, launcher=None, sample_dir=None) -> FastAPI:
     s = settings or Settings.from_env()
     db = registry or make_registry(s.database_url)
+    if s.database_url:
+        from .holdout import migrate_legacy_receipts
+        migrate_legacy_receipts(s)
+    if launcher is None and s.queue_enabled:
+        from .queue import QueueLauncher
+        launcher = QueueLauncher(s)
+    sample_dir = sample_dir or s.sample_dir
     uploads = UploadService(s, db)
     store = chunk_store or make_chunk_store(s.database_url)
     emb = embedder or make_embedder(s.llm_api_key, s.embed_model, s.llm_base_url)
     index_is_memory = getattr(store, "store_kind", None) == "memory"
     app = FastAPI(title="Honest Alpha API", version=API_VERSION)
     app.state.settings, app.state.db, app.state.uploads = s, db, uploads
+    if s.write_access_token:
+        @app.middleware("http")
+        async def authorize_writes(request, call_next):
+            if request.method not in {"GET", "HEAD", "OPTIONS"}:
+                supplied = request.headers.get("authorization", "")
+                expected = "Bearer " + s.write_access_token
+                if not secrets.compare_digest(supplied.encode(), expected.encode()):
+                    return JSONResponse({"detail": "Operator access is required to change this workspace."},
+                                        status_code=401, headers={"WWW-Authenticate": "Bearer"})
+            return await call_next(request)
     if s.restore_from_disk and s.database_url is None:
         # no Postgres (the Cloud Run deployment): the files under data_dir are the record
         app.state.restored = restore_from_disk(s, uploads, store, emb)
@@ -63,6 +81,19 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
         return {"ok": True, "version": API_VERSION, "registry": type(db).__name__, "db": db.ping(),
                 "data_dir": str(s.data_dir), "team_id": s.team_id, "git_commit": s.git_commit,
                 "model": s.llm_model, "reasoning_effort": s.reasoning_effort}
+
+    @app.get("/ready")
+    def ready():
+        """A database outage removes the pod from service without a restart loop."""
+        try:
+            available = bool(db.ping())
+        except Exception:
+            available = False
+        return JSONResponse({"ready": available}, status_code=200 if available else 503)
+
+    @app.get("/live")
+    def live():
+        return {"alive": True}
 
     @app.get("/")
     def workspace_page():
@@ -139,6 +170,13 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
         if hypotheses is not None and hypotheses.filename:
             up.hypotheses = await hypotheses.read() or None
         try:
+            if is_zip(up.data):
+                # the standard bundle: panel.csv, and optionally dictionary.csv and hypotheses.yaml.
+                # A dictionary or hypotheses file sent beside the zip takes the place of the one inside it.
+                bundle = unpack_bundle(up.data)
+                up.data = bundle["data"]
+                up.dictionary = up.dictionary or bundle.get("dictionary")
+                up.hypotheses = up.hypotheses or bundle.get("hypotheses")
             out = uploads.ingest(up)
         except UploadConflict as e:
             return JSONResponse({"status": "conflict", "problems": e.problems,
@@ -162,7 +200,9 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
         d = next((x for x in db.list_datasets() if x.get("dataset_hash") == dataset_hash), None)
         if d is None or not d.get("return_panel_id"):
             return JSONResponse({"detail": "Dataset not found."}, status_code=404)
-        fam = family_id_for(d["return_panel_id"], d.get("team_id") or s.team_id)
+        # Dataset identity is global; its first uploader is not the current research team.
+        # Match the test interface, which counts under the configured workspace team.
+        fam = family_id_for(d["return_panel_id"], s.team_id)
         return dataset_history(d, fam, db.family_tests(fam), s.runs_dir, s.prepared_dir, bar_for=bonferroni_hurdle)
 
     @app.get("/cases")
@@ -213,7 +253,11 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
 
     @app.get("/runs")
     def runs():
-        return list_runs(s.runs_dir, db, suite_versions())
+        from .holdout import summaries
+        records = list_runs(s.runs_dir, db, suite_versions())
+        validation = summaries(s, [r['run_id'] for r in records])
+        return [{**r, **({'holdout_validation': validation[r['run_id']]} if r['run_id'] in validation else {})}
+                for r in records]
 
     @app.get("/runs/{run_id}")
     def run(run_id: str):
@@ -221,6 +265,21 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
         if out is None:
             return JSONResponse({"status": "not found", "run_id": run_id}, status_code=404)
         return out
+
+    @app.get("/runs/{run_id}/holdout")
+    def holdout_status(run_id: str):
+        from .holdout import status
+        return status(s, run_id)
+
+    @app.post("/runs/{run_id}/holdout")
+    def holdout_evaluate(run_id: str):
+        from .holdout import evaluate
+        try:
+            return evaluate(s, run_id)
+        except (ValueError, OSError, KeyError) as e:
+            return JSONResponse({"detail": str(e)}, status_code=409)
+        except Exception:
+            return JSONResponse({"detail": "Holdout evaluation unavailable; no automatic retry."}, status_code=503)
 
     @app.get("/runs/{run_id}/tests")
     def run_tests(run_id: str):

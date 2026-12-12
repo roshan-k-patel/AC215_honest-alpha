@@ -29,6 +29,7 @@
           "n_months": {"type": "integer", "minimum": 1},
           "passes_hurdle": {"type": "boolean", "description": "signed_t > hurdle."},
           "net_of_coverage": {"type": "number", "minimum": 0, "maximum": 1, "description": "net_of requests only: the share of the plain test's firm-months (rows where this variable is present) that also have every net_of variable. A low value means the sample changed as well as the question."},
+          "net_of_r2": {"type": "number", "minimum": 0, "maximum": 1, "description": "Median monthly rank-regression R squared. High overlap limits independent attribution; it is not proof that a variable has no effect."},
           "net_of_note": {"type": "string", "description": "net_of requests only: present when the net_of variables explain this variable almost completely (median monthly R squared above 0.999). t_stat is then 0: nothing of the variable is left to test."}
         }
       }

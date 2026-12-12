@@ -137,3 +137,11 @@ def run_harness(env, case_id: str = "c-0000000001", run_id: str = "r-aaaa", mode
 
 def stage(out: Path, name: str) -> dict:
     return json.loads((out / "stages" / name).read_text())
+
+
+def scripted_identity(spec):
+    """Use the independent service canonicalizer for scripted statistical fixtures."""
+    from test_interface.service import canonical_spec, spec_hash
+    case = SimpleNamespace(train_months=(START, int(month_range(START, N_MONTHS)[-1])))
+    return {"spec_hash": spec_hash(canonical_spec(spec, case)),
+            "dataset_fingerprint": "fp1:" + "a" * 63 + spec["case_id"][-1]}

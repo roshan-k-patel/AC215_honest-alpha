@@ -1,0 +1,102 @@
+# Clean-checkout local demo. Credentials below are public LOCAL-ONLY fixtures.
+# No .env, data download, model key, or manual schema setup is required.
+name: honest-alpha-ms4
+services:
+  volumes-init:
+    image: alpine:3.21
+    command: ["sh", "-c", "chown 1000:1000 /data /runs"]
+    volumes: ["prepared:/data", "runs:/runs"]
+  postgres:
+    image: pgvector/pgvector:0.8.1-pg17
+    environment:
+      POSTGRES_USER: honest
+      POSTGRES_PASSWORD: local-demo-admin
+      POSTGRES_DB: honest_alpha
+      APP_DB_USER: app
+      APP_DB_PASSWORD: local-demo-app
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro
+    networks: [backend]
+    ports: ["127.0.0.1:${MS4_DB_PORT:-15432}:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U honest -d honest_alpha"]
+      interval: 2s
+      timeout: 3s
+      retries: 40
+  api:
+    build: {context: ./src, dockerfile: api/Dockerfile}
+    environment:
+      DATABASE_URL: postgresql://app:local-demo-app@postgres:5432/honest_alpha
+      DATA_DIR: /data
+      RUNS_DIR: /runs
+      SPECS_DIR: /specs
+      SCHEMAS_DIR: /schemas
+      SAMPLE_DIR: /sample
+      ENABLE_RUN_QUEUE: "1"
+      ENABLE_HOLDOUT: "1"
+      HARNESS_DEMO: "1"
+      TEAM_ID: ms4-local
+      GIT_COMMIT: ${GIT_COMMIT:-unrecorded}
+    ports: ["127.0.0.1:${MS4_PORT:-18770}:8000"]
+    volumes:
+      - prepared:/data
+      - runs:/runs
+      - ./specs:/specs:ro
+      - ./schemas:/schemas:ro
+      - ./src/generator/examples/user_upload:/sample:ro
+    networks: [backend]
+    depends_on:
+      postgres: {condition: service_healthy}
+      volumes-init: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  test-interface:
+    build: {context: ./src, dockerfile: test_interface/Dockerfile}
+    environment:
+      DATABASE_URL: postgresql://app:local-demo-app@postgres:5432/honest_alpha
+      CASE_ROOTS: /data/prepared
+      SCHEMAS_DIR: /schemas
+      TEAM_ID: ms4-local
+      GIT_COMMIT: ${GIT_COMMIT:-unrecorded}
+      TI_MCP_OPEN: "1"
+    volumes:
+      - prepared:/data:ro
+      - ./schemas:/schemas:ro
+    networks: [backend, tests]
+    depends_on:
+      postgres: {condition: service_healthy}
+      volumes-init: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  worker:
+    build: {context: ./src/harness}
+    entrypoint: ["python", "-m", "harness.worker"]
+    command: []
+    environment:
+      RUNS_DIR: /runs
+      GIT_COMMIT: ${GIT_COMMIT:-unrecorded}
+      TEST_INTERFACE_URL: http://test-interface:8001
+      TEST_INTERFACE_TRANSPORT: mcp
+      HARNESS_MAX_OUTPUT_TOKENS: "4096"
+    volumes:
+      - runs:/runs
+      - ./schemas:/schemas:ro
+    networks: [tests]
+    depends_on:
+      test-interface: {condition: service_healthy}
+      volumes-init: {condition: service_completed_successfully}
+    init: true
+networks:
+  backend:
+  tests:
+volumes:
+  pgdata:
+  prepared:
+  runs:

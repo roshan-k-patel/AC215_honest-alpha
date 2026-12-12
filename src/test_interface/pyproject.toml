@@ -7,6 +7,7 @@ dependencies = [
     "fastapi>=0.115",
     "generator",
     "jsonschema>=4.23",
+    "mcp>=2.3,<3",
     "numpy>=2.0",
     "pandas>=2.2",
     "psycopg[binary]>=3.2",
@@ -26,6 +27,7 @@ dev = [
 
 [project.scripts]
 test-interface = "test_interface.app:main"
+test-interface-mcp = "test_interface.mcp_server:main"
 
 [build-system]
 requires = ["hatchling"]

@@ -381,6 +381,92 @@ The dashboard has a switch for it ("Our re-test on unseen data": off shows each 
 
 **Correction (18:00 ET).** The first version of this log and of the README gave the frozen design's count of cases with a false claim left after the holdout replay as 1 of 280. The registered output says 2 (one planted case and one decoy case). Both tables are corrected. The registered files were never wrong.
 
+### The frozen design on gpt-6.1-sol, development suite (19 November)
+
+Run 18:55 to 19:03 ET on 19 November, scored and tracked by 19:09: the harness with the frozen settings (`specs/harness_frozen.env`) and `LLM_MODEL=gpt-6.1-sol`, on the 60 cases of v3_dev, tag `gpt61frozen`. Harness image `316e2c7081cb` (the frozen image); code commit recorded `5522165`, where `src/harness` is identical to the tag `ms3-design-frozen`. 60 runs, none invalid, $1.69. Key id `21cff73737a6`. It is paired with the free agent on the same model, which ran on 12 November (key `0e6f751396d8`). W&B: [scorecard](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/jzxywlwr), [comparison](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/xnbqrk3f). Files: `data/runs/scorecard-gpt61frozen.json`, `data/runs/comparisons/0e6f751396d8-vs-21cff73737a6.json`.
+
+| gpt-6.1-sol, 60 development cases | Free agent | Frozen design |
+|---|---|---|
+| Padding cases with a false claim, of 10 | 8 | 1 |
+| No-signal cases with a false claim, of 20 | 1 | 0 |
+| Planted signals found, of 40 (tiers 1 / 2 / 3 / padding) | 39 (10 / 9 / 10 / 10) | 37 (10 / 8 / 9 / 10) |
+| Cases with a false claim left after the holdout replay, of 60 | 3 | 0 |
+| Cost per case | $0.075 | $0.028 |
+| Seconds per case | 66 | 34 |
+
+- **The harness runs on a non-Claude model with no change.** Every run finished all seven stages.
+- **Padding: seven cases changed, all in the frozen design's favour** (exact McNemar p = 0.016; difference -70 points, interval -87 to -27). The counts match Opus on the same cases (8 against 1, and 39 against 37 planted signals found).
+- **Limits.** These are the development cases the design was chosen on, so the numbers flatter the design, as the Opus development numbers did. One run per case. gpt-6.1-sol has not been run on the fresh suites in either arm.
+
+### Vendor harnesses as reference arms, development suite (19 November)
+
+Run 20:23 to 21:16 ET on 19 November. Two more reference arms beside the free agent (OpenHands): Claude Code 2.1.329 and Codex CLI 0.165.0, each a vendor's own agent harness, each in a container that mounts one case read-only and its own run folder (`src/vendor_baseline`). Same task text as the free agent (`task-template:91027b2bd100`), reasoning effort medium, terminal and file tools only, web search, memory, settings files, plugins and MCP servers off. Each ran with the neutral brief and with the disciplined brief (the three rules in prose). Sign-in was by subscription, so Codex reports tokens and no cost; Claude Code reports a cost at API prices that was not billed. 60 cases of v3_dev, one run per case.
+
+| 60 development cases | Padding cases with a false claim, of 10 | No-signal cases with a false claim, of 20 | Planted signals found, of 40 | Cases with a false claim left after the holdout replay | Cost per case | W&B |
+|---|---|---|---|---|---|---|
+| **Opus 5.5** | | | | | | |
+| Free agent (OpenHands) | 8 | 2 | 39 | 4 | $0.099 | |
+| Claude Code | 7 | 1 | 39 | 4 | $0.117 | [oi7wqutw](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/oi7wqutw) |
+| Claude Code, disciplined brief | 0 | 1 | 37 | 0 | $0.125 | [e7njz76x](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/e7njz76x) |
+| Frozen design | 1 | 0 | 37 | 0 | $0.072 | |
+| **Haiku 5.5** | | | | | | |
+| Free agent (OpenHands) | 7 | 1 | 40 | 4 | $0.004 | |
+| Claude Code | 5 | 0 | 40 | 3 | $0.005 | [xpblcip2](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/xpblcip2) |
+| Claude Code, disciplined brief | 0 | 0 | 31 | 0 | $0.007 | [q3rm9c24](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/q3rm9c24) |
+| Frozen design (screen arm 32, the frozen settings) | 0 | 0 | 31 | 0 | $0.002 | |
+| **gpt-6.1-sol** | | | | | | |
+| Free agent (OpenHands) | 8 | 1 | 39 | 3 | $0.075 | |
+| Codex CLI | 8 | 1 | 39 | 3 | tokens only | [ilhwah04](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/ilhwah04) |
+| Codex CLI, disciplined brief | 0 | 0 | 28 | 0 | tokens only | [e3x57hpa](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/e3x57hpa) |
+| Frozen design | 1 | 0 | 37 | 0 | $0.028 | |
+
+Paired comparisons, vendor harness against the frozen design on the same model, padding false claims: Opus 7 to 1 of 10, six cases changed, all one way, exact McNemar p = 0.031 ([2wva6hq5](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/2wva6hq5)); Haiku 5 to 0, p = 0.062 ([v6g5zoxe](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/v6g5zoxe)); gpt-6.1-sol 8 to 1, p = 0.016 ([9cv3snwj](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/9cv3snwj)).
+
+- **A vendor's own harness behaves like OpenHands.** With the neutral brief, Codex CLI made a false claim on exactly the cases where OpenHands did (12 of 60, no case changed). Claude Code differed from OpenHands on one padding case on Opus and two on Haiku, and found the same planted signals.
+- **The disciplined brief works on a vendor harness too.** Claude Code with the three rules in its brief made no padding false claim on either model, and matches the frozen design on planted signals found (37 and 37 on Opus, 31 and 31 on Haiku). This is the pattern the confirmation showed for OpenHands on fresh cases.
+- **The frozen design is the cheapest arm on every model.**
+- **Codex with the disciplined brief makes no false claim and finds fewer signals than the frozen design.** It made no false claim on any of the 60 cases and found 28 of 40 planted signals, against 37 for the frozen design on the same model: nine cases changed, all in the frozen design's favour (exact McNemar p = 0.004, [r19mabe1](https://forge.coreweave.com/wandb/rpatel9/honest-alpha/runs/r19mabe1)). On Claude models the disciplined brief matched the frozen design on signals found; on gpt-6.1-sol it did not. The ChatGPT subscription reached its usage limit after 37 cases; the other 23 failed with no claim and were run again at 23:28 ET once the limit had reset.
+- **Limits.** Development cases, one run per case, ten padding cases. The frozen design was chosen on these cases; the vendor harnesses were tuned on nothing. No vendor harness has run on the fresh suites.
+
+### The harness as a Cloud Run job (19 November)
+
+`deploy/cloudrun/harness-job`: one job, three containers per task (the harness, the test interface, Postgres as the log), one task per case. Images `harness-cloud`, `ti-cloud` and `log-cloud`, tag `5522165-cloud3`, built with Cloud Build. The job runs as the API's existing service account and reads the existing model key, so no access was changed. Execution `honest-alpha-harness-zxx5p` (21:18 ET): three cases of v3_dev on gpt-6.1-sol with the frozen settings, three of three tasks succeeded, about $0.09.
+
+Checked against the laptop runs of the same cases (tag `gpt61frozen`): the same counted looks (13, 16 and 10), all ten planned-test statistics identical on every case, and identical claims. Each task's log was written to the bucket with one row per look, and the application role's attempt to update a row was refused ("permission denied for table tests"). Limits: Postgres lives for one task, so a count does not carry from one cloud run to the next; one service account for all three containers; the scorer still runs locally.
+
+### Setup summaries in W&B, and a demo of one upload (20 November)
+
+No new model runs on the test datasets. Two things were added so that the existing results are
+easier to see.
+
+**W&B.** The settings sweep in W&B held only our harness. `scripts/log_setups_wandb.py` now uploads
+one run per setup, model and set of datasets (18 runs, group `setup-comparison`, job type
+`setup-summary`), with the same result names as the sweep and three new config fields: `setup`,
+`harness` and `role`. It reads the scored run folders and reproduces the counts in this log: on
+the 280 new datasets with Opus, copy claimed 11, 1 and 7 of 40, and real signals found 111, 89 and
+94 of 120, for no rules, rules in the prompt and our harness. It sends totals per kind of dataset
+and passes the same answer-key check as the other uploads. The project now holds 100 runs.
+
+`scripts/make_wandb_report.py` builds one report over those runs: the three setups on the 280 new
+datasets, the extra baselines on the 60 practice datasets, and the settings study. The study
+charts use the 32 setups of the balanced design only, so each bar averages 16 setups that differ
+in one setting. The matched figures are: real signals found 66% with 10 ideas and 33% with 5;
+copy claimed 19% with the re-test step on and 44% with it off; real signals found 49% with the
+re-test step on and 50% with it off. The earlier workspace charts averaged all 42 setups, which
+are not balanced, and gave 72% against 33% and 15% against 46%. The matched figures replace them
+in the deck.
+
+**Demo.** `make demo-upload` follows one dataset through research mode: it writes a table of 250
+firms over 120 months with eight candidate variables, shows it in pandas, uploads it, runs our
+harness with the locked settings on Haiku 5.5, and runs it a second time. One variable has a real
+effect and one is a copy of it. On a fresh table (seed 51888) the run counted 14 tests. Both the
+real variable (statistic 6.54) and the copy (5.38) cleared the pass mark on their own, the re-test
+step dropped the copy (−0.54 with the real one held fixed), and the answer was the real variable
+alone. The run took 17 seconds and $0.002 of model calls. The second run counted no new tests and
+returned 14 repeats from the log. `demo/upload_demo.ipynb` is the same walk-through with the usual
+analysis done first in pandas. This is a demonstration on one dataset we built. It is not a
+benchmark result.
+
 ## What these runs cannot show
 
 - **Differences smaller than about half a tier.** Tiers have 10 or 20 cases. Six cases changing one way are needed for p below 0.05; one case per tier is noise.
@@ -390,14 +476,14 @@ The dashboard has a switch for it ("Our re-test on unseen data": off shows each 
 - **Why the disciplined free agent did well is not known.** It may have counted honestly, or it may simply have claimed less. Its transcripts have not been audited for how many tests it ran against how many it reported.
 - **What the conditional check costs when two real signals are correlated, beyond a first look.** The development and confirmation suites plant no such pair; the exploratory twin tier has 20 cases. On the ten padding cases the planted variable keeps a statistic of 2.30 or more net of its copy, against a rule of 1.96, so weaker real signals would be at risk.
 - **What the half-sample sign checks cost on a signal present in part of the sample.** No tier has one.
-- **Anything about open-weight models.** All three models are vendor models, and the harness has run only on Claude.
+- **Anything about open-weight models.** All three models are vendor models. On fresh cases the harness has run only on Claude; gpt-6.1-sol has run in the harness on the development suite only (19 November, under Exploration).
 
 ## Next steps
 
 For milestone 4, in the order we would take them:
 
 1. **Act on the confirmation.** Done once on 280 fresh cases; the primary claim was not confirmed on Opus. Three questions follow from it. First, audit the disciplined free agent's transcripts: count the tests it ran against the tests it reported, since an unenforced count is the product's stated risk. Second, recover detection in the pipeline (items 5 and 6), since both forms of discipline lose planted signals. Third, build a larger padding tier (120 to 170 cases) so a 10-point difference can be tested.
-2. **Run the harness on a non-Claude model and on an open-weight model.** The client takes any provider; an open-weight model needs a hosted endpoint and a key.
+2. **Run the harness on a non-Claude model and on an open-weight model.** The client takes any provider; an open-weight model needs a hosted endpoint and a key. A first run on gpt-6.1-sol on the development suite is done (19 November, under Exploration). Both arms on the fresh suites with that model are still to run.
 3. **Review and enlarge the tier with two real, correlated signals** (research core, Brandon). A first version exists (Exploration): 20 cases, where the frozen design misses one of the pair in 7 cases against 3 with counting only. It needs the owner's review, a label format that passes the sanity check, and about 100 cases.
 4. **Robustness and the conditional check as their own container, run asynchronously.** Today they are steps inside the one harness container. As a separate worker fed by a queue they would hold no model key, and the hypothesis step could then be given no route to the test interface, so "the idea step sees no returns" would be enforced by the network. The data that motivates it: these two stages are where the measured gain came from, they make no model call (the conditional check) or one short one (robustness), and their inputs and outputs are already files (`05_robustness.json`, `06_conditional.json`). One constraint: every check is a counted look, so the final bar must be read after all of them have finished.
 5. **A holdout stage inside the harness with a lower first bar.** Three planted effects between 2.16 and 2.74 failed a bar of 2.81; a confirmation on untouched months is the designed way to recover such signals.

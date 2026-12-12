@@ -101,6 +101,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--framing", default="neutral", help="recorded in run.json; the caller picks the brief")
     ap.add_argument("--brief", type=Path, default=None, help="brief file to use in place of the case's brief.md (a framing variant)")
     ap.add_argument("--ti-url", default=os.environ.get("TEST_INTERFACE_URL") or "http://test_interface:8001")
+    ap.add_argument("--ti-transport", choices=("rest", "mcp"), default=os.environ.get("TEST_INTERFACE_TRANSPORT", "rest"))
     ap.add_argument("--time-cap-min", type=float, default=float(os.environ.get("HARNESS_TIME_CAP_MIN") or 20.0))
     ap.add_argument("--stub", action="store_true", help="no model: deterministic answers per role (SMOKE mode); the test interface is real")
     # the baseline parameters; each also has an environment variable (HARNESS_MAX_HYPOTHESES, ...)
@@ -153,7 +154,12 @@ def run(args, model: ModelClient | None = None, ti: TestInterfaceClient | None =
             model = LiteLLMClient(name, api_key, base_url, effort, params.max_output_tokens)
     own_ti = ti is None
     if own_ti:
-        ti = TestInterfaceClient.from_url(args.ti_url)
+        if args.ti_transport == "mcp":
+            from .mcp_ti import MCPTestInterfaceClient
+            ti = MCPTestInterfaceClient(args.ti_url.rstrip("/") + "/mcp", ti_run_id, case["case_id"],
+                                        os.environ.get("TI_MCP_TOKEN"))
+        else:
+            ti = TestInterfaceClient.from_url(args.ti_url)
 
     stages = out / "stages"
     stages.mkdir(exist_ok=True)
@@ -177,6 +183,9 @@ def run(args, model: ModelClient | None = None, ti: TestInterfaceClient | None =
         read_settings = getattr(ti, "settings", None)      # absent only on the tests' scripted stand-ins
         if read_settings is not None:
             interface = read_settings()
+            pipe.interface_settings = interface
+            if params.direction_rule == "two_sided" and interface.get("two_sided") is not True:
+                raise InterfaceError("Two-sided direction selection requires a two-sided statistical-service hurdle")
         has_case = getattr(ti, "has_case", None)
         if has_case is not None and not has_case(case["case_id"]):
             raise InterfaceError(f"case {case['case_id']} is not served by the test interface "

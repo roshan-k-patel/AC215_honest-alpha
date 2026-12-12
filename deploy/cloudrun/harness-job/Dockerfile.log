@@ -1,0 +1,9 @@
+# The log for Cloud Run: Postgres with the project's schema and grants, so the application role can
+# add rows to the test log and can never change or delete them. The entry script makes fresh
+# passwords at start, and writes the log out to the mounted bucket before it stops.
+FROM pgvector/pgvector:0.8.1-pg17
+COPY db/01-schema.sql db/02-grants.sql /docker-entrypoint-initdb.d/
+COPY entry_log.sh /usr/local/bin/entry_log.sh
+RUN chmod 755 /usr/local/bin/entry_log.sh
+ENV POSTGRES_USER=honest POSTGRES_DB=honest_alpha APP_DB_USER=app
+ENTRYPOINT ["/usr/local/bin/entry_log.sh"]

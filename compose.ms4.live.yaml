@@ -1,0 +1,13 @@
+# Optional live-model overlay; secrets stay in the caller's environment.
+# docker compose -f compose.ms4.yaml -f compose.ms4.live.yaml up -d --build --wait
+services:
+  api:
+    environment:
+      HARNESS_DEMO: "0"
+      LLM_MODEL: ${LLM_MODEL:?set LLM_MODEL for a live run}
+  worker:
+    environment:
+      LLM_MODEL: ${LLM_MODEL:?set LLM_MODEL for a live run}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}

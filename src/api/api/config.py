@@ -29,6 +29,14 @@ class Settings:
     runs_dir_override: Path | None = None  # RUNS_DIR: read runs from this folder in place of data_dir/runs (a read-only set baked into an image)
     restore_index_dir: Path | None = None  # RESTORE_INDEX_DIR: at start, index only the runs under this folder (default: every run in runs_dir)
 
+    holdout_enabled: bool = False
+    queue_enabled: bool = False
+    sample_dir: Path | None = None
+    demo_mode: bool = True
+    max_pending_runs: int = 10
+    max_total_runs: int = 0                # zero disables the lifetime cap
+    write_access_token: str | None = None # optional operator credential; never returned to clients
+
     @property
     def uploads_dir(self) -> Path:
         return self.data_dir / "uploads"
@@ -44,6 +52,13 @@ class Settings:
     @classmethod
     def from_env(cls) -> "Settings":
         return cls(
+            write_access_token=os.environ.get("WRITE_ACCESS_TOKEN") or None,
+            max_pending_runs=int(os.environ.get("MAX_PENDING_RUNS", "10")),
+            max_total_runs=int(os.environ.get("MAX_TOTAL_RUNS", "0")),
+            holdout_enabled=os.environ.get("ENABLE_HOLDOUT") == "1",
+            queue_enabled=os.environ.get("ENABLE_RUN_QUEUE") == "1",
+            sample_dir=Path(os.environ["SAMPLE_DIR"]) if os.environ.get("SAMPLE_DIR") else None,
+            demo_mode=os.environ.get("HARNESS_DEMO", "1") == "1",
             data_dir=Path(os.environ.get("DATA_DIR", "/data")),
             specs_dir=Path(os.environ.get("SPECS_DIR", "/specs")),
             schemas_dir=Path(os.environ.get("SCHEMAS_DIR", "/schemas")),
