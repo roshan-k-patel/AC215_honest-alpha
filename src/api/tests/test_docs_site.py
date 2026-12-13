@@ -64,7 +64,7 @@ def test_links_between_pages_land():
     for slug, _ in PAGES:
         text = (DOCS_DIR / f"{slug}.html").read_text()
         for href in re.findall(r'href="([^"]+)"', text):
-            if href.startswith(("http://", "https://", "data:")) or href in ("/", "/docs/", "/llms.txt", "/api-reference", "/workspace.html") or href.startswith("docs.css?v="):
+            if href.startswith(("http://", "https://", "data:")) or href in ("/", "/docs/", "/llms.txt", "/api-reference", "/console.html") or href.startswith("docs.css?v="):
                 continue
             target, _, frag = href.partition("#")
             name = target.removesuffix(".html").removesuffix(".md") if target else slug

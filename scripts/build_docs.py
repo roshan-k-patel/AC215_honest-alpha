@@ -53,7 +53,7 @@ PAGE = """<!doctype html>
     <nav class="nav-links" aria-label="Main">
       <a href="/docs/" aria-current="page">Docs</a>
       <a href="{github}">GitHub</a>
-      <a href="/workspace.html">Log in</a>
+      <a href="/console.html">Log in</a>
     </nav>
   </div>
 </header>

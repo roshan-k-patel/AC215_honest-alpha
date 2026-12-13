@@ -63,3 +63,13 @@ def test_console_copy_follows_the_writing_rules():
         text = f.read_text().lower()
         for phrase in (", not ", "; not ", "genuinely", "actually matter", "rather than"):
             assert phrase not in text, f"{f.name}: {phrase!r}"
+
+
+def test_every_log_in_link_opens_a_console():
+    """Log in goes to the research console: the shared one, or the yellow archive's own copy."""
+    pages = [p for p in STATIC_DIR.rglob("*.html")]
+    links = [(p, href) for p in pages for href in re.findall(r'href="([^"]+)"[^>]*>Log in</a>', p.read_text())]
+    assert len(links) > 100
+    for page, href in links:
+        assert href in ("/console.html", "console.html", "../console.html"), f"{page}: {href}"
+    assert 'href="/console.html">Log in</a>' in (ROOT / "scripts" / "build_docs.py").read_text()
