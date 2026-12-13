@@ -269,6 +269,23 @@ def test_runs_page_served(env):
     assert problem.status_code == 200 and 'id="problems"' in problem.text and 'id="evidence"' in problem.text
 
 
+def test_demo_page_and_seekable_film(env):
+    client, _, _ = env
+    assert 'href="/demo"' in client.get("/").text
+    page = client.get("/demo")
+    assert page.status_code == 200 and page.headers["content-type"].startswith("text/html")
+    assert 'href="/console.html"' in page.text and 'kind="captions"' in page.text
+    assert 'src="/static/demo/winter-trade.mp4"' in page.text and 'aria-label="Video chapters"' in page.text
+    for name in ("demo.css", "demo.js", "winter-trade.jpg", "transcript.txt"):
+        assert client.head("/static/demo/" + name).status_code == 200
+    captions = client.get("/static/demo/winter-trade.vtt")
+    assert captions.headers["content-type"].startswith("text/vtt") and captions.text.startswith("WEBVTT")
+    # A chapter jump must work without fetching the whole video.
+    part = client.get("/static/demo/winter-trade.mp4", headers={"Range": "bytes=256-511"})
+    assert part.status_code == 206 and part.headers["content-type"] == "video/mp4"
+    assert part.headers["content-range"].startswith("bytes 256-511/") and len(part.content) == 256
+
+
 def test_evaluation_groups_and_scores(env, tmp_path):
     client, _, settings = env
     runs = settings.runs_dir

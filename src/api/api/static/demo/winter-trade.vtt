@@ -1,0 +1,412 @@
+WEBVTT
+
+00:00.280 --> 00:02.336
+What does the temperature
+of the Pacific Ocean
+
+00:02.358 --> 00:05.773
+have to do with
+a winter coat in Minneapolis?
+
+00:06.488 --> 00:09.821
+Until this morning,
+Maya hadn't given it much thought.
+
+00:10.006 --> 00:12.329
+She covers retailers at a hedge fund.
+
+00:12.820 --> 00:14.807
+Last night she gave her AI agent
+
+00:14.829 --> 00:18.510
+about ten years of data
+on 120 retailers and asked,
+
+00:18.637 --> 00:22.064
+"Which stocks tend
+to fall behind, and why?"
+
+00:23.246 --> 00:24.366
+Its answer?
+
+00:24.512 --> 00:27.647
+Bet against the stores
+that sell winter coats.
+
+00:27.890 --> 00:31.850
+If El Niño brings a mild winter,
+people buy fewer coats.
+
+00:31.895 --> 00:34.520
+The agent thinks investors
+are underestimating
+
+00:34.542 --> 00:36.494
+how much that hurts profits.
+
+00:36.820 --> 00:39.724
+The backtest spans
+a little over ten years.
+
+00:39.850 --> 00:43.717
+The trade would have earned
+the fund $15 million.
+
+00:43.920 --> 00:47.207
+Maya sends the chart to Daniel,
+her portfolio manager.
+
+00:47.483 --> 00:48.603
+He writes back.
+
+00:49.111 --> 00:51.504
+"How many other ideas did it try?"
+
+00:52.310 --> 00:53.623
+Maya doesn't know.
+
+00:53.908 --> 00:55.499
+To see why that matters,
+
+00:55.660 --> 00:59.388
+let's try to make a chart like hers
+using nothing but luck.
+
+01:00.138 --> 01:02.677
+I flip a coin a hundred times.
+
+01:02.803 --> 01:04.859
+Heads, I win a dollar.
+
+01:04.986 --> 01:07.054
+Tails, I lose one.
+
+01:07.456 --> 01:08.769
+That's one game.
+
+01:09.212 --> 01:12.372
+Now I play a hundred games
+and show you my best.
+
+01:12.394 --> 01:13.514
+Looks good.
+
+01:13.922 --> 01:16.350
+But would you bet on me
+to win the next game?
+
+01:16.993 --> 01:18.740
+That's Daniel's worry.
+
+01:18.762 --> 01:22.292
+We want AI to try ideas
+we'd never think of.
+
+01:22.825 --> 01:26.425
+But the more it tries,
+the easier it is to get lucky.
+
+01:27.280 --> 01:30.067
+So we built Honest Alpha
+around two rules.
+
+01:31.072 --> 01:35.264
+First, the more tests the agent runs,
+the stronger the evidence has to be.
+
+01:36.377 --> 01:41.277
+Second, we check the idea once,
+on data the agent's never seen.
+
+01:42.130 --> 01:43.687
+Let's go back to Maya.
+
+01:43.930 --> 01:48.273
+This time she uploads
+all 15 years to Honest Alpha.
+
+01:48.820 --> 01:50.980
+See those last 54 months?
+
+01:51.223 --> 01:53.223
+She kept them out of the first search.
+
+01:53.313 --> 01:55.682
+We'll keep them sealed until the end.
+
+01:56.180 --> 01:58.074
+Maya tracks eight things,
+
+01:58.096 --> 02:01.336
+from weather forecasts to orders
+the stores can't cancel.
+
+02:01.579 --> 02:03.159
+Before seeing any returns,
+
+02:03.181 --> 02:05.481
+the agent makes eight predictions.
+
+02:05.607 --> 02:07.106
+One sounds familiar.
+
+02:07.233 --> 02:09.382
+A warm winter hurts coat sales.
+
+02:09.508 --> 02:11.425
+Another points to inventory.
+
+02:11.788 --> 02:15.968
+Why would the same warm winter
+hit one store harder than another?
+
+02:16.310 --> 02:20.258
+In July, two stores in Minneapolis
+each order 1,000 coats.
+
+02:20.443 --> 02:24.856
+By October, it's so warm
+they expect to sell just 600 apiece.
+
+02:25.273 --> 02:27.027
+Ridgeway cancels the rest.
+
+02:27.270 --> 02:30.870
+Northline got a better price
+by agreeing to take the full shipment.
+
+02:31.420 --> 02:34.695
+Northline has 400 coats
+to sell at a discount.
+
+02:34.717 --> 02:36.332
+That cuts into profits.
+
+02:36.575 --> 02:41.197
+So the agent predicts retailers
+with excess inventory will underperform.
+
+02:41.381 --> 02:42.567
+Sounds convincing.
+
+02:43.193 --> 02:45.992
+So did that $15 million chart.
+
+02:46.176 --> 02:48.673
+And Daniel's question still stands.
+
+02:49.299 --> 02:51.924
+How many other ideas did it try?
+
+02:52.445 --> 02:54.176
+Here's what counts as a test.
+
+02:54.538 --> 02:57.953
+Each month, the agent wants
+to compare the twelve retailers
+
+02:57.975 --> 03:01.575
+with the least excess stock
+to the twelve with the most.
+
+03:02.375 --> 03:04.691
+How did their shares
+do the following month?
+
+03:05.464 --> 03:08.577
+That whole comparison counts as one test.
+
+03:09.350 --> 03:12.880
+But Daniel wants to know
+about the ideas that didn't work, too.
+
+03:13.353 --> 03:16.790
+Each one gave the agent
+another chance to get lucky.
+
+03:17.283 --> 03:19.513
+We tried asking the agent to keep count.
+
+03:19.878 --> 03:22.410
+Sometimes that line
+was missing from the report.
+
+03:23.032 --> 03:25.796
+So we built the count into Honest Alpha.
+
+03:26.366 --> 03:28.678
+Let's follow Maya's inventory test.
+
+03:28.892 --> 03:30.994
+The agent designs the comparison,
+
+03:31.135 --> 03:33.470
+and our code locks in the plan.
+
+03:33.999 --> 03:35.927
+The agent can't read the returns.
+
+03:36.287 --> 03:38.436
+It has to ask a separate service,
+
+03:38.530 --> 03:39.716
+which runs each test
+
+03:39.738 --> 03:41.283
+and records it in PostgreSQL
+
+03:41.305 --> 03:43.303
+before sending back the score.
+
+03:44.210 --> 03:46.208
+Now Maya can see every test.
+
+03:46.230 --> 03:48.089
+Look at the first one. Weather.
+
+03:48.384 --> 03:51.032
+The yellow line shows
+how much evidence we need.
+
+03:51.054 --> 03:52.449
+Weather clears it.
+
+03:52.959 --> 03:56.454
+Now watch what happens
+as the agent tests seven more ideas.
+
+03:56.620 --> 03:59.413
+The weather score stays exactly the same.
+
+03:59.539 --> 04:00.910
+The bar rises.
+
+04:01.056 --> 04:03.007
+Only inventory clears it.
+
+04:03.284 --> 04:07.883
+The agent doubles the size of each group,
+then checks each half of the history.
+
+04:08.257 --> 04:10.058
+Eleven tests in all.
+
+04:10.393 --> 04:12.658
+Inventory still holds up.
+
+04:13.160 --> 04:15.123
+How much difference does that make?
+
+04:15.388 --> 04:18.338
+We replayed the same searches
+on 120 datasets
+
+04:18.360 --> 04:20.613
+where we knew there was nothing to find.
+
+04:21.123 --> 04:24.828
+With a fixed bar, we got 47 false alarms.
+
+04:25.064 --> 04:27.724
+With the rising bar, just nine.
+
+04:28.220 --> 04:30.357
+So Maya can answer Daniel's question.
+
+04:30.983 --> 04:34.804
+But we picked inventory using
+the very years we're judging it on.
+
+04:34.929 --> 04:36.115
+Remember the coin?
+
+04:36.241 --> 04:37.937
+We've seen the best game.
+
+04:38.270 --> 04:39.804
+What happens in the next one?
+
+04:40.580 --> 04:43.832
+For Maya, that's the 54 months we saved.
+
+04:44.059 --> 04:46.567
+Before we open them,
+she locks in the trade.
+
+04:46.794 --> 04:50.859
+Buy retailers with less excess stock
+and bet against those with more.
+
+04:51.336 --> 04:55.795
+Once she's seen the answer, those
+months can never be a fresh test again.
+
+04:56.180 --> 04:58.875
+How do we keep
+that promise across servers?
+
+04:59.237 --> 05:01.526
+They share one record in PostgreSQL.
+
+05:01.812 --> 05:05.018
+We paused one server
+after it reserved Maya's check,
+
+05:05.202 --> 05:07.572
+then sent the same request to another.
+
+05:07.905 --> 05:10.402
+The second saw
+the reservation and stopped.
+
+05:11.028 --> 05:12.271
+Two requests.
+
+05:12.316 --> 05:13.595
+One evaluation.
+
+05:14.120 --> 05:18.335
+GitHub Actions deploys Honest Alpha
+to Google Kubernetes Engine.
+
+05:18.660 --> 05:20.322
+In a separate scaling test,
+
+05:20.344 --> 05:24.408
+both copies of the API
+returned the same 11 tests.
+
+05:25.670 --> 05:28.202
+So what happened over those 4½ years?
+
+05:29.648 --> 05:33.178
+Retailers like Ridgeway beat
+retailers like Northline.
+
+05:33.421 --> 05:35.199
+On the same size investment,
+
+05:35.244 --> 05:39.425
+the inventory trade would
+have made nearly $6 million.
+
+05:39.757 --> 05:43.228
+Maya writes, "Daniel,
+I'd drop the weather trade.
+
+05:43.584 --> 05:45.291
+We ran 11 tests.
+
+05:45.618 --> 05:49.835
+Only inventory made the cut,
+and it held up in the years we saved.
+
+05:50.100 --> 05:51.993
+That's the idea I'd pursue."
+
+05:53.090 --> 05:55.901
+With Honest Alpha,
+Daniel can see every test,
+
+05:55.923 --> 05:58.583
+and how the idea fared on fresh data.
