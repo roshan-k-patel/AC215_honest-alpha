@@ -1,0 +1,8 @@
+[
+  {"group": "Start here", "pages": [["index", "Overview"], ["quickstart", "Quickstart"], ["how-it-works", "How it works"], ["agents-interface", "Interface for agents"]]},
+  {"group": "Researchers", "pages": [["data", "Prepare your data"], ["investigation", "Run an investigation"], ["results", "Read the results"], ["held-back-check", "The held-back check"], ["search", "Search the log"], ["console", "The console"]]},
+  {"group": "Agents", "pages": [["agent-guide", "Agent guide"], ["counting-rules", "Counting rules"]]},
+  {"group": "Operators", "pages": [["run-locally", "Run it locally"], ["configuration", "Configuration"], ["deploy", "Deploy"], ["security", "Security and isolation"]]},
+  {"group": "Evidence", "pages": [["benchmark", "Benchmark method"], ["benchmark-results", "Benchmark results"]]},
+  {"group": "Reference", "pages": [["api", "HTTP API"], ["mcp-tools", "MCP tools"], ["schemas", "JSON schemas"], ["ledger", "Ledger tables"], ["glossary", "Glossary"], ["changelog", "Changelog"]]}
+]

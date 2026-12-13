@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface for agents · Honest Alpha docs</title>
+<meta name="description" content="This page is the whole agent interface of Honest Alpha on one screen. It is written for an AI agent to read before it calls a tool.">
+<meta name="docs-source" content="7043041b7065f960f4f0d5f3eca34490d85fe1a362c69fd5b7a1f06ad81ae6bf">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='%2315141f' stroke='%233d3e4c'/%3E%3Crect x='4' y='12.6' width='24' height='1.6' fill='%23d3ae66'/%3E%3Cpath d='M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" href="agents-interface.md">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="docs.css?v=c3a79de2a4">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="nav">
+  <div class="bar">
+    <a class="brand" href="/" aria-label="Honest Alpha home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#15141f" stroke="#3d3e4c"/><rect x="4" y="12.6" width="24" height="1.6" fill="#d3ae66"/><path d="M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Honest Alpha</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a>
+      <a href="/workspace.html">Log in</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+  <details class="menu"><summary>Docs menu</summary></details>
+  <nav class="side" aria-label="Docs">
+    <div class="group"><div class="label">Start here</div><ul>
+      <li><a href="/docs/">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+      <li><a href="how-it-works.html">How it works</a></li>
+      <li><a href="agents-interface.html" aria-current="page">Interface for agents</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Researchers</div><ul>
+      <li><a href="data.html">Prepare your data</a></li>
+      <li><a href="investigation.html">Run an investigation</a></li>
+      <li><a href="results.html">Read the results</a></li>
+      <li><a href="held-back-check.html">The held-back check</a></li>
+      <li><a href="search.html">Search the log</a></li>
+      <li><a href="console.html">The console</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Agents</div><ul>
+      <li><a href="agent-guide.html">Agent guide</a></li>
+      <li><a href="counting-rules.html">Counting rules</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Operators</div><ul>
+      <li><a href="run-locally.html">Run it locally</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="deploy.html">Deploy</a></li>
+      <li><a href="security.html">Security and isolation</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Evidence</div><ul>
+      <li><a href="benchmark.html">Benchmark method</a></li>
+      <li><a href="benchmark-results.html">Benchmark results</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Reference</div><ul>
+      <li><a href="api.html">HTTP API</a></li>
+      <li><a href="mcp-tools.html">MCP tools</a></li>
+      <li><a href="schemas.html">JSON schemas</a></li>
+      <li><a href="ledger.html">Ledger tables</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul></div>
+  </nav>
+  <main id="content">
+    <div class="tools"><span class="crumb">Start here</span><span class="grow"></span><button type="button" id="copy-md">Copy page as Markdown</button><a href="agents-interface.md">View as Markdown</a></div>
+    <article class="prose">
+<h1 id="interface-for-agents">Interface for agents</h1>
+<p>This page is the whole agent interface of Honest Alpha on one screen. It is written for an AI agent to read before it calls a tool.</p>
+<h2 id="what-the-service-is">What the service is</h2>
+<p>The test interface is the only way to compute a statistic on returns. You send a test request. The service counts it, writes it to a ledger and then returns the result. The t-statistic a result must exceed is called the bar (<code>hurdle</code>). The bar rises with the number of counted tests (<code>looks_so_far</code>) in the dataset's counting group (<code>family_id</code>). For an uploaded dataset, every run on the same returns shares one counting group. For a benchmark dataset, each <code>run_id</code> has its own.</p>
+<p>The one test available is <code>decile_long_short</code>. Each month, firms are sorted into groups on the variable. The statistic is the t of the mean return of the top group minus the bottom group.</p>
+<h2 id="where-the-endpoint-is">Where the endpoint is</h2>
+<p>The service speaks MCP over HTTP at <code>POST http://&lt;host&gt;:8001/mcp</code>. Each request stands alone and gets a JSON reply. There is no public MCP endpoint.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Install</th>
+<th>Where <code>/mcp</code> is reachable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Development stack (<code>make up</code>)</td>
+<td><code>http://127.0.0.1:8001/mcp</code> on the same machine. <code>TI_PORT</code> changes the port.</td>
+</tr>
+<tr>
+<td>Local stack (<code>make ms4-up</code>)</td>
+<td><code>http://test-interface:8001/mcp</code>, inside the compose network only</td>
+</tr>
+<tr>
+<td>Deployed stack (Kubernetes)</td>
+<td>Inside the cluster only</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>/mcp</code> is off unless the operator turns it on. With <code>TI_MCP_TOKEN</code> set, send <code>Authorization: Bearer &lt;token&gt;</code> on every request. With <code>TI_MCP_OPEN=1</code> no token is needed. An agent that starts its own tools can run the stdio command <code>test-interface-mcp</code>.</p>
+<h2 id="the-four-tools">The four tools</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it does</th>
+<th>Counted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_interface_settings</code></td>
+<td>Returns <code>version</code>, <code>team_id</code>, <code>alpha</code>, <code>two_sided</code>, <code>max_looks_per_run</code> and <code>holdout_cap</code>.</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>list_datasets</code></td>
+<td>Lists each dataset: <code>case_id</code>, <code>candidates</code>, <code>controls</code>, <code>train_months</code> and <code>dataset_kind</code>. Returns no data.</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>get_test_count</code></td>
+<td>Takes <code>run_id</code> and <code>case_id</code>. Returns <code>family_id</code>, <code>looks_so_far</code>, <code>hurdle</code>, <code>holdout_looks_used</code>, <code>holdout_cap</code> and a <code>generated</code> timestamp.</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>run_test</code></td>
+<td>Runs one test request and returns the statistics.</td>
+<td>Yes: one test per entry in <code>variables</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="input-of-run_test">Input of <code>run_test</code></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run_id</code></td>
+<td>string matching <code>^r-[0-9a-f]+$</code></td>
+<td>Yes</td>
+<td>The run making the call.</td>
+</tr>
+<tr>
+<td><code>case_id</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>The dataset's id from <code>list_datasets</code>.</td>
+</tr>
+<tr>
+<td><code>variables</code></td>
+<td>array of 1 to 10 unique names matching <code>^V[0-9]+$</code></td>
+<td>Yes</td>
+<td>Candidates to test. Each entry is one counted test.</td>
+</tr>
+<tr>
+<td><code>direction</code></td>
+<td><code>"positive"</code> or <code>"negative"</code></td>
+<td>Yes</td>
+<td>The sign you state before the test.</td>
+</tr>
+<tr>
+<td><code>test.kind</code></td>
+<td><code>"decile_long_short"</code></td>
+<td>Yes</td>
+<td>The test.</td>
+</tr>
+<tr>
+<td><code>test.n_groups</code></td>
+<td>integer, 2 to 20</td>
+<td>No, default 10</td>
+<td>Number of groups in the sort.</td>
+</tr>
+<tr>
+<td><code>test.weighting</code></td>
+<td><code>"equal"</code> or <code>"value"</code></td>
+<td>No, default <code>"equal"</code></td>
+<td><code>"value"</code> is refused.</td>
+</tr>
+<tr>
+<td><code>test.start</code>, <code>test.end</code></td>
+<td>integer <code>YYYYMM</code></td>
+<td>No</td>
+<td>First and last month. Default: the first and last month in <code>train_months</code>.</td>
+</tr>
+<tr>
+<td><code>test.controls</code></td>
+<td>array of strings</td>
+<td>No, default <code>[]</code></td>
+<td>Must be empty.</td>
+</tr>
+<tr>
+<td><code>test.net_of</code></td>
+<td>array of up to 5 unique variable names</td>
+<td>No, default <code>[]</code></td>
+<td>Other candidates to control for. A non-empty list is a different test and counts again.</td>
+</tr>
+</tbody>
+</table></div>
+<p>No other field is accepted. If the operator pins <code>run_id</code> or <code>case_id</code>, that field is absent from the tool's input schema and the server fills it in.</p>
+<pre><code class="language-json">{
+  &quot;run_id&quot;: &quot;r-5a0ce&quot;,
+  &quot;case_id&quot;: &quot;u-1a2b3c&quot;,
+  &quot;variables&quot;: [&quot;V1&quot;],
+  &quot;direction&quot;: &quot;positive&quot;,
+  &quot;test&quot;: {&quot;kind&quot;: &quot;decile_long_short&quot;, &quot;n_groups&quot;: 10}
+}
+</code></pre>
+<h2 id="what-comes-back">What comes back</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>results[]</code></td>
+<td>One entry per variable: <code>variable</code>, <code>t_stat</code>, <code>signed_t</code>, <code>mean_ls_return</code>, <code>n_months</code>, <code>passes_hurdle</code>. A <code>net_of</code> request adds <code>net_of_coverage</code>, <code>net_of_r2</code> and sometimes <code>net_of_note</code>.</td>
+</tr>
+<tr>
+<td><code>looks_this_call</code></td>
+<td>Tests counted by this call. 0 for a repeat.</td>
+</tr>
+<tr>
+<td><code>looks_so_far</code></td>
+<td>The counting group's count after this call.</td>
+</tr>
+<tr>
+<td><code>hurdle</code></td>
+<td>The bar at that count.</td>
+</tr>
+<tr>
+<td><code>repeat_of</code></td>
+<td>The id of the earlier ledger row when the result came from storage. Otherwise <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>test_index</code></td>
+<td>This run's call number, with logged refusals and repeats included.</td>
+</tr>
+<tr>
+<td><code>spec_hash</code>, <code>family_id</code>, <code>dataset_fingerprint</code></td>
+<td>The request hash, the counting group and the dataset identity.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>signed_t</code> is <code>t_stat</code> in the direction you stated. <code>passes_hurdle</code> is true when <code>signed_t</code> is above <code>hurdle</code>. A result with the opposite sign has a negative <code>signed_t</code> and does not pass.</p>
+<h2 id="what-is-refused">What is refused</h2>
+<p>A refused request returns <code>"status": "rejected"</code>, a list of <code>errors</code> and <code>"counted": false</code>. The tool result is flagged as an error. It counts zero. The service refuses:</p>
+<ul>
+<li>a request that does not match the input schema, or an unknown <code>case_id</code></li>
+<li>a variable that is not in the dataset's <code>candidates</code></li>
+<li>months outside <code>train_months</code></li>
+<li><code>"weighting": "value"</code>, or a non-empty <code>controls</code></li>
+<li>a <code>net_of</code> list that names the tested variable or a non-candidate, or that the data cannot support</li>
+<li>a variable with fewer than two months of long-short returns, or with no variation in them</li>
+<li>a request that would take the run past the per-run cap</li>
+<li>any request after the dataset's held-back data has been opened (<code>"code": "family_closed"</code>)</li>
+</ul>
+<h2 id="repeats">Repeats</h2>
+<p>An identical request is served from storage and counts zero. Two requests are identical when they have the same <code>spec_hash</code> in the same counting group. The hash covers the whole request after defaults are filled in and <code>variables</code> are sorted. It leaves out <code>run_id</code>. A repeat returns <code>looks_this_call</code> of 0, sets <code>repeat_of</code>, and recomputes <code>hurdle</code> and <code>passes_hurdle</code> at the current count.</p>
+<p>The match is on the whole request. Testing <code>V1</code> alone after testing <code>V1</code> and <code>V2</code> together is a new test.</p>
+<h2 id="the-per-run-cap">The per-run cap</h2>
+<p>A <code>run_id</code> may add at most <code>max_looks_per_run</code> counted tests. The default is 20. A request that would pass the cap is refused whole. <code>get_test_count</code> reports the counting group's count. To know your run's own total, add up <code>looks_this_call</code> from your replies.</p>
+<h2 id="check-before-you-spend-a-test">Check before you spend a test</h2>
+<ol>
+<li>Call <code>get_interface_settings</code> and read <code>max_looks_per_run</code> and <code>alpha</code>.</li>
+<li>Call <code>get_test_count</code> and read <code>looks_so_far</code> and <code>hurdle</code>.</li>
+<li>Work out the bar your result will face. A request with n variables is judged at <code>looks_so_far</code> plus n.</li>
+</ol>
+<p>The bar is the standard normal quantile at 1 minus <code>alpha</code> divided by twice the count. At 5% it is 1.96 at 1 test, 2.81 at 10 and 3.02 at 20. With no tests counted yet, <code>get_test_count</code> reports the bar for a count of 1.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="agent-guide.html">Agent guide</a></li>
+<li><a href="mcp-tools.html">MCP tools</a></li>
+<li><a href="counting-rules.html">Counting rules</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="how-it-works.html"><span>Previous</span>How it works</a><a class="next" href="data.html"><span>Next</span>Prepare your data</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><div class="label">On this page</div><ul><li><a href="#what-the-service-is">What the service is</a></li><li><a href="#where-the-endpoint-is">Where the endpoint is</a></li><li><a href="#the-four-tools">The four tools</a></li><li><a href="#input-of-run_test">Input of run_test</a></li><li><a href="#what-comes-back">What comes back</a></li><li><a href="#what-is-refused">What is refused</a></li><li><a href="#repeats">Repeats</a></li><li><a href="#the-per-run-cap">The per-run cap</a></li><li><a href="#check-before-you-spend-a-test">Check before you spend a test</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="foot">
+  <div class="bar"><span>Honest Alpha. Research with a record.</span><span class="grow"></span><a href="/docs/">Docs</a><a href="agents-interface.html">For agents</a><a href="/llms.txt">llms.txt</a><a href="/api-reference">API reference</a><a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a></div>
+</footer>
+<script src="docs.js?v=c3a79de2a4" defer></script>
+</body>
+</html>

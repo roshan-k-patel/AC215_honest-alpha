@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP tools · Honest Alpha docs</title>
+<meta name="description" content="The test interface is an MCP server named honest-alpha-test-service with four tools. This page lists the inputs, outputs and errors of each one. To connect a client, see the Agent guide.">
+<meta name="docs-source" content="af2bdf98c142e3a6ca9b1d19287e45b105f52e1fb749c0c11491d0fff759e0d8">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='%2315141f' stroke='%233d3e4c'/%3E%3Crect x='4' y='12.6' width='24' height='1.6' fill='%23d3ae66'/%3E%3Cpath d='M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" href="mcp-tools.md">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="docs.css?v=c3a79de2a4">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="nav">
+  <div class="bar">
+    <a class="brand" href="/" aria-label="Honest Alpha home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#15141f" stroke="#3d3e4c"/><rect x="4" y="12.6" width="24" height="1.6" fill="#d3ae66"/><path d="M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Honest Alpha</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a>
+      <a href="/workspace.html">Log in</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+  <details class="menu"><summary>Docs menu</summary></details>
+  <nav class="side" aria-label="Docs">
+    <div class="group"><div class="label">Start here</div><ul>
+      <li><a href="/docs/">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+      <li><a href="how-it-works.html">How it works</a></li>
+      <li><a href="agents-interface.html">Interface for agents</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Researchers</div><ul>
+      <li><a href="data.html">Prepare your data</a></li>
+      <li><a href="investigation.html">Run an investigation</a></li>
+      <li><a href="results.html">Read the results</a></li>
+      <li><a href="held-back-check.html">The held-back check</a></li>
+      <li><a href="search.html">Search the log</a></li>
+      <li><a href="console.html">The console</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Agents</div><ul>
+      <li><a href="agent-guide.html">Agent guide</a></li>
+      <li><a href="counting-rules.html">Counting rules</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Operators</div><ul>
+      <li><a href="run-locally.html">Run it locally</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="deploy.html">Deploy</a></li>
+      <li><a href="security.html">Security and isolation</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Evidence</div><ul>
+      <li><a href="benchmark.html">Benchmark method</a></li>
+      <li><a href="benchmark-results.html">Benchmark results</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Reference</div><ul>
+      <li><a href="api.html">HTTP API</a></li>
+      <li><a href="mcp-tools.html" aria-current="page">MCP tools</a></li>
+      <li><a href="schemas.html">JSON schemas</a></li>
+      <li><a href="ledger.html">Ledger tables</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul></div>
+  </nav>
+  <main id="content">
+    <div class="tools"><span class="crumb">Reference</span><span class="grow"></span><button type="button" id="copy-md">Copy page as Markdown</button><a href="mcp-tools.md">View as Markdown</a></div>
+    <article class="prose">
+<h1 id="mcp-tools">MCP tools</h1>
+<p>The test interface is an MCP server named <code>honest-alpha-test-service</code> with four tools. This page lists the inputs, outputs and errors of each one. To connect a client, see the <a href="agent-guide.html">Agent guide</a>.</p>
+<h2 id="summary">Summary</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Counted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run_test</code></td>
+<td>Run one test request</td>
+<td>Yes, one test per variable</td>
+</tr>
+<tr>
+<td><code>list_datasets</code></td>
+<td>List the datasets the service can test on</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>get_test_count</code></td>
+<td>Read the count and the bar for one dataset</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>get_interface_settings</code></td>
+<td>Read the service version and counting policy</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every tool returns one JSON object. It is sent twice: as the tool result's structured content, and as JSON text in a single text content item. A failed call sets the tool result's error flag and carries a JSON body that describes the failure.</p>
+<p>The field names are the service's own. <code>case_id</code> is a dataset's id, <code>looks_so_far</code> is the number of counted tests, <code>hurdle</code> is the bar and <code>family_id</code> is the counting group.</p>
+<h2 id="run_test">run_test</h2>
+<p>Runs one test of whether a variable predicts next month's return. The service validates the request, counts it, computes the statistic, writes a row to the ledger and then returns the result. This is the same call as <code>POST /tests</code>.</p>
+<p><strong>Counted:</strong> yes. One test for each entry in <code>variables</code>. A repeat of an earlier request and a refused request count zero. See <a href="counting-rules.html">Counting rules</a>.</p>
+<h3 id="input">Input</h3>
+<p>The input schema is <code>schemas/spec.schema.json</code>. Unknown fields are refused.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run_id</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>The run making the call. <code>r-</code> followed by lowercase hex digits. Left out of <code>spec_hash</code>.</td>
+</tr>
+<tr>
+<td><code>case_id</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>The dataset's id from <code>list_datasets</code>.</td>
+</tr>
+<tr>
+<td><code>variables</code></td>
+<td>array of strings</td>
+<td>Yes</td>
+<td>The candidates to test, 1 to 10 names with no repeats. Each name is <code>V</code> and a number. Each entry is one counted test.</td>
+</tr>
+<tr>
+<td><code>direction</code></td>
+<td><code>positive</code> or <code>negative</code></td>
+<td>Yes</td>
+<td>The sign of the effect, stated before the test. <code>signed_t</code> is reported in this direction.</td>
+</tr>
+<tr>
+<td><code>test</code></td>
+<td>object</td>
+<td>Yes</td>
+<td>How the test is run. Fields below.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fields of <code>test</code>:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kind</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Must be <code>decile_long_short</code>.</td>
+</tr>
+<tr>
+<td><code>n_groups</code></td>
+<td>integer</td>
+<td>No</td>
+<td>Number of groups in the sort, 2 to 20. Default 10.</td>
+</tr>
+<tr>
+<td><code>weighting</code></td>
+<td><code>equal</code> or <code>value</code></td>
+<td>No</td>
+<td>Default <code>equal</code>. <code>value</code> is refused, because the data has no size column.</td>
+</tr>
+<tr>
+<td><code>start</code></td>
+<td>integer</td>
+<td>No</td>
+<td>First month as <code>YYYYMM</code>. Default: the first training month.</td>
+</tr>
+<tr>
+<td><code>end</code></td>
+<td>integer</td>
+<td>No</td>
+<td>Last month as <code>YYYYMM</code>. Default: the last training month.</td>
+</tr>
+<tr>
+<td><code>controls</code></td>
+<td>array of strings</td>
+<td>No</td>
+<td>Default empty. A non-empty list is refused.</td>
+</tr>
+<tr>
+<td><code>net_of</code></td>
+<td>array of strings</td>
+<td>No</td>
+<td>Up to five other candidates of the same dataset to control for. Default empty. See <a href="counting-rules.html#tests-net-of-other-variables">tests net of other variables</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="output">Output</h3>
+<p>The output matches <code>schemas/result.schema.json</code>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>test_index</code></td>
+<td>integer</td>
+<td>This run's call number. Logged refusals and repeats are included.</td>
+</tr>
+<tr>
+<td><code>spec_hash</code></td>
+<td>string</td>
+<td><code>sha256:</code> and 64 hex digits. The hash of the request in canonical form, without <code>run_id</code>.</td>
+</tr>
+<tr>
+<td><code>family_id</code></td>
+<td>string</td>
+<td>The counting group.</td>
+</tr>
+<tr>
+<td><code>dataset_fingerprint</code></td>
+<td>string</td>
+<td><code>fp1:</code> and 64 hex digits. A content hash of the dataset.</td>
+</tr>
+<tr>
+<td><code>results</code></td>
+<td>array</td>
+<td>One row for each variable. Fields below.</td>
+</tr>
+<tr>
+<td><code>looks_this_call</code></td>
+<td>integer</td>
+<td>Tests counted by this call. Zero for a repeat.</td>
+</tr>
+<tr>
+<td><code>looks_so_far</code></td>
+<td>integer</td>
+<td>Tests counted in the counting group after this call.</td>
+</tr>
+<tr>
+<td><code>hurdle</code></td>
+<td>number</td>
+<td>The bar at <code>looks_so_far</code>.</td>
+</tr>
+<tr>
+<td><code>repeat_of</code></td>
+<td>string or null</td>
+<td>The id of the earlier ledger row when this call was served from storage. Otherwise null.</td>
+</tr>
+<tr>
+<td><code>net_of</code></td>
+<td>array of strings</td>
+<td>Present only when the request named <code>net_of</code> variables.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fields of each row in <code>results</code>:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>variable</code></td>
+<td>string</td>
+<td>The variable tested.</td>
+</tr>
+<tr>
+<td><code>t_stat</code></td>
+<td>number</td>
+<td>t-statistic of the mean monthly return of the top group minus the bottom group.</td>
+</tr>
+<tr>
+<td><code>signed_t</code></td>
+<td>number</td>
+<td><code>t_stat</code> in the stated direction.</td>
+</tr>
+<tr>
+<td><code>mean_ls_return</code></td>
+<td>number</td>
+<td>Mean monthly long-short return.</td>
+</tr>
+<tr>
+<td><code>n_months</code></td>
+<td>integer</td>
+<td>Months with a long-short spread.</td>
+</tr>
+<tr>
+<td><code>passes_hurdle</code></td>
+<td>boolean</td>
+<td>True when <code>signed_t</code> is greater than <code>hurdle</code>.</td>
+</tr>
+<tr>
+<td><code>net_of_coverage</code></td>
+<td>number</td>
+<td><code>net_of</code> requests only. Share of the plain test's firm-months that also have every <code>net_of</code> variable.</td>
+</tr>
+<tr>
+<td><code>net_of_r2</code></td>
+<td>number</td>
+<td><code>net_of</code> requests only. Median monthly R squared of the regression.</td>
+</tr>
+<tr>
+<td><code>net_of_note</code></td>
+<td>string</td>
+<td>Present only when the <code>net_of</code> variables explain the variable almost completely. <code>t_stat</code> is then 0.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="errors">Errors</h3>
+<p>Both kinds of failure set the tool result's error flag.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{"status": "rejected", "errors": [...], "counted": false}</code></td>
+<td>The request was refused. <code>errors</code> lists the reasons. Nothing was counted. The refusal is logged if the dataset exists.</td>
+</tr>
+<tr>
+<td>The same, with <code>"code": "family_closed"</code></td>
+<td>The counting group is closed because its held-back data has been opened.</td>
+</tr>
+<tr>
+<td><code>{"status": "error", "errors": ["&lt;type&gt;: &lt;message&gt;"], "counted": false}</code></td>
+<td>The service failed, for example because the ledger write failed. No result is returned.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The full list of refusal reasons is in <a href="counting-rules.html#refusals">Counting rules</a>.</p>
+<h2 id="list_datasets">list_datasets</h2>
+<p>Lists the datasets this service can test on. It returns no data rows, no file path and no answer.</p>
+<p><strong>Counted:</strong> no.</p>
+<h3 id="input_1">Input</h3>
+<p>None. The tool takes an empty object.</p>
+<h3 id="output_1">Output</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>datasets</code></td>
+<td>array</td>
+<td>One entry for each dataset. Fields below.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fields of each entry:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>case_id</code></td>
+<td>string</td>
+<td>The dataset's id. Pass it to <code>run_test</code> and <code>get_test_count</code>.</td>
+</tr>
+<tr>
+<td><code>candidates</code></td>
+<td>array of strings</td>
+<td>The variables that may be tested.</td>
+</tr>
+<tr>
+<td><code>controls</code></td>
+<td>array of strings</td>
+<td>The dataset's control variables. They cannot be tested.</td>
+</tr>
+<tr>
+<td><code>train_months</code></td>
+<td>object</td>
+<td><code>start</code> and <code>end</code> as <code>YYYYMM</code>, and <code>n</code>, the number of months. A test may use only these months.</td>
+</tr>
+<tr>
+<td><code>dataset_kind</code></td>
+<td>string</td>
+<td><code>user</code> for an uploaded dataset, <code>eval</code> for a benchmark dataset.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="errors_1">Errors</h3>
+<p>None of its own.</p>
+<h2 id="get_test_count">get_test_count</h2>
+<p>Returns the count and the bar for one dataset's counting group, without running a test.</p>
+<p><strong>Counted:</strong> no.</p>
+<h3 id="input_2">Input</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run_id</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>The run asking. It selects the counting group for a benchmark dataset. For an uploaded dataset it has no effect on the group.</td>
+</tr>
+<tr>
+<td><code>case_id</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>The dataset's id.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="output_2">Output</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>family_id</code></td>
+<td>string</td>
+<td>The counting group.</td>
+</tr>
+<tr>
+<td><code>looks_so_far</code></td>
+<td>integer</td>
+<td>Tests counted so far in the group.</td>
+</tr>
+<tr>
+<td><code>hurdle</code></td>
+<td>number</td>
+<td>The bar at that count. With no tests counted it is the bar at one test.</td>
+</tr>
+<tr>
+<td><code>holdout_looks_used</code></td>
+<td>integer</td>
+<td>Checks on the held-back data recorded for the group.</td>
+</tr>
+<tr>
+<td><code>holdout_cap</code></td>
+<td>integer</td>
+<td>A reported setting, default 3. No code enforces it. One held-back check is allowed for each counting group, and it closes the group.</td>
+</tr>
+<tr>
+<td><code>generated</code></td>
+<td>number</td>
+<td>When the reply was built, as Unix time in seconds.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="errors_2">Errors</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{"status": "rejected", "errors": ["unknown case &lt;id&gt;"]}</code></td>
+<td>No dataset has that id.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="get_interface_settings">get_interface_settings</h2>
+<p>Returns the settings behind every count and bar the service reports. It returns no data and no credentials.</p>
+<p><strong>Counted:</strong> no.</p>
+<h3 id="input_3">Input</h3>
+<p>None. The tool takes an empty object.</p>
+<h3 id="output_3">Output</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>version</code></td>
+<td>string</td>
+<td>The interface version, for example <code>0.2.1</code>.</td>
+</tr>
+<tr>
+<td><code>team_id</code></td>
+<td>string</td>
+<td>The team id used in the counting group of uploaded datasets.</td>
+</tr>
+<tr>
+<td><code>alpha</code></td>
+<td>number</td>
+<td>The error rate the bar protects. Default 0.05.</td>
+</tr>
+<tr>
+<td><code>two_sided</code></td>
+<td>boolean</td>
+<td>Whether the bar is two-sided. It is <code>true</code>.</td>
+</tr>
+<tr>
+<td><code>max_looks_per_run</code></td>
+<td>integer</td>
+<td>Counted tests allowed for one run. Default 20.</td>
+</tr>
+<tr>
+<td><code>holdout_cap</code></td>
+<td>integer</td>
+<td>A reported setting, default 3. No code enforces it. One held-back check is allowed for each counting group, and it closes the group.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="errors_3">Errors</h3>
+<p>None of its own.</p>
+<h2 id="how-pinning-changes-the-inputs">How pinning changes the inputs</h2>
+<p>An operator can fix the run and the dataset with <code>TI_MCP_RUN_ID</code> and <code>TI_MCP_CASE_ID</code>. A pinned field is removed from the input schemas, and the server overwrites any value the caller sends for it.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Pinned</th>
+<th><code>run_test</code> required fields</th>
+<th><code>get_test_count</code> required fields</th>
+<th><code>list_datasets</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nothing</td>
+<td><code>run_id</code>, <code>case_id</code>, <code>variables</code>, <code>direction</code>, <code>test</code></td>
+<td><code>run_id</code>, <code>case_id</code></td>
+<td>All datasets</td>
+</tr>
+<tr>
+<td><code>run_id</code></td>
+<td><code>case_id</code>, <code>variables</code>, <code>direction</code>, <code>test</code></td>
+<td><code>case_id</code></td>
+<td>All datasets</td>
+</tr>
+<tr>
+<td><code>run_id</code> and <code>case_id</code></td>
+<td><code>variables</code>, <code>direction</code>, <code>test</code></td>
+<td>None</td>
+<td>The pinned dataset alone</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="errors-below-the-tool-level">Errors below the tool level</h2>
+<p>These apply to the HTTP transport at <code>/mcp</code>. They are HTTP responses and never reach a tool.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>401</td>
+<td>A token is required and the request has no <code>Authorization: Bearer &lt;token&gt;</code> header, or the token is wrong.</td>
+</tr>
+<tr>
+<td>404</td>
+<td><code>/mcp</code> is not served, because neither <code>TI_MCP_TOKEN</code> nor <code>TI_MCP_OPEN=1</code> is set.</td>
+</tr>
+<tr>
+<td>421</td>
+<td>The <code>Host</code> header is not on the allowed list.</td>
+</tr>
+<tr>
+<td>403</td>
+<td>The <code>Origin</code> header is present and is not a local address.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A call to a tool name the server does not have returns a tool error with <code>{"status": "rejected", "errors": ["unknown tool &lt;name&gt;"]}</code>.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="agent-guide.html">Agent guide</a></li>
+<li><a href="counting-rules.html">Counting rules</a></li>
+<li><a href="schemas.html">JSON schemas</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="api.html"><span>Previous</span>HTTP API</a><a class="next" href="schemas.html"><span>Next</span>JSON schemas</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><div class="label">On this page</div><ul><li><a href="#summary">Summary</a></li><li><a href="#run_test">run_test</a></li><li><a href="#list_datasets">list_datasets</a></li><li><a href="#get_test_count">get_test_count</a></li><li><a href="#get_interface_settings">get_interface_settings</a></li><li><a href="#how-pinning-changes-the-inputs">How pinning changes the inputs</a></li><li><a href="#errors-below-the-tool-level">Errors below the tool level</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="foot">
+  <div class="bar"><span>Honest Alpha. Research with a record.</span><span class="grow"></span><a href="/docs/">Docs</a><a href="agents-interface.html">For agents</a><a href="/llms.txt">llms.txt</a><a href="/api-reference">API reference</a><a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a></div>
+</footer>
+<script src="docs.js?v=c3a79de2a4" defer></script>
+</body>
+</html>

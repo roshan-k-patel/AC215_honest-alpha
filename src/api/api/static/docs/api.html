@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP API · Honest Alpha docs</title>
+<meta name="description" content="This page lists every route of the Honest Alpha API and of the test interface, with parameters and status codes. The examples use the local stack that make ms4-up starts at http://127.0.0.1:18770.">
+<meta name="docs-source" content="1e49e07d409a6e2d679ad4421449d6db5e3da9b58898a4ffe2a9a87c919a6b0b">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='%2315141f' stroke='%233d3e4c'/%3E%3Crect x='4' y='12.6' width='24' height='1.6' fill='%23d3ae66'/%3E%3Cpath d='M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" href="api.md">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="docs.css?v=c3a79de2a4">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="nav">
+  <div class="bar">
+    <a class="brand" href="/" aria-label="Honest Alpha home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#15141f" stroke="#3d3e4c"/><rect x="4" y="12.6" width="24" height="1.6" fill="#d3ae66"/><path d="M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Honest Alpha</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a>
+      <a href="/workspace.html">Log in</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+  <details class="menu"><summary>Docs menu</summary></details>
+  <nav class="side" aria-label="Docs">
+    <div class="group"><div class="label">Start here</div><ul>
+      <li><a href="/docs/">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+      <li><a href="how-it-works.html">How it works</a></li>
+      <li><a href="agents-interface.html">Interface for agents</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Researchers</div><ul>
+      <li><a href="data.html">Prepare your data</a></li>
+      <li><a href="investigation.html">Run an investigation</a></li>
+      <li><a href="results.html">Read the results</a></li>
+      <li><a href="held-back-check.html">The held-back check</a></li>
+      <li><a href="search.html">Search the log</a></li>
+      <li><a href="console.html">The console</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Agents</div><ul>
+      <li><a href="agent-guide.html">Agent guide</a></li>
+      <li><a href="counting-rules.html">Counting rules</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Operators</div><ul>
+      <li><a href="run-locally.html">Run it locally</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="deploy.html">Deploy</a></li>
+      <li><a href="security.html">Security and isolation</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Evidence</div><ul>
+      <li><a href="benchmark.html">Benchmark method</a></li>
+      <li><a href="benchmark-results.html">Benchmark results</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Reference</div><ul>
+      <li><a href="api.html" aria-current="page">HTTP API</a></li>
+      <li><a href="mcp-tools.html">MCP tools</a></li>
+      <li><a href="schemas.html">JSON schemas</a></li>
+      <li><a href="ledger.html">Ledger tables</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul></div>
+  </nav>
+  <main id="content">
+    <div class="tools"><span class="crumb">Reference</span><span class="grow"></span><button type="button" id="copy-md">Copy page as Markdown</button><a href="api.md">View as Markdown</a></div>
+    <article class="prose">
+<h1 id="http-api">HTTP API</h1>
+<p>This page lists every route of the Honest Alpha API and of the test interface, with parameters and status codes. The examples use the local stack that <code>make ms4-up</code> starts at <code>http://127.0.0.1:18770</code>.</p>
+<h2 id="conventions">Conventions</h2>
+<ul>
+<li>Responses are JSON unless a route says otherwise.</li>
+<li>Reads are public. When the server sets <code>WRITE_ACCESS_TOKEN</code>, every request that is not <code>GET</code>, <code>HEAD</code> or <code>OPTIONS</code> must send <code>Authorization: Bearer &lt;token&gt;</code>. Without it the server answers <code>401</code> with <code>{"detail": "Operator access is required to change this workspace."}</code>. The tables mark these routes with "Token: yes".</li>
+<li><code>GET /capabilities</code> tells a client whether the token is required (<code>write_access_required</code>) and whether investigations can be started (<code>can_start_run</code>).</li>
+<li>A request body or query value that fails validation gets FastAPI's standard <code>422</code> response.</li>
+<li>The API serves a generated reference with a form for each route at <code>/api-reference</code>, and the OpenAPI document at <code>/openapi.json</code>.</li>
+</ul>
+<p>For a hosted install, replace the base address with <code>https://&lt;your-host&gt;</code>.</p>
+<h2 id="health">Health</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Token</th>
+<th>What it does</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/health</code></td>
+<td>no</td>
+<td>Service facts: <code>ok</code>, <code>version</code>, <code>registry</code>, <code>db</code>, <code>data_dir</code>, <code>team_id</code>, <code>git_commit</code>, <code>model</code>, <code>reasoning_effort</code></td>
+<td>200</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/ready</code></td>
+<td>no</td>
+<td><code>{"ready": true}</code> when the database answers</td>
+<td>200, 503</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/live</code></td>
+<td>no</td>
+<td><code>{"alive": true}</code></td>
+<td>200</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/capabilities</code></td>
+<td>no</td>
+<td>What this server allows: <code>write_access_required</code>, <code>can_start_run</code>, <code>analysis_mode</code>, <code>demo_mode</code>, <code>model</code>, <code>sample_available</code>, <code>start_message</code></td>
+<td>200</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="datasets">Datasets</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Token</th>
+<th>What it does</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/datasets</code></td>
+<td>yes</td>
+<td>Upload, check and prepare a dataset</td>
+<td>201, 200, 409, 422, 500</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/datasets</code></td>
+<td>no</td>
+<td>Every uploaded dataset, newest first, with its manifests</td>
+<td>200</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/datasets/{dataset_hash}/history</code></td>
+<td>no</td>
+<td>Every counted test on this dataset's returns, run by run, with the count and the bar</td>
+<td>200, 404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/sample/{name}</code></td>
+<td>no</td>
+<td>A sample file. <code>name</code> is <code>panel.csv</code>, <code>dictionary.csv</code> or <code>hypotheses.yaml</code></td>
+<td>200, 404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/cases</code></td>
+<td>no</td>
+<td>Dataset records in the ledger, uploads and benchmark datasets</td>
+<td>200</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>POST /datasets</code> takes a multipart form.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data</code></td>
+<td>yes</td>
+<td>The CSV, or one zip that holds <code>panel.csv</code> and optionally <code>dictionary.csv</code> and <code>hypotheses.yaml</code></td>
+</tr>
+<tr>
+<td><code>dictionary</code></td>
+<td>no</td>
+<td>Variable definitions and roles. Replaces the one inside a zip</td>
+</tr>
+<tr>
+<td><code>hypotheses</code></td>
+<td>no</td>
+<td>Your own hypotheses, as YAML or JSON. Replaces the one inside a zip</td>
+</tr>
+<tr>
+<td><code>uploaded_by</code></td>
+<td>no</td>
+<td>A label stored with the upload</td>
+</tr>
+<tr>
+<td><code>firm_col</code>, <code>month_col</code>, <code>return_col</code></td>
+<td>no</td>
+<td>Column names, when they differ from the defaults</td>
+</tr>
+</tbody>
+</table></div>
+<p>The response holds <code>dataset_hash</code> (the SHA-256 of the data file), <code>case_id</code>, <code>family_id</code>, <code>return_panel_id</code>, <code>dataset_fingerprint</code>, <code>existing</code>, and the two manifests.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>201</td>
+<td>Stored and prepared</td>
+</tr>
+<tr>
+<td>200</td>
+<td>The same file with the same supporting inputs was already prepared. <code>existing</code> is <code>true</code></td>
+</tr>
+<tr>
+<td>409</td>
+<td>The same CSV was already prepared with a different dictionary, hypotheses or column mapping. The saved preparation is unchanged. The body has <code>status: "conflict"</code>, <code>problems</code> and <code>dataset_hash</code></td>
+</tr>
+<tr>
+<td>422</td>
+<td>The upload was rejected. <code>problems</code> lists every reason</td>
+</tr>
+<tr>
+<td>500</td>
+<td>Preparation failed for another reason</td>
+</tr>
+</tbody>
+</table></div>
+<p>See <a href="data.html">Prepare your data</a> for the file format.</p>
+<h2 id="investigations">Investigations</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Token</th>
+<th>What it does</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/runs</code></td>
+<td>yes</td>
+<td>Queue an investigation on a prepared dataset</td>
+<td>202, 404, 409, 503</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/runs</code></td>
+<td>no</td>
+<td>Every run, newest first, with a held-back summary where one applies</td>
+<td>200</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/runs/{run_id}</code></td>
+<td>no</td>
+<td>One run: <code>run</code>, <code>claim</code>, <code>outcome</code>, <code>launch</code>, <code>table</code> and its <code>tests</code></td>
+<td>200, 404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/runs/{run_id}/tests</code></td>
+<td>no</td>
+<td>The tests the run sent through the test interface, in order</td>
+<td>200, 404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/runs/{run_id}/stages</code></td>
+<td>no</td>
+<td>The stage files a pipeline run wrote, by file name</td>
+<td>200, 404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/runs/{run_id}/activity</code></td>
+<td>no</td>
+<td>Up to 200 transcript events as short text. <code>event=&lt;n&gt;</code> returns the window around event <code>n</code></td>
+<td>200, 404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/runs/{run_id}/transcript</code></td>
+<td>no</td>
+<td>The full transcript as a JSON Lines download</td>
+<td>200, 404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/runs/{run_id}/export</code></td>
+<td>no</td>
+<td>The run record with its held-back status, as a JSON download</td>
+<td>200, 404</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>POST /runs</code> takes a JSON body with exactly two fields.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Format</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dataset_hash</code></td>
+<td>64 lowercase hex characters</td>
+<td>The dataset to investigate, from <code>POST /datasets</code></td>
+</tr>
+<tr>
+<td><code>request_id</code></td>
+<td>32 to 36 characters of lowercase hex and hyphens, such as a UUID</td>
+<td>Your id for this request. Sending it again returns the same run</td>
+</tr>
+</tbody>
+</table></div>
+<p>The response is <code>{"run_id": "r-...", "existing": false}</code>. <code>existing</code> is <code>true</code> when the <code>request_id</code> was seen before.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>202</td>
+<td>Queued, or already queued under this <code>request_id</code></td>
+</tr>
+<tr>
+<td>404</td>
+<td>No dataset with that hash</td>
+</tr>
+<tr>
+<td>409</td>
+<td>The queue is full, the server's run limit is reached, the <code>request_id</code> belongs to another dataset, the prepared files are missing, or the held-back data of this counting group has been opened</td>
+</tr>
+<tr>
+<td>503</td>
+<td>Starting investigations is not enabled on this server</td>
+</tr>
+</tbody>
+</table></div>
+<p>A run succeeded when <code>run.status</code> is <code>done</code>. A run that ended without a result has <code>failed</code>, <code>timeout</code> or <code>interrupted</code>. <code>launch.state</code> shows the queue state: <code>queued</code>, <code>running</code>, <code>finished</code>, or <code>uncertain</code> when the worker stopped before the run completed. An interrupted run is never replayed, because its tests may already be counted.</p>
+<h2 id="held-back-check">Held-back check</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Token</th>
+<th>What it does</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/runs/{run_id}/holdout</code></td>
+<td>no</td>
+<td>Whether the check can be opened, or its saved receipt</td>
+<td>200</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/runs/{run_id}/holdout</code></td>
+<td>yes</td>
+<td>Freeze the run's claims and test them once on the held-back months</td>
+<td>200, 409, 503</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>GET</code> returns a <code>state</code>:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th><code>state</code></th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>unavailable</code></td>
+<td>The check cannot be opened. <code>reason</code> says why</td>
+</tr>
+<tr>
+<td><code>available</code></td>
+<td>The run is finished, valid and has claims. The check has not been opened</td>
+</tr>
+<tr>
+<td><code>reserved</code></td>
+<td>The check was recorded as opened and has no result yet</td>
+</tr>
+<tr>
+<td><code>completed</code></td>
+<td>The receipt, with one entry per claim in <code>per_candidate</code>: <code>variable</code>, <code>direction</code>, <code>holdout_t</code>, <code>n_months</code>, <code>passes_holdout</code></td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td>The check failed after it was recorded. It is not retried</td>
+</tr>
+<tr>
+<td><code>family_closed</code></td>
+<td>Another run in the same counting group opened the held-back data. <code>run_id</code> names it</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>POST</code> returns the receipt. A second <code>POST</code> for the same run and the same claims returns the same receipt and computes nothing. <code>409</code> carries the reason in <code>detail</code>, for example when the check is disabled, the run has no valid claims, another investigation in the group is still active, or the group was frozen for another set of claims. <code>503</code> means the check could not be completed and will not retry by itself.</p>
+<p>See <a href="held-back-check.html">The held-back check</a>.</p>
+<h2 id="ledger-and-search">Ledger and search</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Token</th>
+<th>What it does</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/log</code></td>
+<td>no</td>
+<td>Counting groups with their tests, the running count and the bar, plus row counts per table</td>
+<td>200</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/ask</code></td>
+<td>no</td>
+<td>Search the run transcripts for the passages nearest to a question</td>
+<td>200</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/ask/index</code></td>
+<td>no</td>
+<td>What a search covers: runs and passages indexed, the store, the embedding model</td>
+<td>200</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/ingest</code></td>
+<td>yes</td>
+<td>Embed the transcripts of run folders into the search index</td>
+<td>200</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Parameter</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/log</code></td>
+<td><code>groups</code></td>
+<td>50</td>
+<td>How many counting groups to return, 1 to 500</td>
+</tr>
+<tr>
+<td><code>/log</code></td>
+<td><code>kind</code></td>
+<td><code>all</code></td>
+<td><code>all</code>, <code>research</code> (uploaded data) or <code>eval</code> (benchmark runs)</td>
+</tr>
+<tr>
+<td><code>/ask</code></td>
+<td><code>q</code></td>
+<td>required</td>
+<td>The question, at least 2 characters</td>
+</tr>
+<tr>
+<td><code>/ask</code></td>
+<td><code>k</code></td>
+<td>5</td>
+<td>How many passages to return, 1 to 50</td>
+</tr>
+<tr>
+<td><code>/ask</code></td>
+<td><code>run</code></td>
+<td>none</td>
+<td>Limit the search to one run id</td>
+</tr>
+<tr>
+<td><code>/ask/index</code></td>
+<td><code>run</code></td>
+<td>none</td>
+<td>Also report whether this run is indexed</td>
+</tr>
+<tr>
+<td><code>/ingest</code></td>
+<td>body <code>{"runs": "&lt;pattern&gt;"}</code></td>
+<td><code>r-*</code></td>
+<td>A file name pattern for run folders</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each hit of <code>/ask</code> names its run and dataset, so a passage can be traced to its source. See <a href="search.html">Search the log</a>.</p>
+<h2 id="benchmark">Benchmark</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Token</th>
+<th>What it does</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/benchmark</code></td>
+<td>no</td>
+<td>How each setup and model did on each set of suites, per kind of dataset</td>
+<td>200</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/evaluation</code></td>
+<td>no</td>
+<td>Benchmark runs grouped by comparability key, each with an <code>eval_id</code> and a scorecard</td>
+<td>200</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/evaluation/{eval_id}</code></td>
+<td>no</td>
+<td>One group with its runs</td>
+<td>200, 404</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/comparisons</code></td>
+<td>no</td>
+<td>Paired comparisons between two groups, one entry per pair</td>
+<td>200</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/suites</code></td>
+<td>no</td>
+<td>Suite versions registered in the ledger with their benchmark datasets</td>
+<td>200</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/framings</code></td>
+<td>no</td>
+<td>The brief framings by name, with the sentence each adds to the neutral brief</td>
+<td>200</td>
+</tr>
+</tbody>
+</table></div>
+<p>These routes read run folders and the ledger.</p>
+<h2 id="pages">Pages</h2>
+<p>These routes return HTML or text.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Page</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/</code></td>
+<td>Landing page</td>
+</tr>
+<tr>
+<td><code>/workspace.html</code></td>
+<td>The workspace</td>
+</tr>
+<tr>
+<td><code>/console.html</code></td>
+<td>The console. <code>/console2.html</code> serves the same page</td>
+</tr>
+<tr>
+<td><code>/console-v1.html</code>, <code>/console-looks.html</code></td>
+<td>The first console and a gallery of its looks</td>
+</tr>
+<tr>
+<td><code>/results.html</code></td>
+<td>Benchmark results dashboard</td>
+</tr>
+<tr>
+<td><code>/log.html</code></td>
+<td>The ledger page</td>
+</tr>
+<tr>
+<td><code>/evaluation.html</code>, <code>/evaluation_run.html</code></td>
+<td>Benchmark runs and one group of them</td>
+</tr>
+<tr>
+<td><code>/run.html</code>, <code>/static/runs.html</code></td>
+<td>Earlier run pages</td>
+</tr>
+<tr>
+<td><code>/problem.html</code></td>
+<td>The problems the method addresses</td>
+</tr>
+<tr>
+<td><code>/docs/</code></td>
+<td>These docs. <code>/docs/{page}.md</code> returns a page as Markdown</td>
+</tr>
+<tr>
+<td><code>/llms.txt</code>, <code>/llms-full.txt</code></td>
+<td>An index of the docs for language models, and all pages in one file</td>
+</tr>
+<tr>
+<td><code>/api-reference</code></td>
+<td>The generated API reference</td>
+</tr>
+<tr>
+<td><code>/static/...</code></td>
+<td>Static files</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="examples">Examples</h2>
+<p>Fetch the sample files and upload them. The response includes the <code>dataset_hash</code>.</p>
+<pre><code class="language-bash">curl -s -O http://127.0.0.1:18770/sample/panel.csv
+curl -s -O http://127.0.0.1:18770/sample/dictionary.csv
+curl -s -O http://127.0.0.1:18770/sample/hypotheses.yaml
+curl -s -X POST http://127.0.0.1:18770/datasets \
+  -F data=@panel.csv -F dictionary=@dictionary.csv -F hypotheses=@hypotheses.yaml
+</code></pre>
+<p>Start an investigation. Replace <code>&lt;dataset_hash&gt;</code> with the value from the upload.</p>
+<pre><code class="language-bash">curl -s -X POST http://127.0.0.1:18770/runs \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &quot;{\&quot;dataset_hash\&quot;: \&quot;&lt;dataset_hash&gt;\&quot;, \&quot;request_id\&quot;: \&quot;$(uuidgen | tr 'A-Z' 'a-z')\&quot;}&quot;
+</code></pre>
+<p>Read the investigation and the tests it counted.</p>
+<pre><code class="language-bash">curl -s http://127.0.0.1:18770/runs/&lt;run_id&gt;
+curl -s http://127.0.0.1:18770/runs/&lt;run_id&gt;/tests
+</code></pre>
+<p>Ask the log.</p>
+<pre><code class="language-bash">curl -s &quot;http://127.0.0.1:18770/ask?q=which+variables+cleared+the+bar&amp;k=5&quot;
+</code></pre>
+<p>On a server that sets <code>WRITE_ACCESS_TOKEN</code>, add the header to each <code>POST</code>.</p>
+<pre><code class="language-bash">curl -s -X POST https://&lt;your-host&gt;/datasets \
+  -H &quot;Authorization: Bearer $WRITE_ACCESS_TOKEN&quot; -F data=@panel.csv
+</code></pre>
+<h2 id="test-interface">Test interface</h2>
+<p>The test interface is a separate service on port 8001. It is the only route to a statistic on returns. The deployed Kubernetes stack does not expose it outside the cluster, and the <code>make ms4-up</code> stack does not publish its port. Only the development stack (<code>make up</code>) publishes port 8001 on the host.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>What it does</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/tests</code></td>
+<td>Run one test request: validate, count, compute, log, return</td>
+<td>200, 422, 503</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/cases</code></td>
+<td>The datasets the service can test, each with <code>case_id</code>, <code>candidates</code>, <code>controls</code>, <code>train_months</code> and <code>dataset_kind</code></td>
+<td>200</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/families/{family_id}</code></td>
+<td>The state of one counting group: <code>looks_so_far</code>, <code>hurdle</code>, <code>holdout_looks_used</code>, <code>holdout_cap</code></td>
+<td>200</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/health</code></td>
+<td><code>ok</code>, <code>version</code>, the log backend, the number of datasets, whether MCP is served (<code>mcp</code>, <code>mcp_access</code>) and the counting settings</td>
+<td>200</td>
+</tr>
+</tbody>
+</table></div>
+<p>The same service is also an MCP server at <code>/mcp</code> when a token is set or the service is declared private. With <code>TI_MCP_ONLY=1</code> the service drops <code>POST /tests</code>, <code>GET /cases</code> and <code>GET /families</code>. See <a href="mcp-tools.html">MCP tools</a>.</p>
+<p><code>POST /tests</code> takes a JSON body. The example below runs against the development stack.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run_id</code></td>
+<td>The run making the call, in the form <code>r-&lt;hex&gt;</code></td>
+</tr>
+<tr>
+<td><code>case_id</code></td>
+<td>The dataset</td>
+</tr>
+<tr>
+<td><code>variables</code></td>
+<td>One to ten candidate names. Each one is a counted test</td>
+</tr>
+<tr>
+<td><code>direction</code></td>
+<td><code>positive</code> or <code>negative</code></td>
+</tr>
+<tr>
+<td><code>test</code></td>
+<td><code>kind</code> is <code>decile_long_short</code>. Optional: <code>n_groups</code> (2 to 20, default 10), <code>start</code>, <code>end</code>, <code>net_of</code> (up to five other candidates)</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-bash">curl -s -X POST http://127.0.0.1:8001/tests \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;run_id&quot;: &quot;r-a1b2c3&quot;, &quot;case_id&quot;: &quot;&lt;case_id&gt;&quot;, &quot;variables&quot;: [&quot;V1&quot;], &quot;direction&quot;: &quot;positive&quot;, &quot;test&quot;: {&quot;kind&quot;: &quot;decile_long_short&quot;}}'
+</code></pre>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><code>results</code>, <code>looks_this_call</code>, <code>looks_so_far</code>, <code>hurdle</code>, <code>repeat_of</code>, <code>spec_hash</code>, <code>family_id</code>, <code>test_index</code></td>
+<td>The test ran, or an identical earlier test was served again. A repeat has <code>looks_this_call</code> 0 and names the earlier row in <code>repeat_of</code></td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>{"status": "rejected", "errors": [...], "counted": false}</code></td>
+<td>The request was refused and nothing was counted. <code>code</code> is <code>family_closed</code> when the held-back data of the group has been opened</td>
+</tr>
+<tr>
+<td>503</td>
+<td><code>{"status": "error", "errors": [...], "counted": false}</code></td>
+<td>The service could not write the log row, so it returned no result</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each entry of <code>results</code> has <code>variable</code>, <code>t_stat</code>, <code>signed_t</code>, <code>mean_ls_return</code>, <code>n_months</code> and <code>passes_hurdle</code>. See <a href="counting-rules.html">Counting rules</a> for what is counted and <a href="schemas.html">JSON schemas</a> for the full request and response.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="mcp-tools.html">MCP tools</a></li>
+<li><a href="schemas.html">JSON schemas</a></li>
+<li><a href="ledger.html">Ledger tables</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="benchmark-results.html"><span>Previous</span>Benchmark results</a><a class="next" href="mcp-tools.html"><span>Next</span>MCP tools</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><div class="label">On this page</div><ul><li><a href="#conventions">Conventions</a></li><li><a href="#health">Health</a></li><li><a href="#datasets">Datasets</a></li><li><a href="#investigations">Investigations</a></li><li><a href="#held-back-check">Held-back check</a></li><li><a href="#ledger-and-search">Ledger and search</a></li><li><a href="#benchmark">Benchmark</a></li><li><a href="#pages">Pages</a></li><li><a href="#examples">Examples</a></li><li><a href="#test-interface">Test interface</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="foot">
+  <div class="bar"><span>Honest Alpha. Research with a record.</span><span class="grow"></span><a href="/docs/">Docs</a><a href="agents-interface.html">For agents</a><a href="/llms.txt">llms.txt</a><a href="/api-reference">API reference</a><a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a></div>
+</footer>
+<script src="docs.js?v=c3a79de2a4" defer></script>
+</body>
+</html>

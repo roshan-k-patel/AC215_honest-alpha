@@ -1,0 +1,52 @@
+# Honest Alpha
+
+> Honest Alpha runs a search for return-predicting signals on a server that counts every statistical test in an append-only ledger, raises the t-statistic a result must reach as the count grows, and allows one check on held-back data.
+
+Every page below is plain Markdown. The same pages are at /docs/ as HTML.
+
+## Start here
+
+- [Overview](/docs/index.md): Honest Alpha runs a search for return-predicting signals on a server and keeps a count of every test the search makes.
+- [Quickstart](/docs/quickstart.md): This page takes you from a checkout of the repository to a finished investigation on the local stack.
+- [How it works](/docs/how-it-works.md): An investigation is a fixed sequence of seven stages.
+- [Interface for agents](/docs/agents-interface.md): This page is the whole agent interface of Honest Alpha on one screen.
+
+## Researchers
+
+- [Prepare your data](/docs/data.md): This page covers what you upload, how the columns are found, the checks an upload must pass, and how the server splits it into search data and held-back data.
+- [Run an investigation](/docs/investigation.md): This page covers how to start an investigation on a prepared dataset, the stages it goes through, the limits on one run, what stops a run, and the files it leaves behind.
+- [Read the results](/docs/results.md): This page covers how to read a finished investigation in the workspace: the findings, the t-statistics and the bar each one faced, the record of every test, the history of a dataset, and the export.
+- [The held-back check](/docs/held-back-check.md): The held-back check tests the findings of one finished investigation on the months that were kept out of the search.
+- [Search the log](/docs/search.md): Every investigation leaves a transcript of what was asked, what was tested and what was decided.
+- [The console](/docs/console.md): The console at /console.html is one keyboard-driven screen over the run data and the benchmark figures.
+
+## Agents
+
+- [Agent guide](/docs/agent-guide.md): This page shows how to connect an agent to the test interface over the Model Context Protocol (MCP) and how the agent should use it.
+- [Counting rules](/docs/counting-rules.md): This page gives the exact rules the test interface uses to count tests and set the bar.
+
+## Operators
+
+- [Run it locally](/docs/run-locally.md): There are three ways to run Honest Alpha on one machine.
+- [Configuration](/docs/configuration.md): Every setting is an environment variable read by one service at start.
+- [Deploy](/docs/deploy.md): Honest Alpha deploys to Kubernetes as four workloads on one storage node.
+- [Security and isolation](/docs/security.md): This page lists what the system enforces, where each rule lives in the code, and how to check it.
+
+## Evidence
+
+- [Benchmark method](/docs/benchmark.md): Honest Alpha is tested on synthetic datasets where the right answer is known in advance.
+- [Benchmark results](/docs/benchmark-results.md): These are the aggregate results of the confirmation runs: three setups on the same 280 fresh synthetic datasets, on two models.
+
+## Reference
+
+- [HTTP API](/docs/api.md): This page lists every route of the Honest Alpha API and of the test interface, with parameters and status codes.
+- [MCP tools](/docs/mcp-tools.md): The test interface is an MCP server named honest-alpha-test-service with four tools.
+- [JSON schemas](/docs/schemas.md): The repo keeps its shared JSON formats in the schemas/ folder as JSON Schema files (draft 2020-12).
+- [Ledger tables](/docs/ledger.md): The ledger is a PostgreSQL database.
+- [Glossary](/docs/glossary.md): This page defines the terms used across the site, in alphabetical order.
+- [Changelog](/docs/changelog.md): User-facing changes by milestone, newest first.
+
+## Optional
+
+- [All pages in one file](/llms-full.txt)
+- [Generated API reference](/api-reference)

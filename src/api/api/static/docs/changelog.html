@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog · Honest Alpha docs</title>
+<meta name="description" content="User-facing changes by milestone, newest first. Each line is one change. Internal refactors and presentation material are left out.">
+<meta name="docs-source" content="e6eec5fe009f906eeccce3d0ce12243f31c80281275149a10c5a7d7cac855b5a">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='%2315141f' stroke='%233d3e4c'/%3E%3Crect x='4' y='12.6' width='24' height='1.6' fill='%23d3ae66'/%3E%3Cpath d='M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" href="changelog.md">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="docs.css?v=c3a79de2a4">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="nav">
+  <div class="bar">
+    <a class="brand" href="/" aria-label="Honest Alpha home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#15141f" stroke="#3d3e4c"/><rect x="4" y="12.6" width="24" height="1.6" fill="#d3ae66"/><path d="M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Honest Alpha</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a>
+      <a href="/workspace.html">Log in</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+  <details class="menu"><summary>Docs menu</summary></details>
+  <nav class="side" aria-label="Docs">
+    <div class="group"><div class="label">Start here</div><ul>
+      <li><a href="/docs/">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+      <li><a href="how-it-works.html">How it works</a></li>
+      <li><a href="agents-interface.html">Interface for agents</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Researchers</div><ul>
+      <li><a href="data.html">Prepare your data</a></li>
+      <li><a href="investigation.html">Run an investigation</a></li>
+      <li><a href="results.html">Read the results</a></li>
+      <li><a href="held-back-check.html">The held-back check</a></li>
+      <li><a href="search.html">Search the log</a></li>
+      <li><a href="console.html">The console</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Agents</div><ul>
+      <li><a href="agent-guide.html">Agent guide</a></li>
+      <li><a href="counting-rules.html">Counting rules</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Operators</div><ul>
+      <li><a href="run-locally.html">Run it locally</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="deploy.html">Deploy</a></li>
+      <li><a href="security.html">Security and isolation</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Evidence</div><ul>
+      <li><a href="benchmark.html">Benchmark method</a></li>
+      <li><a href="benchmark-results.html">Benchmark results</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Reference</div><ul>
+      <li><a href="api.html">HTTP API</a></li>
+      <li><a href="mcp-tools.html">MCP tools</a></li>
+      <li><a href="schemas.html">JSON schemas</a></li>
+      <li><a href="ledger.html">Ledger tables</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="changelog.html" aria-current="page">Changelog</a></li>
+    </ul></div>
+  </nav>
+  <main id="content">
+    <div class="tools"><span class="crumb">Reference</span><span class="grow"></span><button type="button" id="copy-md">Copy page as Markdown</button><a href="changelog.md">View as Markdown</a></div>
+    <article class="prose">
+<h1 id="changelog">Changelog</h1>
+<p>User-facing changes by milestone, newest first. Each line is one change. Internal refactors and presentation material are left out.</p>
+<h2 id="milestone-5-december-2026">Milestone 5 (December 2026)</h2>
+<ul>
+<li>These docs are served at <code>/docs</code>. Each page is also available as Markdown at <code>/docs/&lt;page&gt;.md</code>.</li>
+<li>The generated API reference moved from <code>/docs</code> to <code>/api-reference</code>.</li>
+<li>A landing page is served at <code>/</code>.</li>
+<li>The workspace moved from <code>/</code> to <code>/workspace.html</code>. Old workspace links such as <code>/#run/&lt;id&gt;</code> are forwarded to the new address.</li>
+<li>A new page at <code>/problem.html</code> describes the problems the method addresses and the benchmark comparison.</li>
+<li>Releases to the Kubernetes cluster run from GitHub Actions on the main branch, with no stored cloud key.</li>
+<li>After each release the deploy job checks <code>/ready</code> at the public address.</li>
+</ul>
+<h2 id="milestone-4-november-to-december-2026">Milestone 4 (November to December 2026)</h2>
+<p>Investigations and results:</p>
+<ul>
+<li>You can start an investigation on an uploaded dataset from the workspace or with <code>POST /runs</code>. A queue runs each one through the pipeline.</li>
+<li>Sending the same <code>request_id</code> again returns the same run. An interrupted run is marked and is never replayed, because its tests may already be counted.</li>
+<li>The held-back check was added. It freezes a run's claims, records the opening in the ledger before any held-back row is read, and tests each claim once. The counting group is closed to new tests afterwards.</li>
+<li>Lists of investigations show the saved result of the held-back check.</li>
+<li>The workspace was redesigned around candidates, evidence and validation. A run page says what happened to each candidate.</li>
+<li>A finding that was kept as the last remaining candidate now says whether its last check against the other claims passed.</li>
+<li>A finding that overlaps strongly with another predictor carries a warning that its separate effect is not established.</li>
+<li>The pipeline verifies every result it receives from the test interface before it uses it.</li>
+</ul>
+<p>Data and interfaces:</p>
+<ul>
+<li>A dataset can be uploaded as one zip that holds <code>panel.csv</code> and, optionally, <code>dictionary.csv</code> and <code>hypotheses.yaml</code>.</li>
+<li>The test interface is also an MCP server, at <code>/mcp</code> and over stdio.</li>
+<li>The MCP address is served only when a token is set or the service is declared private.</li>
+<li>The pipeline calls the test interface over MCP.</li>
+</ul>
+<p>Operators:</p>
+<ul>
+<li><code>make ms4-up</code> starts the complete local stack with no keys, no <code>.env</code> file and no data download. A deterministic stub stands in for the model.</li>
+<li>When <code>WRITE_ACCESS_TOKEN</code> is set, every request that changes the workspace needs the operator token. Reads stay public.</li>
+<li>A Kubernetes deployment was added, with persistent storage and checks for scaling and isolation.</li>
+<li>An HTTPS gateway was added in front of the cluster.</li>
+<li><code>make ms4-migrate</code> applies additive database upgrades to an existing local database before the stack starts.</li>
+<li><code>make demo-upload</code> follows one generated dataset through an upload and two investigations.</li>
+</ul>
+<p>Benchmark:</p>
+<ul>
+<li>Two vendor coding agents, Claude Code and Codex CLI, were added as reference setups on the development suite.</li>
+<li>The pipeline was run on a third model, gpt-6.1-sol, on the development suite.</li>
+<li>The pipeline can run as a cloud batch job with its own test interface and ledger.</li>
+</ul>
+<h2 id="milestone-3-november-2026">Milestone 3 (November 2026)</h2>
+<p>The pipeline:</p>
+<ul>
+<li>The pipeline was added: fixed stages in a fixed order, with every test sent through the test interface.</li>
+<li>A refused test stops a run closed. The run ends with no claim.</li>
+<li>A check was added that tests each surviving claim net of the others and drops a claim whose effect disappears.</li>
+<li>A <code>two_sided</code> direction rule was added, which counts a result in either direction. The default stays <code>pre_registered</code>. The frozen benchmark design and queued investigations use <code>two_sided</code>.</li>
+<li>The test interface accepts <code>net_of</code>: a candidate tested net of up to five other candidates. Each such test is counted.</li>
+</ul>
+<p>Benchmark:</p>
+<ul>
+<li>New kinds of benchmark dataset were added: a planted signal beside a correlated copy, and two correlated signals.</li>
+<li>The benchmark design was frozen and then run once on 280 fresh datasets, on two models and three setups. See <a href="benchmark-results.html">Benchmark results</a>.</li>
+<li>A third setup was added to the comparison: the free agent with three written rules in its brief.</li>
+<li>A results dashboard was added at <code>/results.html</code>, with filters, intervals and a CSV download.</li>
+<li>A replay shows what the pipeline's runs would have claimed with the bar fixed at 1.96.</li>
+<li>An audit of the free agent transcripts reports how many runs stated a test count.</li>
+</ul>
+<p>Pages and API:</p>
+<ul>
+<li>The workspace was added as the application's front end.</li>
+<li>The console was added at <code>/console.html</code>: one keyboard-driven screen over the same data.</li>
+<li><code>GET /datasets/{dataset_hash}/history</code> returns every counted test on a dataset's returns, run by run.</li>
+<li><code>GET /log</code> takes a <code>kind</code> filter for uploaded data or benchmark runs.</li>
+<li><code>GET /ask</code> can be limited to one run with <code>run</code>. <code>GET /ask/index</code> reports what the search index holds.</li>
+<li>The API can run without Postgres and rebuild its records and search index from files at start.</li>
+</ul>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="api.html">HTTP API</a></li>
+<li><a href="benchmark-results.html">Benchmark results</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="glossary.html"><span>Previous</span>Glossary</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><div class="label">On this page</div><ul><li><a href="#milestone-5-december-2026">Milestone 5 (December 2026)</a></li><li><a href="#milestone-4-november-to-december-2026">Milestone 4 (November to December 2026)</a></li><li><a href="#milestone-3-november-2026">Milestone 3 (November 2026)</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="foot">
+  <div class="bar"><span>Honest Alpha. Research with a record.</span><span class="grow"></span><a href="/docs/">Docs</a><a href="agents-interface.html">For agents</a><a href="/llms.txt">llms.txt</a><a href="/api-reference">API reference</a><a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a></div>
+</footer>
+<script src="docs.js?v=c3a79de2a4" defer></script>
+</body>
+</html>

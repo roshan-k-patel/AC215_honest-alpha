@@ -12,7 +12,7 @@ Install Docker with Compose v2, then run:
 make ms4-up
 ```
 
-Open **http://127.0.0.1:18770**. The frontend and API share that address; interactive API documentation is at `/docs`. Use **Start with a dataset → Use the synthetic sample dataset → Prepare dataset → Start investigation**. A completed investigation with valid findings offers **Freeze findings and evaluate holdout**.
+Open **http://127.0.0.1:18770/workspace.html**. The frontend and API share that address; the landing page is at `/`, the docs are at `/docs` and the interactive API reference is at `/api-reference`. Use **Start with a dataset → Use the synthetic sample dataset → Prepare dataset → Start investigation**. A completed investigation with valid findings offers **Freeze findings and evaluate holdout**.
 
 The default uses deterministic model responses with real preparation, statistics and PostgreSQL accounting. It needs no model key, private market data or manual configuration. The interface labels this mode. Startup applies the additive database migration before launching the application, including on an existing local volume. `make ms4-down` stops services and retains their data.
 
