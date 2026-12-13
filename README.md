@@ -2,7 +2,7 @@
 
 Honest Alpha runs an AI agent's search for return-predicting signals on a server that counts every statistical test. The t-statistic a result must reach rises with the count. A result that survives gets one check on data held back from the search.
 
-[Live site](https://honest-alpha-api-545275608783.us-central1.run.app) · [Docs](docs/site/index.md) · [Quickstart](docs/site/quickstart.md) · [For agents](docs/site/agents-interface.md)
+[Live site](https://honest-alpha-api-545275608783.us-central1.run.app) · [Docs](https://honest-alpha-api-545275608783.us-central1.run.app/docs/) · [Quickstart](https://honest-alpha-api-545275608783.us-central1.run.app/docs/quickstart.html) · [For agents](https://honest-alpha-api-545275608783.us-central1.run.app/docs/agents-interface.html)
 
 ## Why it exists
 
@@ -33,7 +33,7 @@ Open <http://127.0.0.1:18770/workspace.html>, then:
 
 Stop the stack with `make ms4-down`. Your runs and the ledger are kept.
 
-The [quickstart](docs/site/quickstart.md) covers each step, the held-back check and the command-line upload. To use a live model, see [Run it locally](docs/site/run-locally.md).
+The [quickstart](https://honest-alpha-api-545275608783.us-central1.run.app/docs/quickstart.html) covers each step, the held-back check and the command-line upload. To use a live model, see [Run it locally](https://honest-alpha-api-545275608783.us-central1.run.app/docs/run-locally.html).
 
 ## How a run works
 
@@ -49,7 +49,7 @@ Every run goes through the same seven stages. A model decides in four of them. C
 | 6 | Conditional | Code | Tests each remaining claim net of the others |
 | 7 | Claim | Code | Applies the final bar and writes the claim from the stored results |
 
-More in [How it works](docs/site/how-it-works.md) and [Counting rules](docs/site/counting-rules.md).
+More in [How it works](https://honest-alpha-api-545275608783.us-central1.run.app/docs/how-it-works.html) and [Counting rules](https://honest-alpha-api-545275608783.us-central1.run.app/docs/counting-rules.html).
 
 ## Connect your own agent
 
@@ -62,7 +62,7 @@ The counted interface is an MCP server with four tools.
 | `get_test_count` | Returns the count and the bar for a dataset | No |
 | `get_interface_settings` | Returns the limits in force | No |
 
-The development stack (`make up`) serves it at `http://127.0.0.1:8001/mcp`. The hosted site does not expose it. See the [agent guide](docs/site/agent-guide.md) and the [MCP tools reference](docs/site/mcp-tools.md).
+The development stack (`make up`) serves it at `http://127.0.0.1:8001/mcp`. The hosted site does not expose it. See the [agent guide](https://honest-alpha-api-545275608783.us-central1.run.app/docs/agent-guide.html) and the [MCP tools reference](https://honest-alpha-api-545275608783.us-central1.run.app/docs/mcp-tools.html).
 
 ## Evidence
 
@@ -77,7 +77,7 @@ We tested three setups on 280 synthetic datasets with known answers, using two m
 | Honest Alpha's runs as they ran, with the bar rising | 9 |
 | The same runs replayed with the bar fixed at 1.96 | 47 |
 
-The [benchmark results](docs/site/benchmark-results.md) give every figure, including the comparisons the pipeline did not win, and the limits of the study. The [method](docs/site/benchmark.md) explains how the datasets were built.
+The [benchmark results](https://honest-alpha-api-545275608783.us-central1.run.app/docs/benchmark-results.html) give every figure, including the comparisons the pipeline did not win, and the limits of the study. The [method](https://honest-alpha-api-545275608783.us-central1.run.app/docs/benchmark.html) explains how the datasets were built.
 
 ## Repository layout
 
@@ -102,7 +102,7 @@ make ms4-e2e     # browser tests against the running stack
 make docs-site   # rebuild the docs after editing docs/site/*.md
 ```
 
-Merges to `main` are tested and deployed by CI. See the [testing guide](docs/ms4/testing.md), the [deploy guide](docs/site/deploy.md) and the [contribution rules](CONTRIBUTING.md).
+Merges to `main` are tested and deployed by CI. See the [testing guide](docs/ms4/testing.md), the [deploy guide](https://honest-alpha-api-545275608783.us-central1.run.app/docs/deploy.html) and the [contribution rules](CONTRIBUTING.md).
 
 ## Team
 
