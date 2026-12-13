@@ -42,7 +42,7 @@ PAGE = """<!doctype html>
 <link rel="alternate" type="text/markdown" href="{slug}.md">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="docs.css?v={assets}">
 </head>
 <body>
@@ -64,7 +64,7 @@ PAGE = """<!doctype html>
   </nav>
   <main id="content">
     <div class="tools"><span class="crumb">{group}</span><span class="grow"></span><button type="button" id="copy-md">Copy page as Markdown</button><a href="{slug}.md">View as Markdown</a></div>
-    <article class="prose">
+    <article class="{article}">
 {body}
     </article>
     <nav class="pager" aria-label="Previous and next">{pager}</nav>
@@ -72,7 +72,7 @@ PAGE = """<!doctype html>
   <aside class="toc" aria-label="On this page">{toc}</aside>
 </div>
 <footer class="foot">
-  <div class="bar"><span>Honest Alpha. Research with a record.</span><span class="grow"></span><a href="/docs/">Docs</a><a href="agents-interface.html">For agents</a><a href="/llms.txt">llms.txt</a><a href="/api-reference">API reference</a><a href="{github}">GitHub</a></div>
+  <div class="bar"><span>© 2026 Honest Alpha</span><span class="grow"></span><a href="/docs/">Docs</a><a href="agents-interface.html">For agents</a><a href="/llms.txt">llms.txt</a><a href="/api-reference">API reference</a><a href="{github}">GitHub</a></div>
 </footer>
 <script src="docs.js?v={assets}" defer></script>
 </body>
@@ -82,6 +82,30 @@ PAGE = """<!doctype html>
 
 def fail(message: str) -> None:
     sys.exit(f"build_docs: {message}")
+
+
+def home_layout(body: str) -> str:
+    """The docs home keeps its words and gets a layout: two buttons under the intro, the guarantees as one numbered
+    card, and each list of pages as a row of cards. The closing "Next" list repeats the cards, so it is left out."""
+    intro = re.match(r'<h1 id="overview">Overview</h1>\n<p>.*?</p>\n', body, re.S)
+    guarantees = '<h2 id="what-the-server-guarantees">What the server guarantees</h2>\n<ul>'
+    closing = re.search(r'<h2 id="next">Next</h2>\n<ul>.*?</ul>\s*$', body, re.S)
+    if not intro or body.count(guarantees) != 1 or not closing:
+        fail("index.md no longer has the intro, the guarantees list or the Next list that the home layout expects")
+    body = body[:closing.start()].rstrip("\n")
+    body = body.replace(guarantees, guarantees[:-4] + '<ul class="guar">')
+    start = '<p class="start"><a class="go primary" href="quickstart.html">Quickstart</a><a class="go" href="how-it-works.html">How it works</a></p>\n'
+    body = body[:intro.end()] + start + body[intro.end():]
+    item = re.compile(r'<li><a href="([^"]+)">([^<]+)</a>: (.+?)</li>')
+
+    def cards(m: re.Match) -> str:
+        rows = m.group(1).strip().split("\n")
+        if not all(item.fullmatch(r) for r in rows):
+            return m.group(0)
+        out = [f'<li><a href="{href}"><b>{title}</b><span>{text[0].upper() + text[1:]}</span></a></li>' for href, title, text in (item.fullmatch(r).groups() for r in rows)]
+        return '<ul class="cards">\n' + "\n".join(out) + "\n</ul>"
+
+    return re.sub(r"<ul>\n(.*?)</ul>", cards, body, flags=re.S)
 
 
 def main() -> None:
@@ -111,6 +135,9 @@ def main() -> None:
         body = body.replace("<table>", '<div class="table"><table>').replace("</table>", "</table></div>")
         anchors[slug] = set(re.findall(r'id="([^"]+)"', body))
         heads = [(t["id"], t["name"]) for t in md.toc_tokens if t["level"] == 2]
+        if slug == "index":
+            body = home_layout(body)
+            heads = [h for h in heads if h[0] != "next"]
         toc = ('<div class="label">On this page</div><ul>' + "".join(f'<li><a href="#{a}">{html.escape(n)}</a></li>' for a, n in heads) + "</ul>") if heads else ""
         sidebar = []
         for g in nav:
@@ -131,7 +158,7 @@ def main() -> None:
         first = re.search(r"<p>(.*?)</p>", body, re.S)
         description = re.sub(r"<[^>]+>", "", first.group(1)).strip() if first else SUMMARY
         built[slug] = PAGE.format(title=html.escape(title), description=html.escape(description, quote=True), digest=hashlib.sha256(text.encode()).hexdigest(),
-                                  icon=ICON, slug=slug, assets=assets, logo=LOGO, github=GITHUB, sidebar="\n".join(sidebar), group=html.escape(group), body=body, pager=pager, toc=toc)
+                                  icon=ICON, slug=slug, assets=assets, logo=LOGO, github=GITHUB, sidebar="\n".join(sidebar), group=html.escape(group), article="prose home" if slug == "index" else "prose", body=body, pager=pager, toc=toc)
         # the Markdown copy links to the other Markdown copies
         twin = re.sub(r"\]\(([a-z0-9-]+)\.html(#[^)]*)?\)", lambda m: f"]({m.group(1)}.md{m.group(2) or ''})", text)
         (OUT / f"{slug}.md").write_text(twin)
@@ -139,7 +166,7 @@ def main() -> None:
 
     # every link between pages must land on a page, and on a heading when it names one
     for slug, page in built.items():
-        for href in re.findall(r'<article class="prose">(.*?)</article>', page, re.S)[0].split('href="')[1:]:
+        for href in re.findall(r'<article class="prose[^"]*">(.*?)</article>', page, re.S)[0].split('href="')[1:]:
             href = href.split('"', 1)[0]
             if href.startswith(("http://", "https://", "mailto:", "/")):
                 continue

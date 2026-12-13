@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://honestalpha.dev/docs/quickstart.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quickstart · Honest Alpha docs</title>
+<meta name="description" content="This page takes you from a checkout of the repository to a finished investigation on the local stack. The stack needs no API keys, because a deterministic stub stands in for the language model.">
+<meta name="docs-source" content="6e9b32dff900349ab1d46c7fd8042b00ba992b9fab7274b80f9e1857be7cd8d5">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='%2315141f' stroke='%233d3e4c'/%3E%3Crect x='4' y='12.6' width='24' height='1.6' fill='%23d3ae66'/%3E%3Cpath d='M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" href="/docs/quickstart.md">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="docs.css?v=e65d093f75">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="nav">
+  <div class="bar">
+    <a class="brand" href="../" aria-label="Honest Alpha home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#15141f" stroke="#3d3e4c"/><rect x="4" y="12.6" width="24" height="1.6" fill="#d3ae66"/><path d="M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Honest Alpha</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="./" aria-current="page">Docs</a>
+      <a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a>
+      <a href="/workspace.html">Log in</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+  <details class="menu"><summary>Docs menu</summary></details>
+  <nav class="side" aria-label="Docs">
+    <div class="group"><div class="label">Start here</div><ul>
+      <li><a href="./">Overview</a></li>
+      <li><a href="quickstart.html" aria-current="page">Quickstart</a></li>
+      <li><a href="how-it-works.html">How it works</a></li>
+      <li><a href="agents-interface.html">Interface for agents</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Researchers</div><ul>
+      <li><a href="data.html">Prepare your data</a></li>
+      <li><a href="investigation.html">Run an investigation</a></li>
+      <li><a href="results.html">Read the results</a></li>
+      <li><a href="held-back-check.html">The held-back check</a></li>
+      <li><a href="search.html">Search the log</a></li>
+      <li><a href="console.html">The console</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Agents</div><ul>
+      <li><a href="agent-guide.html">Agent guide</a></li>
+      <li><a href="counting-rules.html">Counting rules</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Operators</div><ul>
+      <li><a href="run-locally.html">Run it locally</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="deploy.html">Deploy</a></li>
+      <li><a href="security.html">Security and isolation</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Evidence</div><ul>
+      <li><a href="benchmark.html">Benchmark method</a></li>
+      <li><a href="benchmark-results.html">Benchmark results</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Reference</div><ul>
+      <li><a href="api.html">HTTP API</a></li>
+      <li><a href="mcp-tools.html">MCP tools</a></li>
+      <li><a href="schemas.html">JSON schemas</a></li>
+      <li><a href="ledger.html">Ledger tables</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul></div>
+  </nav>
+  <main id="content">
+    <div class="tools"><span class="crumb">Start here</span><span class="grow"></span><button type="button" id="copy-md">Copy page as Markdown</button><a href="/docs/quickstart.md">View as Markdown</a></div>
+    <article class="prose">
+<h1 id="quickstart">Quickstart</h1>
+<p>This page takes you from a checkout of the repository to a finished investigation on the local stack. The stack needs no API keys, because a deterministic stub stands in for the language model.</p>
+<h2 id="before-you-start">Before you start</h2>
+<p>You need Docker with Compose v2, <code>make</code> and a checkout of the repository. You do not need a <code>.env</code> file, a model key or a data download.</p>
+<p>The stub gives fixed answers. It proposes the first candidates as hypotheses, plans the default test for each, keeps every result the audit asks about and requests the two half-sample checks. Data preparation, the statistical tests, the MCP calls and the ledger are real. A run on this stack shows how the system behaves. It is no evidence of how well a model performs. To use a live model, see the overlay in <a href="run-locally.html">Run it locally</a>.</p>
+<h2 id="1-start-the-stack">1. Start the stack</h2>
+<pre><code class="language-bash">make ms4-up
+</code></pre>
+<p>This applies the database upgrade in <code>db/04-holdout-results.sql</code>, then builds and starts the services in <code>compose.ms4.yaml</code>. The command returns when they are healthy.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Service</th>
+<th>What it does</th>
+<th>Address on your machine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>postgres</code></td>
+<td>Holds the ledger and the registry</td>
+<td><code>127.0.0.1:15432</code></td>
+</tr>
+<tr>
+<td><code>api</code></td>
+<td>Serves the web app and the HTTP API</td>
+<td><code>http://127.0.0.1:18770</code></td>
+</tr>
+<tr>
+<td><code>test-interface</code></td>
+<td>Runs and counts every test</td>
+<td>None. Other containers reach it on the compose network.</td>
+</tr>
+<tr>
+<td><code>worker</code></td>
+<td>Runs the pipeline with the stub</td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<p>Set <code>MS4_PORT</code> or <code>MS4_DB_PORT</code> to change the two ports.</p>
+<h2 id="2-open-the-workspace">2. Open the workspace</h2>
+<p>Open <code>http://127.0.0.1:18770/workspace.html</code>. You see the heading "Evidence before conviction." The root address <code>http://127.0.0.1:18770</code> shows the landing page, which links to the workspace.</p>
+<p>This stack sets no <code>WRITE_ACCESS_TOKEN</code>, so the workspace does not ask for an access code.</p>
+<h2 id="3-get-the-sample-dataset">3. Get the sample dataset</h2>
+<p>The stack serves a synthetic sample: 150 firms over 96 months, with five candidate predictors, one control and the next-month return <code>ret_next</code>. The files are <code>panel.csv</code>, <code>dictionary.csv</code> and <code>hypotheses.yaml</code>, from <code>src/generator/examples/user_upload/</code> in the repository.</p>
+<p>In the workspace, select <strong>New investigation</strong>, then <strong>Use synthetic data</strong>. The form loads all three files and shows "Synthetic sample selected with its dictionary and hypotheses."</p>
+<p>To download the files instead:</p>
+<pre><code class="language-bash">curl -O http://127.0.0.1:18770/sample/panel.csv
+curl -O http://127.0.0.1:18770/sample/dictionary.csv
+curl -O http://127.0.0.1:18770/sample/hypotheses.yaml
+</code></pre>
+<h2 id="4-upload-it">4. Upload it</h2>
+<p>Select <strong>Prepare dataset</strong>. The server checks the panel, splits the months and opens the dataset page. Under "Data preparation" you see the number of observations, candidate predictors and supplied hypotheses. The bar under "Research and reserved months" shows the research months, the gap and the held-back months. "Predictor dictionary" lists the identifier each predictor gets, such as <code>V1</code>.</p>
+<p>You can also upload from the command line:</p>
+<pre><code class="language-bash">curl -sS -X POST http://127.0.0.1:18770/datasets \
+  -F data=@panel.csv \
+  -F dictionary=@dictionary.csv \
+  -F hypotheses=@hypotheses.yaml
+</code></pre>
+<p>The reply includes the <code>dataset_hash</code>. The dataset then appears under <strong>Datasets</strong> in the workspace.</p>
+<h2 id="5-start-an-investigation">5. Start an investigation</h2>
+<p>On the dataset page, the panel "Investigate this dataset" shows the method "Controlled pipeline" and the model "Deterministic demo (no LLM)". Select <strong>Start investigation</strong>. The address changes to <code>#run/&lt;run_id&gt;</code>.</p>
+<h2 id="6-watch-the-stages">6. Watch the stages</h2>
+<p>While the worker runs, the page shows "Investigation in progress" and refreshes every three seconds. You can leave and return. The status badge reads "Investigating" and then "Completed".</p>
+<ul>
+<li><strong>Activity</strong> lists the recorded events as the run writes them.</li>
+<li><strong>Evidence trail</strong> appears once the run has saved stage files. It shows "What happened to each candidate", then one entry per saved file: Run parameters, Prompts, Hypothesis, Design, Results, Audit, Robustness, Conditional and Evidence summary. Open an entry to read the prompt it was given and the JSON it produced.</li>
+</ul>
+<h2 id="7-read-the-findings">7. Read the findings</h2>
+<p>The <strong>Findings</strong> tab lists the retained candidates. Select one to see its direction, the "Research rationale", the "Reported research t" and the test specification. The badge reads "Holdout not confirmed" until you run the held-back check.</p>
+<p>On the right, "Account for the search" gives the number of counted tests in the counting group and the bar that was applied, labelled "Research hurdle". <strong>Inspect the test ledger</strong> opens every recorded call. <strong>Export record</strong> downloads the whole record as JSON.</p>
+<h2 id="8-run-the-held-back-check">8. Run the held-back check</h2>
+<p>The held-back check needs <code>ENABLE_HOLDOUT</code> set to <code>1</code> on the <code>api</code> service. <code>compose.ms4.yaml</code> sets it. Without it, the panel reads "Holdout status unavailable".</p>
+<p>In the panel "Ready for an independent check", select <strong>Freeze findings and evaluate holdout</strong> and confirm. The panel changes to "Validation complete". Open "Inspect reserved-data results and frozen receipt" to see each finding's t-statistic on the held-back months and its result: Passed, Did not pass or Inconclusive.</p>
+<p>The check runs once and cannot be undone. It closes the counting group, so this stack will refuse any new investigation on the sample, including a re-upload of the same returns. Read <a href="held-back-check.html">The held-back check</a> before you run it on your own data.</p>
+<h2 id="9-stop-the-stack">9. Stop the stack</h2>
+<pre><code class="language-bash">make ms4-down
+</code></pre>
+<p>This stops the services and keeps your uploads, investigations and ledger in Docker volumes. <code>make ms4-up</code> brings them back. To delete the volumes and start empty, run <code>docker compose -f compose.ms4.yaml down -v</code>.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="how-it-works.html">How it works</a></li>
+<li><a href="run-locally.html">Run it locally</a></li>
+<li><a href="data.html">Prepare your data</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="./"><span>Previous</span>Overview</a><a class="next" href="how-it-works.html"><span>Next</span>How it works</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><div class="label">On this page</div><ul><li><a href="#before-you-start">Before you start</a></li><li><a href="#1-start-the-stack">1. Start the stack</a></li><li><a href="#2-open-the-workspace">2. Open the workspace</a></li><li><a href="#3-get-the-sample-dataset">3. Get the sample dataset</a></li><li><a href="#4-upload-it">4. Upload it</a></li><li><a href="#5-start-an-investigation">5. Start an investigation</a></li><li><a href="#6-watch-the-stages">6. Watch the stages</a></li><li><a href="#7-read-the-findings">7. Read the findings</a></li><li><a href="#8-run-the-held-back-check">8. Run the held-back check</a></li><li><a href="#9-stop-the-stack">9. Stop the stack</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="foot">
+  <div class="bar"><span>© 2026 Honest Alpha</span><span class="grow"></span><a href="./">Docs</a><a href="agents-interface.html">For agents</a><a href="/llms.txt">llms.txt</a><a href="/api-reference">API reference</a><a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a></div>
+</footer>
+<script src="docs.js?v=e65d093f75" defer></script>
+</body>
+</html>

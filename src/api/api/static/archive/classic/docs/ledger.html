@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://honestalpha.dev/docs/ledger.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger tables · Honest Alpha docs</title>
+<meta name="description" content="The ledger is a PostgreSQL database. This page lists its tables, what the application may do to each, the indexes that keep the count consistent under concurrency, and what a row in tests holds for a counted test, a repeat and a refusal.">
+<meta name="docs-source" content="e98fc4328008b51eea332cb0eb3e85624395914e2db7b802dbefede4c5c8f732">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='%2315141f' stroke='%233d3e4c'/%3E%3Crect x='4' y='12.6' width='24' height='1.6' fill='%23d3ae66'/%3E%3Cpath d='M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" href="/docs/ledger.md">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="docs.css?v=c3a79de2a4">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="nav">
+  <div class="bar">
+    <a class="brand" href="../" aria-label="Honest Alpha home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#15141f" stroke="#3d3e4c"/><rect x="4" y="12.6" width="24" height="1.6" fill="#d3ae66"/><path d="M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Honest Alpha</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="./" aria-current="page">Docs</a>
+      <a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a>
+      <a href="/workspace.html">Log in</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+  <details class="menu"><summary>Docs menu</summary></details>
+  <nav class="side" aria-label="Docs">
+    <div class="group"><div class="label">Start here</div><ul>
+      <li><a href="./">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+      <li><a href="how-it-works.html">How it works</a></li>
+      <li><a href="agents-interface.html">Interface for agents</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Researchers</div><ul>
+      <li><a href="data.html">Prepare your data</a></li>
+      <li><a href="investigation.html">Run an investigation</a></li>
+      <li><a href="results.html">Read the results</a></li>
+      <li><a href="held-back-check.html">The held-back check</a></li>
+      <li><a href="search.html">Search the log</a></li>
+      <li><a href="console.html">The console</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Agents</div><ul>
+      <li><a href="agent-guide.html">Agent guide</a></li>
+      <li><a href="counting-rules.html">Counting rules</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Operators</div><ul>
+      <li><a href="run-locally.html">Run it locally</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="deploy.html">Deploy</a></li>
+      <li><a href="security.html">Security and isolation</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Evidence</div><ul>
+      <li><a href="benchmark.html">Benchmark method</a></li>
+      <li><a href="benchmark-results.html">Benchmark results</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Reference</div><ul>
+      <li><a href="api.html">HTTP API</a></li>
+      <li><a href="mcp-tools.html">MCP tools</a></li>
+      <li><a href="schemas.html">JSON schemas</a></li>
+      <li><a href="ledger.html" aria-current="page">Ledger tables</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul></div>
+  </nav>
+  <main id="content">
+    <div class="tools"><span class="crumb">Reference</span><span class="grow"></span><button type="button" id="copy-md">Copy page as Markdown</button><a href="/docs/ledger.md">View as Markdown</a></div>
+    <article class="prose">
+<h1 id="ledger-tables">Ledger tables</h1>
+<p>The ledger is a PostgreSQL database. This page lists its tables, what the application may do to each, the indexes that keep the count consistent under concurrency, and what a row in <code>tests</code> holds for a counted test, a repeat and a refusal.</p>
+<h2 id="where-the-schema-lives">Where the schema lives</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>db/01-schema.sql</code></td>
+<td>Creates the tables and indexes</td>
+</tr>
+<tr>
+<td><code>db/02-grants.sql</code></td>
+<td>Creates the application role and its privileges</td>
+</tr>
+<tr>
+<td><code>db/04-holdout-results.sql</code></td>
+<td>Adds <code>holdout_results</code>. It is additive and safe to apply to an existing database</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Postgres image applies the files in <code>db/</code> once, on an empty volume. <code>make ms4-migrate</code> applies <code>db/04-holdout-results.sql</code> to an existing local database.</p>
+<p>The schema uses the repository's internal names. A counting group is a <code>family</code>, a counted test is a <code>look</code>, the bar is the <code>hurdle</code>, a dataset is a <code>case</code> and the held-back data is the <code>holdout</code>.</p>
+<h2 id="tables">Tables</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Table</th>
+<th>One row per</th>
+<th>Key columns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>suite_versions</code></td>
+<td>Benchmark suite version</td>
+<td><code>suite_version</code>, <code>suite_build_id</code>, <code>spec_hash</code>, <code>panel_hash</code></td>
+</tr>
+<tr>
+<td><code>cases</code></td>
+<td>Dataset, uploaded or benchmark</td>
+<td><code>case_id</code>, <code>dataset_kind</code> (<code>eval</code> or <code>user</code>), <code>dataset_fingerprint</code>, <code>return_panel_id</code>, <code>suite_version</code>, <code>suite_build_id</code></td>
+</tr>
+<tr>
+<td><code>datasets</code></td>
+<td>Upload</td>
+<td><code>dataset_hash</code> (SHA-256 of the data CSV), <code>team_id</code>, <code>return_panel_id</code>, <code>case_id</code>, <code>manifest</code>, <code>prepare_manifest</code></td>
+</tr>
+<tr>
+<td><code>families</code></td>
+<td>Counting group</td>
+<td><code>family_id</code>, <code>kind</code> (<code>research</code> or <code>eval</code>), <code>return_panel_id</code>, <code>team_id</code>, <code>run_id</code>, <code>case_id</code></td>
+</tr>
+<tr>
+<td><code>runs</code></td>
+<td>Run</td>
+<td><code>run_id</code>, <code>case_id</code>, <code>family_id</code>, <code>harness_level</code>, <code>brief_framing</code>, <code>model_id</code>, <code>prompt_version</code>, <code>schema_version</code>, <code>code_commit</code>, <code>status</code></td>
+</tr>
+<tr>
+<td><code>tests</code></td>
+<td>Call to the test interface</td>
+<td>See <a href="#a-row-in-tests">A row in tests</a></td>
+</tr>
+<tr>
+<td><code>holdout_looks</code></td>
+<td>Opening of a group's held-back data</td>
+<td><code>family_id</code>, <code>run_id</code>, <code>claim_hash</code>, <code>seq</code>, <code>result</code></td>
+</tr>
+<tr>
+<td><code>holdout_results</code></td>
+<td>Finished held-back check</td>
+<td><code>holdout_id</code> (the <code>holdout_looks</code> row), <code>result</code></td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td>Event a run emitted</td>
+<td><code>run_id</code>, <code>seq</code>, <code>kind</code>, <code>event</code>, <code>event_text</code></td>
+</tr>
+<tr>
+<td><code>event_chunks</code></td>
+<td>Embedded piece of an event, for search</td>
+<td><code>run_id</code>, <code>seq</code>, <code>chunk</code>, <code>text</code>, <code>embedding</code>, <code>embed_model</code></td>
+</tr>
+<tr>
+<td><code>claims</code></td>
+<td>Run's final claim</td>
+<td><code>run_id</code>, <code>claim</code>, <code>valid</code></td>
+</tr>
+<tr>
+<td><code>outcomes</code></td>
+<td>Candidate of a scored benchmark run</td>
+<td><code>run_id</code>, <code>candidate</code>, <code>planted</code>, <code>claimed</code>, <code>outcome</code>, <code>reported_t</code>, <code>recomputed_t</code>, <code>true_effect_t</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Notes on single tables:</p>
+<ul>
+<li><strong><code>families</code>.</strong> For an uploaded dataset the <code>family_id</code> is <code>&lt;return_panel_id&gt;|&lt;team_id&gt;</code>. The count then carries across runs and across re-uploads of the same returns. For a benchmark dataset it is <code>&lt;run_id&gt;|&lt;case_id&gt;</code>, so each benchmark run starts from zero.</li>
+<li><strong><code>cases</code>.</strong> The table has no column for the kind of benchmark dataset. Answer-key material stays out of the ledger's dataset records.</li>
+<li><strong><code>outcomes</code>.</strong> Only the scorer writes it, and only for benchmark runs. Uploaded datasets have no answer key and no rows here.</li>
+<li><strong><code>holdout_looks</code> and <code>holdout_results</code>.</strong> The first is written before any held-back row is read. Its <code>result</code> holds the frozen claims and the count of tests in the group at that moment. The second is written when the check ends, and its <code>result.state</code> must be <code>completed</code> or <code>failed</code>. Completion is a new row. The first row is never updated.</li>
+</ul>
+<h2 id="what-the-application-role-may-do">What the application role may do</h2>
+<p>The services connect as the application role. The database owner is used for migrations only.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Select</th>
+<th>Insert</th>
+<th>Update</th>
+<th>Delete</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tests</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>holdout_looks</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>holdout_results</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>event_chunks</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>suite_versions</code>, <code>families</code>, <code>outcomes</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>runs</code>, <code>datasets</code>, <code>cases</code>, <code>claims</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+<p>The application can add a test and read it. It has no privilege to change or remove one. An attempt fails in the database with a permission error. No table grants delete.</p>
+<h2 id="indexes-that-keep-the-count-consistent">Indexes that keep the count consistent</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Index</th>
+<th>Columns</th>
+<th>What it guarantees</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tests_family_seq</code> (unique, where <code>family_seq</code> is set)</td>
+<td><code>family_id</code>, <code>family_seq</code></td>
+<td>Two calls in one counting group can never record the same running count</td>
+</tr>
+<tr>
+<td><code>tests_run_index</code> (unique)</td>
+<td><code>run_id</code>, <code>test_index</code></td>
+<td>Each call of a run has its own number, refusals included</td>
+</tr>
+<tr>
+<td><code>holdout_family_seq</code> (unique)</td>
+<td><code>family_id</code>, <code>seq</code></td>
+<td>A group cannot hold two rows with the same sequence number. The API always writes <code>seq</code> 1, so the opening of a group's held-back data is recorded once</td>
+</tr>
+<tr>
+<td><code>events_run_seq</code> (unique)</td>
+<td><code>run_id</code>, <code>seq</code></td>
+<td>One event per position in a run</td>
+</tr>
+<tr>
+<td><code>event_chunks_key</code> (unique)</td>
+<td><code>run_id</code>, <code>seq</code>, <code>chunk</code></td>
+<td>One embedded piece per position</td>
+</tr>
+<tr>
+<td><code>outcomes_run_candidate</code> (unique)</td>
+<td><code>run_id</code>, <code>candidate</code></td>
+<td>One verdict per candidate of a run</td>
+</tr>
+</tbody>
+</table></div>
+<p>The test interface takes a transaction-scoped advisory lock on the counting group for the whole of count, compute and insert. Two concurrent calls in one group therefore run one after the other, and the second sees the count the first left. The unique index on <code>tests</code> is the backstop. If two calls ever computed the same count, the second insert would fail and that call would return no result.</p>
+<p>A counted row's <code>family_seq</code> is the group's count before the call plus the row's <code>looks</code>. The sum of <code>looks</code> over a group's rows therefore equals its latest <code>family_seq</code>, with no gap and no number used twice.</p>
+<p>The held-back check takes the same advisory lock. The API inserts the <code>holdout_looks</code> row with <code>seq</code> 1 and returns the saved row to any later request. Once a group has a row in <code>holdout_looks</code>, the test interface refuses every new test in that group.</p>
+<h2 id="a-row-in-tests">A row in tests</h2>
+<p>The test interface writes one row per call, before it returns the result. If the write fails, the caller gets no result.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>Row id</td>
+</tr>
+<tr>
+<td><code>family_id</code>, <code>team_id</code></td>
+<td>The counting group, and the team for an uploaded dataset</td>
+</tr>
+<tr>
+<td><code>run_id</code>, <code>case_id</code></td>
+<td>The run that made the call and the dataset</td>
+</tr>
+<tr>
+<td><code>dataset_fingerprint</code>, <code>return_panel_id</code></td>
+<td>The identity of the data and of its returns</td>
+</tr>
+<tr>
+<td><code>test_index</code></td>
+<td>The run's call number, refusals included</td>
+</tr>
+<tr>
+<td><code>family_seq</code></td>
+<td>The group's running count after this call. Null for a repeat or a refusal</td>
+</tr>
+<tr>
+<td><code>spec_hash</code></td>
+<td>SHA-256 of the request in canonical form, with defaults filled in and <code>run_id</code> removed</td>
+</tr>
+<tr>
+<td><code>spec</code></td>
+<td>The request</td>
+</tr>
+<tr>
+<td><code>result</code></td>
+<td>The response body. Null for a refusal</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>ok</code> or <code>rejected</code></td>
+</tr>
+<tr>
+<td><code>looks</code></td>
+<td>Tests counted by this call</td>
+</tr>
+<tr>
+<td><code>repeat_of</code></td>
+<td>The <code>id</code> of the earlier row this call repeats</td>
+</tr>
+<tr>
+<td><code>suite_version</code>, <code>suite_build_id</code></td>
+<td>The benchmark suite of the dataset. Null for an uploaded dataset</td>
+</tr>
+<tr>
+<td><code>code_commit</code>, <code>interface_version</code></td>
+<td>The commit and version of the test interface that wrote the row</td>
+</tr>
+<tr>
+<td><code>created</code></td>
+<td>Time of the write</td>
+</tr>
+</tbody>
+</table></div>
+<p>The three kinds of row differ as follows.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Counted test</th>
+<th>Repeat</th>
+<th>Refusal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>status</code></td>
+<td><code>ok</code></td>
+<td><code>ok</code></td>
+<td><code>rejected</code></td>
+</tr>
+<tr>
+<td><code>looks</code></td>
+<td>The number of variables in the request</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>family_seq</code></td>
+<td>The count after the call</td>
+<td>null</td>
+<td>null</td>
+</tr>
+<tr>
+<td><code>repeat_of</code></td>
+<td>null</td>
+<td>The first <code>ok</code> row in the group with the same <code>spec_hash</code></td>
+<td>null</td>
+</tr>
+<tr>
+<td><code>spec</code></td>
+<td>The canonical request</td>
+<td>The canonical request</td>
+<td>The request as sent without <code>run_id</code>, plus <code>_errors</code> with the reasons</td>
+</tr>
+<tr>
+<td><code>result</code></td>
+<td>Statistics, <code>looks_so_far</code>, <code>hurdle</code></td>
+<td>The stored statistics with the group's current <code>looks_so_far</code> and <code>hurdle</code></td>
+<td>null</td>
+</tr>
+</tbody>
+</table></div>
+<p>Details:</p>
+<ul>
+<li><strong>Counted test.</strong> <code>result.results</code> holds one entry per variable with <code>t_stat</code>, <code>signed_t</code>, <code>mean_ls_return</code>, <code>n_months</code> and <code>passes_hurdle</code>. <code>result.hurdle</code> is the two-sided Bonferroni bar at 5% for the count in <code>result.looks_so_far</code>.</li>
+<li><strong>Repeat.</strong> A request whose <code>spec_hash</code> matches an earlier <code>ok</code> row in the same group is served from that row and counts nothing. <code>passes_hurdle</code> is judged again against the bar at the group's current count, so an old result can stop passing as the count grows.</li>
+<li><strong>Refusal.</strong> A refused request is logged and counts nothing. Examples are a variable outside the dataset's candidate list, months outside the training months, a request past the per-run cap, and any request to a group whose held-back data has been opened. For a refusal <code>spec_hash</code> is a hash of the request as sent.</li>
+</ul>
+<p>A request that names no known dataset is refused without a row, because every row must reference a dataset.</p>
+<p>The schema's design rule is that every log row carries the suite version and the code commit. In <code>tests</code> these are the columns <code>suite_version</code>, <code>suite_build_id</code>, <code>code_commit</code> and <code>interface_version</code>. The <code>runs</code> table also records <code>code_commit</code>, and <code>cases</code> records the suite version of each benchmark dataset.</p>
+<h2 id="reading-the-ledger">Reading the ledger</h2>
+<p>You do not need database access to read it. <code>GET /log</code> returns the counting groups with their tests, <code>GET /runs/{run_id}/tests</code> returns one run's rows, and <code>GET /datasets/{dataset_hash}/history</code> returns the count for one uploaded dataset. See <a href="api.html">HTTP API</a>.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="counting-rules.html">Counting rules</a></li>
+<li><a href="held-back-check.html">The held-back check</a></li>
+<li><a href="api.html">HTTP API</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="schemas.html"><span>Previous</span>JSON schemas</a><a class="next" href="glossary.html"><span>Next</span>Glossary</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><div class="label">On this page</div><ul><li><a href="#where-the-schema-lives">Where the schema lives</a></li><li><a href="#tables">Tables</a></li><li><a href="#what-the-application-role-may-do">What the application role may do</a></li><li><a href="#indexes-that-keep-the-count-consistent">Indexes that keep the count consistent</a></li><li><a href="#a-row-in-tests">A row in tests</a></li><li><a href="#reading-the-ledger">Reading the ledger</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="foot">
+  <div class="bar"><span>Honest Alpha. Research with a record.</span><span class="grow"></span><a href="./">Docs</a><a href="agents-interface.html">For agents</a><a href="/llms.txt">llms.txt</a><a href="/api-reference">API reference</a><a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a></div>
+</footer>
+<script src="docs.js?v=c3a79de2a4" defer></script>
+</body>
+</html>

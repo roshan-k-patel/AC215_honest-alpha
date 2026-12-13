@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://honestalpha.dev/docs/configuration.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration · Honest Alpha docs</title>
+<meta name="description" content="Every setting is an environment variable read by one service at start. This page lists them by service, with the default each one has in the code.">
+<meta name="docs-source" content="b1be9de81a5065d180c9a24886285969bc3005ec89fcc35afa07fe311ad6a606">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='%2315141f' stroke='%233d3e4c'/%3E%3Crect x='4' y='12.6' width='24' height='1.6' fill='%23d3ae66'/%3E%3Cpath d='M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" href="/docs/configuration.md">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="docs.css?v=e65d093f75">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="nav">
+  <div class="bar">
+    <a class="brand" href="../" aria-label="Honest Alpha home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#15141f" stroke="#3d3e4c"/><rect x="4" y="12.6" width="24" height="1.6" fill="#d3ae66"/><path d="M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Honest Alpha</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="./" aria-current="page">Docs</a>
+      <a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a>
+      <a href="/workspace.html">Log in</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+  <details class="menu"><summary>Docs menu</summary></details>
+  <nav class="side" aria-label="Docs">
+    <div class="group"><div class="label">Start here</div><ul>
+      <li><a href="./">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+      <li><a href="how-it-works.html">How it works</a></li>
+      <li><a href="agents-interface.html">Interface for agents</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Researchers</div><ul>
+      <li><a href="data.html">Prepare your data</a></li>
+      <li><a href="investigation.html">Run an investigation</a></li>
+      <li><a href="results.html">Read the results</a></li>
+      <li><a href="held-back-check.html">The held-back check</a></li>
+      <li><a href="search.html">Search the log</a></li>
+      <li><a href="console.html">The console</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Agents</div><ul>
+      <li><a href="agent-guide.html">Agent guide</a></li>
+      <li><a href="counting-rules.html">Counting rules</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Operators</div><ul>
+      <li><a href="run-locally.html">Run it locally</a></li>
+      <li><a href="configuration.html" aria-current="page">Configuration</a></li>
+      <li><a href="deploy.html">Deploy</a></li>
+      <li><a href="security.html">Security and isolation</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Evidence</div><ul>
+      <li><a href="benchmark.html">Benchmark method</a></li>
+      <li><a href="benchmark-results.html">Benchmark results</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Reference</div><ul>
+      <li><a href="api.html">HTTP API</a></li>
+      <li><a href="mcp-tools.html">MCP tools</a></li>
+      <li><a href="schemas.html">JSON schemas</a></li>
+      <li><a href="ledger.html">Ledger tables</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul></div>
+  </nav>
+  <main id="content">
+    <div class="tools"><span class="crumb">Operators</span><span class="grow"></span><button type="button" id="copy-md">Copy page as Markdown</button><a href="/docs/configuration.md">View as Markdown</a></div>
+    <article class="prose">
+<h1 id="configuration">Configuration</h1>
+<p>Every setting is an environment variable read by one service at start. This page lists them by service, with the default each one has in the code.</p>
+<h2 id="where-settings-are-set">Where settings are set</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Stack</th>
+<th>Where the values come from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No-keys stack (<code>make ms4-up</code>)</td>
+<td>Written in <code>compose.ms4.yaml</code>. Only the two host ports and <code>GIT_COMMIT</code> are read from your shell.</td>
+</tr>
+<tr>
+<td>Development stack (<code>make up</code>)</td>
+<td><code>.env</code> in the repository for settings, <code>../secrets/honest-alpha.env</code> for secrets.</td>
+</tr>
+<tr>
+<td>Kubernetes</td>
+<td>Written into the manifests by <code>deploy/kubernetes/render.py</code>. Secrets come from Kubernetes Secrets.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A default in the tables below is the value the service uses when the variable is unset. A stack can set a different value. The <a href="deploy.html">Deploy</a> page lists the queue limits and the mode the Kubernetes manifests set. <code>deploy/kubernetes/render.py</code> holds the full list.</p>
+<h2 id="api">API</h2>
+<p>Read in <code>src/api/api/config.py</code>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DATABASE_URL</code></td>
+<td>Postgres URL for the application role. When unset, the registry lives in memory, which is meant for tests.</td>
+<td>unset</td>
+</tr>
+<tr>
+<td><code>DATA_DIR</code></td>
+<td>Folder that holds <code>uploads/</code>, <code>prepared/</code> and <code>runs/</code>.</td>
+<td><code>/data</code></td>
+</tr>
+<tr>
+<td><code>RUNS_DIR</code></td>
+<td>Folder to read and write run folders in place of <code>DATA_DIR/runs</code>.</td>
+<td>unset</td>
+</tr>
+<tr>
+<td><code>SPECS_DIR</code></td>
+<td>Folder with the preparation spec and brief template.</td>
+<td><code>/specs</code></td>
+</tr>
+<tr>
+<td><code>SCHEMAS_DIR</code></td>
+<td>Folder with the JSON schemas.</td>
+<td><code>/schemas</code></td>
+</tr>
+<tr>
+<td><code>SAMPLE_DIR</code></td>
+<td>Folder with the sample dataset the workspace offers.</td>
+<td>unset (no sample)</td>
+</tr>
+<tr>
+<td><code>TEAM_ID</code></td>
+<td>Part of the counting group id for uploaded datasets.</td>
+<td><code>team-honest-alpha</code></td>
+</tr>
+<tr>
+<td><code>GIT_COMMIT</code></td>
+<td>Code commit shown by <code>/health</code> and recorded with each held-back check.</td>
+<td>unset</td>
+</tr>
+<tr>
+<td><code>ENABLE_RUN_QUEUE</code></td>
+<td><code>1</code> lets <code>POST /runs</code> queue investigations for the worker.</td>
+<td>off</td>
+</tr>
+<tr>
+<td><code>ENABLE_HOLDOUT</code></td>
+<td><code>1</code> turns on the held-back check.</td>
+<td>off</td>
+</tr>
+<tr>
+<td><code>HARNESS_DEMO</code></td>
+<td><code>1</code> queues investigations with the stub model. Any other value queues them with <code>LLM_MODEL</code>.</td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td><code>LLM_MODEL</code></td>
+<td>Model id pinned to each queued investigation when demo mode is off. The queue refuses to start without it in that case.</td>
+<td>unset</td>
+</tr>
+<tr>
+<td><code>LLM_REASONING_EFFORT</code></td>
+<td>Shown by <code>/health</code>.</td>
+<td>unset</td>
+</tr>
+<tr>
+<td><code>MAX_PENDING_RUNS</code></td>
+<td>Most investigations that may be pending at once. Runs in state <code>queued</code>, <code>running</code> or <code>uncertain</code> count as pending.</td>
+<td><code>10</code></td>
+</tr>
+<tr>
+<td><code>MAX_TOTAL_RUNS</code></td>
+<td>Most investigations the install accepts over its lifetime. <code>0</code> means no limit.</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>WRITE_ACCESS_TOKEN</code></td>
+<td>When set, every request that is not GET, HEAD or OPTIONS needs <code>Authorization: Bearer &lt;token&gt;</code>.</td>
+<td>unset (writes are open)</td>
+</tr>
+<tr>
+<td><code>LLM_API_KEY</code>, <code>LLM_BASE_URL</code></td>
+<td>Key and base URL for the embedding model used by log search. Without a key, search uses a built-in hash-based embedding.</td>
+<td>unset</td>
+</tr>
+<tr>
+<td><code>EMBED_MODEL</code></td>
+<td>Embedding model for log search.</td>
+<td><code>text-embedding-3-small</code></td>
+</tr>
+<tr>
+<td><code>PORT</code></td>
+<td>Port the API listens on.</td>
+<td><code>8000</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Four more settings apply only when the API runs without a database.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RESTORE_FROM_DISK</code></td>
+<td><code>1</code>, <code>true</code> or <code>yes</code> rebuilds the registry and the search index from the files under <code>DATA_DIR</code> at start.</td>
+<td>off</td>
+</tr>
+<tr>
+<td><code>SEED_RUNS_DIR</code></td>
+<td>Recorded runs copied into the runs folder once, when that folder is empty.</td>
+<td>unset</td>
+</tr>
+<tr>
+<td><code>RESTORE_REFRESH_SECONDS</code></td>
+<td>How often a dataset listing rescans the disk.</td>
+<td><code>15</code></td>
+</tr>
+<tr>
+<td><code>RESTORE_INDEX_DIR</code></td>
+<td>Index only the runs under this folder at start.</td>
+<td>unset (every run)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="test-interface">Test interface</h2>
+<p>Read in <code>src/test_interface/test_interface/config.py</code> and <code>mcp_server.py</code>. The service listens on port 8001.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DATABASE_URL</code></td>
+<td>Postgres URL for the application role. When unset, the ledger lives in memory, which is meant for tests.</td>
+<td>unset</td>
+</tr>
+<tr>
+<td><code>CASE_ROOTS</code></td>
+<td>Folders searched for datasets, separated by colons.</td>
+<td><code>/cases:/prepared</code></td>
+</tr>
+<tr>
+<td><code>SCHEMAS_DIR</code></td>
+<td>Folder with the JSON schemas.</td>
+<td><code>/schemas</code></td>
+</tr>
+<tr>
+<td><code>TEAM_ID</code></td>
+<td>Part of the counting group id for uploaded datasets. Must match the API's value.</td>
+<td><code>team-honest-alpha</code></td>
+</tr>
+<tr>
+<td><code>GIT_COMMIT</code></td>
+<td>Code commit recorded in each ledger row.</td>
+<td>unset</td>
+</tr>
+<tr>
+<td><code>TI_ALPHA</code></td>
+<td>Error rate the bar protects across a counting group.</td>
+<td><code>0.05</code></td>
+</tr>
+<tr>
+<td><code>TI_MAX_LOOKS_PER_RUN</code></td>
+<td>Most counted tests one run may make. A request that would pass the cap is rejected and is not counted.</td>
+<td><code>20</code></td>
+</tr>
+<tr>
+<td><code>TI_HOLDOUT_CAP</code></td>
+<td>Limit reported by <code>/health</code> and by the counting group status as <code>holdout_cap</code>.</td>
+<td><code>3</code></td>
+</tr>
+<tr>
+<td><code>TI_MCP_TOKEN</code></td>
+<td>Token every <code>/mcp</code> request must carry. At least 24 characters.</td>
+<td>unset</td>
+</tr>
+<tr>
+<td><code>TI_MCP_OPEN</code></td>
+<td><code>1</code> serves <code>/mcp</code> with no token. For a service only a private network can reach.</td>
+<td>off</td>
+</tr>
+<tr>
+<td><code>TI_MCP_ONLY</code></td>
+<td><code>1</code> serves <code>/mcp</code> and <code>/health</code> and nothing else. Needs <code>TI_MCP_TOKEN</code>.</td>
+<td>off</td>
+</tr>
+<tr>
+<td><code>TI_MCP_RUN_ID</code>, <code>TI_MCP_CASE_ID</code></td>
+<td>Fix the run id or dataset id for every MCP call. A fixed field leaves the tool's input schema.</td>
+<td>unset</td>
+</tr>
+<tr>
+<td><code>TI_MCP_ALLOWED_HOSTS</code></td>
+<td>Extra <code>Host</code> header values the MCP endpoint accepts, separated by commas.</td>
+<td>unset</td>
+</tr>
+</tbody>
+</table></div>
+<p>Four counting parameters are fixed in the code and have no environment variable: the bar is two-sided, <code>n_groups</code> must be between 2 and 20, and a t-statistic needs at least 2 months.</p>
+<h2 id="the-pipeline">The pipeline</h2>
+<p>Read in <code>src/harness/harness/config.py</code> and <code>run_case.py</code>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HARNESS_MAX_HYPOTHESES</code></td>
+<td>Most ideas the model may propose in one run.</td>
+<td><code>10</code></td>
+</tr>
+<tr>
+<td><code>HARNESS_MAX_TESTS</code></td>
+<td>Most first-round tests in one run.</td>
+<td><code>10</code></td>
+</tr>
+<tr>
+<td><code>HARNESS_MAX_ROBUSTNESS</code></td>
+<td>Most robustness tests in one run.</td>
+<td><code>4</code></td>
+</tr>
+<tr>
+<td><code>HARNESS_NET_OF_CLAIMS</code></td>
+<td><code>1</code> adds a stage that tests each surviving result net of the others. It may add up to 6 counted tests.</td>
+<td>off</td>
+</tr>
+<tr>
+<td><code>HARNESS_DIRECTION_RULE</code></td>
+<td><code>pre_registered</code>: a result counts only in the direction the idea stated. <code>two_sided</code>: it counts in either direction.</td>
+<td><code>pre_registered</code></td>
+</tr>
+<tr>
+<td><code>HARNESS_AUDIT_VIEW</code></td>
+<td><code>full</code>: the audit step sees every test of the run. <code>count</code>: it sees the survivors and the count.</td>
+<td><code>full</code></td>
+</tr>
+<tr>
+<td><code>HARNESS_HYPOTHESIS_REASON</code></td>
+<td><code>0</code> removes the <code>reason</code> field from each idea.</td>
+<td>on</td>
+</tr>
+<tr>
+<td><code>HARNESS_MAX_OUTPUT_TOKENS</code></td>
+<td>Output token limit per model call.</td>
+<td>unset (provider default)</td>
+</tr>
+<tr>
+<td><code>HARNESS_TIME_CAP_MIN</code></td>
+<td>Time limit for one run, in minutes.</td>
+<td><code>20</code></td>
+</tr>
+<tr>
+<td><code>HARNESS_PROMPTS_DIR</code></td>
+<td>Folder with the role prompts.</td>
+<td>the built-in prompts</td>
+</tr>
+<tr>
+<td><code>SCHEMAS_DIR</code></td>
+<td>Folder with the JSON schemas.</td>
+<td>the repository's <code>schemas/</code></td>
+</tr>
+<tr>
+<td><code>TEST_INTERFACE_URL</code></td>
+<td>Address of the test interface.</td>
+<td><code>http://test_interface:8001</code></td>
+</tr>
+<tr>
+<td><code>TEST_INTERFACE_TRANSPORT</code></td>
+<td><code>rest</code> or <code>mcp</code>.</td>
+<td><code>rest</code></td>
+</tr>
+<tr>
+<td><code>TI_MCP_TOKEN</code></td>
+<td>Token the pipeline sends when the transport is <code>mcp</code>.</td>
+<td>unset</td>
+</tr>
+<tr>
+<td><code>GIT_COMMIT</code></td>
+<td>Code commit recorded in <code>run.json</code>.</td>
+<td>unset</td>
+</tr>
+</tbody>
+</table></div>
+<p>The pipeline refuses to start when <code>HARNESS_MAX_TESTS</code> plus <code>HARNESS_MAX_ROBUSTNESS</code>, plus 6 when <code>HARNESS_NET_OF_CLAIMS</code> is on, is more than 20.</p>
+<h3 id="model-access">Model access</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LLM_MODEL</code></td>
+<td>Model id. Required unless the stub is used. An id with no provider prefix is treated as an OpenAI model.</td>
+<td>unset</td>
+</tr>
+<tr>
+<td><code>LLM_API_KEY</code></td>
+<td>Key for every model that is not an <code>anthropic/</code> model.</td>
+<td>unset</td>
+</tr>
+<tr>
+<td><code>LLM_BASE_URL</code></td>
+<td>Base URL for an OpenAI-compatible provider.</td>
+<td>unset (provider default)</td>
+</tr>
+<tr>
+<td><code>ANTHROPIC_API_KEY</code></td>
+<td>Key used when <code>LLM_MODEL</code> starts with <code>anthropic/</code>.</td>
+<td>unset</td>
+</tr>
+<tr>
+<td><code>LLM_REASONING_EFFORT</code></td>
+<td>Reasoning effort, for models that take one. Recorded with the model id.</td>
+<td>unset</td>
+</tr>
+<tr>
+<td><code>HARNESS_DROP_REASONING_EFFORT</code></td>
+<td>Any value stops the pipeline from sending a reasoning effort.</td>
+<td>unset</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-worker">The worker</h2>
+<p>The worker (<code>src/harness/harness/worker.py</code>) runs queued investigations one at a time. It reads one setting of its own and passes its environment to the pipeline.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RUNS_DIR</code></td>
+<td>Folder it watches for queued investigations.</td>
+<td><code>/runs</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The worker starts every queued run with fixed options that override the pipeline settings above: a time cap of 8 minutes, the net-of-claims stage on, and the <code>two_sided</code> direction rule. It stops a run after 540 seconds. In demo mode it uses the stub. Otherwise it uses the model id recorded when the run was queued. <code>HARNESS_NET_OF_CLAIMS</code>, <code>HARNESS_DIRECTION_RULE</code> and <code>HARNESS_TIME_CAP_MIN</code> therefore have no effect on queued runs.</p>
+<h2 id="database-and-ports">Database and ports</h2>
+<p>These are read by Compose.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Stack</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POSTGRES_USER</code></td>
+<td>Development</td>
+<td>Database superuser name.</td>
+<td><code>honest</code></td>
+</tr>
+<tr>
+<td><code>POSTGRES_DB</code></td>
+<td>Development</td>
+<td>Database name.</td>
+<td><code>honest_alpha</code></td>
+</tr>
+<tr>
+<td><code>POSTGRES_PASSWORD</code></td>
+<td>Development</td>
+<td>Superuser password. Secret, required.</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>APP_DB_USER</code></td>
+<td>Development</td>
+<td>Application role name.</td>
+<td><code>app</code></td>
+</tr>
+<tr>
+<td><code>APP_DB_PASSWORD</code></td>
+<td>Development</td>
+<td>Application role password. Secret, required.</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>POSTGRES_PORT</code></td>
+<td>Development</td>
+<td>Host port for Postgres.</td>
+<td><code>5432</code></td>
+</tr>
+<tr>
+<td><code>API_PORT</code></td>
+<td>Development</td>
+<td>Host port for the API.</td>
+<td><code>8000</code></td>
+</tr>
+<tr>
+<td><code>TI_PORT</code></td>
+<td>Development</td>
+<td>Host port for the test interface.</td>
+<td><code>8001</code></td>
+</tr>
+<tr>
+<td><code>SUITE_VERSION</code></td>
+<td>Development</td>
+<td>Which benchmark suite folder under <code>data/suite/</code> the test interface mounts.</td>
+<td><code>v1</code> (<code>.env.example</code> sets <code>v3_dev</code>)</td>
+</tr>
+<tr>
+<td><code>MS4_PORT</code></td>
+<td>No-keys</td>
+<td>Host port for the API.</td>
+<td><code>18770</code></td>
+</tr>
+<tr>
+<td><code>MS4_DB_PORT</code></td>
+<td>No-keys</td>
+<td>Host port for Postgres.</td>
+<td><code>15432</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The role name and password are applied when the database volume is first created. Changing them later in the settings does not change an existing database.</p>
+<h2 id="settings-that-change-what-the-count-means">Settings that change what the count means</h2>
+<p>Whether a result passes depends on the bar, and the bar depends on the count. The settings below change one or the other, so two results are comparable only when these settings match.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TI_ALPHA</code></td>
+<td>The bar for <code>k</code> counted tests is the normal quantile at <code>1 - alpha / (2k)</code>. At the default it is 1.96 for one test, 2.81 for 10 and 3.02 for 20. A larger alpha lowers the bar.</td>
+</tr>
+<tr>
+<td><code>TI_MAX_LOOKS_PER_RUN</code></td>
+<td>Limits how many counted tests one run can add. The pipeline checks its own caps against a fixed limit of 20 in its code and does not read this setting. If you change it, the two no longer agree.</td>
+</tr>
+<tr>
+<td><code>HARNESS_MAX_TESTS</code>, <code>HARNESS_MAX_ROBUSTNESS</code>, <code>HARNESS_NET_OF_CLAIMS</code></td>
+<td>Set how many counted tests a run may use. More tests raise the count and the bar for the whole counting group.</td>
+</tr>
+<tr>
+<td><code>HARNESS_DIRECTION_RULE</code></td>
+<td>Changes which results count as passing at a given bar.</td>
+</tr>
+<tr>
+<td><code>TEAM_ID</code></td>
+<td>For an uploaded dataset the counting group id is the return panel id joined with <code>TEAM_ID</code>. A new <code>TEAM_ID</code> starts the same data at a count of zero.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Record these settings with every result you report. The pipeline does part of this for you: each <code>run.json</code> holds the pipeline parameters in <code>harness_params</code> and the test interface's settings in <code>test_interface</code>. The test interface also returns its settings from <code>GET /health</code>. Keep <code>run.json</code> with the result. Do not change these settings on an install that already holds results unless you intend to start a new, separate record.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="run-locally.html">Run it locally</a></li>
+<li><a href="counting-rules.html">Counting rules</a></li>
+<li><a href="security.html">Security and isolation</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="run-locally.html"><span>Previous</span>Run it locally</a><a class="next" href="deploy.html"><span>Next</span>Deploy</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><div class="label">On this page</div><ul><li><a href="#where-settings-are-set">Where settings are set</a></li><li><a href="#api">API</a></li><li><a href="#test-interface">Test interface</a></li><li><a href="#the-pipeline">The pipeline</a></li><li><a href="#the-worker">The worker</a></li><li><a href="#database-and-ports">Database and ports</a></li><li><a href="#settings-that-change-what-the-count-means">Settings that change what the count means</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="foot">
+  <div class="bar"><span>© 2026 Honest Alpha</span><span class="grow"></span><a href="./">Docs</a><a href="agents-interface.html">For agents</a><a href="/llms.txt">llms.txt</a><a href="/api-reference">API reference</a><a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a></div>
+</footer>
+<script src="docs.js?v=e65d093f75" defer></script>
+</body>
+</html>
