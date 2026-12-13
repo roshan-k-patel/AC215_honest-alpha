@@ -276,7 +276,10 @@ def test_demo_page_and_seekable_film(env):
     assert page.status_code == 200 and page.headers["content-type"].startswith("text/html")
     assert 'href="/console.html"' in page.text and 'kind="captions"' in page.text
     assert 'src="/static/demo/winter-trade.mp4"' in page.text and 'aria-label="Video chapters"' in page.text
-    for name in ("demo.css", "demo.js", "winter-trade.jpg", "transcript.txt"):
+    assert 'href="/docs/"' not in page.text and "transcript" not in page.text.lower()
+    assert "<time" not in page.text and "06:00" not in page.text
+    assert client.get("/static/demo/transcript.txt").status_code == 404
+    for name in ("demo.css", "demo.js", "winter-trade.jpg"):
         assert client.head("/static/demo/" + name).status_code == 200
     captions = client.get("/static/demo/winter-trade.vtt")
     assert captions.headers["content-type"].startswith("text/vtt") and captions.text.startswith("WEBVTT")
