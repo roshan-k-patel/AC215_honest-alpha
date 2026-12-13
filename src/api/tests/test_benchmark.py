@@ -148,7 +148,7 @@ def test_runs_rows_carry_the_fields_the_second_console_reads(client):
 def test_second_console_is_served_and_the_first_is_still_there(client):
     r = client.get("/console2.html")
     assert r.status_code == 200 and "/static/console2.js" in r.text and "/static/console.css" in r.text and "/static/console2.css" in r.text
-    assert client.get("/console.html").text == r.text, "the console address does not serve version 2"
+    assert "/static/research/console.js" in client.get("/console.html").text, "the console address does not serve the research console"
     assert ">v1<" not in r.text and 'id="looks" href="/console-looks.html?v=2" hidden' in r.text, "the top bar still shows a version or look button"
     for name in ("console2.js", "console2.css"):
         assert client.get(f"/static/{name}").status_code == 200
