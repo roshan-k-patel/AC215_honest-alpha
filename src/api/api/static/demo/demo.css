@@ -18,13 +18,11 @@ body, h1, p { margin: 0; }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
 header, main { width: min(1136px, 100% - 2 * var(--gutter)); margin: auto; }
-header, header nav, .brand, .try, .intro, footer { display: flex; align-items: center; }
-header, .intro, footer { justify-content: space-between; }
+header, .brand, .try, .intro { display: flex; align-items: center; }
+header, .intro { justify-content: space-between; }
 header { min-height: 64px; font-weight: 600; letter-spacing: -.01em; }
-header nav { gap: 28px; }
 .brand { gap: 10px; }
 .brand svg { width: 24px; }
-.docs { font-size: 15px; color: var(--dim); font-weight: 400; }
 .try {
   gap: 9px;
   background: var(--blue);
@@ -39,9 +37,7 @@ header nav { gap: 28px; }
 /* Leave space for the chapter strip below a 16:9 frame on laptop screens. */
 main { max-width: clamp(798px, 155svh - 380px, 1136px); }
 .intro { margin: clamp(20px, 4vh, 54px) 0 26px; gap: 24px; align-items: end; }
-.label, time { font: 500 13px/1.3 var(--mono); color: var(--link); }
-.label { text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
-.label span { border-left: 1px solid var(--rule); margin-left: 5px; padding-left: 14px; }
+.label { font: 500 13px/1.3 var(--mono); color: var(--link); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
 h1 { font-size: clamp(42px, min(5.4vw, 7.2vh), 72px); font-weight: 800; letter-spacing: -.045em; line-height: 1; }
 .lede { color: var(--dim); font-size: clamp(17px, 1.35vw, 20px); line-height: 1.42; width: 45%; max-width: 26em; text-wrap: pretty; }
 .screen {
@@ -84,13 +80,11 @@ video:focus-visible { outline-offset: -5px; }
   border-top: 2px solid var(--rule);
 }
 .chapters a::before { content: ""; position: absolute; top: -2px; left: 0; height: 9px; width: 2px; background: var(--rule); }
-time { display: block; margin-bottom: 5px; color: var(--dim); }
-.chapters a:is(:hover, [aria-current]), .chapters a:is(:hover, [aria-current]) time { color: var(--link); }
+.chapters a:is(:hover, [aria-current]) { color: var(--link); }
 .chapters a[aria-current] { border-color: var(--blue); background: #2f5cff0c; }
 .chapters a[aria-current]::before { background: var(--blue); }
-footer { gap: 16px; padding: 20px 0 36px; border-top: 1px solid var(--rule); font-size: 15px; color: var(--dim); }
-footer a, #error a { color: var(--link); white-space: nowrap; }
-footer a:hover, .docs:hover, #error a { text-decoration: underline; text-underline-offset: 3px; }
+footer { padding: 20px 0 36px; border-top: 1px solid var(--rule); font-size: 15px; color: var(--dim); }
+#error a { color: var(--link); white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
 #error { margin: 20px 0; }
 @media (max-width: 880px) {
   .intro { display: block; }
@@ -99,16 +93,13 @@ footer a:hover, .docs:hover, #error a { text-decoration: underline; text-underli
 }
 @media (max-width: 560px) {
   .intro { margin: 20px 0; }
-  .docs { display: none; }
   .try { font-size: 14px; padding: 6px 10px; gap: 5px; }
   .brand { gap: 7px; font-size: 15px; }
   .screen { box-shadow: 4px 4px 0 var(--ink); }
   .chapters { grid-template-columns: 1fr; margin: 24px 0 0; gap: 0; }
-  .chapters a { display: flex; gap: 18px; align-items: center; min-height: 48px; border-width: 1px; }
+  .chapters a { display: flex; align-items: center; min-height: 48px; border-width: 1px; }
   .chapters a::before { width: 3px; height: 100%; top: 0; background: transparent; }
   .chapters a::after { content: ""; margin-left: auto; margin-right: 10px; border: 5px solid transparent; border-left: 8px solid currentColor; }
-  time { margin: 0; }
-  footer { flex-direction: column-reverse; align-items: start; }
 }
 @media (max-width: 365px) {
   .try span { display: none; }
