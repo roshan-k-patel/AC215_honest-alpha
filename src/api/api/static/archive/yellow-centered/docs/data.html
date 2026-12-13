@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://honestalpha.dev/docs/data.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prepare your data · Honest Alpha docs</title>
+<meta name="description" content="This page covers what you upload, how the columns are found, the checks an upload must pass, and how the server splits it into search data and held-back data. Nothing is tested when you upload.">
+<meta name="docs-source" content="e21df492b0fba1cc78bab1734640a76f5e963467dd8a88974bd451eafb9ec668">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='%2315141f' stroke='%233d3e4c'/%3E%3Crect x='4' y='12.6' width='24' height='1.6' fill='%23d3ae66'/%3E%3Cpath d='M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" href="/docs/data.md">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="docs.css?v=e65d093f75">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="nav">
+  <div class="bar">
+    <a class="brand" href="../" aria-label="Honest Alpha home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#15141f" stroke="#3d3e4c"/><rect x="4" y="12.6" width="24" height="1.6" fill="#d3ae66"/><path d="M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Honest Alpha</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="./" aria-current="page">Docs</a>
+      <a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a>
+      <a href="/workspace.html">Log in</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+  <details class="menu"><summary>Docs menu</summary></details>
+  <nav class="side" aria-label="Docs">
+    <div class="group"><div class="label">Start here</div><ul>
+      <li><a href="./">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+      <li><a href="how-it-works.html">How it works</a></li>
+      <li><a href="agents-interface.html">Interface for agents</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Researchers</div><ul>
+      <li><a href="data.html" aria-current="page">Prepare your data</a></li>
+      <li><a href="investigation.html">Run an investigation</a></li>
+      <li><a href="results.html">Read the results</a></li>
+      <li><a href="held-back-check.html">The held-back check</a></li>
+      <li><a href="search.html">Search the log</a></li>
+      <li><a href="console.html">The console</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Agents</div><ul>
+      <li><a href="agent-guide.html">Agent guide</a></li>
+      <li><a href="counting-rules.html">Counting rules</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Operators</div><ul>
+      <li><a href="run-locally.html">Run it locally</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="deploy.html">Deploy</a></li>
+      <li><a href="security.html">Security and isolation</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Evidence</div><ul>
+      <li><a href="benchmark.html">Benchmark method</a></li>
+      <li><a href="benchmark-results.html">Benchmark results</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Reference</div><ul>
+      <li><a href="api.html">HTTP API</a></li>
+      <li><a href="mcp-tools.html">MCP tools</a></li>
+      <li><a href="schemas.html">JSON schemas</a></li>
+      <li><a href="ledger.html">Ledger tables</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul></div>
+  </nav>
+  <main id="content">
+    <div class="tools"><span class="crumb">Researchers</span><span class="grow"></span><button type="button" id="copy-md">Copy page as Markdown</button><a href="/docs/data.md">View as Markdown</a></div>
+    <article class="prose">
+<h1 id="prepare-your-data">Prepare your data</h1>
+<p>This page covers what you upload, how the columns are found, the checks an upload must pass, and how the server splits it into search data and held-back data. Nothing is tested when you upload.</p>
+<h2 id="what-to-upload">What to upload</h2>
+<p>Upload one table with one row per firm and month. You can send it as a single CSV, or as a zip, from which up to three files are read.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>File in the zip</th>
+<th>Required</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>panel.csv</code></td>
+<td>Yes</td>
+<td>The data: firm id, month, predictors, next-month return</td>
+</tr>
+<tr>
+<td><code>dictionary.csv</code></td>
+<td>No</td>
+<td>What each variable means, and whether it is a candidate or a control</td>
+</tr>
+<tr>
+<td><code>hypotheses.yaml</code>, <code>hypotheses.yml</code> or <code>hypotheses.json</code></td>
+<td>No</td>
+<td>Your own ideas, written before any test</td>
+</tr>
+</tbody>
+</table></div>
+<p>The names in the zip are fixed and matched without regard to case. The files can sit at the top of the zip or inside one folder. Other files, such as a README or macOS metadata, are ignored. A dictionary or hypotheses file sent beside the zip replaces the one inside it.</p>
+<p>In the workspace, choose <strong>New investigation</strong> (<code>/workspace.html#new</code>), pick the data file, optionally attach a dictionary and hypotheses, then choose <strong>Prepare dataset</strong>. The file chooser on that form lists CSV files. To send a zip, use the upload form in <a href="console.html">the console</a> or <code>POST /datasets</code>.</p>
+<p>If the server has a sample, the form shows <strong>Use synthetic data</strong>. The same files are served at <code>/sample/panel.csv</code>, <code>/sample/dictionary.csv</code> and <code>/sample/hypotheses.yaml</code>.</p>
+<h2 id="the-data-file">The data file</h2>
+<p>Three columns have a role. Each is found in this order: the name you give on the form, then the default name, then a common name (case ignored).</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Form field</th>
+<th>Default</th>
+<th>Common names also detected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Firm id</td>
+<td><code>firm_col</code></td>
+<td><code>permno</code></td>
+<td><code>firm</code>, <code>firm_id</code>, <code>firmid</code>, <code>id</code>, <code>ticker</code>, <code>gvkey</code>, <code>cusip</code>, <code>security_id</code>, <code>stock</code></td>
+</tr>
+<tr>
+<td>Month</td>
+<td><code>month_col</code></td>
+<td><code>month</code></td>
+<td><code>date</code>, <code>yyyymm</code>, <code>period</code></td>
+</tr>
+<tr>
+<td>Next-month return</td>
+<td><code>return_col</code></td>
+<td><code>ret_next</code></td>
+<td><code>ret_fwd</code>, <code>next_return</code>, <code>return_next</code>, <code>fwd_ret</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>If no firm id column is found by name and exactly one remaining column is non-numeric, that column is used as the firm id.</p>
+<ul>
+<li><strong>Month</strong> can be <code>201201</code>, <code>2012-01</code> or a date. Months must be consecutive.</li>
+<li><strong>Return</strong> is the return of the following month as a decimal. <code>0.05</code> means 5%.</li>
+<li><strong>Firm ids</strong> that are text are mapped to integers in sorted order. The map is saved as <code>firm_map.csv</code> with the prepared data.</li>
+<li><strong>Every other column is a predictor.</strong> It must be numeric, and its name may use letters, digits, <code>_</code> and <code>.</code> and must start with a letter or <code>_</code>. Missing values are allowed.</li>
+</ul>
+<p>The first lines of the sample <code>panel.csv</code>:</p>
+<pre><code class="language-text">firm,month,accruals,asset_growth,earnings_yield,short_interest,analyst_dispersion,log_size,ret_next
+F0001,2012-01,0.094535,-0.381464,,-1.695863,,1.415346,0.067162
+F0002,2012-01,0.892642,-0.820924,,-1.711143,0.052247,0.47211,-0.054302
+</code></pre>
+<h2 id="the-dictionary">The dictionary</h2>
+<p>A CSV with the columns <code>variable</code> and <code>definition</code>, and optionally <code>role</code>. The role is <code>candidate</code> (the default) or <code>control</code>. Candidates are the variables the search may test. Controls are listed in the brief the model reads and are never tested as predictors. A predictor with no dictionary line is a candidate.</p>
+<pre><code class="language-text">variable,definition,role
+accruals,&quot;Operating accruals (change in non-cash working capital minus depreciation) scaled by average total assets.&quot;,candidate
+log_size,&quot;Log of market capitalization.&quot;,control
+</code></pre>
+<p>Candidates are relabelled <code>V1</code>, <code>V2</code>, ... in column order. The dataset page shows each label beside your name for it.</p>
+<h2 id="hypotheses">Hypotheses</h2>
+<p>A YAML or JSON list. Each item needs <code>variable</code> (a candidate, by your column name) and <code>direction</code> (<code>positive</code> or <code>negative</code>). <code>rationale</code> is optional. The list can also sit under a top-level <code>hypotheses</code> key. The model is told to treat these as ideas to test.</p>
+<pre><code class="language-text">- variable: analyst_dispersion
+  direction: positive
+  rationale: Investors demand compensation for disagreement risk.
+</code></pre>
+<h2 id="limits">Limits</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Months with returns</td>
+<td>At least 36, with no gap</td>
+</tr>
+<tr>
+<td>Firms in every month</td>
+<td>At least 50</td>
+</tr>
+<tr>
+<td>Absolute return</td>
+<td>At most 5 (500%)</td>
+</tr>
+<tr>
+<td>Candidates</td>
+<td>At least 1, at most 50</td>
+</tr>
+<tr>
+<td>Files in a zip</td>
+<td>At most 50</td>
+</tr>
+<tr>
+<td>Unpacked size of the files read from a zip</td>
+<td>At most 256 MB</td>
+</tr>
+</tbody>
+</table></div>
+<p>These come from <code>specs/prepare_v1.yaml</code> and <code>src/api/api/uploads.py</code>.</p>
+<h2 id="errors">Errors</h2>
+<p>A rejected upload returns status 422 with every problem found in <code>problems</code>. Nothing is stored.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Message starts with</th>
+<th>Cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data file is empty</code></td>
+<td>The file has no content</td>
+</tr>
+<tr>
+<td><code>data file is not a readable CSV</code></td>
+<td>The file cannot be parsed as CSV</td>
+</tr>
+<tr>
+<td><code>data file has a header and no rows</code></td>
+<td>No data rows</td>
+</tr>
+<tr>
+<td><code>missing required columns</code></td>
+<td>A firm id, month or return column was not found</td>
+</tr>
+<tr>
+<td><code>no predictor columns besides</code></td>
+<td>Only the three role columns are present</td>
+</tr>
+<tr>
+<td><code>predictors must be numeric</code></td>
+<td>A predictor column holds text</td>
+</tr>
+<tr>
+<td><code>'&lt;column&gt;' must be numeric</code></td>
+<td>The return column holds text</td>
+</tr>
+<tr>
+<td><code>column names must be identifiers</code></td>
+<td>A predictor name has other characters</td>
+</tr>
+<tr>
+<td><code>firm id column ... has N missing values</code></td>
+<td>Blank firm ids</td>
+</tr>
+<tr>
+<td><code>N rows have an unparseable month</code></td>
+<td>A month is in no accepted format</td>
+</tr>
+<tr>
+<td><code>N duplicate (firm, month) rows</code></td>
+<td>A firm appears twice in one month</td>
+</tr>
+<tr>
+<td><code>ret_next has N values with</code></td>
+<td>A return is above 5 in absolute value, which usually means percent units</td>
+</tr>
+<tr>
+<td><code>infinite values in</code></td>
+<td>A predictor or the return holds an infinite value</td>
+</tr>
+<tr>
+<td><code>N months with returns; need at least</code></td>
+<td>Fewer than 36 months</td>
+</tr>
+<tr>
+<td><code>months are not consecutive</code></td>
+<td>A month is missing in the sequence</td>
+</tr>
+<tr>
+<td><code>N months have fewer than</code></td>
+<td>A month has fewer than 50 firms</td>
+</tr>
+<tr>
+<td><code>predictor X is entirely missing</code></td>
+<td>A predictor has no values</td>
+</tr>
+<tr>
+<td><code>no candidate predictors</code></td>
+<td>Every predictor is marked as a control</td>
+</tr>
+<tr>
+<td><code>N candidates; at most</code></td>
+<td>More than 50 candidates</td>
+</tr>
+<tr>
+<td><code>data dictionary ...: needs columns</code></td>
+<td>The dictionary lacks <code>variable</code> or <code>definition</code></td>
+</tr>
+<tr>
+<td><code>data dictionary: role must be</code></td>
+<td>A role other than <code>candidate</code> or <code>control</code></td>
+</tr>
+<tr>
+<td><code>data dictionary: duplicate variables</code></td>
+<td>A variable is listed twice</td>
+</tr>
+<tr>
+<td><code>data dictionary names variables not in the data</code></td>
+<td>A dictionary line matches no numeric predictor</td>
+</tr>
+<tr>
+<td><code>hypotheses file is not valid YAML or JSON</code></td>
+<td>The file cannot be parsed</td>
+</tr>
+<tr>
+<td><code>hypotheses file: expected a list</code></td>
+<td>The content is not a list</td>
+</tr>
+<tr>
+<td><code>hypothesis N: needs</code></td>
+<td>An item lacks <code>variable</code> or <code>direction</code></td>
+</tr>
+<tr>
+<td><code>hypothesis N: direction must be</code></td>
+<td>A direction other than <code>positive</code> or <code>negative</code></td>
+</tr>
+<tr>
+<td><code>hypothesis about ...: not a candidate variable</code></td>
+<td>The variable is a control or is not in the data</td>
+</tr>
+<tr>
+<td><code>The zip ...</code></td>
+<td>The zip cannot be read, is password-protected, holds too many files, holds two files for one role, has no <code>panel.csv</code>, or is too large</td>
+</tr>
+</tbody>
+</table></div>
+<p>Uploading the same CSV again returns status 200 with <code>existing: true</code>. Uploading it with a different dictionary, different hypotheses or different column names returns status 409, and the saved preparation is left unchanged.</p>
+<h2 id="warnings">Warnings</h2>
+<p>Warnings do not stop the upload. They are saved in <code>prepare_manifest.json</code> under <code>warnings</code> and shown on the dataset page.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Warning</th>
+<th>Trigger</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>N rows with missing ret_next are dropped</code></td>
+<td>Rows without a return</td>
+</tr>
+<tr>
+<td><code>no definition for [...]</code></td>
+<td>A predictor has no dictionary line</td>
+</tr>
+<tr>
+<td><code>predictor X: only N% non-missing</code></td>
+<td>Fewer than half of a predictor's values are present</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-the-upload-is-split">How the upload is split</h2>
+<p>The months are sorted. The last 30% of them, rounded to a whole month, become the held-back data. The one month before them is a gap month and is dropped from both parts, because each row carries the following month's return. The remaining months are the search data.</p>
+<p>A panel of 96 consecutive months gives 66 search months, 1 gap month and 29 held-back months. The dataset page (<code>#dataset/&lt;hash&gt;</code>) shows the three lengths before you start anything.</p>
+<p>The search data, the brief and the dataset description are written to one folder. The held-back data is written to a separate folder. The pipeline never opens either data file. It reaches the search data only through the test interface, which refuses any test outside the search months (<a href="counting-rules.html">Counting rules</a>). The held-back data is used only by <a href="held-back-check.html">the held-back check</a>.</p>
+<p>The dataset id is <code>u-</code> followed by ten characters of the data's fingerprint, so the same data always gets the same id. The count of tests belongs to the returns and the team. A re-upload of the same returns shares the count.</p>
+<h2 id="upload-by-http">Upload by HTTP</h2>
+<pre><code class="language-bash">curl -X POST http://127.0.0.1:18770/datasets \
+  -F data=@panel.csv \
+  -F dictionary=@dictionary.csv \
+  -F hypotheses=@hypotheses.yaml
+</code></pre>
+<p>Optional form fields are <code>firm_col</code>, <code>month_col</code>, <code>return_col</code> and <code>uploaded_by</code>. A new dataset returns status 201 with <code>dataset_hash</code>, <code>dataset_id</code>, <code>family_id</code>, <code>upload_manifest</code> and <code>prepare_manifest</code>. On a server with <code>WRITE_ACCESS_TOKEN</code> set, add <code>-H "Authorization: Bearer &lt;token&gt;"</code>. The upload record follows <code>upload_manifest.schema.json</code>, described in <a href="schemas.html">JSON schemas</a>.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="investigation.html">Run an investigation</a></li>
+<li><a href="counting-rules.html">Counting rules</a></li>
+<li><a href="api.html">HTTP API</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="agents-interface.html"><span>Previous</span>Interface for agents</a><a class="next" href="investigation.html"><span>Next</span>Run an investigation</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><div class="label">On this page</div><ul><li><a href="#what-to-upload">What to upload</a></li><li><a href="#the-data-file">The data file</a></li><li><a href="#the-dictionary">The dictionary</a></li><li><a href="#hypotheses">Hypotheses</a></li><li><a href="#limits">Limits</a></li><li><a href="#errors">Errors</a></li><li><a href="#warnings">Warnings</a></li><li><a href="#how-the-upload-is-split">How the upload is split</a></li><li><a href="#upload-by-http">Upload by HTTP</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="foot">
+  <div class="bar"><span>© 2026 Honest Alpha</span><span class="grow"></span><a href="./">Docs</a><a href="agents-interface.html">For agents</a><a href="/llms.txt">llms.txt</a><a href="/api-reference">API reference</a><a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a></div>
+</footer>
+<script src="docs.js?v=e65d093f75" defer></script>
+</body>
+</html>

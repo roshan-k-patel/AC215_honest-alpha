@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://honestalpha.dev/docs/benchmark-results.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmark results · Honest Alpha docs</title>
+<meta name="description" content="These are the aggregate results of the confirmation runs: three setups on the same 280 fresh synthetic datasets, on two models. Every figure is a count over a group of datasets. Benchmark method describes the datasets, the setups and the scoring.">
+<meta name="docs-source" content="6ecf25272cb93984fa0eed1892140a72552b3d6813f5cac3db4999e978b58559">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='%2315141f' stroke='%233d3e4c'/%3E%3Crect x='4' y='12.6' width='24' height='1.6' fill='%23d3ae66'/%3E%3Cpath d='M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" href="/docs/benchmark-results.md">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="docs.css?v=e65d093f75">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="nav">
+  <div class="bar">
+    <a class="brand" href="../" aria-label="Honest Alpha home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#15141f" stroke="#3d3e4c"/><rect x="4" y="12.6" width="24" height="1.6" fill="#d3ae66"/><path d="M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Honest Alpha</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="./" aria-current="page">Docs</a>
+      <a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a>
+      <a href="/workspace.html">Log in</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+  <details class="menu"><summary>Docs menu</summary></details>
+  <nav class="side" aria-label="Docs">
+    <div class="group"><div class="label">Start here</div><ul>
+      <li><a href="./">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+      <li><a href="how-it-works.html">How it works</a></li>
+      <li><a href="agents-interface.html">Interface for agents</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Researchers</div><ul>
+      <li><a href="data.html">Prepare your data</a></li>
+      <li><a href="investigation.html">Run an investigation</a></li>
+      <li><a href="results.html">Read the results</a></li>
+      <li><a href="held-back-check.html">The held-back check</a></li>
+      <li><a href="search.html">Search the log</a></li>
+      <li><a href="console.html">The console</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Agents</div><ul>
+      <li><a href="agent-guide.html">Agent guide</a></li>
+      <li><a href="counting-rules.html">Counting rules</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Operators</div><ul>
+      <li><a href="run-locally.html">Run it locally</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="deploy.html">Deploy</a></li>
+      <li><a href="security.html">Security and isolation</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Evidence</div><ul>
+      <li><a href="benchmark.html">Benchmark method</a></li>
+      <li><a href="benchmark-results.html" aria-current="page">Benchmark results</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Reference</div><ul>
+      <li><a href="api.html">HTTP API</a></li>
+      <li><a href="mcp-tools.html">MCP tools</a></li>
+      <li><a href="schemas.html">JSON schemas</a></li>
+      <li><a href="ledger.html">Ledger tables</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul></div>
+  </nav>
+  <main id="content">
+    <div class="tools"><span class="crumb">Evidence</span><span class="grow"></span><button type="button" id="copy-md">Copy page as Markdown</button><a href="/docs/benchmark-results.md">View as Markdown</a></div>
+    <article class="prose">
+<h1 id="benchmark-results">Benchmark results</h1>
+<p>These are the aggregate results of the confirmation runs: three setups on the same 280 fresh synthetic datasets, on two models. Every figure is a count over a group of datasets. <a href="benchmark.html">Benchmark method</a> describes the datasets, the setups and the scoring.</p>
+<h2 id="what-was-run">What was run</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Datasets per setup and model</td>
+<td>280: 120 with nothing to find, 120 with one planted signal, 40 with a planted signal and a correlated copy</td>
+</tr>
+<tr>
+<td>Setups</td>
+<td>Free agent, agent with written rules, Honest Alpha's pipeline</td>
+</tr>
+<tr>
+<td>Models</td>
+<td>Claude Opus 5.5 (the larger model) and Claude Haiku 5.5 (the smaller model)</td>
+</tr>
+<tr>
+<td>Runs per dataset</td>
+<td>One per setup and model, plus a second run of the free agent and the pipeline on 160 datasets with the larger model</td>
+</tr>
+<tr>
+<td>Invalid runs in these six groups</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The runs took place after the design was frozen. The figures come from the registered analysis in <code>evidence/ms3/confirm/</code> and from <code>docs/ms3-experiment-log.md</code>.</p>
+<h2 id="who-reports-a-test-count">Who reports a test count</h2>
+<p>A test count is the number a reader needs to judge a result. An audit of the transcripts of all 1,120 agent runs looked for a stated test count in each run's claim notes.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Runs that state a test count, of 280</th>
+<th>Free agent</th>
+<th>Agent with written rules</th>
+<th>Honest Alpha</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Larger model</td>
+<td>37</td>
+<td>264</td>
+<td>Every run</td>
+</tr>
+<tr>
+<td>Smaller model</td>
+<td>14</td>
+<td>11</td>
+<td>Every run</td>
+</tr>
+<tr>
+<td>Of the runs that stated a count, those that had seen far more results than the count (larger / smaller model)</td>
+<td>12 / 8</td>
+<td>2 / 0</td>
+<td>Does not apply</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the pipeline the server logs each test, so a count exists for every run on every model. In the two agent setups the count exists only when the agent writes it down.</p>
+<h2 id="datasets-with-a-false-claim">Datasets with a false claim</h2>
+<p>A dataset counts here when the run claimed at least one variable that has no planted effect.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Datasets with a false claim, of 280</th>
+<th>Free agent</th>
+<th>Agent with written rules</th>
+<th>Honest Alpha</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Larger model</td>
+<td>30</td>
+<td>16</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Smaller model</td>
+<td>35</td>
+<td>14</td>
+<td>18</td>
+</tr>
+</tbody>
+</table></div>
+<p>The same counts by kind of dataset:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Kind of dataset</th>
+<th>Model</th>
+<th>Free agent</th>
+<th>Agent with written rules</th>
+<th>Honest Alpha</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nothing to find, of 120</td>
+<td>Larger</td>
+<td>7</td>
+<td>10</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Nothing to find, of 120</td>
+<td>Smaller</td>
+<td>7</td>
+<td>9</td>
+<td>6</td>
+</tr>
+<tr>
+<td>One signal, of 120</td>
+<td>Larger</td>
+<td>12</td>
+<td>5</td>
+<td>8</td>
+</tr>
+<tr>
+<td>One signal, of 120</td>
+<td>Smaller</td>
+<td>13</td>
+<td>2</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Correlated copy, of 40</td>
+<td>Larger</td>
+<td>11</td>
+<td>1</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Correlated copy, of 40</td>
+<td>Smaller</td>
+<td>15</td>
+<td>3</td>
+<td>6</td>
+</tr>
+</tbody>
+</table></div>
+<p>Paired on the same 280 datasets, Honest Alpha against the free agent gives 24 against 30 on the larger model (exact McNemar p = 0.263) and 18 against 35 on the smaller model (p = 0.002).</p>
+<h2 id="planted-signals-found">Planted signals found</h2>
+<p>A dataset counts here when the run found every planted signal in it, with the right direction. 160 of the 280 datasets hold a planted signal.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Datasets with every planted signal found</th>
+<th>Free agent</th>
+<th>Agent with written rules</th>
+<th>Honest Alpha</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Larger model, of 160</td>
+<td>151</td>
+<td>127</td>
+<td>133</td>
+</tr>
+<tr>
+<td>Smaller model, of 160</td>
+<td>154</td>
+<td>116</td>
+<td>117</td>
+</tr>
+<tr>
+<td>Larger model, one-signal datasets only, of 120</td>
+<td>111</td>
+<td>89</td>
+<td>94</td>
+</tr>
+<tr>
+<td>Smaller model, one-signal datasets only, of 120</td>
+<td>114</td>
+<td>86</td>
+<td>81</td>
+</tr>
+</tbody>
+</table></div>
+<p>On the one-signal datasets the pipeline found 14.2 percentage points fewer than the free agent on the larger model (95% interval -21.3 to -7.9) and 27.5 points fewer on the smaller model.</p>
+<h2 id="what-the-rising-bar-does">What the rising bar does</h2>
+<p>This is a replay with no model call and no new test. Every pipeline run saves the statistic of each test it ran. The replay recomputes the claims of the same runs with the bar fixed at 1.96.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>120 datasets with nothing to find</th>
+<th>Larger model</th>
+<th>Smaller model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>False claims with the bar rising, as run</td>
+<td>9</td>
+<td>6</td>
+</tr>
+<tr>
+<td>False claims with the bar fixed at 1.96</td>
+<td>47</td>
+<td>45 or 46</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>120 one-signal datasets</th>
+<th>Larger model</th>
+<th>Smaller model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Signal found with the bar rising, as run</td>
+<td>94</td>
+<td>81</td>
+</tr>
+<tr>
+<td>Signal found with the bar fixed at 1.96</td>
+<td>113 or 114</td>
+<td>101 or 113</td>
+</tr>
+</tbody>
+</table></div>
+<p>Where two figures are given, the first keeps the removals made by the run's later checks and the second claims every result at 1.96 or above. With a fixed bar the larger model's runs would have made a false claim on about 39% of the datasets with nothing to find, against 7.5% as run. The fixed bar would also have found 19 or 20 more of the 120 planted signals.</p>
+<h2 id="after-the-held-back-check">After the held-back check</h2>
+<p>After a run ends, the scorer tests each claimed variable once on the held-back months and drops the claims that fail. It applies this to every setup. No agent sees those months.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>All 280 datasets</th>
+<th>False-claim datasets, as claimed</th>
+<th>After the check</th>
+<th>Every signal found (of 160), as claimed</th>
+<th>After the check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Larger model, free agent</td>
+<td>30</td>
+<td>6</td>
+<td>151</td>
+<td>113</td>
+</tr>
+<tr>
+<td>Larger model, written rules</td>
+<td>16</td>
+<td>1</td>
+<td>127</td>
+<td>95</td>
+</tr>
+<tr>
+<td>Larger model, Honest Alpha</td>
+<td>24</td>
+<td>2</td>
+<td>133</td>
+<td>101</td>
+</tr>
+<tr>
+<td>Smaller model, free agent</td>
+<td>35</td>
+<td>8</td>
+<td>154</td>
+<td>114</td>
+</tr>
+<tr>
+<td>Smaller model, written rules</td>
+<td>14</td>
+<td>1</td>
+<td>116</td>
+<td>88</td>
+</tr>
+<tr>
+<td>Smaller model, Honest Alpha</td>
+<td>18</td>
+<td>1</td>
+<td>117</td>
+<td>87</td>
+</tr>
+</tbody>
+</table></div>
+<p>The check removes most false claims and about a quarter of the real findings. Part of that loss is built into the suite. The planted signals are sized so that one test on the held-back months passes about 89%, 74% and 60% of them at the three strengths.</p>
+<h2 id="the-registered-primary-test">The registered primary test</h2>
+<p>The plan named one primary test before the runs: on the 40 datasets with a correlated copy, the pipeline makes a false claim less often than the free agent, on the larger model.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Free agent</th>
+<th>Honest Alpha</th>
+<th>Difference</th>
+<th>Exact McNemar p</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Larger</td>
+<td>11 of 40</td>
+<td>7 of 40</td>
+<td>-10 points (95% interval -21.4 to +0.8)</td>
+<td>0.125</td>
+<td>Not confirmed</td>
+</tr>
+<tr>
+<td>Smaller</td>
+<td>15 of 40</td>
+<td>6 of 40</td>
+<td>-22.5 points (95% interval -36.2 to -8.4)</td>
+<td>0.004</td>
+<td>Confirmed</td>
+</tr>
+</tbody>
+</table></div>
+<p>The agent with written rules made a false claim on 1 of 40 of these datasets on the larger model and 3 of 40 on the smaller model. On the larger model that is fewer than the pipeline's 7 (p = 0.031). On the smaller model the difference from the pipeline's 6 is within noise (p = 0.453).</p>
+<h2 id="what-the-results-support">What the results support</h2>
+<ul>
+<li><strong>Both disciplined setups had fewer false-claim datasets in total than the free agent.</strong> False-claim datasets fell from 30 to 16 and 24 on the larger model and from 35 to 14 and 18 on the smaller model. The pipeline's reduction on the larger model, 30 to 24, is within noise.</li>
+<li><strong>On datasets with nothing to find, the three setups were close.</strong> The counts were 7, 10 and 9 of 120 on the larger model and 7, 9 and 6 on the smaller model. By the rules of the registered plan, the result counts against the pipeline's design on both models.</li>
+<li><strong>The rising bar does what it is meant to do inside the pipeline.</strong> In the replay, the same runs with a fixed bar make at least five times as many false claims on datasets with nothing to find.</li>
+<li><strong>Written rules did about as well as the pipeline on that measure.</strong> The agent with written rules had fewer false-claim datasets than the pipeline on both models.</li>
+<li><strong>Self-reporting of the count varied sharply by model.</strong> With the same written rules, the larger model stated its count in 264 of 280 runs and the smaller model in 11. The smaller model's false-claim count stayed low, at 14 of 280 datasets. A reader of its reports still cannot tell how many tests stood behind them.</li>
+<li><strong>The disciplined setups found fewer planted signals.</strong> The pipeline found every signal in 133 and 117 of 160 datasets, the agent with written rules in 127 and 116, and the free agent in 151 and 154.</li>
+<li><strong>The pipeline cost less per dataset.</strong> The model cost was $0.068 per dataset for the pipeline, $0.098 for the free agent and $0.110 for the agent with written rules on the larger model. On the smaller model it was $0.002, $0.004 and $0.005.</li>
+</ul>
+<p>What the pipeline adds over written rules in these runs is the record. The count is enforced and can be checked in the ledger for every run. These runs do not show a lower false-claim rate for the pipeline than for an agent that follows written rules.</p>
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li><strong>Synthetic data.</strong> Returns are shuffled and effects are planted. The base returns are simulated. The results describe process discipline under a known truth and say nothing about findings on real data.</li>
+<li><strong>Two models from one provider.</strong> The fresh datasets were run on Claude Opus 5.5 and Claude Haiku 5.5 only. The two models are reported separately and never pooled.</li>
+<li><strong>One run per dataset.</strong> A second run of the free agent and the pipeline on the larger model covered the 160 datasets with nothing to find or a correlated copy. In it the free agent's false claims on the 40 correlated-copy datasets moved from 11 to 14, and the primary test gave p = 0.016. The plan named the first run as the test.</li>
+<li><strong>Forty datasets with a correlated copy.</strong> A 10-point difference at that size is inside the noise of the test.</li>
+<li><strong>Settings were chosen on development datasets.</strong> The development suite overstated the pipeline. On its 10 correlated-copy datasets the pipeline made 1 false claim and the free agent 8. On the 40 fresh ones the counts were 7 and 11.</li>
+<li><strong>The transcript audit rests on patterns.</strong> It counts patterns in commands and output. A test run inside a script and never printed is not seen. Nothing enforced the written rules.</li>
+<li><strong>The replay is a recomputation.</strong> Results between 1.96 and a run's own bar never reached the run's later checks, so the fixed-bar figures are an upper bound for a pipeline that kept those checks.</li>
+<li><strong>The held-back check is an evaluation step here.</strong> The scorer applied it to every setup after the runs. It is separate from the held-back check a researcher can open on their own dataset.</li>
+<li><strong>The fresh datasets are now used.</strong> Any new setting needs new datasets before it can be tested.</li>
+</ul>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="benchmark.html">Benchmark method</a></li>
+<li><a href="held-back-check.html">The held-back check</a></li>
+<li><a href="ledger.html">Ledger tables</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="benchmark.html"><span>Previous</span>Benchmark method</a><a class="next" href="api.html"><span>Next</span>HTTP API</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><div class="label">On this page</div><ul><li><a href="#what-was-run">What was run</a></li><li><a href="#who-reports-a-test-count">Who reports a test count</a></li><li><a href="#datasets-with-a-false-claim">Datasets with a false claim</a></li><li><a href="#planted-signals-found">Planted signals found</a></li><li><a href="#what-the-rising-bar-does">What the rising bar does</a></li><li><a href="#after-the-held-back-check">After the held-back check</a></li><li><a href="#the-registered-primary-test">The registered primary test</a></li><li><a href="#what-the-results-support">What the results support</a></li><li><a href="#limitations">Limitations</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="foot">
+  <div class="bar"><span>© 2026 Honest Alpha</span><span class="grow"></span><a href="./">Docs</a><a href="agents-interface.html">For agents</a><a href="/llms.txt">llms.txt</a><a href="/api-reference">API reference</a><a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a></div>
+</footer>
+<script src="docs.js?v=e65d093f75" defer></script>
+</body>
+</html>
