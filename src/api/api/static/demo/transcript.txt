@@ -1,0 +1,85 @@
+00:00   What does the temperature of the Pacific Ocean have to do with a winter coat in Minneapolis?
+
+00:06   Until this morning, Maya hadn't given it much thought. She covers retailers at a hedge fund.
+
+00:12   Last night she gave her AI agent about ten years of data on 120 retailers and asked, "Which stocks tend to fall behind, and why?"
+
+00:23   Its answer? Bet against the stores that sell winter coats. If El Niño brings a mild winter, people buy fewer coats. The agent thinks investors are underestimating how much that hurts profits.
+
+00:36   The backtest spans a little over ten years. The trade would have earned the fund $15 million.
+
+00:44   Maya sends the chart to Daniel, her portfolio manager. He writes back. "How many other ideas did it try?"
+
+00:52   Maya doesn't know. To see why that matters, let's try to make a chart like hers using nothing but luck.
+
+01:00   I flip a coin a hundred times. Heads, I win a dollar. Tails, I lose one. That's one game. Now I play a hundred games and show you my best.
+
+01:12   Looks good. But would you bet on me to win the next game?
+
+01:17   That's Daniel's worry. We want AI to try ideas we'd never think of. But the more it tries, the easier it is to get lucky.
+
+01:27   So we built Honest Alpha around two rules.
+
+01:31   First, the more tests the agent runs, the stronger the evidence has to be.
+
+01:36   Second, we check the idea once, on data the agent's never seen.
+
+01:42   Let's go back to Maya. This time she uploads all 15 years to Honest Alpha.
+
+01:48   See those last 54 months? She kept them out of the first search. We'll keep them sealed until the end.
+
+01:56   Maya tracks eight things, from weather forecasts to orders the stores can't cancel. Before seeing any returns, the agent makes eight predictions.
+
+02:05   One sounds familiar. A warm winter hurts coat sales. Another points to inventory. Why would the same warm winter hit one store harder than another?
+
+02:16   In July, two stores in Minneapolis each order 1,000 coats. By October, it's so warm they expect to sell just 600 apiece.
+
+02:25   Ridgeway cancels the rest. Northline got a better price by agreeing to take the full shipment.
+
+02:31   Northline has 400 coats to sell at a discount. That cuts into profits.
+
+02:36   So the agent predicts retailers with excess inventory will underperform.
+
+02:42   Sounds convincing. So did that $15 million chart. And Daniel's question still stands. How many other ideas did it try?
+
+02:52   Here's what counts as a test. Each month, the agent wants to compare the twelve retailers with the least excess stock to the twelve with the most. How did their shares do the following month? That whole comparison counts as one test.
+
+03:09   But Daniel wants to know about the ideas that didn't work, too. Each one gave the agent another chance to get lucky. We tried asking the agent to keep count. Sometimes that line was missing from the report.
+
+03:23   So we built the count into Honest Alpha. Let's follow Maya's inventory test. The agent designs the comparison, and our code locks in the plan.
+
+03:34   The agent can't read the returns. It has to ask a separate service, which runs each test and records it in PostgreSQL before sending back the score.
+
+03:44   Now Maya can see every test. Look at the first one. Weather.
+
+03:48   The yellow line shows how much evidence we need. Weather clears it. Now watch what happens as the agent tests seven more ideas. The weather score stays exactly the same. The bar rises. Only inventory clears it.
+
+04:03   The agent doubles the size of each group, then checks each half of the history.
+
+04:08   Eleven tests in all. Inventory still holds up.
+
+04:13   How much difference does that make? We replayed the same searches on 120 datasets where we knew there was nothing to find. With a fixed bar, we got 47 false alarms. With the rising bar, just nine.
+
+04:28   So Maya can answer Daniel's question. But we picked inventory using the very years we're judging it on.
+
+04:35   Remember the coin? We've seen the best game. What happens in the next one?
+
+04:40   For Maya, that's the 54 months we saved.
+
+04:44   Before we open them, she locks in the trade. Buy retailers with less excess stock and bet against those with more.
+
+04:51   Once she's seen the answer, those months can never be a fresh test again.
+
+04:56   How do we keep that promise across servers? They share one record in PostgreSQL.
+
+05:01   We paused one server after it reserved Maya's check, then sent the same request to another. The second saw the reservation and stopped. Two requests. One evaluation.
+
+05:14   GitHub Actions deploys Honest Alpha to Google Kubernetes Engine. In a separate scaling test, both copies of the API returned the same 11 tests.
+
+05:25   So what happened over those 4½ years?
+
+05:29   Retailers like Ridgeway beat retailers like Northline. On the same size investment, the inventory trade would have made nearly $6 million.
+
+05:39   Maya writes, "Daniel, I'd drop the weather trade. We ran 11 tests. Only inventory made the cut, and it held up in the years we saved. That's the idea I'd pursue."
+
+05:53   With Honest Alpha, Daniel can see every test, and how the idea fared on fresh data.
