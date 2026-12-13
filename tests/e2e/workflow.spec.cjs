@@ -22,7 +22,7 @@ test('upload → counted pipeline → evidence → history survives reload', asy
     const cells=line.split(',');cells[column]=String(Number(cells[column])*factor);return cells.join(',');
   })].join('\n')+'\n';
   await page.route('**/sample/panel.csv',route=>route.fulfill({body:freshSample,contentType:'text/csv'}));
-  await page.goto('/');
+  await page.goto('/workspace.html');
   await expect(page.getByRole('heading', {name: 'Evidence before conviction.'})).toBeVisible();
   await page.getByRole('link', {name:'New investigation',exact:true}).click();
   await page.getByRole('button', {name:'Use the synthetic sample dataset'}).click();
@@ -99,12 +99,12 @@ test('upload → counted pipeline → evidence → history survives reload', asy
 });
 
 test('invalid upload and missing run produce visible, recoverable states', async ({page}) => {
-  await page.goto('/#new');
+  await page.goto('/workspace.html#new');
   await page.locator('#data-file').setInputFiles({name:'bad.csv',mimeType:'text/csv',buffer:Buffer.from('wrong,column\n1,2\n')});
   await page.getByRole('button',{name:'Prepare dataset',exact:true}).click();
   await expect(page.getByRole('alert')).toBeVisible();
   await expect(page.getByRole('button',{name:'Prepare dataset',exact:true})).toBeEnabled();
-  await page.goto('/#run/r-doesnotexist');
+  await page.goto('/workspace.html#run/r-doesnotexist');
   await expect(page.locator('#content')).toContainText(/not found/i);
 });
 
@@ -136,13 +136,13 @@ test('service restart preserves the completed investigation and counted tests', 
 
 test('saved validation is distinct from the historical research evidence', async ({page}) => {
   const saved=JSON.parse(fs.readFileSync('test-results/system-run.json','utf8'));
-  await page.goto(`/#run/${saved.runId}`);
+  await page.goto(`/workspace.html#run/${saved.runId}`);
   await expect(page.locator('#holdout-panel')).toContainText('Validation complete');
   await page.locator('#tab-pipeline').click();
   await expect(page.locator('#run-content')).toContainText('These are the research-stage decisions');
   await expect(page.getByRole('button',{name:'Freeze findings and evaluate holdout'})).toHaveCount(0);
   await page.screenshot({path:'test-results/holdout-validation.png',fullPage:true});
-  await page.goto('/#overview');
+  await page.goto('/workspace.html#overview');
   const row = page.getByRole('row').filter({hasText:saved.runId});
   const passed = saved.validation.per_candidate.filter(c=>c.passes_holdout===true).length;
   await expect(row).toContainText(`${passed} / ${saved.validation.per_candidate.length} passed holdout`);
@@ -190,7 +190,7 @@ except urllib.error.HTTPError as e:
 
 test('research library filtering and narrow-screen navigation remain usable', async ({page}) => {
   const saved=JSON.parse(fs.readFileSync('test-results/system-run.json','utf8'));
-  await page.goto('/#overview');
+  await page.goto('/workspace.html#overview');
   await page.getByRole('searchbox',{name:'Search investigations'}).fill('no-matching-investigation-123');
   await expect(page.getByRole('heading',{name:'No matching investigations'})).toBeVisible();
   await page.getByRole('searchbox',{name:'Search investigations'}).fill(saved.runId);
@@ -200,7 +200,7 @@ test('research library filtering and narrow-screen navigation remain usable', as
   await expect(page.getByRole('button',{name:'Prepare dataset',exact:true})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   await page.screenshot({path:'test-results/redesign-mobile-upload.png',fullPage:true});
-  await page.goto(`/#run/${saved.runId}`);
+  await page.goto(`/workspace.html#run/${saved.runId}`);
   await expect(page.locator('.finding-inspector')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   await page.screenshot({path:'test-results/redesign-mobile-finding.png',fullPage:true});
@@ -215,7 +215,7 @@ test('selecting a different finding updates evidence and distinguishes inconclus
   const validation={...saved.validation,per_candidate:[...saved.validation.per_candidate,{variable:'V2',holdout_t:null,passes_holdout:null}]};
   await page.route(`**/runs/${saved.runId}`,route=>route.fulfill({json:detail}));
   await page.route(`**/runs/${saved.runId}/holdout`,route=>route.fulfill({json:validation}));
-  await page.goto(`/#run/${saved.runId}`);
+  await page.goto(`/workspace.html#run/${saved.runId}`);
   const secondButton=page.locator('[data-finding="1"]');
   await secondButton.focus();
   await secondButton.press('Enter');
@@ -231,7 +231,7 @@ test('selecting a different finding updates evidence and distinguishes inconclus
 });
 
 test('arrival, workspace and report form a connected product journey', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/workspace.html');
   await expect(page.getByRole('heading',{name:'Evidence before conviction.'})).toBeVisible();
   await expect(page.locator('.arrival-image')).toBeVisible();
   await expect.poll(()=>page.locator('.arrival-image').evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
@@ -250,7 +250,7 @@ test('arrival, workspace and report form a connected product journey', async ({p
   await page.getByText('Research tools',{exact:true}).click();
   await page.getByRole('link',{name:'Test ledger',exact:true}).click();
   await expect(page).toHaveURL(/#ledger$/);
-  await page.goto('/#home');
+  await page.goto('/workspace.html#home');
   await page.setViewportSize({width:390,height:844});
   await expect(page.getByRole('link',{name:'Begin an investigation',exact:true})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

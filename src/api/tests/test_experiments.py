@@ -179,12 +179,12 @@ def test_stages_is_empty_for_a_run_without_them_and_404_for_an_unknown_run(env):
 # ---- (d) one interface, (e) no launcher in this stack
 def test_workspace_navigation_and_historical_deep_links(env):
     client, _ = env
-    home = client.get("/").text
+    home = client.get("/workspace.html").text
     for href in ('href="#overview"', 'href="#datasets"', 'href="#ledger"', 'href="#experiments"'):
         assert href in home, href
     for page in ("/static/runs.html", "/evaluation.html", "/evaluation_run.html", "/run.html", "/log.html"):
         text = client.get(page).text
-        assert '<a href="/">Workspace</a>' in text and 'href="/static/runs.html"' in text, page
+        assert '<a href="/workspace.html">Workspace</a>' in text and 'href="/static/runs.html"' in text, page
     script = (STATIC / "workspace.js").read_text()
     for needle in ("/comparisons", "/stages", "tab-pipeline", "experiments(generation)"):
         assert needle in script, needle
