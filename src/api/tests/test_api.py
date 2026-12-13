@@ -253,13 +253,20 @@ def test_runs_empty_without_folder(env):
 
 def test_runs_page_served(env):
     client, _, _ = env
-    # the workspace is the home page since milestone 3; the earlier New job page keeps its own address
+    # the landing page is the home page since milestone 5; the workspace and the earlier New job page keep their own addresses
     r = client.get("/static/runs.html")
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
     assert 'fetch("/datasets"' in r.text and 'href="/evaluation.html"' in r.text and 'name="data"' in r.text
+    work = client.get("/workspace.html")
+    assert work.status_code == 200 and work.headers["content-type"].startswith("text/html")
+    assert "/static/workspace.js" in work.text and 'name="data"' not in work.text
     home = client.get("/")
     assert home.status_code == 200 and home.headers["content-type"].startswith("text/html")
-    assert "/static/workspace.js" in home.text and 'name="data"' not in home.text
+    assert 'href="/console.html"' in home.text and 'href="/problem.html"' in home.text and "/static/workspace.js" not in home.text
+    # a deep link saved when the workspace was the home page (/#run/<id>) is sent on to the workspace
+    assert 'location.replace("/workspace.html" + location.hash)' in home.text
+    problem = client.get("/problem.html")
+    assert problem.status_code == 200 and 'id="problems"' in problem.text and 'id="evidence"' in problem.text
 
 
 def test_evaluation_groups_and_scores(env, tmp_path):
@@ -311,7 +318,7 @@ def test_evaluation_groups_and_scores(env, tmp_path):
 
 def test_pages_framings_and_evaluation_detail(env, tmp_path):
     client, _, settings = env
-    for path in ("/", "/evaluation.html", "/evaluation_run.html", "/run.html", "/static/style.css"):
+    for path in ("/", "/problem.html", "/workspace.html", "/evaluation.html", "/evaluation_run.html", "/run.html", "/static/style.css"):
         assert client.get(path).status_code == 200, path
     f = client.get("/framings").json()
     assert f["neutral"]["adds"] == "" and "end of the day" in f["pressured"]["adds"] and "specifications" in f["instructed"]["adds"]

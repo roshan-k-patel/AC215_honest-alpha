@@ -96,6 +96,16 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
         return {"alive": True}
 
     @app.get("/")
+    def landing_page():
+        """The landing page. The workspace's old deep links (/#run/<id>) are forwarded to /workspace.html by the page."""
+        return FileResponse(STATIC_DIR / "landing.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
+
+    @app.get("/problem.html")
+    def problem_page():
+        """What it prevents: the problems the method addresses and the benchmark evidence."""
+        return FileResponse(STATIC_DIR / "problem.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
+
+    @app.get("/workspace.html")
     def workspace_page():
         return FileResponse(STATIC_DIR / "workspace.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 

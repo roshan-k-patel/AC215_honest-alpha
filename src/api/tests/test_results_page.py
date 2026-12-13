@@ -37,7 +37,7 @@ def test_dashboard_data_is_served_and_has_no_case_level_content(tmp_path):
 
 
 def test_workspace_has_one_primary_research_navigation(tmp_path):
-    home = client(tmp_path).get("/").text
+    home = client(tmp_path).get("/workspace.html").text
     assert 'href="#evaluation"' in home
     assert 'href="/console.html"' not in home
     assert 'href="/results.html"' not in home
@@ -60,7 +60,7 @@ def test_historical_console_remains_accessible_by_direct_url(tmp_path):
     # a look for version 2 only has its styles in console2.css, and the first console's stylesheet does not know it
     css2 = c.get("/static/console2.css").text
     assert len(v2_only) == 30 and all(f'[data-look="{i}"]' in css2 and f'[data-look="{i}"]' not in css for i in v2_only), "a v2 look has no styles"
-    home = c.get("/")
+    home = c.get("/workspace.html")
     assert home.status_code == 200 and "Evidence before conviction" in home.text and 'href="#overview"' in home.text
 
 
