@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The console · Honest Alpha docs</title>
+<meta name="description" content="The console at /console.html is one keyboard-driven screen over the run data and the benchmark figures. It is a second way to read what the workspace shows. This page lists its views, its keys and its commands.">
+<meta name="docs-source" content="1056dba0d0e736ff0c68fa1faf29716c4b1a561db3cc3aba780242a5d6c8a636">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='%2315141f' stroke='%233d3e4c'/%3E%3Crect x='4' y='12.6' width='24' height='1.6' fill='%23d3ae66'/%3E%3Cpath d='M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" href="console.md">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="docs.css?v=c3a79de2a4">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="nav">
+  <div class="bar">
+    <a class="brand" href="/" aria-label="Honest Alpha home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#15141f" stroke="#3d3e4c"/><rect x="4" y="12.6" width="24" height="1.6" fill="#d3ae66"/><path d="M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Honest Alpha</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a>
+      <a href="/workspace.html">Log in</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+  <details class="menu"><summary>Docs menu</summary></details>
+  <nav class="side" aria-label="Docs">
+    <div class="group"><div class="label">Start here</div><ul>
+      <li><a href="/docs/">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+      <li><a href="how-it-works.html">How it works</a></li>
+      <li><a href="agents-interface.html">Interface for agents</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Researchers</div><ul>
+      <li><a href="data.html">Prepare your data</a></li>
+      <li><a href="investigation.html">Run an investigation</a></li>
+      <li><a href="results.html">Read the results</a></li>
+      <li><a href="held-back-check.html">The held-back check</a></li>
+      <li><a href="search.html">Search the log</a></li>
+      <li><a href="console.html" aria-current="page">The console</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Agents</div><ul>
+      <li><a href="agent-guide.html">Agent guide</a></li>
+      <li><a href="counting-rules.html">Counting rules</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Operators</div><ul>
+      <li><a href="run-locally.html">Run it locally</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="deploy.html">Deploy</a></li>
+      <li><a href="security.html">Security and isolation</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Evidence</div><ul>
+      <li><a href="benchmark.html">Benchmark method</a></li>
+      <li><a href="benchmark-results.html">Benchmark results</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Reference</div><ul>
+      <li><a href="api.html">HTTP API</a></li>
+      <li><a href="mcp-tools.html">MCP tools</a></li>
+      <li><a href="schemas.html">JSON schemas</a></li>
+      <li><a href="ledger.html">Ledger tables</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul></div>
+  </nav>
+  <main id="content">
+    <div class="tools"><span class="crumb">Researchers</span><span class="grow"></span><button type="button" id="copy-md">Copy page as Markdown</button><a href="console.md">View as Markdown</a></div>
+    <article class="prose">
+<h1 id="the-console">The console</h1>
+<p>The console at <code>/console.html</code> is one keyboard-driven screen over the run data and the benchmark figures. It is a second way to read what the workspace shows. This page lists its views, its keys and its commands.</p>
+<h2 id="what-it-reads-and-what-it-changes">What it reads and what it changes</h2>
+<p>The console reads these HTTP routes: the benchmark figures (<code>/benchmark</code>), the runs and their stage files, tests and transcripts (<code>/runs/...</code>), the datasets and their test history (<code>/datasets/...</code>), the ledger (<code>/log</code>) and the search (<code>/ask</code>, <code>/ask/index</code>).</p>
+<p>It changes one thing. Its upload form sends a dataset with <code>POST /datasets</code>, as described in <a href="data.html">Prepare your data</a>. The form takes a CSV or a zip. It sends no operator token, so on a server with <code>WRITE_ACCESS_TOKEN</code> set, upload from the workspace.</p>
+<p>The console cannot start an investigation or request the held-back check. Use the workspace for both.</p>
+<p>The first time you open the console in a browser tab, an entry screen appears. Press Enter or Esc to continue as a guest. There is no sign-in. Add <code>?gate=none</code> to the address to skip the screen.</p>
+<h2 id="the-menu">The menu</h2>
+<p>The menu has seven items. Press the digit to jump to one.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>View</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code></td>
+<td>Home</td>
+<td>Where to start</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>Benchmark</td>
+<td>How each approach and each model did on the benchmark datasets</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>Runs</td>
+<td>Benchmark runs, by suite run or one by one, the settings sweep, and the runs on your own data</td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td>Your data</td>
+<td>The datasets you uploaded, the count of tests on each and the bar it now faces. The upload form is here.</td>
+</tr>
+<tr>
+<td><code>5</code></td>
+<td>Test counts</td>
+<td>Every counted test, with the bar after each one</td>
+</tr>
+<tr>
+<td><code>6</code></td>
+<td>Search transcripts</td>
+<td>A question about past runs, answered with passages from their transcripts</td>
+</tr>
+<tr>
+<td><code>7</code></td>
+<td>Help</td>
+<td>Keys, commands and what the words mean</td>
+</tr>
+</tbody>
+</table></div>
+<p>A run opens on four tabs: <strong>Overview</strong>, <strong>Steps</strong>, <strong>Transcript</strong> and <strong>Files</strong>. Each view has an address in the URL hash, such as <code>#/runs</code> or <code>#/run/&lt;run_id&gt;</code>, so Back, Forward and shared links work.</p>
+<h2 id="keys">Keys</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>↑</code> <code>↓</code>, or <code>k</code> <code>j</code></td>
+<td>Move the cursor from line to line</td>
+</tr>
+<tr>
+<td><code>←</code> <code>→</code></td>
+<td>Move along a row of controls. <code>←</code> at the start of a line goes to the menu.</td>
+</tr>
+<tr>
+<td><code>Enter</code></td>
+<td>Open or press what the cursor is on</td>
+</tr>
+<tr>
+<td><code>Esc</code> or <code>Backspace</code></td>
+<td>Go back one level</td>
+</tr>
+<tr>
+<td><code>PageUp</code> <code>PageDown</code></td>
+<td>Move ten lines</td>
+</tr>
+<tr>
+<td><code>Home</code> <code>End</code></td>
+<td>First and last line</td>
+</tr>
+<tr>
+<td><code>1</code> to <code>7</code></td>
+<td>Jump to a menu item</td>
+</tr>
+<tr>
+<td><code>/</code></td>
+<td>Go to the command line</td>
+</tr>
+<tr>
+<td><code>?</code></td>
+<td>Open Help</td>
+</tr>
+</tbody>
+</table></div>
+<p>While you type in a field, other keys go to the field. In a field on the screen, <code>↑</code> and <code>↓</code> leave it. In the command line, <code>Esc</code> returns to the screen.</p>
+<h2 id="commands">Commands</h2>
+<p>Press <code>/</code>, type a command and press Enter.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>home</code>, <code>benchmark</code>, <code>runs</code>, <code>data</code>, <code>counts</code>, <code>help</code></td>
+<td>Go to that view</td>
+</tr>
+<tr>
+<td><code>suites</code>, <code>cases</code>, <code>sweep</code>, <code>yours</code></td>
+<td>Open Runs on suite runs, single runs, the settings sweep, or your runs</td>
+</tr>
+<tr>
+<td><code>upload</code></td>
+<td>Open the upload form</td>
+</tr>
+<tr>
+<td><code>open r-...</code></td>
+<td>Open a run by its id. Pasting a run id alone also works.</td>
+</tr>
+<tr>
+<td><code>search</code> followed by a question</td>
+<td>Search the transcripts</td>
+</tr>
+<tr>
+<td><code>filter</code> followed by words</td>
+<td>Filter the list on the screen</td>
+</tr>
+<tr>
+<td><code>results</code></td>
+<td>Open <code>/results.html</code> in a new tab</td>
+</tr>
+<tr>
+<td><code>looks</code>, or <code>look</code> followed by a name</td>
+<td>Choose the colour and type set</td>
+</tr>
+<tr>
+<td><code>back</code></td>
+<td>Go back one level</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Help view in the console lists the same keys and commands, with a glossary of the words the console uses.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="results.html">Read the results</a></li>
+<li><a href="search.html">Search the log</a></li>
+<li><a href="benchmark-results.html">Benchmark results</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="search.html"><span>Previous</span>Search the log</a><a class="next" href="agent-guide.html"><span>Next</span>Agent guide</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><div class="label">On this page</div><ul><li><a href="#what-it-reads-and-what-it-changes">What it reads and what it changes</a></li><li><a href="#the-menu">The menu</a></li><li><a href="#keys">Keys</a></li><li><a href="#commands">Commands</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="foot">
+  <div class="bar"><span>Honest Alpha. Research with a record.</span><span class="grow"></span><a href="/docs/">Docs</a><a href="agents-interface.html">For agents</a><a href="/llms.txt">llms.txt</a><a href="/api-reference">API reference</a><a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a></div>
+</footer>
+<script src="docs.js?v=c3a79de2a4" defer></script>
+</body>
+</html>

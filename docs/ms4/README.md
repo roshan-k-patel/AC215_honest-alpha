@@ -8,7 +8,7 @@ A quantitative researcher uploads a monthly firm/predictor/next-return panel, ru
 make ms4-up
 ```
 
-Only Docker with Compose v2 is required to run the application. Open **http://127.0.0.1:18770**; API documentation is at `/docs`. Startup creates a fresh database or applies the additive holdout-results migration to an existing local database. It does not reset the recorded history. `make ms4-migrate` applies that migration independently.
+Only Docker with Compose v2 is required to run the application. Open **http://127.0.0.1:18770/workspace.html** (the landing page is at `/`); the docs are at `/docs` and the generated API reference is at `/api-reference`. Startup creates a fresh database or applies the additive holdout-results migration to an existing local database. It does not reset the recorded history. `make ms4-migrate` applies that migration independently.
 
 `make ms4-down` stops services and retains uploads, prepared data, investigations and the database. Use `MS4_PORT` and `MS4_DB_PORT` to override the loopback ports. A separate `COMPOSE_PROJECT_NAME` gets separate data volumes.
 

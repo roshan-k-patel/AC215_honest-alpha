@@ -260,3 +260,7 @@ ms4-e2e:         ## browser system tests against the running MS4 stack
 	npm ci
 	npx playwright install chromium
 	npm run test:e2e
+
+.PHONY: docs-site
+docs-site:       ## rebuild the public docs (docs/site/*.md) into the pages the API serves at /docs
+	uv run --no-project --with markdown==3.7 python scripts/build_docs.py

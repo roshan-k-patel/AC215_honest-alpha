@@ -1,5 +1,6 @@
 """FastAPI surface. POST /datasets, GET /datasets, GET /runs, GET /runs/{id}, GET /cases,
-GET /ask (retrieval over the run log), POST /ingest, GET /health, and the workspace at /.
+GET /ask (retrieval over the run log), POST /ingest, GET /health, the landing page at /, the workspace at
+/workspace.html, the written docs at /docs and the generated reference at /api-reference.
 Run: api  (uvicorn with the create_app factory, port 8000)"""
 
 from __future__ import annotations
@@ -11,9 +12,10 @@ from pathlib import Path
 import glob
 import json
 import os
+import re
 
-from fastapi import Body, FastAPI, File, Form, Query, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import Body, FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from generator.stats import bonferroni_hurdle
 
@@ -31,6 +33,7 @@ from .workspace import attach_workspace
 
 log = logging.getLogger("api")
 STATIC_DIR = Path(__file__).parent / "static"
+DOCS_DIR = STATIC_DIR / "docs"   # built by scripts/build_docs.py from docs/site
 
 
 def create_app(settings: Settings | None = None, registry=None, chunk_store=None, embedder=None, launcher=None, sample_dir=None) -> FastAPI:
@@ -47,7 +50,8 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
     store = chunk_store or make_chunk_store(s.database_url)
     emb = embedder or make_embedder(s.llm_api_key, s.embed_model, s.llm_base_url)
     index_is_memory = getattr(store, "store_kind", None) == "memory"
-    app = FastAPI(title="Honest Alpha API", version=API_VERSION)
+    # the written docs are at /docs; the generated reference for the routes is at /api-reference
+    app = FastAPI(title="Honest Alpha API", version=API_VERSION, docs_url="/api-reference", redoc_url=None)
     app.state.settings, app.state.db, app.state.uploads = s, db, uploads
     if s.write_access_token:
         @app.middleware("http")
@@ -374,6 +378,29 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
 
     attach_workspace(app, s, db, launcher=launcher, sample_dir=sample_dir)
 
+    @app.get("/llms.txt")
+    def llms_index():
+        """The docs index for language models: one line per page, each linking to its Markdown copy."""
+        return FileResponse(DOCS_DIR / "llms.txt", media_type="text/plain; charset=utf-8")
+
+    @app.get("/llms-full.txt")
+    def llms_full():
+        return FileResponse(DOCS_DIR / "llms-full.txt", media_type="text/plain; charset=utf-8")
+
+    @app.get("/docs/{page}.md")
+    def docs_markdown(page: str):
+        """The Markdown copy of a docs page, as plain text so a browser shows it and an agent can read it."""
+        source = DOCS_DIR / f"{page}.md"
+        if not re.fullmatch(r"[a-z0-9-]+", page) or not source.is_file():
+            raise HTTPException(status_code=404, detail="No such docs page.")
+        return FileResponse(source, media_type="text/plain; charset=utf-8")
+
+    @app.get("/docs")
+    def docs_home():
+        """A relative redirect, so it stays on the public address when the app sits behind a gateway."""
+        return RedirectResponse("/docs/")
+
+    app.mount("/docs", StaticFiles(directory=str(DOCS_DIR), html=True), name="docs")
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
     return app

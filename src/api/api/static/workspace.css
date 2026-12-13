@@ -142,12 +142,11 @@ small {
   text-decoration: none;
   white-space: nowrap;
 }
-.brand-mark {
-  font-style: italic;
-  font-size: 36px;
-  border-left: 1px solid #9aabb6;
-  padding-left: 13px;
-  line-height: 1;
+.brand-logo {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
 }
 .masthead > nav {
   display: flex;
@@ -317,9 +316,6 @@ body[data-view="home"] .masthead > .button {
   background: #eef3f5;
   color: #163144;
   border-color: #eef3f5;
-}
-body[data-view="home"] .brand-mark {
-  border-color: #ffffff70;
 }
 body[data-view="home"] .contextbar {
   display: none;
@@ -1525,9 +1521,6 @@ details[open] > summary {
   }
   .brand {
     font-size: 25px;
-  }
-  .brand-mark {
-    font-size: 27px;
   }
   .masthead > .button {
     padding: 8px 10px;

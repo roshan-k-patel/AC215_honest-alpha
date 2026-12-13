@@ -1,8 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Honest Alpha">
-  <!-- Three results and the bar they are held to. One clears it. -->
-  <rect width="32" height="32" rx="6" fill="#1d3f70"/>
-  <rect x="6.5" y="18" width="4.5" height="7.5" fill="#ffffff" fill-opacity="0.45"/>
-  <rect x="13.75" y="14.5" width="4.5" height="11" fill="#ffffff" fill-opacity="0.45"/>
-  <rect x="5" y="10.25" width="22" height="1.5" fill="#d3ae66"/>
-  <rect x="21" y="6" width="4.5" height="19.5" fill="#ffffff"/>
+  <!-- A noisy series and the bar it is held to. One spike clears it. -->
+  <rect x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="#15141f" stroke="#3d3e4c"/>
+  <rect x="4" y="12.6" width="24" height="1.6" fill="#d3ae66"/>
+  <path d="M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

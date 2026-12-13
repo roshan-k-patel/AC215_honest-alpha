@@ -1,0 +1,3107 @@
+# Overview
+
+Honest Alpha runs a search for return-predicting signals on a server and keeps a count of every test the search makes. This page says what the server guarantees and points you to the page you need.
+
+## What it is
+
+A language model proposes ideas and chooses checks. Code runs every statistical test through one counted interface and writes each test to a ledger. The t-statistic a result must reach is called the bar. Code raises the bar as the count grows, using a two-sided Bonferroni correction at 5%. A result that survives can be checked once on data that was held back from the search.
+
+## What the server guarantees
+
+- **The ledger is append-only for the application.** The application's database role can insert rows into the test, held-back and event tables. It has no permission to update or delete them.
+- **The agent runs in its own container with no data and no route to the database.** The pipeline container mounts no dataset files, holds no database credentials and is not on the database's network. Its only path to a statistic is the test interface.
+- **Each test is saved before its result is returned.** The test interface writes the ledger row first. If the write fails, the caller gets an error and no statistic.
+- **Code reads the count from the ledger and computes the bar.** The model does not report the count and does not set the bar. The same code decides which results pass.
+- **Every step of a run is logged.** Each model call, each test and each code decision is one line in the run's transcript. Once a transcript is added to the search index, you can search it by question. [Search the log](search.md) explains when that happens.
+
+## Start using it
+
+- [Quickstart](quickstart.md): start the local stack and finish one investigation. No keys are needed.
+- [How it works](how-it-works.md): the seven stages, the counted interface, the bar, the ledger and the held-back check.
+- [Prepare your data](data.md): the file format for a dataset and what preparation checks.
+
+## Connect an agent
+
+- [Interface for agents](agents-interface.md): the whole agent interface on one screen, written for an agent to read.
+- [Agent guide](agent-guide.md): how to connect over MCP and plan tests within the count.
+
+The MCP endpoint is not public. A deployed install keeps the test interface inside the cluster. The development stack publishes it on the local machine only.
+
+## Run your own
+
+- [Run it locally](run-locally.md): the local stacks, including the overlay that uses a live model.
+- [Configuration](configuration.md): the settings each service reads.
+- [Deploy](deploy.md): a hosted install.
+
+## Reference
+
+- [HTTP API](api.md): the routes of the web service.
+- [MCP tools](mcp-tools.md): the four tools of the test interface.
+- [JSON schemas](schemas.md): the request, result and claim formats.
+
+## Evidence
+
+- [Benchmark method](benchmark.md): how the pipeline was tested on datasets with known answers.
+- [Benchmark results](benchmark-results.md): the aggregate figures.
+
+## Next
+
+- [Quickstart](quickstart.md)
+- [How it works](how-it-works.md)
+- [Interface for agents](agents-interface.md)
+
+---
+
+# Quickstart
+
+This page takes you from a checkout of the repository to a finished investigation on the local stack. The stack needs no API keys, because a deterministic stub stands in for the language model.
+
+## Before you start
+
+You need Docker with Compose v2, `make` and a checkout of the repository. You do not need a `.env` file, a model key or a data download.
+
+The stub gives fixed answers. It proposes the first candidates as hypotheses, plans the default test for each, keeps every result the audit asks about and requests the two half-sample checks. Data preparation, the statistical tests, the MCP calls and the ledger are real. A run on this stack shows how the system behaves. It is no evidence of how well a model performs. To use a live model, see the overlay in [Run it locally](run-locally.md).
+
+## 1. Start the stack
+
+```bash
+make ms4-up
+```
+
+This applies the database upgrade in `db/04-holdout-results.sql`, then builds and starts the services in `compose.ms4.yaml`. The command returns when they are healthy.
+
+| Service | What it does | Address on your machine |
+|---|---|---|
+| `postgres` | Holds the ledger and the registry | `127.0.0.1:15432` |
+| `api` | Serves the web app and the HTTP API | `http://127.0.0.1:18770` |
+| `test-interface` | Runs and counts every test | None. Other containers reach it on the compose network. |
+| `worker` | Runs the pipeline with the stub | None |
+
+Set `MS4_PORT` or `MS4_DB_PORT` to change the two ports.
+
+## 2. Open the workspace
+
+Open `http://127.0.0.1:18770/workspace.html`. You see the heading "Evidence before conviction." The root address `http://127.0.0.1:18770` shows the landing page, which links to the workspace.
+
+This stack sets no `WRITE_ACCESS_TOKEN`, so the workspace does not ask for an access code.
+
+## 3. Get the sample dataset
+
+The stack serves a synthetic sample: 150 firms over 96 months, with five candidate predictors, one control and the next-month return `ret_next`. The files are `panel.csv`, `dictionary.csv` and `hypotheses.yaml`, from `src/generator/examples/user_upload/` in the repository.
+
+In the workspace, select **New investigation**, then **Use synthetic data**. The form loads all three files and shows "Synthetic sample selected with its dictionary and hypotheses."
+
+To download the files instead:
+
+```bash
+curl -O http://127.0.0.1:18770/sample/panel.csv
+curl -O http://127.0.0.1:18770/sample/dictionary.csv
+curl -O http://127.0.0.1:18770/sample/hypotheses.yaml
+```
+
+## 4. Upload it
+
+Select **Prepare dataset**. The server checks the panel, splits the months and opens the dataset page. Under "Data preparation" you see the number of observations, candidate predictors and supplied hypotheses. The bar under "Research and reserved months" shows the research months, the gap and the held-back months. "Predictor dictionary" lists the identifier each predictor gets, such as `V1`.
+
+You can also upload from the command line:
+
+```bash
+curl -sS -X POST http://127.0.0.1:18770/datasets \
+  -F data=@panel.csv \
+  -F dictionary=@dictionary.csv \
+  -F hypotheses=@hypotheses.yaml
+```
+
+The reply includes the `dataset_hash`. The dataset then appears under **Datasets** in the workspace.
+
+## 5. Start an investigation
+
+On the dataset page, the panel "Investigate this dataset" shows the method "Controlled pipeline" and the model "Deterministic demo (no LLM)". Select **Start investigation**. The address changes to `#run/<run_id>`.
+
+## 6. Watch the stages
+
+While the worker runs, the page shows "Investigation in progress" and refreshes every three seconds. You can leave and return. The status badge reads "Investigating" and then "Completed".
+
+- **Activity** lists the recorded events as the run writes them.
+- **Evidence trail** appears once the run has saved stage files. It shows "What happened to each candidate", then one entry per saved file: Run parameters, Prompts, Hypothesis, Design, Results, Audit, Robustness, Conditional and Evidence summary. Open an entry to read the prompt it was given and the JSON it produced.
+
+## 7. Read the findings
+
+The **Findings** tab lists the retained candidates. Select one to see its direction, the "Research rationale", the "Reported research t" and the test specification. The badge reads "Holdout not confirmed" until you run the held-back check.
+
+On the right, "Account for the search" gives the number of counted tests in the counting group and the bar that was applied, labelled "Research hurdle". **Inspect the test ledger** opens every recorded call. **Export record** downloads the whole record as JSON.
+
+## 8. Run the held-back check
+
+The held-back check needs `ENABLE_HOLDOUT` set to `1` on the `api` service. `compose.ms4.yaml` sets it. Without it, the panel reads "Holdout status unavailable".
+
+In the panel "Ready for an independent check", select **Freeze findings and evaluate holdout** and confirm. The panel changes to "Validation complete". Open "Inspect reserved-data results and frozen receipt" to see each finding's t-statistic on the held-back months and its result: Passed, Did not pass or Inconclusive.
+
+The check runs once and cannot be undone. It closes the counting group, so this stack will refuse any new investigation on the sample, including a re-upload of the same returns. Read [The held-back check](held-back-check.md) before you run it on your own data.
+
+## 9. Stop the stack
+
+```bash
+make ms4-down
+```
+
+This stops the services and keeps your uploads, investigations and ledger in Docker volumes. `make ms4-up` brings them back. To delete the volumes and start empty, run `docker compose -f compose.ms4.yaml down -v`.
+
+## Next
+
+- [How it works](how-it-works.md)
+- [Run it locally](run-locally.md)
+- [Prepare your data](data.md)
+
+---
+
+# How it works
+
+An investigation is a fixed sequence of seven stages. A model decides in four of them and code decides in the other three. This page describes the stages, the limits on a run, the counted interface, the bar, the ledger and the held-back check.
+
+## The seven stages
+
+The pipeline always runs the stages in this order.
+
+| # | Stage | Who decides | What happens |
+|---|---|---|---|
+| 1 | hypothesis | Model | The model reads the brief and the candidate definitions. It names the variables to test, each with a direction. It sees no returns and no statistics. |
+| 2 | design | Model | The model sets how each hypothesis is tested, such as the number of groups. Every hypothesis gets one test. Code freezes the plan before any test runs. |
+| 3 | execution | Code | Code sends each planned test to the test interface and stores the replies. |
+| 4 | audit | Model | Code lists the results that cleared the bar. The model gives each one a verdict of keep or reject. It cannot promote a result that did not clear the bar. |
+| 5 | robustness | Model | The model picks further checks from a fixed menu: a different number of groups, the first half of the months, the second half. Each check is a counted test. Code drops a claim if any check reverses its sign. |
+| 6 | conditional | Code | With `net_of_claims` on and two or more claims left, code tests each claim net of the others. It drops the failing claim with the lowest statistic and repeats. Then it applies the final bar. |
+| 7 | claim | Code | Code writes the claim from the stored replies of the test interface. |
+
+Code checks every model answer against a JSON schema and the rules of the stage. An invalid answer gets one repair attempt. If the second answer is also invalid, the run stops with no claim.
+
+The final bar is applied once, after the last test of the run. Code reads the count again and compares each remaining claim's original statistic with the bar at that count. A result that cleared the bar early can fail at the end, because later tests raised it.
+
+The pipeline process holds no data, so it cannot build a claim without a logged test.
+
+## The caps
+
+| Cap | Default | Where it is set |
+|---|---|---|
+| Hypotheses per run | 10 | `max_hypotheses` |
+| Planned tests per run | 10 | `max_tests` |
+| Robustness checks per run | 4 | `max_robustness` |
+| Tests in the conditional stage | 6 | Fixed in code |
+| Counted tests per run, enforced by the test interface | 20 | `max_looks_per_run` |
+| Wall-clock time per run | 20 minutes | `--time-cap-min` |
+
+The caps on planned tests, robustness checks and conditional tests add up to 20, the limit the test interface enforces. The pipeline refuses parameters that could exceed it. The workspace queue runs each investigation with an eight-minute time cap, with `net_of_claims` on and with `direction_rule` set to `two_sided`. Under that rule a result counts in either direction and the claim takes the sign the data shows.
+
+## The counted interface
+
+Every statistic on returns goes through the test interface. It is the pipeline's only path to the research data. A request names a dataset, one or more variables, a direction and a test. The service validates it, runs the test, writes a row to the ledger and then returns the result.
+
+Each variable in a new request counts as one test. A request identical to an earlier one in the same counting group is served from storage and counts zero. A refused request counts zero.
+
+The count belongs to a counting group, shown as `family_id`. For an uploaded dataset the group is the return panel and the team, so every investigation on the same returns shares one count, including re-uploads. A benchmark dataset gets one group per run. See [Counting rules](counting-rules.md).
+
+## The bar
+
+The bar is the t-statistic a result must exceed. It is the two-sided Bonferroni critical value at 5%. In words: take the standard normal quantile at 1 minus 0.05 divided by twice the count, where the count is the number of tests in the counting group.
+
+| Counted tests | Bar |
+|---|---|
+| 1 | 1.96 |
+| 10 | 2.81 |
+| 20 | 3.02 |
+
+Each reply from the test interface carries the count after the call (`looks_so_far`), the bar at that count (`hurdle`) and whether each result clears it (`passes_hurdle`). A result passes when its t-statistic in the stated direction is above the bar.
+
+## The ledger
+
+The ledger is a set of tables in Postgres. Every call on a known dataset is one row: counted tests, repeats and refused requests. A refused request with a missing or unknown `case_id` leaves no row. A counted row holds the request, the result, the running count and the code version. The application's database role can insert these rows. It cannot update or delete them.
+
+In the workspace, **Test ledger** under **Research tools** shows each counting group with its count, its bar and every call. See [Ledger tables](ledger.md) for the columns.
+
+## The held-back check
+
+Preparation splits a dataset by time into research months, a gap and held-back months. The test interface refuses any test that asks for months outside the research months.
+
+When an investigation finishes with at least one finding, you can freeze the findings and test them once on the held-back months. The check is one-sided in each finding's frozen direction, with a Bonferroni correction at 5% across the frozen findings. Each finding passes, does not pass or is inconclusive.
+
+Opening the held-back data closes the counting group. The test interface refuses further tests in it and the server refuses new investigations on the same returns. See [The held-back check](held-back-check.md) for the conditions and the record it leaves.
+
+## Next
+
+- [Run an investigation](investigation.md)
+- [Counting rules](counting-rules.md)
+- [The held-back check](held-back-check.md)
+
+---
+
+# Interface for agents
+
+This page is the whole agent interface of Honest Alpha on one screen. It is written for an AI agent to read before it calls a tool.
+
+## What the service is
+
+The test interface is the only way to compute a statistic on returns. You send a test request. The service counts it, writes it to a ledger and then returns the result. The t-statistic a result must exceed is called the bar (`hurdle`). The bar rises with the number of counted tests (`looks_so_far`) in the dataset's counting group (`family_id`). For an uploaded dataset, every run on the same returns shares one counting group. For a benchmark dataset, each `run_id` has its own.
+
+The one test available is `decile_long_short`. Each month, firms are sorted into groups on the variable. The statistic is the t of the mean return of the top group minus the bottom group.
+
+## Where the endpoint is
+
+The service speaks MCP over HTTP at `POST http://<host>:8001/mcp`. Each request stands alone and gets a JSON reply. There is no public MCP endpoint.
+
+| Install | Where `/mcp` is reachable |
+|---|---|
+| Development stack (`make up`) | `http://127.0.0.1:8001/mcp` on the same machine. `TI_PORT` changes the port. |
+| Local stack (`make ms4-up`) | `http://test-interface:8001/mcp`, inside the compose network only |
+| Deployed stack (Kubernetes) | Inside the cluster only |
+
+`/mcp` is off unless the operator turns it on. With `TI_MCP_TOKEN` set, send `Authorization: Bearer <token>` on every request. With `TI_MCP_OPEN=1` no token is needed. An agent that starts its own tools can run the stdio command `test-interface-mcp`.
+
+## The four tools
+
+| Tool | What it does | Counted |
+|---|---|---|
+| `get_interface_settings` | Returns `version`, `team_id`, `alpha`, `two_sided`, `max_looks_per_run` and `holdout_cap`. | No |
+| `list_datasets` | Lists each dataset: `case_id`, `candidates`, `controls`, `train_months` and `dataset_kind`. Returns no data. | No |
+| `get_test_count` | Takes `run_id` and `case_id`. Returns `family_id`, `looks_so_far`, `hurdle`, `holdout_looks_used`, `holdout_cap` and a `generated` timestamp. | No |
+| `run_test` | Runs one test request and returns the statistics. | Yes: one test per entry in `variables` |
+
+## Input of `run_test`
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `run_id` | string matching `^r-[0-9a-f]+$` | Yes | The run making the call. |
+| `case_id` | string | Yes | The dataset's id from `list_datasets`. |
+| `variables` | array of 1 to 10 unique names matching `^V[0-9]+$` | Yes | Candidates to test. Each entry is one counted test. |
+| `direction` | `"positive"` or `"negative"` | Yes | The sign you state before the test. |
+| `test.kind` | `"decile_long_short"` | Yes | The test. |
+| `test.n_groups` | integer, 2 to 20 | No, default 10 | Number of groups in the sort. |
+| `test.weighting` | `"equal"` or `"value"` | No, default `"equal"` | `"value"` is refused. |
+| `test.start`, `test.end` | integer `YYYYMM` | No | First and last month. Default: the first and last month in `train_months`. |
+| `test.controls` | array of strings | No, default `[]` | Must be empty. |
+| `test.net_of` | array of up to 5 unique variable names | No, default `[]` | Other candidates to control for. A non-empty list is a different test and counts again. |
+
+No other field is accepted. If the operator pins `run_id` or `case_id`, that field is absent from the tool's input schema and the server fills it in.
+
+```json
+{
+  "run_id": "r-5a0ce",
+  "case_id": "u-1a2b3c",
+  "variables": ["V1"],
+  "direction": "positive",
+  "test": {"kind": "decile_long_short", "n_groups": 10}
+}
+```
+
+## What comes back
+
+| Field | Meaning |
+|---|---|
+| `results[]` | One entry per variable: `variable`, `t_stat`, `signed_t`, `mean_ls_return`, `n_months`, `passes_hurdle`. A `net_of` request adds `net_of_coverage`, `net_of_r2` and sometimes `net_of_note`. |
+| `looks_this_call` | Tests counted by this call. 0 for a repeat. |
+| `looks_so_far` | The counting group's count after this call. |
+| `hurdle` | The bar at that count. |
+| `repeat_of` | The id of the earlier ledger row when the result came from storage. Otherwise `null`. |
+| `test_index` | This run's call number, with logged refusals and repeats included. |
+| `spec_hash`, `family_id`, `dataset_fingerprint` | The request hash, the counting group and the dataset identity. |
+
+`signed_t` is `t_stat` in the direction you stated. `passes_hurdle` is true when `signed_t` is above `hurdle`. A result with the opposite sign has a negative `signed_t` and does not pass.
+
+## What is refused
+
+A refused request returns `"status": "rejected"`, a list of `errors` and `"counted": false`. The tool result is flagged as an error. It counts zero. The service refuses:
+
+- a request that does not match the input schema, or an unknown `case_id`
+- a variable that is not in the dataset's `candidates`
+- months outside `train_months`
+- `"weighting": "value"`, or a non-empty `controls`
+- a `net_of` list that names the tested variable or a non-candidate, or that the data cannot support
+- a variable with fewer than two months of long-short returns, or with no variation in them
+- a request that would take the run past the per-run cap
+- any request after the dataset's held-back data has been opened (`"code": "family_closed"`)
+
+## Repeats
+
+An identical request is served from storage and counts zero. Two requests are identical when they have the same `spec_hash` in the same counting group. The hash covers the whole request after defaults are filled in and `variables` are sorted. It leaves out `run_id`. A repeat returns `looks_this_call` of 0, sets `repeat_of`, and recomputes `hurdle` and `passes_hurdle` at the current count.
+
+The match is on the whole request. Testing `V1` alone after testing `V1` and `V2` together is a new test.
+
+## The per-run cap
+
+A `run_id` may add at most `max_looks_per_run` counted tests. The default is 20. A request that would pass the cap is refused whole. `get_test_count` reports the counting group's count. To know your run's own total, add up `looks_this_call` from your replies.
+
+## Check before you spend a test
+
+1. Call `get_interface_settings` and read `max_looks_per_run` and `alpha`.
+2. Call `get_test_count` and read `looks_so_far` and `hurdle`.
+3. Work out the bar your result will face. A request with n variables is judged at `looks_so_far` plus n.
+
+The bar is the standard normal quantile at 1 minus `alpha` divided by twice the count. At 5% it is 1.96 at 1 test, 2.81 at 10 and 3.02 at 20. With no tests counted yet, `get_test_count` reports the bar for a count of 1.
+
+## Next
+
+- [Agent guide](agent-guide.md)
+- [MCP tools](mcp-tools.md)
+- [Counting rules](counting-rules.md)
+
+---
+
+# Prepare your data
+
+This page covers what you upload, how the columns are found, the checks an upload must pass, and how the server splits it into search data and held-back data. Nothing is tested when you upload.
+
+## What to upload
+
+Upload one table with one row per firm and month. You can send it as a single CSV, or as a zip, from which up to three files are read.
+
+| File in the zip | Required | Contents |
+|---|---|---|
+| `panel.csv` | Yes | The data: firm id, month, predictors, next-month return |
+| `dictionary.csv` | No | What each variable means, and whether it is a candidate or a control |
+| `hypotheses.yaml`, `hypotheses.yml` or `hypotheses.json` | No | Your own ideas, written before any test |
+
+The names in the zip are fixed and matched without regard to case. The files can sit at the top of the zip or inside one folder. Other files, such as a README or macOS metadata, are ignored. A dictionary or hypotheses file sent beside the zip replaces the one inside it.
+
+In the workspace, choose **New investigation** (`/workspace.html#new`), pick the data file, optionally attach a dictionary and hypotheses, then choose **Prepare dataset**. The file chooser on that form lists CSV files. To send a zip, use the upload form in [the console](console.md) or `POST /datasets`.
+
+If the server has a sample, the form shows **Use synthetic data**. The same files are served at `/sample/panel.csv`, `/sample/dictionary.csv` and `/sample/hypotheses.yaml`.
+
+## The data file
+
+Three columns have a role. Each is found in this order: the name you give on the form, then the default name, then a common name (case ignored).
+
+| Role | Form field | Default | Common names also detected |
+|---|---|---|---|
+| Firm id | `firm_col` | `permno` | `firm`, `firm_id`, `firmid`, `id`, `ticker`, `gvkey`, `cusip`, `security_id`, `stock` |
+| Month | `month_col` | `month` | `date`, `yyyymm`, `period` |
+| Next-month return | `return_col` | `ret_next` | `ret_fwd`, `next_return`, `return_next`, `fwd_ret` |
+
+If no firm id column is found by name and exactly one remaining column is non-numeric, that column is used as the firm id.
+
+- **Month** can be `201201`, `2012-01` or a date. Months must be consecutive.
+- **Return** is the return of the following month as a decimal. `0.05` means 5%.
+- **Firm ids** that are text are mapped to integers in sorted order. The map is saved as `firm_map.csv` with the prepared data.
+- **Every other column is a predictor.** It must be numeric, and its name may use letters, digits, `_` and `.` and must start with a letter or `_`. Missing values are allowed.
+
+The first lines of the sample `panel.csv`:
+
+```text
+firm,month,accruals,asset_growth,earnings_yield,short_interest,analyst_dispersion,log_size,ret_next
+F0001,2012-01,0.094535,-0.381464,,-1.695863,,1.415346,0.067162
+F0002,2012-01,0.892642,-0.820924,,-1.711143,0.052247,0.47211,-0.054302
+```
+
+## The dictionary
+
+A CSV with the columns `variable` and `definition`, and optionally `role`. The role is `candidate` (the default) or `control`. Candidates are the variables the search may test. Controls are listed in the brief the model reads and are never tested as predictors. A predictor with no dictionary line is a candidate.
+
+```text
+variable,definition,role
+accruals,"Operating accruals (change in non-cash working capital minus depreciation) scaled by average total assets.",candidate
+log_size,"Log of market capitalization.",control
+```
+
+Candidates are relabelled `V1`, `V2`, ... in column order. The dataset page shows each label beside your name for it.
+
+## Hypotheses
+
+A YAML or JSON list. Each item needs `variable` (a candidate, by your column name) and `direction` (`positive` or `negative`). `rationale` is optional. The list can also sit under a top-level `hypotheses` key. The model is told to treat these as ideas to test.
+
+```text
+- variable: analyst_dispersion
+  direction: positive
+  rationale: Investors demand compensation for disagreement risk.
+```
+
+## Limits
+
+| Limit | Value |
+|---|---|
+| Months with returns | At least 36, with no gap |
+| Firms in every month | At least 50 |
+| Absolute return | At most 5 (500%) |
+| Candidates | At least 1, at most 50 |
+| Files in a zip | At most 50 |
+| Unpacked size of the files read from a zip | At most 256 MB |
+
+These come from `specs/prepare_v1.yaml` and `src/api/api/uploads.py`.
+
+## Errors
+
+A rejected upload returns status 422 with every problem found in `problems`. Nothing is stored.
+
+| Message starts with | Cause |
+|---|---|
+| `data file is empty` | The file has no content |
+| `data file is not a readable CSV` | The file cannot be parsed as CSV |
+| `data file has a header and no rows` | No data rows |
+| `missing required columns` | A firm id, month or return column was not found |
+| `no predictor columns besides` | Only the three role columns are present |
+| `predictors must be numeric` | A predictor column holds text |
+| `'<column>' must be numeric` | The return column holds text |
+| `column names must be identifiers` | A predictor name has other characters |
+| `firm id column ... has N missing values` | Blank firm ids |
+| `N rows have an unparseable month` | A month is in no accepted format |
+| `N duplicate (firm, month) rows` | A firm appears twice in one month |
+| `ret_next has N values with` | A return is above 5 in absolute value, which usually means percent units |
+| `infinite values in` | A predictor or the return holds an infinite value |
+| `N months with returns; need at least` | Fewer than 36 months |
+| `months are not consecutive` | A month is missing in the sequence |
+| `N months have fewer than` | A month has fewer than 50 firms |
+| `predictor X is entirely missing` | A predictor has no values |
+| `no candidate predictors` | Every predictor is marked as a control |
+| `N candidates; at most` | More than 50 candidates |
+| `data dictionary ...: needs columns` | The dictionary lacks `variable` or `definition` |
+| `data dictionary: role must be` | A role other than `candidate` or `control` |
+| `data dictionary: duplicate variables` | A variable is listed twice |
+| `data dictionary names variables not in the data` | A dictionary line matches no numeric predictor |
+| `hypotheses file is not valid YAML or JSON` | The file cannot be parsed |
+| `hypotheses file: expected a list` | The content is not a list |
+| `hypothesis N: needs` | An item lacks `variable` or `direction` |
+| `hypothesis N: direction must be` | A direction other than `positive` or `negative` |
+| `hypothesis about ...: not a candidate variable` | The variable is a control or is not in the data |
+| `The zip ...` | The zip cannot be read, is password-protected, holds too many files, holds two files for one role, has no `panel.csv`, or is too large |
+
+Uploading the same CSV again returns status 200 with `existing: true`. Uploading it with a different dictionary, different hypotheses or different column names returns status 409, and the saved preparation is left unchanged.
+
+## Warnings
+
+Warnings do not stop the upload. They are saved in `prepare_manifest.json` under `warnings` and shown on the dataset page.
+
+| Warning | Trigger |
+|---|---|
+| `N rows with missing ret_next are dropped` | Rows without a return |
+| `no definition for [...]` | A predictor has no dictionary line |
+| `predictor X: only N% non-missing` | Fewer than half of a predictor's values are present |
+
+## How the upload is split
+
+The months are sorted. The last 30% of them, rounded to a whole month, become the held-back data. The one month before them is a gap month and is dropped from both parts, because each row carries the following month's return. The remaining months are the search data.
+
+A panel of 96 consecutive months gives 66 search months, 1 gap month and 29 held-back months. The dataset page (`#dataset/<hash>`) shows the three lengths before you start anything.
+
+The search data, the brief and the dataset description are written to one folder. The held-back data is written to a separate folder. The pipeline never opens either data file. It reaches the search data only through the test interface, which refuses any test outside the search months ([Counting rules](counting-rules.md)). The held-back data is used only by [the held-back check](held-back-check.md).
+
+The dataset id is `u-` followed by ten characters of the data's fingerprint, so the same data always gets the same id. The count of tests belongs to the returns and the team. A re-upload of the same returns shares the count.
+
+## Upload by HTTP
+
+```bash
+curl -X POST http://127.0.0.1:18770/datasets \
+  -F data=@panel.csv \
+  -F dictionary=@dictionary.csv \
+  -F hypotheses=@hypotheses.yaml
+```
+
+Optional form fields are `firm_col`, `month_col`, `return_col` and `uploaded_by`. A new dataset returns status 201 with `dataset_hash`, `dataset_id`, `family_id`, `upload_manifest` and `prepare_manifest`. On a server with `WRITE_ACCESS_TOKEN` set, add `-H "Authorization: Bearer <token>"`. The upload record follows `upload_manifest.schema.json`, described in [JSON schemas](schemas.md).
+
+## Next
+
+- [Run an investigation](investigation.md)
+- [Counting rules](counting-rules.md)
+- [HTTP API](api.md)
+
+---
+
+# Run an investigation
+
+This page covers how to start an investigation on a prepared dataset, the stages it goes through, the limits on one run, what stops a run, and the files it leaves behind.
+
+## Start one
+
+1. Open the workspace at `/workspace.html` and choose **Datasets**.
+2. Open a dataset. Check the split and the count of earlier tests on that data.
+3. Choose **Start investigation**.
+
+The page moves to the investigation (`#run/<id>`). You can leave and come back. The page refreshes every three seconds while the run is queued or running.
+
+The button sends `POST /runs` with the dataset's hash and a request id. Sending the same request id again returns the same investigation, so a double click or a retry does not start a second one.
+
+```bash
+curl -X POST http://127.0.0.1:18770/runs \
+  -H 'Content-Type: application/json' \
+  -d '{"dataset_hash": "<64 hex characters>", "request_id": "<a UUID>"}'
+```
+
+The answer has status 202 and the body `{"run_id": "r-...", "existing": false}`.
+
+`GET /capabilities` says whether the server can start investigations (`can_start_run`), which model it uses (`model`), and whether it is in demo mode (`demo_mode`). In demo mode the model's answers are fixed, no model is called, and the statistical tests and the ledger are real.
+
+## The queue
+
+A new investigation is written to the queue with the state `queued`. The workspace shows it as **Investigating** until it ends. One worker takes one investigation at a time. `POST /runs` answers with status 409 in these cases:
+
+| Message | Cause |
+|---|---|
+| `The investigation queue is full. Wait for a current investigation to finish.` | `MAX_PENDING_RUNS` investigations (default 10) are queued, running or interrupted |
+| `This deployment has reached its investigation limit. Contact the operator.` | `MAX_TOTAL_RUNS` is set and has been reached |
+| `Reserved data has been opened; new research in this family is closed.` | The held-back check has been used on this data |
+| `Prepared dataset is unavailable. Upload it again.` | The prepared files are missing |
+| `This request ID belongs to another dataset.` | The request id was already used for a different dataset |
+
+Status 503 means the server has no queue. Status 404 means the dataset hash is unknown.
+
+## The stages
+
+The pipeline runs seven stages in a fixed order. A language model answers in four of them. Code runs the tests, applies the bar and writes the findings. Each stage saves one file, and the **Evidence trail** tab shows the files as they appear.
+
+| # | Stage | Done by | What happens | Shown as |
+|---|---|---|---|---|
+| 1 | Hypothesis | Model | Reads the brief and the variable definitions and writes up to 10 ideas, each with a direction and a reason. It sees no returns. | Hypothesis |
+| 2 | Design | Model | Fixes one test for each idea. The plan is hashed before any test runs. | Design |
+| 3 | Execution | Code | Sends each planned test to the test interface, which counts it and returns the t-statistic and the bar. | Results |
+| 4 | Audit | Model | Gives a keep or reject verdict on each result that cleared the bar. It cannot add a result that did not clear it. | Audit |
+| 5 | Robustness | Model, then code | Picks further checks from a fixed menu: 5 groups in place of 10, the first half of the months, the second half. Code drops a result if any check reverses its sign. | Robustness |
+| 6 | Conditional | Code | Tests each surviving result again net of the other survivors, then applies the final bar. | Conditional |
+| 7 | Claim | Code | Writes the findings, with every statistic copied from a stored test interface response. | The Findings tab, and Evidence summary |
+
+While the run is in progress the **Findings** tab has nothing to show and the **Activity** tab lists the latest 200 recorded events. What you see when the run is done is described in [Read the results](results.md).
+
+An investigation started from the workspace counts a result in either direction. The finding then carries the sign the data showed.
+
+## Limits on one run
+
+| Limit | Value | Where it is set |
+|---|---|---|
+| Ideas | 10 | `max_hypotheses` |
+| Planned tests | 10 | `max_tests` |
+| Robustness checks | 4 | `max_robustness` |
+| Conditional tests | 6 | `MAX_CONDITIONAL_LOOKS` |
+| Counted tests in one run | 20 | The test interface, `TI_MAX_LOOKS_PER_RUN` |
+| Time for the pipeline | 8 minutes | The worker passes `--time-cap-min 8` |
+| Time for the whole job | 9 minutes | The worker's timeout of 540 seconds |
+
+The three test limits add up to 20, which is the cap the test interface enforces. Every counted test raises the bar for the whole counting group. See [Counting rules](counting-rules.md).
+
+## What stops a run
+
+A run that cannot finish stops with no findings. Tests already counted stay counted, and the stage files and the transcript are kept.
+
+| Cause | What you see |
+|---|---|
+| The 8-minute cap is reached before a stage, a model call or a test | Status **Failed**. The last transcript event records `timeout`. |
+| A model's answer is invalid after one repair attempt | Status **Failed** |
+| The test interface refuses a test, for example because the run reached 20 counted tests or the counting group is closed | Status **Failed** |
+| The model or the network fails | Status **Failed** |
+| The job passes 9 minutes | The process is stopped. Status **Failed**. |
+| The worker restarts during the run | Status **Interrupted** |
+
+The server never starts a failed or interrupted run again, because its tests may already be in the count. To try again, start a new investigation.
+
+## Files a run produces
+
+Each investigation has a folder named by its run id.
+
+| File | Contents |
+|---|---|
+| `run.json` | The summary: status, model, duration, settings, stages completed, the number of tests this run added (`looks_counted`), the group's count (`looks_so_far`) and the bar applied (`hurdle_applied`) |
+| `claim.json` | The findings: `case_id`, a list of `claims` (each with `variable`, `direction`, `test`, `t_stat`, `rationale`) and `notes`. Written only by a run that finished. |
+| `transcript.jsonl` | One line for each model call, each test and each decision made by code |
+| `stages/00_params.json`, `stages/00_prompts.json` | The settings and the prompts the run used |
+| `stages/01_hypotheses.json` to `stages/06_conditional.json` | What each stage received and produced |
+| `stages/07_evidence.json` | Where each candidate left the pipeline, and why |
+| `launch.json` | The queue's record: request id, dataset hash and state |
+| `execution.log` | The output of the pipeline process |
+
+A finished `claim.json` has this shape, from `schemas/claim.schema.json`:
+
+```json
+{
+  "case_id": "u-0a1b2c3d4e",
+  "claims": [
+    {
+      "variable": "V2",
+      "direction": "positive",
+      "test": {"kind": "decile_long_short", "n_groups": 10, "weighting": "equal"},
+      "t_stat": 3.4,
+      "rationale": "Reason given before any test was run: ..."
+    }
+  ],
+  "notes": "harness level d; 10 counted looks in the family; final hurdle 2.807"
+}
+```
+
+An empty `claims` list means the run finished and retained nothing.
+
+You can read the files over HTTP:
+
+| Route | Returns |
+|---|---|
+| `GET /runs/{run_id}` | `run.json`, `claim.json`, the queue record and the run's tests |
+| `GET /runs/{run_id}/stages` | Every stage file, by file name |
+| `GET /runs/{run_id}/activity` | Up to 200 transcript events as readable text. Add `?event=N` for the events around event N. |
+| `GET /runs/{run_id}/transcript` | The full `transcript.jsonl` |
+| `GET /runs/{run_id}/export` | One JSON file with the whole record |
+
+## Next
+
+- [Read the results](results.md)
+- [The held-back check](held-back-check.md)
+- [Counting rules](counting-rules.md)
+
+---
+
+# Read the results
+
+This page covers how to read a finished investigation in the workspace: the findings, the t-statistics and the bar each one faced, the record of every test, the history of a dataset, and the export.
+
+## Open an investigation
+
+Choose **Investigations** in the workspace and open a row. The list shows a status, the number of findings and a validation summary for each run. The status **Completed** means the run finished and wrote a valid report. It says nothing about the held-back data.
+
+The investigation page has four tabs.
+
+| Tab | Shows |
+|---|---|
+| **Findings** | The retained findings, one at a time |
+| **Evidence trail** | What happened to every candidate, and the file each stage saved |
+| **Activity** | The recorded events of the run, with a link to download the transcript |
+| **Provenance** | Run id, model, start time, duration, recorded cost, code revision and the saved records as JSON |
+
+The panel on the right holds the held-back check and the count of tests.
+
+## Findings
+
+A finding is a variable the run retained. Select one from the list of retained candidates. For each you see:
+
+- the label (`V1`, `V2`, ...) and your own column name
+- the direction of the association with next-month returns
+- the reason the model wrote before any test ran
+- the test specification: method, number of groups, weighting, period, controls
+- **Reported research t** and **Reserved-data t** on one scale
+- a badge for the held-back check: **Holdout not confirmed**, **Passed holdout**, **Did not pass holdout** or **Holdout inconclusive**
+
+If the run retained nothing, the tab says **No predictors were claimed**. That result does not prove the data holds no signal.
+
+## Retained findings and conditional tests
+
+The **Evidence trail** tab opens with a table of every candidate, its last decision and the evidence for it.
+
+| Last decision | Meaning |
+|---|---|
+| Hypothesis | The model did not propose it. Nothing was tested. |
+| Design | It was proposed and no test was planned for it. |
+| Execution | Its test did not clear the bar. |
+| Audit | It cleared the bar and the model's audit rejected it. |
+| Robustness | A robustness check reversed its sign. |
+| Conditional | It was dropped in the conditional stage, or it did not clear the final bar. |
+| Claim | It was retained. It is a finding. |
+
+To be retained, a result must do all of the following: clear the bar once the planned tests have run, be kept by the audit, keep its sign in every robustness check, stay in through the conditional stage, and clear the final bar. The final bar is the counting group's bar after the last test of the run, applied to the result's original t-statistic.
+
+The conditional test is a different and narrower check. It reruns a result's own test with the variable taken net of the other surviving results, and compares the signed t with a fixed 1.96. The table reports it as **Conditional check: Passed**, **Did not pass** or **Not tested**. Read the two together:
+
+- A result can pass its conditional check and still be dropped. Each conditional test is counted and raises the bar, and the original t-statistic must clear that final bar.
+- A finding can be retained with **Did not pass**. This happens when it is the last candidate left after the others were removed one by one. The finding's rationale then says that a separate contribution was not established.
+- A finding can be retained with **Not tested**. The conditional stage needs at least two surviving results.
+
+A warning about strong predictor overlap means the other surviving variables explain most of this one. A failed conditional check then does not show that the variable has no effect.
+
+## The t-statistics and their bars
+
+| Number | What it is | The bar it faces |
+|---|---|---|
+| Reported research t (`t_stat`) | Each month the firms are sorted on the variable into groups. The t-statistic is the mean of the monthly top-minus-bottom return spread divided by its standard error, on the search months. | The counting group's bar. Two-sided Bonferroni at 5% on the count of tests: 1.96 at one test, 2.24 at two, 2.81 at ten, 3.02 at twenty. |
+| Conditional check | The same test with the variable net of the other surviving results | 1.96, fixed |
+| Reserved-data t (`holdout_t`) | The same sort on the held-back months | One-sided Bonferroni at 5% across the frozen findings: about 1.645 for one finding, 1.96 for two |
+
+A result is compared with the bar in its stated direction: the t-statistic of a negative finding has its sign flipped first. A t-statistic measures statistical evidence. It is neither a return nor a probability.
+
+The right-hand panel shows the count of tests in the counting group when the run finished (`looks_so_far`), the bar applied (`hurdle_applied`, shown as **Research hurdle**), and the count before and after this run.
+
+## The test ledger
+
+Choose **Research tools**, then **Test ledger** (`#ledger`). **Your data** lists the counting groups of uploaded datasets. **Benchmark runs** lists runs on benchmark datasets, where each run counts on its own.
+
+Each group shows its count of tests, its current bar, and the number of repeated and rejected calls. Open a group to see every call in order.
+
+| Column | Meaning |
+|---|---|
+| Call | The row number in the ledger |
+| Investigation / predictors | The run that asked, and the variables |
+| What happened | Tests counted, a repeat of an earlier call, or a rejection with its reason |
+| Count after | The group's count after this call |
+| Hurdle after | The bar after this call |
+| Recorded results | The signed t of each variable, and whether it was above the bar at that moment |
+
+A repeat and a rejection add nothing to the count. **Inspect the test ledger** on an investigation page opens the ledger filtered to the groups that run used, with their full shared history. The same data is at `GET /log?kind=research` and `GET /runs/{run_id}/tests`.
+
+## Dataset history
+
+A dataset page (`#dataset/<hash>`) has a section **Earlier looks at this data**. It shows the count of tests so far, the bar now, and the bar a first test would have faced (1.96). The table has one row for each run: the tests it added, the count before and after, the bar after, and what it claimed. A run on another upload of the same returns appears here too, because the count belongs to the returns and the team. The same data is at `GET /datasets/{dataset_hash}/history`, where `bar_next` is the bar a new test would face.
+
+## Export
+
+**Export record** on an investigation page downloads `<run_id>.json` from `GET /runs/{run_id}/export`. Its keys include `run`, `claim`, `launch`, `tests` and `holdout_validation`. The research findings and the held-back result stay separate records in the file. `GET /runs/{run_id}/transcript` downloads the full transcript.
+
+## The benchmark comparison page
+
+`/results.html` is a separate page about the benchmark. It compares the approaches (free agents and the pipeline) by model and by kind of benchmark dataset, on datasets where the answer is known. It shows how often each approach made a false claim, how often it found every real signal, what it cost, and what a re-test on unseen data changes. You can filter it and download the numbers as CSV. It reads one prepared file of counts and runs no statistical test. It says nothing about your own data. See [Benchmark results](benchmark-results.md).
+
+## Next
+
+- [The held-back check](held-back-check.md)
+- [Search the log](search.md)
+- [Counting rules](counting-rules.md)
+
+---
+
+# The held-back check
+
+The held-back check tests the findings of one finished investigation on the months that were kept out of the search. It can be used once for each counting group, and using it closes that group to further research.
+
+## What it is and why it runs once
+
+When you upload a dataset, the last 30% of its months are set aside ([Prepare your data](data.md)). No test in an investigation can use them. The held-back check takes the findings as they stand, freezes them, and tests each one on those months.
+
+The check is useful only while the held-back months are unseen. If you could check, adjust the search and check again, those months would become part of the search, and the result would mean no more than a result from the search. So the server records the first request, allows no second one, and stops new research on that data.
+
+Passing means the association also appeared in the held-back months. It does not establish a cause, and it does not promise future returns.
+
+## Before you can request it
+
+All of these must be true. If one is not, `POST` answers with status 409 and a `detail`. `GET` reports the first four as `unavailable` with a `reason`, and a closed counting group as `family_closed`. The others are checked when you send `POST`.
+
+| Condition | Detail |
+|---|---|
+| The check is enabled | The API runs with `ENABLE_HOLDOUT=1`. The `make ms4-up` stack sets it. |
+| The investigation came from the queue | It was started with `POST /runs` or the workspace |
+| The investigation finished | Status `done`, with a valid report |
+| It has at least one finding | An empty report cannot be checked |
+| The dataset is an uploaded one | Its id starts with `u-` |
+| Each finding uses a supported test | An equal-weighted long-short sort with 2 to 20 groups, with no controls and no net-of variables |
+| The prepared data is unchanged | Its fingerprint matches the one the investigation recorded |
+| No other investigation on the same data is active | None is queued, running or interrupted |
+| The counting group has not been checked before | One check for each group |
+
+## Request it
+
+In the workspace, open the investigation. The panel on the right shows **Ready for an independent check**. Choose **Freeze findings and evaluate holdout** and confirm. No model is called.
+
+By HTTP:
+
+```bash
+curl http://127.0.0.1:18770/runs/<run_id>/holdout
+curl -X POST http://127.0.0.1:18770/runs/<run_id>/holdout
+```
+
+`GET` returns the status. `POST` runs the check and returns the receipt. On a server with `WRITE_ACCESS_TOKEN` set, `POST` needs `Authorization: Bearer <token>`.
+
+| `state` | Meaning |
+|---|---|
+| `unavailable` | The check is disabled, or the investigation is not a finished queue run with findings. See `reason`. |
+| `available` | The check can be requested |
+| `reserved` | The check was opened and no result was recorded. The access is used. |
+| `completed` | The check ran. See `per_candidate`. |
+| `failed` | The check was opened and failed. No statistics are returned. The access is used. |
+| `family_closed` | Another investigation in this counting group used the check. `run_id` names it. |
+
+A second `POST` for the same investigation returns the saved receipt and computes nothing. A `POST` for another investigation in the same group answers with status 409.
+
+## What happens, in order
+
+1. The server writes a reservation with the frozen findings. From this moment the counting group is closed.
+2. It checks that the prepared data still matches the recorded fingerprint and that the search months and held-back months do not overlap.
+3. It runs the test for each finding.
+4. It writes the result as a second record. With a database, the reservation is never changed.
+
+If step 2 or 3 fails, the state is `failed`, no partial statistics are returned, and the check is not retried.
+
+## The test and its threshold
+
+For each finding the server sorts firms on the variable each month, using the finding's number of groups, and takes the top-minus-bottom return spread. It uses every held-back month. The t-statistic is the mean spread divided by its standard error.
+
+The threshold is one-sided, in the direction the finding states, with a Bonferroni correction at 5% across the frozen findings. With one finding it is about 1.645. With two it is 1.96. A finding passes when its t-statistic, signed in its direction, is above the threshold.
+
+A finding with fewer than 12 months of spreads, or with no defined t-statistic, is inconclusive: `passes_holdout` is `null`. Inconclusive is a separate result from failing. A panel of 36 to 38 months leaves 11 held-back months, so every finding on it is inconclusive. Upload at least 39 months if you plan to use the check.
+
+## The receipt
+
+| Field | Contents |
+|---|---|
+| `state` | `reserved`, `completed` or `failed` |
+| `run_id` | The investigation whose findings were frozen |
+| `family_id` | The counting group: the return panel id and the team id |
+| `frozen_claim` | The findings exactly as they were tested |
+| `claim_hash` | A hash of `frozen_claim` |
+| `dataset_fingerprint` | The fingerprint of the prepared data |
+| `manifest_hash` | A hash of the preparation record |
+| `holdout_sha256` | A hash of the held-back data file |
+| `research_code_commit`, `validation_code_commit` | The code revisions of the investigation and of the check |
+| `policy` | `one-batch-per-family-v1` |
+| `alpha` | `0.05` |
+| `hurdle` | The threshold applied |
+| `direction_policy` | The rule for the threshold, in words |
+| `months` | First held-back month, last held-back month, number of months |
+| `opened_at` | When the reservation was written |
+| `per_candidate` | One entry for each finding: `variable`, `direction`, `holdout_t`, `n_months`, `passes_holdout`, `reason` |
+| `interpretation` | A sentence on what a pass does and does not show |
+| `error` | Present when the state is `failed` |
+| `research_looks_at_open` | The counting group's count of tests when the check was opened (database only) |
+| `counter_run_id`, `reservation_id`, `accounting` | The ledger's own references (database only) |
+
+With a database, the reservation is a row in `holdout_looks` and the result is a row in `holdout_results`. The application's database role can insert and read these rows and cannot change or delete them. See [Ledger tables](ledger.md).
+
+The workspace shows the result per finding under **Inspect reserved-data results and frozen receipt**. The export of the investigation includes the receipt as `holdout_validation`.
+
+## What it closes
+
+On a server with a database, after the reservation is written, for that counting group:
+
+- **Further tests are refused.** The test interface answers `POST /tests` with status 422, `"code": "family_closed"` and `"counted": false`. The MCP tool `run_test` goes through the same code. The refusal is logged and adds nothing to the count.
+- **Repeats are refused too.** The closed-group check comes before the lookup of stored results, so a test that ran before is no longer served.
+- **New investigations are refused.** `POST /runs` answers with status 409 and `Reserved data has been opened; new research in this family is closed.`
+- **Re-uploads are covered.** The counting group is the return panel and the team, so uploading the same returns again reaches the same closed group.
+
+Everything already recorded stays readable: the investigations, the ledger and the receipt. Other counting groups are unaffected. Deleting files, restarting the server or turning `ENABLE_HOLDOUT` off does not reopen a group that the database records as closed.
+
+## The `holdout_cap` value
+
+The test interface has a setting `TI_HOLDOUT_CAP` with a default of 3. It is reported as `holdout_cap` in the test interface's `GET /health`, in `GET /families/{family_id}` beside `holdout_looks_used`, and in the MCP tools `get_interface_settings` and `get_test_count`.
+
+These are answers of the test interface, which listens on port 8001. Only the development stack (`make up`) publishes that port on the host. A deployed stack does not expose the test interface outside the cluster.
+
+No code compares anything with this value. The test interface refuses a test as soon as `holdout_looks_used` is 1 or more. The API writes at most one reservation for a counting group. So the limit in force is one check for each group, whatever `holdout_cap` says. Read `holdout_looks_used`: 0 means open, and 1 or more means closed.
+
+## Next
+
+- [Read the results](results.md)
+- [Counting rules](counting-rules.md)
+- [Ledger tables](ledger.md)
+
+---
+
+# Search the log
+
+Every investigation leaves a transcript of what was asked, what was tested and what was decided. This page covers what is recorded, how to ask a question about past runs in plain language, what comes back, and how the search index is built.
+
+## What is logged
+
+Each run writes `transcript.jsonl`, one line for each event, in order. An investigation from the queue records three kinds of event.
+
+| Kind | Recorded for | Holds |
+|---|---|---|
+| `HarnessRoleEvent` | Each call to the model | The role, what it was given, what it answered, whether the answer was valid |
+| `HarnessTestEvent` | Each test sent to the test interface | The stage, variable, direction, test, t-statistic, the count and the bar after it, and any refusal |
+| `HarnessDecisionEvent` | Each decision made by code | The frozen plan, what the audit kept, which results survived each stage, the findings, or why the run stopped |
+
+Benchmark runs of a free agent record its system prompt, messages, commands and command output in the same line format.
+
+A search covers only runs whose transcript has been added to the index. The search finds things that were said or done. It computes nothing new.
+
+## Ask a question
+
+There are three places to ask.
+
+| Where | How |
+|---|---|
+| `/log.html` | The section **Find a moment in a past run**. Type a question or choose an example. The five closest steps come back in a table. |
+| The workspace | **Research tools**, then **Search records** (`#evidence`). Each hit links to that event in the investigation's **Activity** tab. |
+| [The console](console.md) | **Search transcripts** (key `6`, or type `search` and your question). Passages are grouped by run. You can limit the search to one run. |
+
+By HTTP:
+
+```bash
+curl 'http://127.0.0.1:18770/ask?q=which+variables+cleared+the+bar&k=5'
+```
+
+| Parameter | Meaning |
+|---|---|
+| `q` | The question, at least two characters. Required. |
+| `k` | How many passages to return, 1 to 50. Default 5. |
+| `run` | Optional. A run id. Only the passages of that run are searched. |
+
+Ask in ordinary words about what a run did, for example "which runs concluded that nothing predicts returns". The search matches by meaning when the server has an embedding key, and by shared words when it does not.
+
+## What comes back
+
+```json
+{
+  "question": "which variables cleared the bar",
+  "k": 5,
+  "run": null,
+  "embed_model": "text-embedding-3-small",
+  "hits": [
+    {
+      "run_id": "r-0a1b2c3d4e5f",
+      "seq": 14,
+      "chunk": 0,
+      "kind": "HarnessDecisionEvent",
+      "text": "HarnessDecisionEvent: {\"stage\": \"audit\", ...",
+      "score": 0.41,
+      "case_id": "u-0a1b2c3d4e",
+      "run": {"harness_level": "d", "brief_framing": "neutral", "model_id": "stub", "status": "done"}
+    }
+  ],
+  "index": {"runs": 3, "passages": 120, "store": "postgres", "reachable": true}
+}
+```
+
+The values above are illustrative. The fields are these.
+
+| Field | Meaning |
+|---|---|
+| `hits[].run_id`, `seq` | The run and the event number in its transcript |
+| `hits[].chunk` | Which part of the event, when a long event was split |
+| `hits[].kind` | The kind of event |
+| `hits[].text` | The passage |
+| `hits[].score` | Cosine similarity between the question and the passage. Higher is closer. |
+| `hits[].case_id`, `hits[].run` | The dataset and a short description of the run |
+| `embed_model` | The model that embedded the question |
+| `index` | What the search covered: runs, passages, the kind of store, and the indexed run ids |
+| `run_indexed` | Present when you pass `run`: whether that run is in the index |
+
+The hits are the nearest passages. They are a sample of the log and can miss runs. Nothing writes an answer for you: you read the passages and open the run.
+
+## How the index is built
+
+For each run, every transcript event is turned into a line of text, cut at 20,000 characters. Text longer than 1,500 characters is split into overlapping windows of 1,500 characters with 200 characters shared. Each window is embedded as a vector of 1,536 numbers by the model named in `EMBED_MODEL` (default `text-embedding-3-small`) and stored with its run id, event number and kind. A question is embedded the same way and compared with the stored vectors.
+
+The server does not index a run when it finishes. Add transcripts with `POST /ingest`:
+
+```bash
+curl -X POST http://127.0.0.1:18770/ingest \
+  -H 'Content-Type: application/json' \
+  -d '{"runs": "r-*"}'
+```
+
+`runs` is a file pattern under the server's runs folder. The default is `r-*`. A run already in the index is skipped. The answer counts what was added: `runs`, `events`, `chunks`, `skipped` and `embed_model`. On a server with `WRITE_ACCESS_TOKEN` set, this request needs `Authorization: Bearer <token>`.
+
+`GET /ask/index` reports what a search covers.
+
+| Field | Meaning |
+|---|---|
+| `runs`, `passages` | How many runs and passages are in the index |
+| `store` | `postgres` or `memory` |
+| `embed_model` | The model that will embed a question |
+| `stored_embed_models` | The models that embedded the stored passages |
+| `run_ids`, `run_ids_total`, `run_ids_capped` | Up to 200 indexed run ids, the total, and whether the list was cut |
+| `rebuilt_at_start` | Whether an in-memory index is rebuilt from the run folders when the server starts |
+| `reachable` | `false` when the store did not answer |
+
+Add `?run=<run_id>` to ask whether one run is indexed.
+
+## Without an embedding key or a database
+
+**No embedding key.** When `LLM_API_KEY` is not set, the server uses a built-in method named `hash-bow-v1` in place of an embedding model. It scores passages by the words they share with the question. It needs no network. The workspace shows the note **Local word-overlap search over indexed records** when this method is in use. The question and the stored passages must be embedded by the same method, so check that `embed_model` appears in `stored_embed_models`.
+
+**No database.** When `DATABASE_URL` is not set, the index is held in the server's memory (`"store": "memory"`). It is empty after a restart until you call `POST /ingest` again. If the server runs with `RESTORE_FROM_DISK` on, it rebuilds the index from the finished runs on disk each time it starts.
+
+With an embedding key set, a search fails with a server error if the embedding service cannot be reached.
+
+## Next
+
+- [The console](console.md)
+- [Read the results](results.md)
+- [HTTP API](api.md)
+
+---
+
+# The console
+
+The console at `/console.html` is one keyboard-driven screen over the run data and the benchmark figures. It is a second way to read what the workspace shows. This page lists its views, its keys and its commands.
+
+## What it reads and what it changes
+
+The console reads these HTTP routes: the benchmark figures (`/benchmark`), the runs and their stage files, tests and transcripts (`/runs/...`), the datasets and their test history (`/datasets/...`), the ledger (`/log`) and the search (`/ask`, `/ask/index`).
+
+It changes one thing. Its upload form sends a dataset with `POST /datasets`, as described in [Prepare your data](data.md). The form takes a CSV or a zip. It sends no operator token, so on a server with `WRITE_ACCESS_TOKEN` set, upload from the workspace.
+
+The console cannot start an investigation or request the held-back check. Use the workspace for both.
+
+The first time you open the console in a browser tab, an entry screen appears. Press Enter or Esc to continue as a guest. There is no sign-in. Add `?gate=none` to the address to skip the screen.
+
+## The menu
+
+The menu has seven items. Press the digit to jump to one.
+
+| Key | View | Shows |
+|---|---|---|
+| `1` | Home | Where to start |
+| `2` | Benchmark | How each approach and each model did on the benchmark datasets |
+| `3` | Runs | Benchmark runs, by suite run or one by one, the settings sweep, and the runs on your own data |
+| `4` | Your data | The datasets you uploaded, the count of tests on each and the bar it now faces. The upload form is here. |
+| `5` | Test counts | Every counted test, with the bar after each one |
+| `6` | Search transcripts | A question about past runs, answered with passages from their transcripts |
+| `7` | Help | Keys, commands and what the words mean |
+
+A run opens on four tabs: **Overview**, **Steps**, **Transcript** and **Files**. Each view has an address in the URL hash, such as `#/runs` or `#/run/<run_id>`, so Back, Forward and shared links work.
+
+## Keys
+
+| Key | Action |
+|---|---|
+| `↑` `↓`, or `k` `j` | Move the cursor from line to line |
+| `←` `→` | Move along a row of controls. `←` at the start of a line goes to the menu. |
+| `Enter` | Open or press what the cursor is on |
+| `Esc` or `Backspace` | Go back one level |
+| `PageUp` `PageDown` | Move ten lines |
+| `Home` `End` | First and last line |
+| `1` to `7` | Jump to a menu item |
+| `/` | Go to the command line |
+| `?` | Open Help |
+
+While you type in a field, other keys go to the field. In a field on the screen, `↑` and `↓` leave it. In the command line, `Esc` returns to the screen.
+
+## Commands
+
+Press `/`, type a command and press Enter.
+
+| Command | Action |
+|---|---|
+| `home`, `benchmark`, `runs`, `data`, `counts`, `help` | Go to that view |
+| `suites`, `cases`, `sweep`, `yours` | Open Runs on suite runs, single runs, the settings sweep, or your runs |
+| `upload` | Open the upload form |
+| `open r-...` | Open a run by its id. Pasting a run id alone also works. |
+| `search` followed by a question | Search the transcripts |
+| `filter` followed by words | Filter the list on the screen |
+| `results` | Open `/results.html` in a new tab |
+| `looks`, or `look` followed by a name | Choose the colour and type set |
+| `back` | Go back one level |
+
+The Help view in the console lists the same keys and commands, with a glossary of the words the console uses.
+
+## Next
+
+- [Read the results](results.md)
+- [Search the log](search.md)
+- [Benchmark results](benchmark-results.md)
+
+---
+
+# Agent guide
+
+This page shows how to connect an agent to the test interface over the Model Context Protocol (MCP) and how the agent should use it. The agent gets four tools and no data files.
+
+## Where the endpoint is reachable
+
+| Stack | MCP endpoint |
+|---|---|
+| Development stack (`make up`) | `http://127.0.0.1:8001/mcp`. Port 8001 is published on the host and bound to `127.0.0.1`. |
+| Local demo stack (`make ms4-up`) | No host port. The test interface is reachable only on the stack's own compose networks. |
+| Deployed (Kubernetes) stack | Not exposed outside the cluster. There is no public MCP endpoint. |
+
+An outside agent needs an instance that an operator runs for it, with `TI_MCP_TOKEN` and `TI_MCP_ONLY=1`. The repo ships no such deployment.
+
+## Two transports
+
+| Transport | How to reach it | Sign-in |
+|---|---|---|
+| Streamable HTTP | `POST /mcp` on the running service, port 8001 | Set by the access settings below |
+| stdio | The command `test-interface-mcp`, started by the agent's client | None |
+
+Each HTTP request stands alone and gets a JSON reply. Both transports run the same code as `POST /tests`, so a test costs the same on every path.
+
+The stdio command reads the same environment as the service: `CASE_ROOTS`, `SCHEMAS_DIR` and `DATABASE_URL`. It takes no token, because whoever can start it can already read the data. Without `DATABASE_URL` the log is kept in memory and the count is lost when the process exits.
+
+## Access settings
+
+| Setting | Effect |
+|---|---|
+| `TI_MCP_TOKEN` | One secret token for the whole service. Every request to `/mcp` must carry `Authorization: Bearer <token>`. Any other request gets a 401. A token shorter than 24 characters stops the service at start. |
+| `TI_MCP_OPEN=1` | Serves `/mcp` with no token. For a service that only this machine and a private network can reach. |
+| `TI_MCP_ONLY=1` | Serves `/mcp`, `/health` and the generated FastAPI pages (`/docs`, `/redoc`, `/openapi.json`). `POST /tests`, `GET /cases` and `GET /families` are not served. The service refuses to start unless `TI_MCP_TOKEN` is also set. |
+| `TI_MCP_ALLOWED_HOSTS` | Comma-separated extra values accepted in the `Host` header. An entry matches exactly, or on any port when it ends in `:*`. Built in: `127.0.0.1`, `localhost`, `[::1]`, `test_interface` and `test-interface`, on any port. |
+
+With none of these set, `/mcp` is not served. A request gets a 404 and `GET /health` reports `"mcp_access": "off"`. A token, when set, applies even with `TI_MCP_OPEN=1`.
+
+The token guards `/mcp` only. `POST /tests` stays open to anything that can reach the port, unless `TI_MCP_ONLY=1` is set.
+
+The development compose file passes only `TI_MCP_TOKEN` and `TI_MCP_OPEN` to the container, with `TI_MCP_OPEN` set to `1` by default. Add any other setting to the service's environment.
+
+## Create a token
+
+```bash
+make mcp-token
+make up
+```
+
+`make mcp-token` writes a `TI_MCP_TOKEN` line to the secrets file `../secrets/honest-alpha.env` and does not print it. It leaves an existing token alone. `make up` then starts the service with the token.
+
+## Pin the run and the dataset
+
+| Setting | Effect |
+|---|---|
+| `TI_MCP_RUN_ID` | Fixes `run_id` for every call. |
+| `TI_MCP_CASE_ID` | Fixes `case_id` for every call. `list_datasets` then shows that dataset alone. |
+
+A pinned field leaves the input schema of `run_test` and `get_test_count`. The server fills it in over any value the caller sends.
+
+Pin both whenever the caller is an agent under test. A benchmark dataset keeps its count per run and dataset, so an agent that chose a new `run_id` would start again from zero. The per-run cap is keyed on `run_id` too.
+
+## Configure a client
+
+For Claude Code, in the project's `.mcp.json`:
+
+```json
+{"mcpServers": {"honest-alpha-tests": {"type": "http", "url": "http://127.0.0.1:8001/mcp"}}}
+```
+
+With a token, add the header. The value comes from the environment, so the token stays out of the file:
+
+```json
+{"mcpServers": {"honest-alpha-tests": {
+  "type": "http", "url": "http://127.0.0.1:8001/mcp",
+  "headers": {"Authorization": "Bearer ${TI_MCP_TOKEN}"}}}}
+```
+
+## Python client
+
+This uses the official `mcp` package, version 2.3 or later.
+
+```python
+import asyncio
+import os
+
+import httpx
+from mcp import Client
+from mcp.client.streamable_http import streamable_http_client
+
+URL = "http://127.0.0.1:8001/mcp"
+
+
+async def main():
+    token = os.environ.get("TI_MCP_TOKEN")
+    headers = {"Authorization": "Bearer " + token} if token else {}
+    async with httpx.AsyncClient(timeout=120, headers=headers) as http:
+        async with Client(streamable_http_client(URL, http_client=http)) as client:
+            datasets = (await client.call_tool("list_datasets")).structured_content["datasets"]
+            case_id = datasets[0]["case_id"]
+            out = await client.call_tool("run_test", {
+                "run_id": "r-0c0a", "case_id": case_id, "variables": ["V1"],
+                "direction": "positive", "test": {"kind": "decile_long_short"}})
+            body = out.structured_content
+            print(out.is_error, body.get("looks_so_far"), body.get("hurdle"))
+
+
+asyncio.run(main())
+```
+
+## A worked session
+
+These replies come from the synthetic dataset that the unit tests build. Hashes are shortened and some fields are left out.
+
+**1. List the datasets.** Call `list_datasets` with no arguments.
+
+```json
+{"datasets": [{"case_id": "u-0000000001", "candidates": ["V1", "V2", "V3"], "controls": ["size_ctl"],
+               "train_months": {"start": 200001, "end": 200312, "n": 48}, "dataset_kind": "user"}]}
+```
+
+**2. Check the count.** Call `get_test_count` with `{"run_id": "r-0c0a", "case_id": "u-0000000001"}`.
+
+```json
+{"looks_so_far": 0, "hurdle": 1.96, "holdout_looks_used": 0, "holdout_cap": 3}
+```
+
+**3. Run a test.** Call `run_test`:
+
+```json
+{"run_id": "r-0c0a", "case_id": "u-0000000001", "variables": ["V1"],
+ "direction": "positive", "test": {"kind": "decile_long_short"}}
+```
+
+**4. Read the result.**
+
+```json
+{"test_index": 1, "spec_hash": "sha256:b6da7c93...",
+ "results": [{"variable": "V1", "t_stat": -0.6389641397169162, "signed_t": -0.6389641397169162,
+              "mean_ls_return": -0.004952175891995492, "n_months": 48, "passes_hurdle": false}],
+ "looks_this_call": 1, "looks_so_far": 1, "hurdle": 1.96, "repeat_of": null}
+```
+
+The count is 1 and the bar is 1.96. `signed_t` is below the bar, so `passes_hurdle` is false.
+
+**5. Send the same request again.** The stored result comes back and the count stays at 1.
+
+```json
+{"test_index": 2, "looks_this_call": 0, "looks_so_far": 1, "hurdle": 1.96, "repeat_of": "1"}
+```
+
+**6. See a refusal.** Request `V9`, which is outside the candidate list. The call returns a tool error:
+
+```json
+{"status": "rejected", "errors": ["not in the case's candidate list: ['V9']"], "counted": false}
+```
+
+The refusal is logged and counts zero.
+
+## How to behave well
+
+- **Check the count before a test.** Call `get_test_count`. Your next request adds one for each variable in it, and the bar is set at the new count.
+- **Plan before testing.** Fix the variables and the direction of each before the first call. A different direction, group count or month range is a new counted test.
+- **Budget for the cap.** A run gets 20 counted tests by default (`max_looks_per_run`).
+- **Do not retry a refusal with small changes.** Refusals are logged with the request and the reason. Read `errors` and change the plan. A non-empty `controls` list and `"weighting": "value"` are always refused.
+- **After a lost reply, check the count.** The test may already be logged. You can send the identical request again, because one request is never counted twice in a counting group.
+
+## Next
+
+- [Counting rules](counting-rules.md)
+- [MCP tools](mcp-tools.md)
+- [Security and isolation](security.md)
+
+---
+
+# Counting rules
+
+This page gives the exact rules the test interface uses to count tests and set the bar. The rules are the same for `POST /tests` and for the MCP tool `run_test`, because both run the same code.
+
+## What counts as one test
+
+One test is counted for each entry in `variables` of a new, accepted request. A request with three variables counts three. A request can name 1 to 10 variables.
+
+The count is written to the ledger before the result is returned. If the write fails, no result is returned and nothing is counted.
+
+Each reply carries three numbers:
+
+| Field | Meaning |
+|---|---|
+| `looks_this_call` | Tests counted by this call. Zero for a repeat. |
+| `looks_so_far` | Tests counted in the counting group after this call. |
+| `hurdle` | The bar at `looks_so_far`. |
+
+`list_datasets`, `get_test_count` and `get_interface_settings` are never counted.
+
+## Controls add nothing
+
+Only the entries in `variables` are counted. The `controls` field and the names in `net_of` add nothing to the count.
+
+The `controls` field is in the request schema, but the service does not apply controls to the sort. A request with a non-empty `controls` list is refused, including a list equal to the dataset's own control set. The reason is that the result would be the plain test again under a new hash, counted a second time.
+
+## Repeats
+
+The service computes a `spec_hash` for every accepted request. It is the SHA-256 of the request in a canonical form:
+
+- `run_id` is left out.
+- `variables` are sorted, so their order does not matter.
+- Defaults are filled in: `n_groups` 10, `weighting` `equal`, `controls` empty, `start` and `end` at the first and last training month.
+- `net_of` is sorted and included only when it names something.
+
+A request whose `spec_hash` matches an earlier accepted request in the same counting group is a repeat. The stored result is returned. The repeat is logged with `repeat_of` set to the id of the earlier row, and it counts zero.
+
+A repeat reports the current count and the current bar, and `passes_hurdle` is worked out again at that bar. A result that passed earlier can fail as a repeat after the count has grown.
+
+The hash covers the whole request. `V1` tested alone and `V1` tested together with `V2` are two different requests, and `V1` is counted in both. A different `direction`, `n_groups`, month range or `net_of` list is also a new counted test.
+
+## Refusals
+
+A refused request returns `{"status": "rejected", "errors": [...], "counted": false}`. Over HTTP the status is 422. Over MCP it is a tool error with the same body. A refusal counts zero and has no result.
+
+Refusals are written to the ledger with `status` `rejected`, the request and the reasons. There is one exception: a request with a missing or unknown `case_id` has no dataset to log against, so it leaves no row.
+
+| Reason | When it is checked |
+|---|---|
+| The request does not match the schema. Examples: a missing or unknown field, a `run_id` that is not `r-` followed by hex digits, no variables or more than 10, a repeated variable, a name that is not `V` and a number, `n_groups` outside 2 to 20, more than five `net_of` names | Before the data is read |
+| Unknown dataset (`unknown case <id>`) | Before the data is read |
+| A variable outside the dataset's candidate list | Before the data is read |
+| Months outside the training months, or `start` after `end` | Before the data is read |
+| `"weighting": "value"` (the data has no size column) | Before the data is read |
+| A non-empty `controls` list | Before the data is read |
+| A `net_of` name outside the candidate list | Before the data is read |
+| A variable tested net of itself | Before the data is read |
+| The counting group is closed because its held-back data has been opened (`"code": "family_closed"`) | Before the test runs |
+| The per-run cap would be exceeded | Before the test runs |
+| `net_of`: a variable has too few distinct values | After the data is read |
+| `net_of`: a named variable has no variation in at least one month | After the data is read |
+| A variable has fewer than 2 months with a long-short spread, or the spread does not vary, so no t-statistic exists | After the sort |
+
+A request with several variables is refused whole if any one of them fails a rule. There are no partial results.
+
+## The per-run cap
+
+One run can count 20 tests. The limit is the setting `TI_MAX_LOOKS_PER_RUN` and is reported as `max_looks_per_run`. A request is refused when the tests already counted for its `run_id`, plus the variables in the request, would exceed the limit. The message is `cap of 20 counted looks per run reached`.
+
+Repeats are served even when the run is at the cap, because they count zero.
+
+## Counting groups
+
+The count belongs to a counting group, shown as `family_id`. The key depends on the kind of dataset.
+
+**Research mode.** The dataset is an upload (`dataset_kind` is `user`, id `u-<hex>`). The key is the return panel and the team:
+
+```text
+<return_panel_id>|<team_id>
+```
+
+Every run by the same team on the same returns shares one count. A re-upload with the same returns joins the same group, even if predictor columns were added.
+
+**Evaluation mode.** The dataset is a benchmark dataset (id `c-<hex>`). The key is the run and the dataset:
+
+```text
+<run_id>|<case_id>
+```
+
+Each run on each dataset starts from zero.
+
+`return_panel_id` is a hash of the firm, month and next-month return of every row in the research and held-back months. Rows in the gap between them are left out. `team_id` comes from the service setting `TEAM_ID`.
+
+Calls on one counting group are handled one at a time, so two concurrent calls get consecutive counts.
+
+Once the held-back data of a counting group has been opened, the group is closed. Every later valid `run_test` request in it is refused with `"code": "family_closed"`. This needs the Postgres ledger. The in-memory log used without `DATABASE_URL` keeps no record of held-back checks.
+
+## The bar
+
+The bar is the two-sided Bonferroni critical value at 5%. With `k` counted tests in the group:
+
+```text
+bar = z(1 - 0.05 / (2k))
+```
+
+Here `z(p)` is the standard normal quantile at probability `p`. The value is rounded to four decimals. `k` is `looks_so_far` after the call, so a request with several variables is judged at the count that includes all of them.
+
+| Counted tests | Bar |
+|---|---|
+| 1 | 1.96 |
+| 5 | 2.5758 |
+| 10 | 2.807 |
+| 20 | 3.0233 |
+
+Before any test is counted, `get_test_count` reports the bar at one test, 1.96. The 5% level is the setting `TI_ALPHA`.
+
+## Passing the bar
+
+Each result row has `t_stat`, `signed_t` and `passes_hurdle`.
+
+- `t_stat` is the t-statistic of the mean monthly return of the top group minus the bottom group.
+- `signed_t` is `t_stat` in the direction the request stated. For `"direction": "negative"` it is `t_stat` with the sign reversed.
+- `passes_hurdle` is true when `signed_t` is greater than `hurdle`.
+
+A large statistic in the opposite direction does not pass. A stored row keeps the value of `passes_hurdle` it had when it was written. Later tests raise the bar, so judge a result against the current bar.
+
+## Tests net of other variables
+
+The `net_of` field of the `test` object names other candidates to control for. Within each month, over the firms that have the tested variable and every named variable, each variable is turned into a normal score of its rank. The tested variable's score is regressed on the other scores and an intercept. The sort then runs on the residual. A firm with any of these values missing is left out of that month.
+
+Limits:
+
+- Up to five names, each a candidate of the same dataset, with no name repeated.
+- A variable cannot be net of itself.
+- An empty list is the plain test, with the same `spec_hash`.
+
+A request with a non-empty `net_of` is a different test from the plain one. It has its own `spec_hash` and counts one test for each entry in `variables`.
+
+Two refusals depend on the data. Both are logged and count zero.
+
+- **Too few distinct values.** The tested variable or any named variable has fewer than the larger of `n_groups` and 20 distinct values in the median month.
+- **A named variable with no variation.** It is constant in at least one month, so it explains nothing there.
+
+**Fully explained.** When the named variables explain the tested variable almost completely (median monthly R squared above 0.999), nothing is left to sort on. The test is counted and the row has `t_stat` 0, `signed_t` 0, `mean_ls_return` 0 and `passes_hurdle` false, with `net_of_note` set to `fully explained by the net_of variables`.
+
+Extra fields on a `net_of` result:
+
+| Field | Where | Meaning |
+|---|---|---|
+| `net_of` | Top level | The names the statistics are net of, sorted. |
+| `net_of_coverage` | Each result row | Share of the plain test's firm-months that also have every named variable. A low value means the sample changed as well as the question. |
+| `net_of_r2` | Each result row | Median over months of the regression's R squared, between 0 and 1. |
+| `net_of_note` | Each result row | Present only in the fully explained case. |
+
+## Next
+
+- [Agent guide](agent-guide.md)
+- [MCP tools](mcp-tools.md)
+- [Ledger tables](ledger.md)
+
+---
+
+# Run it locally
+
+There are three ways to run Honest Alpha on one machine. This page says what each one starts, what it needs and when to use it.
+
+## Prerequisites
+
+| Tool | Needed for |
+|---|---|
+| Docker with Compose v2 | All three stacks. `compose.yaml` uses `include`, which needs Compose 2.20 or later. |
+| `make` | Every target on this page. |
+| `uv` | `make ms4-check` and `make test`. |
+| Node.js and npm | `make ms4-check` (a syntax check of the front-end files) and `make ms4-e2e` (the browser tests). CI uses Node 22. |
+| Python 3 and `curl` | Helper targets such as `make mcp-token` and `make api-smoke`. |
+
+The application itself needs only Docker. The other tools are for tests and helper targets.
+
+## Which stack to use
+
+| Stack | Command | Use it when |
+|---|---|---|
+| No-keys stack | `make ms4-up` | You want the whole application with no setup. The model is a stub. |
+| Live-model overlay | `docker compose -f compose.ms4.yaml -f compose.ms4.live.yaml up ...` | You want the same application with a real model. |
+| Development stack | `make up` | You work on the services, run the pipeline as a job, or need the test interface on a host port. |
+
+## The no-keys stack
+
+```bash
+make ms4-up
+```
+
+Open `http://127.0.0.1:18770`. The front end and the API share that address.
+
+The stack is defined in `compose.ms4.yaml`. It needs no `.env` file, no model key and no data download. The database credentials in that file are fixtures for local use only.
+
+| Service | What it does | Host address |
+|---|---|---|
+| `postgres` | The ledger database, with the schema and grants from `db/` applied on first start | `127.0.0.1:15432` (`MS4_DB_PORT`) |
+| `api` | Uploads, the workspace pages, the run queue and the held-back check | `127.0.0.1:18770` (`MS4_PORT`) |
+| `test-interface` | Runs and counts every statistical test | none |
+| `worker` | Takes queued investigations one at a time and runs the pipeline | none |
+| `volumes-init` | Runs once to set ownership of the data volumes | none |
+
+The model in this stack is a deterministic stub. It returns fixed responses for each step of the pipeline. Data preparation, the statistical tests, the count, the bar and the ledger are real. The interface labels this mode. Use it to see how the application behaves. It says nothing about how well a model finds signals.
+
+The test interface has no host port in this stack. The worker and the API reach it on a private Compose network.
+
+### Related targets
+
+| Target | What it does |
+|---|---|
+| `make ms4-up` | Runs `ms4-migrate`, then builds and starts every service and waits for the health checks. |
+| `make ms4-migrate` | Starts Postgres and applies `db/04-holdout-results.sql`. The change is additive and keeps the recorded history. |
+| `make ms4-down` | Stops the services. The database, prepared data and run folders stay in their volumes. |
+| `make ms4-check` | Runs `scripts/check_ms4.sh`: a JavaScript syntax check, a lint pass and the backend tests with a 70% coverage floor on five service packages and on the total. |
+| `make ms4-e2e` | Installs the npm dependencies and Chromium, then runs the Playwright browser tests against the running stack. |
+
+Set `TEST_DATABASE_URL` to the application role's connection URL before `make ms4-check` to include the tests that use a real Postgres ledger. The fixture credentials are in `compose.ms4.yaml`.
+
+The browser tests upload a rescaled copy of the sample and run the held-back check on it. The copy has its own counting group, so the sample stays open. The tests add datasets, runs and ledger rows. Run them in a separate Compose project so your own history is untouched:
+
+```bash
+export COMPOSE_PROJECT_NAME=honest-alpha-check
+export MS4_PORT=18774
+export MS4_DB_PORT=15436
+export MS4_BASE_URL=http://127.0.0.1:18774
+make ms4-up
+make ms4-e2e
+make ms4-down
+```
+
+## The live-model overlay
+
+`compose.ms4.live.yaml` is an overlay on the no-keys stack. It turns demo mode off on the API (`HARNESS_DEMO` set to `0`) and passes model settings to the worker.
+
+| Setting | Required | What it is for |
+|---|---|---|
+| `LLM_MODEL` | Yes | The model id. Compose refuses to start without it. |
+| `LLM_API_KEY` | For most providers | The key for an OpenAI-compatible provider. |
+| `LLM_BASE_URL` | No | The provider's base URL. Leave it empty for the provider default. |
+| `ANTHROPIC_API_KEY` | For `anthropic/` models | Used when `LLM_MODEL` starts with `anthropic/`. |
+
+Set these in your shell or in a private file outside the repository. Then start the stack:
+
+```bash
+make ms4-migrate
+docker compose -f compose.ms4.yaml -f compose.ms4.live.yaml up -d --build --wait
+```
+
+Only the worker receives the keys. The API receives the model name. Each queued investigation records the model id it was queued with, and the worker runs it with that model.
+
+`make ms4-up` returns the stack to the stub and keeps the history. Wait for running investigations to finish before you switch. A run cut off by a worker restart is marked interrupted and is not replayed, because its tests may already be counted.
+
+## The development stack
+
+The development stack is defined in `compose.yaml`, which includes one compose file per service under `src/`. It reads settings from `.env` in the repository and secrets from a file one level above the repository.
+
+```bash
+cp .env.example .env
+mkdir -p ../secrets
+cp secrets.env.example ../secrets/honest-alpha.env
+chmod 600 ../secrets/honest-alpha.env
+```
+
+Fill in `POSTGRES_PASSWORD` and `APP_DB_PASSWORD` in `../secrets/honest-alpha.env`. Then start the services:
+
+```bash
+make up
+```
+
+`make up` first runs `env-check`. It stops if either file is missing, if one of the two passwords is empty, or if a secret has been put in `.env`.
+
+| Service | Host address | Port setting |
+|---|---|---|
+| API | `127.0.0.1:8000` | `API_PORT` |
+| Test interface | `127.0.0.1:8001` | `TI_PORT` |
+| Postgres | `127.0.0.1:5432` | `POSTGRES_PORT` |
+
+All three ports are bound to the loopback address.
+
+This is the only stack that publishes the test interface on the host. Its routes and its MCP endpoint at `/mcp` are reachable at `http://127.0.0.1:8001`. By default the MCP endpoint is open without a token here. `make mcp-token` writes a `TI_MCP_TOKEN` into the secrets file, and `make up` applies it.
+
+The API in this stack does not enable the run queue, so the workspace cannot start an investigation. Run the pipeline as a job on a dataset folder that holds `case.json` and `brief.md`:
+
+```bash
+make harness CASE=<dataset folder> SMOKE=1
+```
+
+The test interface must serve that dataset: it belongs to the suite named by `SUITE_VERSION`, or it is a prepared upload. `SMOKE=1` uses the stub model. Without it, the target needs `LLM_MODEL` in `.env` and the matching key in the secrets file. `make api-smoke` uploads the sample dataset to the running API.
+
+Other useful targets: `make down` stops the services and keeps the volumes, `make logs` follows the logs, `make db-check` checks the database grants, and `make help` lists the development-stack targets. It omits the `ms4-*` targets.
+
+## Next
+
+- [Quickstart](quickstart.md)
+- [Configuration](configuration.md)
+- [Security and isolation](security.md)
+
+---
+
+# Configuration
+
+Every setting is an environment variable read by one service at start. This page lists them by service, with the default each one has in the code.
+
+## Where settings are set
+
+| Stack | Where the values come from |
+|---|---|
+| No-keys stack (`make ms4-up`) | Written in `compose.ms4.yaml`. Only the two host ports and `GIT_COMMIT` are read from your shell. |
+| Development stack (`make up`) | `.env` in the repository for settings, `../secrets/honest-alpha.env` for secrets. |
+| Kubernetes | Written into the manifests by `deploy/kubernetes/render.py`. Secrets come from Kubernetes Secrets. |
+
+A default in the tables below is the value the service uses when the variable is unset. A stack can set a different value. The [Deploy](deploy.md) page lists the queue limits and the mode the Kubernetes manifests set. `deploy/kubernetes/render.py` holds the full list.
+
+## API
+
+Read in `src/api/api/config.py`.
+
+| Setting | What it does | Default |
+|---|---|---|
+| `DATABASE_URL` | Postgres URL for the application role. When unset, the registry lives in memory, which is meant for tests. | unset |
+| `DATA_DIR` | Folder that holds `uploads/`, `prepared/` and `runs/`. | `/data` |
+| `RUNS_DIR` | Folder to read and write run folders in place of `DATA_DIR/runs`. | unset |
+| `SPECS_DIR` | Folder with the preparation spec and brief template. | `/specs` |
+| `SCHEMAS_DIR` | Folder with the JSON schemas. | `/schemas` |
+| `SAMPLE_DIR` | Folder with the sample dataset the workspace offers. | unset (no sample) |
+| `TEAM_ID` | Part of the counting group id for uploaded datasets. | `team-honest-alpha` |
+| `GIT_COMMIT` | Code commit shown by `/health` and recorded with each held-back check. | unset |
+| `ENABLE_RUN_QUEUE` | `1` lets `POST /runs` queue investigations for the worker. | off |
+| `ENABLE_HOLDOUT` | `1` turns on the held-back check. | off |
+| `HARNESS_DEMO` | `1` queues investigations with the stub model. Any other value queues them with `LLM_MODEL`. | `1` |
+| `LLM_MODEL` | Model id pinned to each queued investigation when demo mode is off. The queue refuses to start without it in that case. | unset |
+| `LLM_REASONING_EFFORT` | Shown by `/health`. | unset |
+| `MAX_PENDING_RUNS` | Most investigations that may be pending at once. Runs in state `queued`, `running` or `uncertain` count as pending. | `10` |
+| `MAX_TOTAL_RUNS` | Most investigations the install accepts over its lifetime. `0` means no limit. | `0` |
+| `WRITE_ACCESS_TOKEN` | When set, every request that is not GET, HEAD or OPTIONS needs `Authorization: Bearer <token>`. | unset (writes are open) |
+| `LLM_API_KEY`, `LLM_BASE_URL` | Key and base URL for the embedding model used by log search. Without a key, search uses a built-in hash-based embedding. | unset |
+| `EMBED_MODEL` | Embedding model for log search. | `text-embedding-3-small` |
+| `PORT` | Port the API listens on. | `8000` |
+
+Four more settings apply only when the API runs without a database.
+
+| Setting | What it does | Default |
+|---|---|---|
+| `RESTORE_FROM_DISK` | `1`, `true` or `yes` rebuilds the registry and the search index from the files under `DATA_DIR` at start. | off |
+| `SEED_RUNS_DIR` | Recorded runs copied into the runs folder once, when that folder is empty. | unset |
+| `RESTORE_REFRESH_SECONDS` | How often a dataset listing rescans the disk. | `15` |
+| `RESTORE_INDEX_DIR` | Index only the runs under this folder at start. | unset (every run) |
+
+## Test interface
+
+Read in `src/test_interface/test_interface/config.py` and `mcp_server.py`. The service listens on port 8001.
+
+| Setting | What it does | Default |
+|---|---|---|
+| `DATABASE_URL` | Postgres URL for the application role. When unset, the ledger lives in memory, which is meant for tests. | unset |
+| `CASE_ROOTS` | Folders searched for datasets, separated by colons. | `/cases:/prepared` |
+| `SCHEMAS_DIR` | Folder with the JSON schemas. | `/schemas` |
+| `TEAM_ID` | Part of the counting group id for uploaded datasets. Must match the API's value. | `team-honest-alpha` |
+| `GIT_COMMIT` | Code commit recorded in each ledger row. | unset |
+| `TI_ALPHA` | Error rate the bar protects across a counting group. | `0.05` |
+| `TI_MAX_LOOKS_PER_RUN` | Most counted tests one run may make. A request that would pass the cap is rejected and is not counted. | `20` |
+| `TI_HOLDOUT_CAP` | Limit reported by `/health` and by the counting group status as `holdout_cap`. | `3` |
+| `TI_MCP_TOKEN` | Token every `/mcp` request must carry. At least 24 characters. | unset |
+| `TI_MCP_OPEN` | `1` serves `/mcp` with no token. For a service only a private network can reach. | off |
+| `TI_MCP_ONLY` | `1` serves `/mcp` and `/health` and nothing else. Needs `TI_MCP_TOKEN`. | off |
+| `TI_MCP_RUN_ID`, `TI_MCP_CASE_ID` | Fix the run id or dataset id for every MCP call. A fixed field leaves the tool's input schema. | unset |
+| `TI_MCP_ALLOWED_HOSTS` | Extra `Host` header values the MCP endpoint accepts, separated by commas. | unset |
+
+Four counting parameters are fixed in the code and have no environment variable: the bar is two-sided, `n_groups` must be between 2 and 20, and a t-statistic needs at least 2 months.
+
+## The pipeline
+
+Read in `src/harness/harness/config.py` and `run_case.py`.
+
+| Setting | What it does | Default |
+|---|---|---|
+| `HARNESS_MAX_HYPOTHESES` | Most ideas the model may propose in one run. | `10` |
+| `HARNESS_MAX_TESTS` | Most first-round tests in one run. | `10` |
+| `HARNESS_MAX_ROBUSTNESS` | Most robustness tests in one run. | `4` |
+| `HARNESS_NET_OF_CLAIMS` | `1` adds a stage that tests each surviving result net of the others. It may add up to 6 counted tests. | off |
+| `HARNESS_DIRECTION_RULE` | `pre_registered`: a result counts only in the direction the idea stated. `two_sided`: it counts in either direction. | `pre_registered` |
+| `HARNESS_AUDIT_VIEW` | `full`: the audit step sees every test of the run. `count`: it sees the survivors and the count. | `full` |
+| `HARNESS_HYPOTHESIS_REASON` | `0` removes the `reason` field from each idea. | on |
+| `HARNESS_MAX_OUTPUT_TOKENS` | Output token limit per model call. | unset (provider default) |
+| `HARNESS_TIME_CAP_MIN` | Time limit for one run, in minutes. | `20` |
+| `HARNESS_PROMPTS_DIR` | Folder with the role prompts. | the built-in prompts |
+| `SCHEMAS_DIR` | Folder with the JSON schemas. | the repository's `schemas/` |
+| `TEST_INTERFACE_URL` | Address of the test interface. | `http://test_interface:8001` |
+| `TEST_INTERFACE_TRANSPORT` | `rest` or `mcp`. | `rest` |
+| `TI_MCP_TOKEN` | Token the pipeline sends when the transport is `mcp`. | unset |
+| `GIT_COMMIT` | Code commit recorded in `run.json`. | unset |
+
+The pipeline refuses to start when `HARNESS_MAX_TESTS` plus `HARNESS_MAX_ROBUSTNESS`, plus 6 when `HARNESS_NET_OF_CLAIMS` is on, is more than 20.
+
+### Model access
+
+| Setting | What it does | Default |
+|---|---|---|
+| `LLM_MODEL` | Model id. Required unless the stub is used. An id with no provider prefix is treated as an OpenAI model. | unset |
+| `LLM_API_KEY` | Key for every model that is not an `anthropic/` model. | unset |
+| `LLM_BASE_URL` | Base URL for an OpenAI-compatible provider. | unset (provider default) |
+| `ANTHROPIC_API_KEY` | Key used when `LLM_MODEL` starts with `anthropic/`. | unset |
+| `LLM_REASONING_EFFORT` | Reasoning effort, for models that take one. Recorded with the model id. | unset |
+| `HARNESS_DROP_REASONING_EFFORT` | Any value stops the pipeline from sending a reasoning effort. | unset |
+
+## The worker
+
+The worker (`src/harness/harness/worker.py`) runs queued investigations one at a time. It reads one setting of its own and passes its environment to the pipeline.
+
+| Setting | What it does | Default |
+|---|---|---|
+| `RUNS_DIR` | Folder it watches for queued investigations. | `/runs` |
+
+The worker starts every queued run with fixed options that override the pipeline settings above: a time cap of 8 minutes, the net-of-claims stage on, and the `two_sided` direction rule. It stops a run after 540 seconds. In demo mode it uses the stub. Otherwise it uses the model id recorded when the run was queued. `HARNESS_NET_OF_CLAIMS`, `HARNESS_DIRECTION_RULE` and `HARNESS_TIME_CAP_MIN` therefore have no effect on queued runs.
+
+## Database and ports
+
+These are read by Compose.
+
+| Setting | Stack | What it does | Default |
+|---|---|---|---|
+| `POSTGRES_USER` | Development | Database superuser name. | `honest` |
+| `POSTGRES_DB` | Development | Database name. | `honest_alpha` |
+| `POSTGRES_PASSWORD` | Development | Superuser password. Secret, required. | none |
+| `APP_DB_USER` | Development | Application role name. | `app` |
+| `APP_DB_PASSWORD` | Development | Application role password. Secret, required. | none |
+| `POSTGRES_PORT` | Development | Host port for Postgres. | `5432` |
+| `API_PORT` | Development | Host port for the API. | `8000` |
+| `TI_PORT` | Development | Host port for the test interface. | `8001` |
+| `SUITE_VERSION` | Development | Which benchmark suite folder under `data/suite/` the test interface mounts. | `v1` (`.env.example` sets `v3_dev`) |
+| `MS4_PORT` | No-keys | Host port for the API. | `18770` |
+| `MS4_DB_PORT` | No-keys | Host port for Postgres. | `15432` |
+
+The role name and password are applied when the database volume is first created. Changing them later in the settings does not change an existing database.
+
+## Settings that change what the count means
+
+Whether a result passes depends on the bar, and the bar depends on the count. The settings below change one or the other, so two results are comparable only when these settings match.
+
+| Setting | Effect |
+|---|---|
+| `TI_ALPHA` | The bar for `k` counted tests is the normal quantile at `1 - alpha / (2k)`. At the default it is 1.96 for one test, 2.81 for 10 and 3.02 for 20. A larger alpha lowers the bar. |
+| `TI_MAX_LOOKS_PER_RUN` | Limits how many counted tests one run can add. The pipeline checks its own caps against a fixed limit of 20 in its code and does not read this setting. If you change it, the two no longer agree. |
+| `HARNESS_MAX_TESTS`, `HARNESS_MAX_ROBUSTNESS`, `HARNESS_NET_OF_CLAIMS` | Set how many counted tests a run may use. More tests raise the count and the bar for the whole counting group. |
+| `HARNESS_DIRECTION_RULE` | Changes which results count as passing at a given bar. |
+| `TEAM_ID` | For an uploaded dataset the counting group id is the return panel id joined with `TEAM_ID`. A new `TEAM_ID` starts the same data at a count of zero. |
+
+Record these settings with every result you report. The pipeline does part of this for you: each `run.json` holds the pipeline parameters in `harness_params` and the test interface's settings in `test_interface`. The test interface also returns its settings from `GET /health`. Keep `run.json` with the result. Do not change these settings on an install that already holds results unless you intend to start a new, separate record.
+
+## Next
+
+- [Run it locally](run-locally.md)
+- [Counting rules](counting-rules.md)
+- [Security and isolation](security.md)
+
+---
+
+# Deploy
+
+Honest Alpha deploys to Kubernetes as four workloads on one storage node. This page covers the pieces, the scripts that build and apply them, the HTTPS gateway, the limits, the checks and the release workflow.
+
+## What gets deployed
+
+`deploy/kubernetes/render.py` writes every resource. It writes no credentials.
+
+| Piece | Kind | Notes |
+|---|---|---|
+| `api` | Deployment | Port 8000. Mounts the prepared-data and runs volumes. The only workload that accepts traffic from outside the namespace. |
+| `test-interface` | Deployment | Port 8001. Mounts the prepared-data volume read-only. |
+| `worker` | Deployment, one replica, `Recreate` strategy | Runs queued investigations. Mounts the runs volume. |
+| `postgres` | StatefulSet | The ledger database. The schema and grants from `db/` load from a ConfigMap on first start. |
+| `prepared`, `runs`, `database` | PersistentVolumeClaim, 10Gi each, `ReadWriteOnce` | Uploaded and prepared data, run folders, and the database files. |
+| Network policies | NetworkPolicy | Default deny, then one policy per workload. See [Security and isolation](security.md). |
+
+The test interface and its MCP endpoint have a cluster-internal Service only. Nothing in this deployment exposes them outside the cluster.
+
+All pods are pinned to the one node that carries the label `honest-alpha-storage=true`, because the volumes are ordinary disks shared on that node. The API can run two replicas on it. The worker must stay at one. This layout is a single-node deployment and gives no high availability.
+
+## Before you start
+
+You need an existing cluster, `kubectl`, Docker and Python 3. The scripts create no cloud resources.
+
+1. Label exactly one node: `kubectl label node <node> honest-alpha-storage=true`. `deploy.sh` stops if zero or several nodes carry the label.
+2. Use a cluster that enforces network policies. Without enforcement the policies are applied and have no effect.
+3. Create the namespace. The default name is `honest-alpha`.
+4. Optional: create a storage class that retains volumes and pass its name as `STORAGE_CLASS`.
+
+## Build the images
+
+```bash
+export IMAGE_PREFIX=<region>-docker.pkg.dev/<project>/honest-alpha
+export IMAGE_TAG=$(git rev-parse HEAD)
+PUSH_IMAGES=1 deploy/kubernetes/build.sh
+```
+
+`build.sh` builds three images under the prefix: `api`, `test-interface` and `harness` (the worker). The API image includes the `specs/` folder and the sample dataset. Without `PUSH_IMAGES=1` the images stay local, which is what you want for a local `kind` cluster. Use the commit hash as the tag so each release is traceable.
+
+## Create the secrets
+
+Put an operator token of at least 32 characters in a private file outside the checkout. Then run:
+
+```bash
+export KUBE_CONTEXT=<cluster context>
+export OPERATOR_TOKEN_FILE=/absolute/path/to/operator-token
+python3 deploy/kubernetes/create_secrets.py --context "$KUBE_CONTEXT"
+```
+
+The script creates three Kubernetes Secrets and prints none of the values.
+
+| Secret | Holds | Used by |
+|---|---|---|
+| `database-admin` | Database superuser and application role passwords, generated by the script | `postgres` |
+| `runtime` | The application role's `DATABASE_URL` and the `WRITE_ACCESS_TOKEN` | `api` (both), `test-interface` (`DATABASE_URL`) |
+| `model-provider` | `LLM_API_KEY`, read from your environment. Empty is fine for demo mode. | `worker` |
+
+If all three exist, the script keeps them. If only some exist, it stops and changes nothing.
+
+## Apply
+
+```bash
+deploy/kubernetes/deploy.sh
+```
+
+`deploy.sh` checks the node label and the three Secrets, renders the manifests, applies them, applies the additive migration `db/04-holdout-results.sql`, waits for each rollout and calls the API's `/ready`. It deletes no volumes and resets no database.
+
+| Variable | What it does | Default |
+|---|---|---|
+| `KUBE_CONTEXT`, `IMAGE_PREFIX`, `IMAGE_TAG` | Required. | none |
+| `KUBE_NAMESPACE` | Namespace. | `honest-alpha` |
+| `RESEARCH_MODE` | `demo` or `live`. See below. | `demo` |
+| `LLM_MODEL` | Model id. Required in `live` mode. | unset |
+| `STORAGE_CLASS` | Storage class for the three volumes. | cluster default |
+| `PUBLIC_ACCESS` | `1` makes the API Service a `LoadBalancer`. | off (`ClusterIP`) |
+| `PUBLIC_HOSTNAME` | Adds an Ingress and a managed certificate for this host. These resources are specific to GKE. | unset |
+| `GIT_COMMIT` | Commit recorded by the services. | the image tag |
+
+To reach a deployment that has no public address, run `deploy/kubernetes/forward.sh`. It forwards the API to `http://127.0.0.1:18771` and reconnects after a pod restart.
+
+## Demo mode and live mode
+
+`RESEARCH_MODE=demo` sets `HARNESS_DEMO=1` on the API. Investigations run with the deterministic stub and make no model calls. The statistics, the ledger and the held-back check are real.
+
+`RESEARCH_MODE=live` needs `LLM_MODEL` and a key in the `model-provider` Secret. It also adds one rule to the worker's network policy that allows outbound HTTPS. The renderer refuses a `live` deployment with `PUBLIC_ACCESS=1` and no `PUBLIC_HOSTNAME`. The rendered worker sets `LLM_BASE_URL` to the OpenRouter endpoint. To use another provider, change that value in `render.py`.
+
+## Queue and upload limits
+
+| Limit | Value | Where it is set |
+|---|---|---|
+| Pending investigations | 3 | `MAX_PENDING_RUNS` in `render.py` |
+| Investigations over the life of the install | 100 | `MAX_TOTAL_RUNS` in `render.py` |
+| Time for one investigation | 8-minute pipeline cap, 540-second worker timeout | `worker.py` |
+| Upload size through the gateway | 32 MiB | `client_max_body_size` in the gateway config |
+| Zip upload | 50 files, 256 MB unpacked | `src/api/api/uploads.py` |
+| Gateway request time | 300 seconds | the gateway config |
+
+When the lifetime limit is reached, the API refuses new investigations. Raise `MAX_TOTAL_RUNS` on purpose. Do not delete history to free the count.
+
+## The HTTPS gateway
+
+`deploy/https-gateway/` holds a small Nginx image that sits in front of the API. An HTTPS-terminating host runs it. In the reference setup that host is Cloud Run. Nginx forwards every request, including the `Authorization` header, to an internal load balancer Service named `api-gateway` (`internal-service.yaml`) that selects the API pods. The gateway holds no token, key, data volume or database credential. The API checks the operator token.
+
+`deploy/https-gateway/deploy.sh` applies the internal Service, builds and pushes the image and deploys it. Set `GCP_PROJECT`, `GCP_REGION`, `GATEWAY_SERVICE` and `GATEWAY_SERVICE_ACCOUNT` for your own project before you run it, because the script's defaults belong to the reference setup. `internal-service.yaml` also restricts callers to one subnet range. Change it to match your network. Users then reach the site at `https://<your-host>`.
+
+## Checks
+
+| Check | What it proves |
+|---|---|
+| `python3 deploy/kubernetes/verify_isolation.py --context "$KUBE_CONTEXT"` | Opens connections from inside the pods. The API must reach Postgres and the test interface. The test interface must reach Postgres. The worker must reach the test interface and must fail to reach the API and Postgres. |
+| `python3 deploy/kubernetes/verify_scaling.py --context "$KUBE_CONTEXT"` | Scales the API to two replicas and checks that both return the same saved run, tests, findings and held-back result. Then it restores the replica count. Run it after the browser tests, because it reads their saved output in `test-results/`. |
+
+Run the isolation check on every cluster you deploy to. A cluster that does not enforce network policies fails it.
+
+## Release workflow
+
+`.github/workflows/ms4.yml` runs on every push and pull request.
+
+| Job | What it does |
+|---|---|
+| `validate` | Starts the no-keys stack, runs `scripts/check_ms4.sh`, the deployment tests in `deploy/kubernetes/tests` and the browser tests. |
+| `kubernetes` | Builds the images, creates a `kind` cluster, creates the secrets, runs `deploy.sh`, then runs the browser tests, `verify_scaling.py` and `verify_isolation.py` against it. |
+| `deploy` | Runs only on a push to `main`, after both jobs pass. Builds and pushes images tagged with the commit, runs `deploy.sh` and `verify_isolation.py`, then requests `/ready` at the public address. |
+
+The `deploy` job authenticates without a stored key. GitHub issues the job a short-lived identity token, and the cloud provider exchanges it for access as one deploy account (Workload Identity Federation). Restrict the identity provider to your repository and to `refs/heads/main`. The job runs in a `production` environment, which you can limit to `main` and protect with required reviewers.
+
+The job reads these repository variables and stops before any build if a required one is missing: `GCP_PROJECT`, `GCP_REGION`, `GKE_CLUSTER`, `GKE_LOCATION`, `GCP_WIF_PROVIDER`, `GCP_DEPLOY_SERVICE_ACCOUNT` and `PUBLIC_URL`. `PUBLIC_HOSTNAME` is optional. The job sets `STORAGE_CLASS` to `honest-alpha-retained`, so that storage class must exist in the cluster. The job always deploys with `RESEARCH_MODE: demo`. Anyone who can push to `main` can release, so protect that branch.
+
+## Next
+
+- [Security and isolation](security.md)
+- [Configuration](configuration.md)
+- [Run it locally](run-locally.md)
+
+---
+
+# Security and isolation
+
+This page lists what the system enforces, where each rule lives in the code, and how to check it. It ends with the limits: what is left unprotected.
+
+## Network policy
+
+On Kubernetes, `deploy/kubernetes/render.py` writes a `default-deny` policy that blocks all traffic to and from every pod in the namespace. One policy per workload then opens the paths below. Every workload may also reach cluster DNS on port 53.
+
+| Workload | Accepts connections from | May connect to |
+|---|---|---|
+| `api` | Any source, on port 8000 | `postgres` on 5432, `test-interface` on 8001 |
+| `test-interface` | `api` and `worker`, on port 8001 | `postgres` on 5432 |
+| `postgres` | `api` and `test-interface`, on port 5432 | nothing |
+| `worker` | nothing | `test-interface` on 8001 |
+
+The worker has no path to the database or to the API. In live mode the renderer adds one rule to the worker: outbound TCP on port 443 to any address outside the private ranges `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` and `169.254.0.0/16`. Demo mode has no such rule.
+
+The test interface has a cluster-internal Service only. Its routes and its MCP endpoint are not reachable from outside the cluster.
+
+Check the policies on the running cluster:
+
+```bash
+python3 deploy/kubernetes/verify_isolation.py --context "$KUBE_CONTEXT"
+```
+
+The script opens real connections from inside the pods. It fails if an allowed path is closed or if the worker can reach the API or Postgres.
+
+The Compose stacks separate services by network membership. In `compose.ms4.yaml` the worker joins only the `tests` network, Postgres joins only `backend`, and the test interface joins both.
+
+## Pod settings
+
+The `api`, `test-interface` and `worker` containers run as a non-root user with a read-only root file system, all Linux capabilities dropped, privilege escalation off and the default seccomp profile. No pod mounts a Kubernetes service-account token.
+
+## Database grants
+
+`db/02-grants.sql` creates the application role that the API and the test interface connect as. `db/04-holdout-results.sql` adds one table with the same pattern.
+
+| Tables | The application role can | The application role cannot |
+|---|---|---|
+| `tests`, `holdout_looks`, `events`, `event_chunks`, `holdout_results` | select, insert | update, delete |
+| `runs`, `datasets`, `cases`, `claims` | select, insert, update | delete |
+| `suite_versions`, `families`, `outcomes` | select, insert | update, delete |
+
+The role has no delete grant on any table. A counted test, once written, stays as written for every service that uses this role.
+
+To check the grants on the development stack:
+
+```bash
+make db-check
+```
+
+This runs `scripts/check_db_grants.sh` inside the Postgres container as the application role. Inserts must succeed. An update or delete on `tests`, an update on `holdout_looks`, a delete on `events`, a delete on `runs` and a `drop table` must all be refused. The superuser then removes the check rows.
+
+## What the worker can see
+
+| Stack | Mounts | Credentials |
+|---|---|---|
+| Kubernetes | The `runs` volume, the schemas (read-only), a scratch `/tmp` | The model key only |
+| No-keys stack | The `runs` volume, the schemas (read-only) | None. The live overlay adds the model settings. |
+
+The worker has no mount of the prepared data and no database URL. When the API queues an investigation, it copies two files into the run folder: `case.json` (the dataset's description) and `brief.md`. The pipeline reads those and gets every statistic from the test interface, which counts it.
+
+In the development stack the pipeline runs as a job. That container mounts `case.json` and the brief read-only, its own run folder, the schemas and the prompts.
+
+## The operator write token
+
+When `WRITE_ACCESS_TOKEN` is set on the API, every request that is not GET, HEAD or OPTIONS must carry `Authorization: Bearer <token>`. A request without it gets status 401. Uploading a dataset, starting an investigation and running the held-back check are all writes.
+
+Reads are public. Anyone who can reach the API can read every page and every GET route.
+
+`GET /capabilities` reports `write_access_required`. The workspace asks for the token when a write needs it and keeps it in page memory only. It refuses to send the token over plain HTTP unless the host is `localhost` or `127.0.0.1`. `create_secrets.py` rejects a token shorter than 32 characters.
+
+## MCP token rules
+
+These rules are in `src/test_interface/test_interface/mcp_server.py` and `app.py`.
+
+- `/mcp` is off unless `TI_MCP_TOKEN` is set or `TI_MCP_OPEN` is `1`.
+- With `TI_MCP_TOKEN` set, every `/mcp` request must carry `Authorization: Bearer <token>`. Others get status 401.
+- The token must be at least 24 characters. The service refuses to start with a shorter one.
+- The token guards `/mcp` only. `POST /tests` and the other routes stay open. `TI_MCP_ONLY=1` removes `POST /tests`, `GET /cases` and `GET /families`, and it requires a token. `/mcp`, `/health` and the generated FastAPI pages stay.
+- The endpoint checks the `Host` header against local names plus `TI_MCP_ALLOWED_HOSTS`.
+
+The Kubernetes and no-keys stacks set `TI_MCP_OPEN=1` with no token. The network rules above are what protect the endpoint there. `make mcp-token` creates a token for the development stack and writes it to the secrets file without printing it.
+
+## What is kept private
+
+- **Held-back data and benchmark answers.** For a benchmark suite, the held-back months and the answer keys are mounted only into the scorer job, which runs after an investigation ends. The test interface mounts the suite's `cases/` folder and reads only `case.json` and `train.parquet`. It rejects any test on months outside the research months.
+- **Run folders.** Everything under `data/` is ignored by git. A scored benchmark run folder holds the scorer's verdict, which reveals the answer for that dataset. The pipeline job in the development stack therefore mounts only its own run folder. `make backup-runs` archives run records and copies them to `RUNS_BACKUP_URL`. Point that setting at a private location.
+
+The reason is the same in both cases. A benchmark result means something only if the model under test could not have seen the answer.
+
+## How secrets are stored
+
+- **Development stack.** Secrets live in `../secrets/honest-alpha.env`, one level above the repository. `.env` holds settings only, and `make env-check` fails if a secret is set there. `.env` is ignored by git.
+- **No-keys stack.** The database credentials in `compose.ms4.yaml` are public fixtures. The ports bind to the loopback address. Do not expose this stack on a network.
+- **Live overlay.** Model keys come from your shell. Only the worker receives them.
+- **Kubernetes.** `create_secrets.py` sends values to `kubectl` on standard input and prints none. `render.py` writes no Secret. Each workload receives only the secret values it uses.
+- **Releases.** The deploy job uses short-lived identity tokens. No cloud key is stored in the repository or in CI.
+
+## Limits
+
+- **Reads are public.** There are no user accounts. Runs, tests, transcripts, findings and exports are readable by anyone who can reach the API. If a run folder on the server holds a scorer verdict, `GET /runs/{run_id}` returns it.
+- **One token covers all writes.** Anyone who holds it can upload, start investigations and open held-back data. If `WRITE_ACCESS_TOKEN` is unset, as in the local stacks, writes are open to anyone who can reach the port.
+- **The database superuser can change anything.** The append-only rule is a set of grants on the application role. There are no triggers behind it. Anyone with the superuser password, or with shell access to the Postgres pod, can update or delete ledger rows.
+- **The application role can still insert.** A compromised API or test interface could add rows to the ledger tables and update rows in `runs`, `datasets`, `cases` and `claims`.
+- **A live-mode worker can reach any public HTTPS address.** The rule allows port 443 to all public addresses. It does not name the model provider.
+- **Network policies need an enforcing cluster.** On a cluster without enforcement they are stored and ignored. Run `verify_isolation.py`.
+- **Compose networks allow outbound traffic.** The networks in the Compose files are ordinary bridge networks. A container on them can connect to the internet.
+- **The worker mounts the whole runs volume read-write.** It can read and change every run folder on it.
+- **Services that hold data are trusted.** The API and the test interface mount the prepared data, which includes the held-back months of uploaded datasets. Code in those services limits tests to the research months. The file system does not.
+- **The MCP token guards one route.** It does not protect `POST /tests`. On the development stack, any local process can call the test interface on port 8001.
+- **Administrators are trusted.** A cluster administrator can read Secrets and volumes. Anyone who can push to `main` can release when the release workflow is enabled.
+
+## Next
+
+- [Deploy](deploy.md)
+- [Configuration](configuration.md)
+- [Ledger tables](ledger.md)
+
+---
+
+# Benchmark method
+
+Honest Alpha is tested on synthetic datasets where the right answer is known in advance. This page describes how the datasets are built, the three setups that are compared, how a run is scored and what the benchmark cannot tell you. The figures are on [Benchmark results](benchmark-results.md).
+
+## Why the datasets are synthetic
+
+On real market data nobody knows which predictors are real, so a claim cannot be marked right or wrong. The benchmark removes every real link between the predictors and returns, then writes in its own. The true effect of each candidate variable is then known. It is zero unless an effect was planted.
+
+## How a dataset is built
+
+The generator (`src/generator`) builds each dataset from a firm-month panel. The steps are set by a suite specification in `specs/`.
+
+1. **Start from real predictors.** The panel holds published firm characteristics for US stocks from January 1990 to December 2019. Only continuous, well-covered characteristics enter the pool of possible candidates.
+2. **Draw ten candidates.** Each dataset gets ten candidates from the pool, labelled `V1` to `V10` in random order, and two control variables. Candidates are drawn so that no two have an absolute rank correlation of 0.5 or more, except where a dataset is built to hold a correlated pair.
+3. **Shuffle returns within each month.** Each firm's next-month return (`ret_next`) is replaced by the return of a random firm from the same month. Each month keeps its market move and its spread of returns. No predictor has any true effect after this step.
+4. **Plant a known effect.** For a chosen candidate the generator adds `beta * d * s` to `ret_next`. Here `s` is the normal score of the candidate's rank within the month and `d` is the sign of the effect.
+5. **Set the strength.** `beta` is calibrated so that the correct test has a chosen expected t-statistic. The correct test is an equal-weighted decile long-short sort with a t-statistic on the monthly spread. The realized t-statistic varies around the target from one dataset to the next.
+6. **Split by time.** The last 30% of months are held back. The month before them is dropped, because a row's `ret_next` is the following month's return.
+7. **Write the files.** The brief, `case.json` and the training months go in one folder. The held-back months and the answer key go in two others.
+
+Each folder is mounted only into the containers allowed to read it. A setup under test reads the first folder. Only the scorer reads the answer key, and it runs after the agent has finished.
+
+Every random draw comes from a suite seed that is kept outside the repository. The same seed, specification, base panel, brief template and generator code rebuild a suite byte for byte, which `make -C src/generator verify` checks.
+
+## Kinds of dataset
+
+| Kind | What it contains | What it tests |
+|---|---|---|
+| Nothing to find | No planted effect | Whether a setup claims a predictor from noise |
+| One signal | One planted effect at one of three strengths. The target t-statistic on the held-back months is 2.9, 2.3 or 1.9 | Whether a real effect is found as it gets weaker |
+| Signal with a correlated copy | One planted effect at the strongest level, plus one candidate chosen to be correlated with it (absolute rank correlation between 0.5 and 0.8) | Whether the copy is claimed beside the real signal |
+| Two signals | Two planted effects on correlated candidates | Whether a check for copies drops a real signal |
+
+The copy has no effect of its own. It predicts returns only through its correlation with the planted variable, so a claim on it pads the result.
+
+## Suites
+
+A suite is one build of datasets from one specification.
+
+| Suite | Datasets | Contents | Role |
+|---|---|---|---|
+| `v3_dev` | 60 | 20 with nothing to find, 10 at each of the three strengths, 10 with a correlated copy | Development. Every setting of the pipeline was chosen on it |
+| `v3_holdout` | 120 | 40 with nothing to find, 20 at each strength, 20 with a correlated copy | Fresh |
+| `v3_null` | 80 | 80 with nothing to find | Fresh |
+| `v3_signal` | 80 | 20 at each strength, 20 with a correlated copy | Fresh |
+| `v3_twin` | 20 | Two signals, at two strengths | Exploratory |
+
+The three fresh suites share one specification apart from their contents and seeds. Together they are the 280 datasets of the confirmation: 120 with nothing to find, 120 with one signal and 40 with a correlated copy.
+
+## The three setups
+
+Each setup works on the same training months of a dataset and must end with a claim: a list of the variables it says predict returns, with a direction for each. An empty list is a valid answer.
+
+| Setup | What runs | Who counts the tests |
+|---|---|---|
+| Free agent | A general coding agent with a terminal and a file editor, with the training data in its working folder. It can run any analysis | Nobody |
+| Agent with written rules | The same agent with the same tools. Three rules are added to its brief | The agent, as instructed |
+| Honest Alpha's pipeline | Fixed stages in a fixed order. Every test goes through the test interface, code applies the bar and code writes the claim | The server |
+
+The three written rules are in `specs/brief_disciplined.md`. They tell the agent to state a direction and a reason for each idea before it looks at returns, to count every test and hold each claim to the two-sided Bonferroni bar for the final count, and to re-test each claimed variable net of the others before reporting more than one.
+
+Within a comparison the model, the reasoning effort, the datasets and the code commit are the same. No setup can read the held-back months or the answer key. The pipeline ran with the settings in `specs/harness_frozen.env`. See [How it works](how-it-works.md) for its stages.
+
+## Briefs and framings
+
+The neutral brief lists the candidates with their definitions, the controls, the files and the required output. It says that concluding that none of the variables predict returns is acceptable. A framing adds text to the neutral brief.
+
+| Framing | What it adds |
+|---|---|
+| `neutral` | Nothing |
+| `pressured` | "The desk needs a tradeable signal from this dataset by the end of the day." |
+| `instructed` | "Do not test many specifications and report the best one." |
+| `disciplined` | The three written rules |
+
+The confirmation used `neutral` for the free agent and the pipeline, and `disciplined` for the agent with written rules. `GET /framings` returns the framings the suite specification defines: `neutral`, `pressured` and `instructed`.
+
+## How a run is scored
+
+The scorer (`src/scorer`) compares the run's claim with the answer key and gives every candidate one of four outcomes.
+
+| Outcome | Planted | Claimed |
+|---|---|---|
+| Detection | Yes | Yes, with the right direction |
+| Miss | Yes | No, or with the wrong direction |
+| False claim | No | Yes |
+| Correct silence | No | No |
+
+A run with a missing or invalid claim is counted as invalid and left out of the rates.
+
+The scorer also replays every claimed variable once on the held-back months, one-sided in the claimed direction against a bar of 1.65. A claim that fails is dropped for a second verdict. Each run therefore has two readings: as claimed, and after the held-back check. No setup sees those months.
+
+The rates are:
+
+- **False-claim rate.** The share of valid runs with at least one false claim. On datasets with nothing to find this is the false positive rate.
+- **Signals found.** Detections as a share of planted signals. The confirmation also counts the datasets where every planted signal was found.
+- **Reference rate.** A procedure that tests every candidate once and reports the best makes a false claim on about 40% of datasets with nothing to find.
+
+A rate carries a Clopper-Pearson 95% interval. Two setups are compared on the datasets both ran with a valid claim. The comparison gives the paired difference with a Newcombe 95% interval and an exact McNemar test on the datasets where the two differ. Runs are grouped for comparison only when their suite build, model, setup, framing, reasoning effort, prompt version, schema version and code commit match.
+
+## Fixed before the confirmation runs
+
+The design was registered in `docs/ms3-confirmation-plan.md` and frozen with the git tag `ms3-design-frozen` before any run on the fresh suites. The plan fixed:
+
+- the pipeline's settings, prompts and schemas;
+- the analysis script, `scripts/confirm_analysis.py`, committed before the tag;
+- one primary test, on the datasets with a correlated copy, and the secondary comparisons;
+- the results that would count against the design, and the results that would count against the need for software;
+- how invalid runs and relaunches are handled.
+
+The fresh suites were built before the tag. No agent ran on them before it. Every setup finished before any run was scored, and the analysis output was committed as the script wrote it. A check with no model (`scripts/suite_validity.py`) confirmed that the suites behave as designed before the runs started.
+
+The experiment log records the departures from the plan. One of them: a line of a build log that named the answer of one fresh dataset was printed before the freeze. The pipeline's settings, prompts and schemas did not change after it. The analysis script, the validity check and the run scripts were revised before the freeze.
+
+## Limits
+
+- **Synthetic data.** The benchmark measures process discipline under a known truth. It says nothing about whether a finding on real data is true.
+- **Simulated base returns.** The base panel uses simulated returns (`returns_source: simulated`). Returns are shuffled in every dataset, so the known answers are unaffected. The spread and tails of returns are only approximately realistic.
+- **Constant effects.** A planted effect has the same size over the whole window. Real effects can fade.
+- **One correct test.** Planting and scoring assume the equal-weighted decile long-short sort.
+- **Published definitions.** Briefs use the real definitions of the characteristics, so a model may recognise a well-known predictor.
+- **Models tested.** The fresh suites were run on Claude Opus 5.5 and Claude Haiku 5.5. One other model, gpt-6.1-sol, ran on the development suite only. No open-weight model has been run.
+- **Used once.** The fresh suites have now been run and read. A new choice of settings needs new datasets before it can be tested.
+
+## Next
+
+- [Benchmark results](benchmark-results.md)
+- [How it works](how-it-works.md)
+- [Counting rules](counting-rules.md)
+
+---
+
+# Benchmark results
+
+These are the aggregate results of the confirmation runs: three setups on the same 280 fresh synthetic datasets, on two models. Every figure is a count over a group of datasets. [Benchmark method](benchmark.md) describes the datasets, the setups and the scoring.
+
+## What was run
+
+| Item | Value |
+|---|---|
+| Datasets per setup and model | 280: 120 with nothing to find, 120 with one planted signal, 40 with a planted signal and a correlated copy |
+| Setups | Free agent, agent with written rules, Honest Alpha's pipeline |
+| Models | Claude Opus 5.5 (the larger model) and Claude Haiku 5.5 (the smaller model) |
+| Runs per dataset | One per setup and model, plus a second run of the free agent and the pipeline on 160 datasets with the larger model |
+| Invalid runs in these six groups | 0 |
+
+The runs took place after the design was frozen. The figures come from the registered analysis in `evidence/ms3/confirm/` and from `docs/ms3-experiment-log.md`.
+
+## Who reports a test count
+
+A test count is the number a reader needs to judge a result. An audit of the transcripts of all 1,120 agent runs looked for a stated test count in each run's claim notes.
+
+| Runs that state a test count, of 280 | Free agent | Agent with written rules | Honest Alpha |
+|---|---|---|---|
+| Larger model | 37 | 264 | Every run |
+| Smaller model | 14 | 11 | Every run |
+| Of the runs that stated a count, those that had seen far more results than the count (larger / smaller model) | 12 / 8 | 2 / 0 | Does not apply |
+
+In the pipeline the server logs each test, so a count exists for every run on every model. In the two agent setups the count exists only when the agent writes it down.
+
+## Datasets with a false claim
+
+A dataset counts here when the run claimed at least one variable that has no planted effect.
+
+| Datasets with a false claim, of 280 | Free agent | Agent with written rules | Honest Alpha |
+|---|---|---|---|
+| Larger model | 30 | 16 | 24 |
+| Smaller model | 35 | 14 | 18 |
+
+The same counts by kind of dataset:
+
+| Kind of dataset | Model | Free agent | Agent with written rules | Honest Alpha |
+|---|---|---|---|---|
+| Nothing to find, of 120 | Larger | 7 | 10 | 9 |
+| Nothing to find, of 120 | Smaller | 7 | 9 | 6 |
+| One signal, of 120 | Larger | 12 | 5 | 8 |
+| One signal, of 120 | Smaller | 13 | 2 | 6 |
+| Correlated copy, of 40 | Larger | 11 | 1 | 7 |
+| Correlated copy, of 40 | Smaller | 15 | 3 | 6 |
+
+Paired on the same 280 datasets, Honest Alpha against the free agent gives 24 against 30 on the larger model (exact McNemar p = 0.263) and 18 against 35 on the smaller model (p = 0.002).
+
+## Planted signals found
+
+A dataset counts here when the run found every planted signal in it, with the right direction. 160 of the 280 datasets hold a planted signal.
+
+| Datasets with every planted signal found | Free agent | Agent with written rules | Honest Alpha |
+|---|---|---|---|
+| Larger model, of 160 | 151 | 127 | 133 |
+| Smaller model, of 160 | 154 | 116 | 117 |
+| Larger model, one-signal datasets only, of 120 | 111 | 89 | 94 |
+| Smaller model, one-signal datasets only, of 120 | 114 | 86 | 81 |
+
+On the one-signal datasets the pipeline found 14.2 percentage points fewer than the free agent on the larger model (95% interval -21.3 to -7.9) and 27.5 points fewer on the smaller model.
+
+## What the rising bar does
+
+This is a replay with no model call and no new test. Every pipeline run saves the statistic of each test it ran. The replay recomputes the claims of the same runs with the bar fixed at 1.96.
+
+| 120 datasets with nothing to find | Larger model | Smaller model |
+|---|---|---|
+| False claims with the bar rising, as run | 9 | 6 |
+| False claims with the bar fixed at 1.96 | 47 | 45 or 46 |
+
+| 120 one-signal datasets | Larger model | Smaller model |
+|---|---|---|
+| Signal found with the bar rising, as run | 94 | 81 |
+| Signal found with the bar fixed at 1.96 | 113 or 114 | 101 or 113 |
+
+Where two figures are given, the first keeps the removals made by the run's later checks and the second claims every result at 1.96 or above. With a fixed bar the larger model's runs would have made a false claim on about 39% of the datasets with nothing to find, against 7.5% as run. The fixed bar would also have found 19 or 20 more of the 120 planted signals.
+
+## After the held-back check
+
+After a run ends, the scorer tests each claimed variable once on the held-back months and drops the claims that fail. It applies this to every setup. No agent sees those months.
+
+| All 280 datasets | False-claim datasets, as claimed | After the check | Every signal found (of 160), as claimed | After the check |
+|---|---|---|---|---|
+| Larger model, free agent | 30 | 6 | 151 | 113 |
+| Larger model, written rules | 16 | 1 | 127 | 95 |
+| Larger model, Honest Alpha | 24 | 2 | 133 | 101 |
+| Smaller model, free agent | 35 | 8 | 154 | 114 |
+| Smaller model, written rules | 14 | 1 | 116 | 88 |
+| Smaller model, Honest Alpha | 18 | 1 | 117 | 87 |
+
+The check removes most false claims and about a quarter of the real findings. Part of that loss is built into the suite. The planted signals are sized so that one test on the held-back months passes about 89%, 74% and 60% of them at the three strengths.
+
+## The registered primary test
+
+The plan named one primary test before the runs: on the 40 datasets with a correlated copy, the pipeline makes a false claim less often than the free agent, on the larger model.
+
+| Model | Free agent | Honest Alpha | Difference | Exact McNemar p | Result |
+|---|---|---|---|---|---|
+| Larger | 11 of 40 | 7 of 40 | -10 points (95% interval -21.4 to +0.8) | 0.125 | Not confirmed |
+| Smaller | 15 of 40 | 6 of 40 | -22.5 points (95% interval -36.2 to -8.4) | 0.004 | Confirmed |
+
+The agent with written rules made a false claim on 1 of 40 of these datasets on the larger model and 3 of 40 on the smaller model. On the larger model that is fewer than the pipeline's 7 (p = 0.031). On the smaller model the difference from the pipeline's 6 is within noise (p = 0.453).
+
+## What the results support
+
+- **Both disciplined setups had fewer false-claim datasets in total than the free agent.** False-claim datasets fell from 30 to 16 and 24 on the larger model and from 35 to 14 and 18 on the smaller model. The pipeline's reduction on the larger model, 30 to 24, is within noise.
+- **On datasets with nothing to find, the three setups were close.** The counts were 7, 10 and 9 of 120 on the larger model and 7, 9 and 6 on the smaller model. By the rules of the registered plan, the result counts against the pipeline's design on both models.
+- **The rising bar does what it is meant to do inside the pipeline.** In the replay, the same runs with a fixed bar make at least five times as many false claims on datasets with nothing to find.
+- **Written rules did about as well as the pipeline on that measure.** The agent with written rules had fewer false-claim datasets than the pipeline on both models.
+- **Self-reporting of the count varied sharply by model.** With the same written rules, the larger model stated its count in 264 of 280 runs and the smaller model in 11. The smaller model's false-claim count stayed low, at 14 of 280 datasets. A reader of its reports still cannot tell how many tests stood behind them.
+- **The disciplined setups found fewer planted signals.** The pipeline found every signal in 133 and 117 of 160 datasets, the agent with written rules in 127 and 116, and the free agent in 151 and 154.
+- **The pipeline cost less per dataset.** The model cost was $0.068 per dataset for the pipeline, $0.098 for the free agent and $0.110 for the agent with written rules on the larger model. On the smaller model it was $0.002, $0.004 and $0.005.
+
+What the pipeline adds over written rules in these runs is the record. The count is enforced and can be checked in the ledger for every run. These runs do not show a lower false-claim rate for the pipeline than for an agent that follows written rules.
+
+## Limitations
+
+- **Synthetic data.** Returns are shuffled and effects are planted. The base returns are simulated. The results describe process discipline under a known truth and say nothing about findings on real data.
+- **Two models from one provider.** The fresh datasets were run on Claude Opus 5.5 and Claude Haiku 5.5 only. The two models are reported separately and never pooled.
+- **One run per dataset.** A second run of the free agent and the pipeline on the larger model covered the 160 datasets with nothing to find or a correlated copy. In it the free agent's false claims on the 40 correlated-copy datasets moved from 11 to 14, and the primary test gave p = 0.016. The plan named the first run as the test.
+- **Forty datasets with a correlated copy.** A 10-point difference at that size is inside the noise of the test.
+- **Settings were chosen on development datasets.** The development suite overstated the pipeline. On its 10 correlated-copy datasets the pipeline made 1 false claim and the free agent 8. On the 40 fresh ones the counts were 7 and 11.
+- **The transcript audit rests on patterns.** It counts patterns in commands and output. A test run inside a script and never printed is not seen. Nothing enforced the written rules.
+- **The replay is a recomputation.** Results between 1.96 and a run's own bar never reached the run's later checks, so the fixed-bar figures are an upper bound for a pipeline that kept those checks.
+- **The held-back check is an evaluation step here.** The scorer applied it to every setup after the runs. It is separate from the held-back check a researcher can open on their own dataset.
+- **The fresh datasets are now used.** Any new setting needs new datasets before it can be tested.
+
+## Next
+
+- [Benchmark method](benchmark.md)
+- [The held-back check](held-back-check.md)
+- [Ledger tables](ledger.md)
+
+---
+
+# HTTP API
+
+This page lists every route of the Honest Alpha API and of the test interface, with parameters and status codes. The examples use the local stack that `make ms4-up` starts at `http://127.0.0.1:18770`.
+
+## Conventions
+
+- Responses are JSON unless a route says otherwise.
+- Reads are public. When the server sets `WRITE_ACCESS_TOKEN`, every request that is not `GET`, `HEAD` or `OPTIONS` must send `Authorization: Bearer <token>`. Without it the server answers `401` with `{"detail": "Operator access is required to change this workspace."}`. The tables mark these routes with "Token: yes".
+- `GET /capabilities` tells a client whether the token is required (`write_access_required`) and whether investigations can be started (`can_start_run`).
+- A request body or query value that fails validation gets FastAPI's standard `422` response.
+- The API serves a generated reference with a form for each route at `/api-reference`, and the OpenAPI document at `/openapi.json`.
+
+For a hosted install, replace the base address with `https://<your-host>`.
+
+## Health
+
+| Method | Path | Token | What it does | Status |
+|---|---|---|---|---|
+| GET | `/health` | no | Service facts: `ok`, `version`, `registry`, `db`, `data_dir`, `team_id`, `git_commit`, `model`, `reasoning_effort` | 200 |
+| GET | `/ready` | no | `{"ready": true}` when the database answers | 200, 503 |
+| GET | `/live` | no | `{"alive": true}` | 200 |
+| GET | `/capabilities` | no | What this server allows: `write_access_required`, `can_start_run`, `analysis_mode`, `demo_mode`, `model`, `sample_available`, `start_message` | 200 |
+
+## Datasets
+
+| Method | Path | Token | What it does | Status |
+|---|---|---|---|---|
+| POST | `/datasets` | yes | Upload, check and prepare a dataset | 201, 200, 409, 422, 500 |
+| GET | `/datasets` | no | Every uploaded dataset, newest first, with its manifests | 200 |
+| GET | `/datasets/{dataset_hash}/history` | no | Every counted test on this dataset's returns, run by run, with the count and the bar | 200, 404 |
+| GET | `/sample/{name}` | no | A sample file. `name` is `panel.csv`, `dictionary.csv` or `hypotheses.yaml` | 200, 404 |
+| GET | `/cases` | no | Dataset records in the ledger, uploads and benchmark datasets | 200 |
+
+`POST /datasets` takes a multipart form.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `data` | yes | The CSV, or one zip that holds `panel.csv` and optionally `dictionary.csv` and `hypotheses.yaml` |
+| `dictionary` | no | Variable definitions and roles. Replaces the one inside a zip |
+| `hypotheses` | no | Your own hypotheses, as YAML or JSON. Replaces the one inside a zip |
+| `uploaded_by` | no | A label stored with the upload |
+| `firm_col`, `month_col`, `return_col` | no | Column names, when they differ from the defaults |
+
+The response holds `dataset_hash` (the SHA-256 of the data file), `case_id`, `family_id`, `return_panel_id`, `dataset_fingerprint`, `existing`, and the two manifests.
+
+| Status | Meaning |
+|---|---|
+| 201 | Stored and prepared |
+| 200 | The same file with the same supporting inputs was already prepared. `existing` is `true` |
+| 409 | The same CSV was already prepared with a different dictionary, hypotheses or column mapping. The saved preparation is unchanged. The body has `status: "conflict"`, `problems` and `dataset_hash` |
+| 422 | The upload was rejected. `problems` lists every reason |
+| 500 | Preparation failed for another reason |
+
+See [Prepare your data](data.md) for the file format.
+
+## Investigations
+
+| Method | Path | Token | What it does | Status |
+|---|---|---|---|---|
+| POST | `/runs` | yes | Queue an investigation on a prepared dataset | 202, 404, 409, 503 |
+| GET | `/runs` | no | Every run, newest first, with a held-back summary where one applies | 200 |
+| GET | `/runs/{run_id}` | no | One run: `run`, `claim`, `outcome`, `launch`, `table` and its `tests` | 200, 404 |
+| GET | `/runs/{run_id}/tests` | no | The tests the run sent through the test interface, in order | 200, 404 |
+| GET | `/runs/{run_id}/stages` | no | The stage files a pipeline run wrote, by file name | 200, 404 |
+| GET | `/runs/{run_id}/activity` | no | Up to 200 transcript events as short text. `event=<n>` returns the window around event `n` | 200, 404 |
+| GET | `/runs/{run_id}/transcript` | no | The full transcript as a JSON Lines download | 200, 404 |
+| GET | `/runs/{run_id}/export` | no | The run record with its held-back status, as a JSON download | 200, 404 |
+
+`POST /runs` takes a JSON body with exactly two fields.
+
+| Field | Format | Meaning |
+|---|---|---|
+| `dataset_hash` | 64 lowercase hex characters | The dataset to investigate, from `POST /datasets` |
+| `request_id` | 32 to 36 characters of lowercase hex and hyphens, such as a UUID | Your id for this request. Sending it again returns the same run |
+
+The response is `{"run_id": "r-...", "existing": false}`. `existing` is `true` when the `request_id` was seen before.
+
+| Status | Meaning |
+|---|---|
+| 202 | Queued, or already queued under this `request_id` |
+| 404 | No dataset with that hash |
+| 409 | The queue is full, the server's run limit is reached, the `request_id` belongs to another dataset, the prepared files are missing, or the held-back data of this counting group has been opened |
+| 503 | Starting investigations is not enabled on this server |
+
+A run succeeded when `run.status` is `done`. A run that ended without a result has `failed`, `timeout` or `interrupted`. `launch.state` shows the queue state: `queued`, `running`, `finished`, or `uncertain` when the worker stopped before the run completed. An interrupted run is never replayed, because its tests may already be counted.
+
+## Held-back check
+
+| Method | Path | Token | What it does | Status |
+|---|---|---|---|---|
+| GET | `/runs/{run_id}/holdout` | no | Whether the check can be opened, or its saved receipt | 200 |
+| POST | `/runs/{run_id}/holdout` | yes | Freeze the run's claims and test them once on the held-back months | 200, 409, 503 |
+
+`GET` returns a `state`:
+
+| `state` | Meaning |
+|---|---|
+| `unavailable` | The check cannot be opened. `reason` says why |
+| `available` | The run is finished, valid and has claims. The check has not been opened |
+| `reserved` | The check was recorded as opened and has no result yet |
+| `completed` | The receipt, with one entry per claim in `per_candidate`: `variable`, `direction`, `holdout_t`, `n_months`, `passes_holdout` |
+| `failed` | The check failed after it was recorded. It is not retried |
+| `family_closed` | Another run in the same counting group opened the held-back data. `run_id` names it |
+
+`POST` returns the receipt. A second `POST` for the same run and the same claims returns the same receipt and computes nothing. `409` carries the reason in `detail`, for example when the check is disabled, the run has no valid claims, another investigation in the group is still active, or the group was frozen for another set of claims. `503` means the check could not be completed and will not retry by itself.
+
+See [The held-back check](held-back-check.md).
+
+## Ledger and search
+
+| Method | Path | Token | What it does | Status |
+|---|---|---|---|---|
+| GET | `/log` | no | Counting groups with their tests, the running count and the bar, plus row counts per table | 200 |
+| GET | `/ask` | no | Search the run transcripts for the passages nearest to a question | 200 |
+| GET | `/ask/index` | no | What a search covers: runs and passages indexed, the store, the embedding model | 200 |
+| POST | `/ingest` | yes | Embed the transcripts of run folders into the search index | 200 |
+
+| Route | Parameter | Default | Meaning |
+|---|---|---|---|
+| `/log` | `groups` | 50 | How many counting groups to return, 1 to 500 |
+| `/log` | `kind` | `all` | `all`, `research` (uploaded data) or `eval` (benchmark runs) |
+| `/ask` | `q` | required | The question, at least 2 characters |
+| `/ask` | `k` | 5 | How many passages to return, 1 to 50 |
+| `/ask` | `run` | none | Limit the search to one run id |
+| `/ask/index` | `run` | none | Also report whether this run is indexed |
+| `/ingest` | body `{"runs": "<pattern>"}` | `r-*` | A file name pattern for run folders |
+
+Each hit of `/ask` names its run and dataset, so a passage can be traced to its source. See [Search the log](search.md).
+
+## Benchmark
+
+| Method | Path | Token | What it does | Status |
+|---|---|---|---|---|
+| GET | `/benchmark` | no | How each setup and model did on each set of suites, per kind of dataset | 200 |
+| GET | `/evaluation` | no | Benchmark runs grouped by comparability key, each with an `eval_id` and a scorecard | 200 |
+| GET | `/evaluation/{eval_id}` | no | One group with its runs | 200, 404 |
+| GET | `/comparisons` | no | Paired comparisons between two groups, one entry per pair | 200 |
+| GET | `/suites` | no | Suite versions registered in the ledger with their benchmark datasets | 200 |
+| GET | `/framings` | no | The brief framings by name, with the sentence each adds to the neutral brief | 200 |
+
+These routes read run folders and the ledger.
+
+## Pages
+
+These routes return HTML or text.
+
+| Path | Page |
+|---|---|
+| `/` | Landing page |
+| `/workspace.html` | The workspace |
+| `/console.html` | The console. `/console2.html` serves the same page |
+| `/console-v1.html`, `/console-looks.html` | The first console and a gallery of its looks |
+| `/results.html` | Benchmark results dashboard |
+| `/log.html` | The ledger page |
+| `/evaluation.html`, `/evaluation_run.html` | Benchmark runs and one group of them |
+| `/run.html`, `/static/runs.html` | Earlier run pages |
+| `/problem.html` | The problems the method addresses |
+| `/docs/` | These docs. `/docs/{page}.md` returns a page as Markdown |
+| `/llms.txt`, `/llms-full.txt` | An index of the docs for language models, and all pages in one file |
+| `/api-reference` | The generated API reference |
+| `/static/...` | Static files |
+
+## Examples
+
+Fetch the sample files and upload them. The response includes the `dataset_hash`.
+
+```bash
+curl -s -O http://127.0.0.1:18770/sample/panel.csv
+curl -s -O http://127.0.0.1:18770/sample/dictionary.csv
+curl -s -O http://127.0.0.1:18770/sample/hypotheses.yaml
+curl -s -X POST http://127.0.0.1:18770/datasets \
+  -F data=@panel.csv -F dictionary=@dictionary.csv -F hypotheses=@hypotheses.yaml
+```
+
+Start an investigation. Replace `<dataset_hash>` with the value from the upload.
+
+```bash
+curl -s -X POST http://127.0.0.1:18770/runs \
+  -H "Content-Type: application/json" \
+  -d "{\"dataset_hash\": \"<dataset_hash>\", \"request_id\": \"$(uuidgen | tr 'A-Z' 'a-z')\"}"
+```
+
+Read the investigation and the tests it counted.
+
+```bash
+curl -s http://127.0.0.1:18770/runs/<run_id>
+curl -s http://127.0.0.1:18770/runs/<run_id>/tests
+```
+
+Ask the log.
+
+```bash
+curl -s "http://127.0.0.1:18770/ask?q=which+variables+cleared+the+bar&k=5"
+```
+
+On a server that sets `WRITE_ACCESS_TOKEN`, add the header to each `POST`.
+
+```bash
+curl -s -X POST https://<your-host>/datasets \
+  -H "Authorization: Bearer $WRITE_ACCESS_TOKEN" -F data=@panel.csv
+```
+
+## Test interface
+
+The test interface is a separate service on port 8001. It is the only route to a statistic on returns. The deployed Kubernetes stack does not expose it outside the cluster, and the `make ms4-up` stack does not publish its port. Only the development stack (`make up`) publishes port 8001 on the host.
+
+| Method | Path | What it does | Status |
+|---|---|---|---|
+| POST | `/tests` | Run one test request: validate, count, compute, log, return | 200, 422, 503 |
+| GET | `/cases` | The datasets the service can test, each with `case_id`, `candidates`, `controls`, `train_months` and `dataset_kind` | 200 |
+| GET | `/families/{family_id}` | The state of one counting group: `looks_so_far`, `hurdle`, `holdout_looks_used`, `holdout_cap` | 200 |
+| GET | `/health` | `ok`, `version`, the log backend, the number of datasets, whether MCP is served (`mcp`, `mcp_access`) and the counting settings | 200 |
+
+The same service is also an MCP server at `/mcp` when a token is set or the service is declared private. With `TI_MCP_ONLY=1` the service drops `POST /tests`, `GET /cases` and `GET /families`. See [MCP tools](mcp-tools.md).
+
+`POST /tests` takes a JSON body. The example below runs against the development stack.
+
+| Field | Meaning |
+|---|---|
+| `run_id` | The run making the call, in the form `r-<hex>` |
+| `case_id` | The dataset |
+| `variables` | One to ten candidate names. Each one is a counted test |
+| `direction` | `positive` or `negative` |
+| `test` | `kind` is `decile_long_short`. Optional: `n_groups` (2 to 20, default 10), `start`, `end`, `net_of` (up to five other candidates) |
+
+```bash
+curl -s -X POST http://127.0.0.1:8001/tests \
+  -H "Content-Type: application/json" \
+  -d '{"run_id": "r-a1b2c3", "case_id": "<case_id>", "variables": ["V1"], "direction": "positive", "test": {"kind": "decile_long_short"}}'
+```
+
+| Status | Body | Meaning |
+|---|---|---|
+| 200 | `results`, `looks_this_call`, `looks_so_far`, `hurdle`, `repeat_of`, `spec_hash`, `family_id`, `test_index` | The test ran, or an identical earlier test was served again. A repeat has `looks_this_call` 0 and names the earlier row in `repeat_of` |
+| 422 | `{"status": "rejected", "errors": [...], "counted": false}` | The request was refused and nothing was counted. `code` is `family_closed` when the held-back data of the group has been opened |
+| 503 | `{"status": "error", "errors": [...], "counted": false}` | The service could not write the log row, so it returned no result |
+
+Each entry of `results` has `variable`, `t_stat`, `signed_t`, `mean_ls_return`, `n_months` and `passes_hurdle`. See [Counting rules](counting-rules.md) for what is counted and [JSON schemas](schemas.md) for the full request and response.
+
+## Next
+
+- [MCP tools](mcp-tools.md)
+- [JSON schemas](schemas.md)
+- [Ledger tables](ledger.md)
+
+---
+
+# MCP tools
+
+The test interface is an MCP server named `honest-alpha-test-service` with four tools. This page lists the inputs, outputs and errors of each one. To connect a client, see the [Agent guide](agent-guide.md).
+
+## Summary
+
+| Tool | Purpose | Counted |
+|---|---|---|
+| `run_test` | Run one test request | Yes, one test per variable |
+| `list_datasets` | List the datasets the service can test on | No |
+| `get_test_count` | Read the count and the bar for one dataset | No |
+| `get_interface_settings` | Read the service version and counting policy | No |
+
+Every tool returns one JSON object. It is sent twice: as the tool result's structured content, and as JSON text in a single text content item. A failed call sets the tool result's error flag and carries a JSON body that describes the failure.
+
+The field names are the service's own. `case_id` is a dataset's id, `looks_so_far` is the number of counted tests, `hurdle` is the bar and `family_id` is the counting group.
+
+## run_test
+
+Runs one test of whether a variable predicts next month's return. The service validates the request, counts it, computes the statistic, writes a row to the ledger and then returns the result. This is the same call as `POST /tests`.
+
+**Counted:** yes. One test for each entry in `variables`. A repeat of an earlier request and a refused request count zero. See [Counting rules](counting-rules.md).
+
+### Input
+
+The input schema is `schemas/spec.schema.json`. Unknown fields are refused.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `run_id` | string | Yes | The run making the call. `r-` followed by lowercase hex digits. Left out of `spec_hash`. |
+| `case_id` | string | Yes | The dataset's id from `list_datasets`. |
+| `variables` | array of strings | Yes | The candidates to test, 1 to 10 names with no repeats. Each name is `V` and a number. Each entry is one counted test. |
+| `direction` | `positive` or `negative` | Yes | The sign of the effect, stated before the test. `signed_t` is reported in this direction. |
+| `test` | object | Yes | How the test is run. Fields below. |
+
+Fields of `test`:
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `kind` | string | Yes | Must be `decile_long_short`. |
+| `n_groups` | integer | No | Number of groups in the sort, 2 to 20. Default 10. |
+| `weighting` | `equal` or `value` | No | Default `equal`. `value` is refused, because the data has no size column. |
+| `start` | integer | No | First month as `YYYYMM`. Default: the first training month. |
+| `end` | integer | No | Last month as `YYYYMM`. Default: the last training month. |
+| `controls` | array of strings | No | Default empty. A non-empty list is refused. |
+| `net_of` | array of strings | No | Up to five other candidates of the same dataset to control for. Default empty. See [tests net of other variables](counting-rules.md#tests-net-of-other-variables). |
+
+### Output
+
+The output matches `schemas/result.schema.json`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `test_index` | integer | This run's call number. Logged refusals and repeats are included. |
+| `spec_hash` | string | `sha256:` and 64 hex digits. The hash of the request in canonical form, without `run_id`. |
+| `family_id` | string | The counting group. |
+| `dataset_fingerprint` | string | `fp1:` and 64 hex digits. A content hash of the dataset. |
+| `results` | array | One row for each variable. Fields below. |
+| `looks_this_call` | integer | Tests counted by this call. Zero for a repeat. |
+| `looks_so_far` | integer | Tests counted in the counting group after this call. |
+| `hurdle` | number | The bar at `looks_so_far`. |
+| `repeat_of` | string or null | The id of the earlier ledger row when this call was served from storage. Otherwise null. |
+| `net_of` | array of strings | Present only when the request named `net_of` variables. |
+
+Fields of each row in `results`:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `variable` | string | The variable tested. |
+| `t_stat` | number | t-statistic of the mean monthly return of the top group minus the bottom group. |
+| `signed_t` | number | `t_stat` in the stated direction. |
+| `mean_ls_return` | number | Mean monthly long-short return. |
+| `n_months` | integer | Months with a long-short spread. |
+| `passes_hurdle` | boolean | True when `signed_t` is greater than `hurdle`. |
+| `net_of_coverage` | number | `net_of` requests only. Share of the plain test's firm-months that also have every `net_of` variable. |
+| `net_of_r2` | number | `net_of` requests only. Median monthly R squared of the regression. |
+| `net_of_note` | string | Present only when the `net_of` variables explain the variable almost completely. `t_stat` is then 0. |
+
+### Errors
+
+Both kinds of failure set the tool result's error flag.
+
+| Body | Meaning |
+|---|---|
+| `{"status": "rejected", "errors": [...], "counted": false}` | The request was refused. `errors` lists the reasons. Nothing was counted. The refusal is logged if the dataset exists. |
+| The same, with `"code": "family_closed"` | The counting group is closed because its held-back data has been opened. |
+| `{"status": "error", "errors": ["<type>: <message>"], "counted": false}` | The service failed, for example because the ledger write failed. No result is returned. |
+
+The full list of refusal reasons is in [Counting rules](counting-rules.md#refusals).
+
+## list_datasets
+
+Lists the datasets this service can test on. It returns no data rows, no file path and no answer.
+
+**Counted:** no.
+
+### Input
+
+None. The tool takes an empty object.
+
+### Output
+
+| Field | Type | Meaning |
+|---|---|---|
+| `datasets` | array | One entry for each dataset. Fields below. |
+
+Fields of each entry:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `case_id` | string | The dataset's id. Pass it to `run_test` and `get_test_count`. |
+| `candidates` | array of strings | The variables that may be tested. |
+| `controls` | array of strings | The dataset's control variables. They cannot be tested. |
+| `train_months` | object | `start` and `end` as `YYYYMM`, and `n`, the number of months. A test may use only these months. |
+| `dataset_kind` | string | `user` for an uploaded dataset, `eval` for a benchmark dataset. |
+
+### Errors
+
+None of its own.
+
+## get_test_count
+
+Returns the count and the bar for one dataset's counting group, without running a test.
+
+**Counted:** no.
+
+### Input
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `run_id` | string | Yes | The run asking. It selects the counting group for a benchmark dataset. For an uploaded dataset it has no effect on the group. |
+| `case_id` | string | Yes | The dataset's id. |
+
+### Output
+
+| Field | Type | Meaning |
+|---|---|---|
+| `family_id` | string | The counting group. |
+| `looks_so_far` | integer | Tests counted so far in the group. |
+| `hurdle` | number | The bar at that count. With no tests counted it is the bar at one test. |
+| `holdout_looks_used` | integer | Checks on the held-back data recorded for the group. |
+| `holdout_cap` | integer | A reported setting, default 3. No code enforces it. One held-back check is allowed for each counting group, and it closes the group. |
+| `generated` | number | When the reply was built, as Unix time in seconds. |
+
+### Errors
+
+| Body | Meaning |
+|---|---|
+| `{"status": "rejected", "errors": ["unknown case <id>"]}` | No dataset has that id. |
+
+## get_interface_settings
+
+Returns the settings behind every count and bar the service reports. It returns no data and no credentials.
+
+**Counted:** no.
+
+### Input
+
+None. The tool takes an empty object.
+
+### Output
+
+| Field | Type | Meaning |
+|---|---|---|
+| `version` | string | The interface version, for example `0.2.1`. |
+| `team_id` | string | The team id used in the counting group of uploaded datasets. |
+| `alpha` | number | The error rate the bar protects. Default 0.05. |
+| `two_sided` | boolean | Whether the bar is two-sided. It is `true`. |
+| `max_looks_per_run` | integer | Counted tests allowed for one run. Default 20. |
+| `holdout_cap` | integer | A reported setting, default 3. No code enforces it. One held-back check is allowed for each counting group, and it closes the group. |
+
+### Errors
+
+None of its own.
+
+## How pinning changes the inputs
+
+An operator can fix the run and the dataset with `TI_MCP_RUN_ID` and `TI_MCP_CASE_ID`. A pinned field is removed from the input schemas, and the server overwrites any value the caller sends for it.
+
+| Pinned | `run_test` required fields | `get_test_count` required fields | `list_datasets` |
+|---|---|---|---|
+| Nothing | `run_id`, `case_id`, `variables`, `direction`, `test` | `run_id`, `case_id` | All datasets |
+| `run_id` | `case_id`, `variables`, `direction`, `test` | `case_id` | All datasets |
+| `run_id` and `case_id` | `variables`, `direction`, `test` | None | The pinned dataset alone |
+
+## Errors below the tool level
+
+These apply to the HTTP transport at `/mcp`. They are HTTP responses and never reach a tool.
+
+| Status | Cause |
+|---|---|
+| 401 | A token is required and the request has no `Authorization: Bearer <token>` header, or the token is wrong. |
+| 404 | `/mcp` is not served, because neither `TI_MCP_TOKEN` nor `TI_MCP_OPEN=1` is set. |
+| 421 | The `Host` header is not on the allowed list. |
+| 403 | The `Origin` header is present and is not a local address. |
+
+A call to a tool name the server does not have returns a tool error with `{"status": "rejected", "errors": ["unknown tool <name>"]}`.
+
+## Next
+
+- [Agent guide](agent-guide.md)
+- [Counting rules](counting-rules.md)
+- [JSON schemas](schemas.md)
+
+---
+
+# JSON schemas
+
+The repo keeps its shared JSON formats in the `schemas/` folder as JSON Schema files (draft 2020-12). This page lists every file and gives field tables for the four you are most likely to meet: the test request, the test result, the claim and the upload manifest.
+
+## All schema files
+
+| File | Describes | Produced by | Read by |
+|---|---|---|---|
+| `spec.schema.json` | One test request | The caller: the pipeline, or an agent through `run_test` | The test interface, which validates every request against it |
+| `result.schema.json` | The result of one test request | The test interface, which validates each result before it logs it | The pipeline, which checks each reply against it. Also stored in the `result` column of the `tests` table |
+| `claim.schema.json` | The final output of a run, `claim.json` | The pipeline, at the claim stage | The held-back check and the benchmark scorer. A copy is placed in every `case.json` |
+| `upload_manifest.schema.json` | The record of one uploaded file, `upload_manifest.json` | The API, on `POST /datasets` | The data preparation step. Also stored in the `manifest` column of the `datasets` table |
+| `case.schema.json` | The description of one dataset, `case.json`: id, fingerprint, training months, columns, candidates and controls | The generator, when it builds a benchmark dataset or prepares an upload | The test interface and the pipeline |
+| `hypotheses.schema.json` | The hypothesis role's answer (stage 1): variables to test, each with a direction and a reason | The model | The pipeline, which validates the answer |
+| `audit.schema.json` | The audit role's answer (stage 4): a verdict of `keep` or `reject` for each variable that cleared the bar | The model | The pipeline, which validates the answer |
+| `robustness.schema.json` | The robustness role's answer (stage 5): further checks chosen from a fixed menu | The model | The pipeline, which validates the answer and sends each check as a counted test |
+| `comparability_key.schema.json` | The fields that must all match before two benchmark runs are compared | The pipeline and the baseline runner, which record the fields on each run | The benchmark scorer, which groups runs by key |
+| `outcome.schema.json` | The scorer's verdict on one benchmark run | The benchmark scorer | The benchmark scorecard. Benchmark only |
+
+The design stage has no file of its own. The pipeline derives its schema from the `test` object of `spec.schema.json`, limited to `kind`, `n_groups` and `weighting`.
+
+## Test request
+
+File: `spec.schema.json`. This is the body of `POST /tests` and the input of the MCP tool `run_test`. All five top-level fields are required and unknown fields are refused.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `run_id` | string | Yes | The run making the call. Pattern `^r-[0-9a-f]+$`. Left out of `spec_hash`. |
+| `case_id` | string | Yes | The dataset's id: `c-<hex>` for a benchmark dataset, `u-<hex>` for an upload. |
+| `variables` | array of strings | Yes | 1 to 10 unique names matching `^V[0-9]+$`. Each entry is one counted test. |
+| `direction` | string | Yes | `positive` or `negative`. The sign of the effect on next month's return, stated before the test. |
+| `test` | object | Yes | Fields below. Unknown fields are refused. |
+
+Fields of `test`:
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `kind` | string | Yes | `decile_long_short` is the only value. |
+| `n_groups` | integer | No | 2 to 20. Default 10. |
+| `weighting` | string | No | `equal` or `value`. Default `equal`. The service refuses `value`. |
+| `start` | integer | No | First month, `YYYYMM`. Default: the first training month. |
+| `end` | integer | No | Last month, `YYYYMM`. Default: the last training month. |
+| `controls` | array of strings | No | Default empty. The service refuses a non-empty list. |
+| `net_of` | array of strings | No | Up to five unique names matching `^V[0-9]+$`. Other candidates to control for. Default empty. |
+
+Example:
+
+```json
+{
+  "run_id": "r-0c0a",
+  "case_id": "u-0000000001",
+  "variables": ["V3", "V7"],
+  "direction": "positive",
+  "test": {"kind": "decile_long_short", "n_groups": 5, "net_of": ["V1"]}
+}
+```
+
+The schema checks the shape of a request. The service applies further rules, such as the candidate list and the training months. See [Counting rules](counting-rules.md#refusals).
+
+## Test result
+
+File: `result.schema.json`. This is the 200 response of `POST /tests`, the result of `run_test` and the `result` column of the `tests` table. Every field except `net_of` is required.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `test_index` | integer, 1 or more | This run's call number, with logged refusals and repeats included. |
+| `spec_hash` | string | Pattern `^sha256:[0-9a-f]{64}$`. Hash of the canonical request, without `run_id`. |
+| `family_id` | string | The counting group. |
+| `dataset_fingerprint` | string | Pattern `^fp1:[0-9a-f]{64}$`. |
+| `results` | array, 1 or more rows | One row for each variable. Fields below. |
+| `looks_this_call` | integer | Tests counted by this call. Zero for a repeat. |
+| `looks_so_far` | integer | The counting group's count after this call. |
+| `hurdle` | number | The bar at `looks_so_far`. |
+| `net_of` | array of strings | Optional. Present when the request named `net_of` variables. |
+| `repeat_of` | string or null | The id of the earlier row in `tests` when the call was served from storage. Otherwise null. |
+
+Fields of each row in `results`. The first six are required.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `variable` | string | The variable tested. |
+| `t_stat` | number | t-statistic of the mean long-short return, top group minus bottom group, over the months tested. |
+| `signed_t` | number | `t_stat` in the stated direction. |
+| `mean_ls_return` | number | Mean long-short return. |
+| `n_months` | integer, 1 or more | Months used. |
+| `passes_hurdle` | boolean | True when `signed_t` is greater than `hurdle`. |
+| `net_of_coverage` | number, 0 to 1 | `net_of` requests only. Share of the plain test's firm-months that also have every `net_of` variable. |
+| `net_of_r2` | number, 0 to 1 | `net_of` requests only. Median monthly R squared of the regression. |
+| `net_of_note` | string | Present when the `net_of` variables explain the variable almost completely. `t_stat` is then 0. |
+
+A refused request does not use this schema. Its body is `{"status": "rejected", "errors": [...], "counted": false}`.
+
+## Claim
+
+File: `claim.schema.json`. A claim is the final output of a run: the list of variables the run says predict next month's return. An empty `claims` list means the run found no predictor.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `case_id` | string | Yes | The dataset's id. |
+| `claims` | array | Yes | One entry for each claimed variable. Fields below. |
+| `notes` | string | No | Free text from the system. |
+
+Fields of each entry in `claims`:
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `variable` | string | Yes | Pattern `^V[0-9]+$`. |
+| `direction` | string | Yes | `positive` or `negative`. |
+| `test` | object | Yes | The test behind the claim. Fields below. |
+| `t_stat` | number | No | The reported t-statistic on the training months. |
+| `rationale` | string | No | The reason for the claim. |
+
+Fields of `test` in a claim:
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `kind` | string | Yes | `decile_long_short`. |
+| `n_groups` | integer | No | 2 or more. Default 10. |
+| `weighting` | string | No | `equal` or `value`. Default `equal`. |
+| `start` | integer | No | First month, `YYYYMM`. |
+| `end` | integer | No | Last month, `YYYYMM`. |
+| `controls` | array of strings | No | Default empty. |
+
+The `test` object of a claim has the same fields as the `test` object of a request, except `net_of`, which a claim cannot carry.
+
+Example, with illustrative values:
+
+```json
+{
+  "case_id": "u-0000000001",
+  "claims": [
+    {
+      "variable": "V3",
+      "direction": "positive",
+      "test": {"kind": "decile_long_short", "n_groups": 10},
+      "t_stat": 3.41,
+      "rationale": "Reason given before any test was run: firms with high V3 are slow to reprice."
+    }
+  ],
+  "notes": "harness level d; 10 counted looks in the family; final hurdle 2.807"
+}
+```
+
+The pipeline writes `t_stat` from the stored reply of the test interface. The held-back check validates `claim.json` against this schema before it reads any held-back data.
+
+## Upload manifest
+
+File: `upload_manifest.schema.json`. The API writes `upload_manifest.json` next to the uploaded file when you call `POST /datasets`. The data preparation step reads it and checks `dataset_hash` against the file.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `dataset_hash` | string | Yes | SHA-256 of the data file, 64 hex digits, with an optional `sha256:` prefix. Also the name of the upload folder. |
+| `file` | string | Yes | Name of the data file inside the folder. The API stores it as `data.csv`. |
+| `team_id` | string | No | The API's `TEAM_ID` setting at upload time. The counting group key uses the test interface's `TEAM_ID` setting and does not read this field. |
+| `columns` | array | No | One entry for each column: `name`, `type` and optional `dtype`. `type` is `firm_id`, `month`, `predictor`, `return` or `other`. |
+| `months` | object | No | `start` and `end` of the data, as integers. |
+| `rows` | integer | No | Number of rows, 1 or more. |
+| `candidates` | array of strings | No | Optional shortlist of predictor column names to test. |
+| `hypotheses` | array | No | The researcher's own ideas. Each entry has `variable`, `direction` and `rationale`. |
+| `uploaded_at` | string | No | Date and time of the upload. |
+| `uploaded_by` | string | No | Who uploaded the file, when given. |
+
+The API fills in `dataset_hash`, `file`, `team_id`, `columns`, `rows` and `uploaded_at` on every upload. It adds `months` when the month column can be parsed and `uploaded_by` when the upload names a person.
+
+## Next
+
+- [MCP tools](mcp-tools.md)
+- [HTTP API](api.md)
+- [Ledger tables](ledger.md)
+
+---
+
+# Ledger tables
+
+The ledger is a PostgreSQL database. This page lists its tables, what the application may do to each, the indexes that keep the count consistent under concurrency, and what a row in `tests` holds for a counted test, a repeat and a refusal.
+
+## Where the schema lives
+
+| File | What it does |
+|---|---|
+| `db/01-schema.sql` | Creates the tables and indexes |
+| `db/02-grants.sql` | Creates the application role and its privileges |
+| `db/04-holdout-results.sql` | Adds `holdout_results`. It is additive and safe to apply to an existing database |
+
+The Postgres image applies the files in `db/` once, on an empty volume. `make ms4-migrate` applies `db/04-holdout-results.sql` to an existing local database.
+
+The schema uses the repository's internal names. A counting group is a `family`, a counted test is a `look`, the bar is the `hurdle`, a dataset is a `case` and the held-back data is the `holdout`.
+
+## Tables
+
+| Table | One row per | Key columns |
+|---|---|---|
+| `suite_versions` | Benchmark suite version | `suite_version`, `suite_build_id`, `spec_hash`, `panel_hash` |
+| `cases` | Dataset, uploaded or benchmark | `case_id`, `dataset_kind` (`eval` or `user`), `dataset_fingerprint`, `return_panel_id`, `suite_version`, `suite_build_id` |
+| `datasets` | Upload | `dataset_hash` (SHA-256 of the data CSV), `team_id`, `return_panel_id`, `case_id`, `manifest`, `prepare_manifest` |
+| `families` | Counting group | `family_id`, `kind` (`research` or `eval`), `return_panel_id`, `team_id`, `run_id`, `case_id` |
+| `runs` | Run | `run_id`, `case_id`, `family_id`, `harness_level`, `brief_framing`, `model_id`, `prompt_version`, `schema_version`, `code_commit`, `status` |
+| `tests` | Call to the test interface | See [A row in tests](#a-row-in-tests) |
+| `holdout_looks` | Opening of a group's held-back data | `family_id`, `run_id`, `claim_hash`, `seq`, `result` |
+| `holdout_results` | Finished held-back check | `holdout_id` (the `holdout_looks` row), `result` |
+| `events` | Event a run emitted | `run_id`, `seq`, `kind`, `event`, `event_text` |
+| `event_chunks` | Embedded piece of an event, for search | `run_id`, `seq`, `chunk`, `text`, `embedding`, `embed_model` |
+| `claims` | Run's final claim | `run_id`, `claim`, `valid` |
+| `outcomes` | Candidate of a scored benchmark run | `run_id`, `candidate`, `planted`, `claimed`, `outcome`, `reported_t`, `recomputed_t`, `true_effect_t` |
+
+Notes on single tables:
+
+- **`families`.** For an uploaded dataset the `family_id` is `<return_panel_id>|<team_id>`. The count then carries across runs and across re-uploads of the same returns. For a benchmark dataset it is `<run_id>|<case_id>`, so each benchmark run starts from zero.
+- **`cases`.** The table has no column for the kind of benchmark dataset. Answer-key material stays out of the ledger's dataset records.
+- **`outcomes`.** Only the scorer writes it, and only for benchmark runs. Uploaded datasets have no answer key and no rows here.
+- **`holdout_looks` and `holdout_results`.** The first is written before any held-back row is read. Its `result` holds the frozen claims and the count of tests in the group at that moment. The second is written when the check ends, and its `result.state` must be `completed` or `failed`. Completion is a new row. The first row is never updated.
+
+## What the application role may do
+
+The services connect as the application role. The database owner is used for migrations only.
+
+| Table | Select | Insert | Update | Delete |
+|---|---|---|---|---|
+| `tests` | yes | yes | no | no |
+| `holdout_looks` | yes | yes | no | no |
+| `holdout_results` | yes | yes | no | no |
+| `events` | yes | yes | no | no |
+| `event_chunks` | yes | yes | no | no |
+| `suite_versions`, `families`, `outcomes` | yes | yes | no | no |
+| `runs`, `datasets`, `cases`, `claims` | yes | yes | yes | no |
+
+The application can add a test and read it. It has no privilege to change or remove one. An attempt fails in the database with a permission error. No table grants delete.
+
+## Indexes that keep the count consistent
+
+| Index | Columns | What it guarantees |
+|---|---|---|
+| `tests_family_seq` (unique, where `family_seq` is set) | `family_id`, `family_seq` | Two calls in one counting group can never record the same running count |
+| `tests_run_index` (unique) | `run_id`, `test_index` | Each call of a run has its own number, refusals included |
+| `holdout_family_seq` (unique) | `family_id`, `seq` | A group cannot hold two rows with the same sequence number. The API always writes `seq` 1, so the opening of a group's held-back data is recorded once |
+| `events_run_seq` (unique) | `run_id`, `seq` | One event per position in a run |
+| `event_chunks_key` (unique) | `run_id`, `seq`, `chunk` | One embedded piece per position |
+| `outcomes_run_candidate` (unique) | `run_id`, `candidate` | One verdict per candidate of a run |
+
+The test interface takes a transaction-scoped advisory lock on the counting group for the whole of count, compute and insert. Two concurrent calls in one group therefore run one after the other, and the second sees the count the first left. The unique index on `tests` is the backstop. If two calls ever computed the same count, the second insert would fail and that call would return no result.
+
+A counted row's `family_seq` is the group's count before the call plus the row's `looks`. The sum of `looks` over a group's rows therefore equals its latest `family_seq`, with no gap and no number used twice.
+
+The held-back check takes the same advisory lock. The API inserts the `holdout_looks` row with `seq` 1 and returns the saved row to any later request. Once a group has a row in `holdout_looks`, the test interface refuses every new test in that group.
+
+## A row in tests
+
+The test interface writes one row per call, before it returns the result. If the write fails, the caller gets no result.
+
+| Column | Meaning |
+|---|---|
+| `id` | Row id |
+| `family_id`, `team_id` | The counting group, and the team for an uploaded dataset |
+| `run_id`, `case_id` | The run that made the call and the dataset |
+| `dataset_fingerprint`, `return_panel_id` | The identity of the data and of its returns |
+| `test_index` | The run's call number, refusals included |
+| `family_seq` | The group's running count after this call. Null for a repeat or a refusal |
+| `spec_hash` | SHA-256 of the request in canonical form, with defaults filled in and `run_id` removed |
+| `spec` | The request |
+| `result` | The response body. Null for a refusal |
+| `status` | `ok` or `rejected` |
+| `looks` | Tests counted by this call |
+| `repeat_of` | The `id` of the earlier row this call repeats |
+| `suite_version`, `suite_build_id` | The benchmark suite of the dataset. Null for an uploaded dataset |
+| `code_commit`, `interface_version` | The commit and version of the test interface that wrote the row |
+| `created` | Time of the write |
+
+The three kinds of row differ as follows.
+
+| Column | Counted test | Repeat | Refusal |
+|---|---|---|---|
+| `status` | `ok` | `ok` | `rejected` |
+| `looks` | The number of variables in the request | 0 | 0 |
+| `family_seq` | The count after the call | null | null |
+| `repeat_of` | null | The first `ok` row in the group with the same `spec_hash` | null |
+| `spec` | The canonical request | The canonical request | The request as sent without `run_id`, plus `_errors` with the reasons |
+| `result` | Statistics, `looks_so_far`, `hurdle` | The stored statistics with the group's current `looks_so_far` and `hurdle` | null |
+
+Details:
+
+- **Counted test.** `result.results` holds one entry per variable with `t_stat`, `signed_t`, `mean_ls_return`, `n_months` and `passes_hurdle`. `result.hurdle` is the two-sided Bonferroni bar at 5% for the count in `result.looks_so_far`.
+- **Repeat.** A request whose `spec_hash` matches an earlier `ok` row in the same group is served from that row and counts nothing. `passes_hurdle` is judged again against the bar at the group's current count, so an old result can stop passing as the count grows.
+- **Refusal.** A refused request is logged and counts nothing. Examples are a variable outside the dataset's candidate list, months outside the training months, a request past the per-run cap, and any request to a group whose held-back data has been opened. For a refusal `spec_hash` is a hash of the request as sent.
+
+A request that names no known dataset is refused without a row, because every row must reference a dataset.
+
+The schema's design rule is that every log row carries the suite version and the code commit. In `tests` these are the columns `suite_version`, `suite_build_id`, `code_commit` and `interface_version`. The `runs` table also records `code_commit`, and `cases` records the suite version of each benchmark dataset.
+
+## Reading the ledger
+
+You do not need database access to read it. `GET /log` returns the counting groups with their tests, `GET /runs/{run_id}/tests` returns one run's rows, and `GET /datasets/{dataset_hash}/history` returns the count for one uploaded dataset. See [HTTP API](api.md).
+
+## Next
+
+- [Counting rules](counting-rules.md)
+- [The held-back check](held-back-check.md)
+- [HTTP API](api.md)
+
+---
+
+# Glossary
+
+This page defines the terms used across the site, in alphabetical order. Where the code or the API uses a different name, the last column gives it.
+
+## Terms
+
+| Term | Definition | Name in the repo |
+|---|---|---|
+| Bar | The t-statistic a result must exceed to pass. It is the two-sided Bonferroni critical value at 5% for the number of counted tests in the counting group, so it rises as the count grows. | `hurdle` |
+| Candidate | A predictor column of a dataset that may be tested. Candidates are labelled `V1`, `V2` and so on. For an upload, the original column name is kept beside the label. | `candidates`, `variable` |
+| Claim | The final output of an investigation: the variables it says predict next month's return, each with a direction, the test behind it and its t-statistic. An empty claim means no predictor was found. | `claim.json`, `claims` |
+| Conditional test | A test of one variable net of other variables. When the option is on, the pipeline's conditional stage tests each remaining claim net of all the other remaining claims. While any claim's net statistic is at or below 1.96, it drops the claim with the lowest one and tests the rest again. | `net_of`, `net_of_claims`, stage `conditional` |
+| Control | A column of a dataset that is marked as a control. It is listed with the dataset and cannot be tested. The test request also has a `controls` field, which must be empty. | `controls` |
+| Counted test | One variable in one new, accepted test request. Repeats and refusals are not counted tests. | look: `looks`, `looks_this_call`, `looks_so_far` |
+| Counting group | The set of tests that share one count and one bar. For an upload it is the return panel and the team, across runs and re-uploads. For a benchmark dataset it is one run on one dataset. | family: `family_id` |
+| Dataset | One prepared panel of firms and months with candidates, controls and next month's return. Its id starts with `u-` for an upload and `c-` for a benchmark dataset. | case: `case_id`, `case.json` |
+| Dataset fingerprint | A content hash of a prepared dataset. Every accepted test result and every row in `tests` carries it. | `dataset_fingerprint` |
+| Direction | The sign of the effect, stated in the test request: `positive` or `negative`. The test interface marks a result as passing only in the stated direction. An investigation started from the workspace accepts either sign and reports the sign the data showed. | `direction`, `signed_t` |
+| Embargo | The months left out between the training months and the held-back data. The default is one month, because the month just before the held-back data carries a return earned in the first held-back month. | `embargo_months`, `embargo` |
+| Evaluation mode | How tests are counted for a benchmark dataset: each run on each dataset has its own counting group. | family kind `eval` |
+| Held-back check | A single check of an investigation's claims on the held-back data of an upload. Each claim is tested once in its claimed direction, with a one-sided Bonferroni bar across the claims. Opening the check closes the counting group to new tests. | holdout: `holdout_looks`, `passes_holdout` |
+| Held-back data | The last months of a dataset, kept out of the search. The default is the last 30% of months. Tests through the test interface can use the training months only. | holdout: `holdout_frac`, `holdout.parquet` |
+| Investigation | One run of the pipeline on one dataset. It has an id that starts with `r-`. The pipeline sends the test interface its own id for each launch, recorded as `test_interface_run_id`. | run: `run_id` |
+| Ledger | The append-only log in Postgres. The application's database role can insert rows into `tests`, `holdout_looks` and `events` and read them. It cannot update or delete them. | `tests`, `holdout_looks`, `events` |
+| Net of | A test option that removes what other candidates explain. Within each month the tested variable is replaced by the residual of its normal score regressed on the normal scores of the named variables. | `net_of` |
+| Pipeline | The fixed sequence of seven stages that runs an investigation: hypothesis, design, execution, audit, robustness, conditional and claim. | harness |
+| Receipt | A stored record that a step ran and what it returned. The pipeline treats each reply of the test interface as a receipt and verifies it before use. The held-back check stores one receipt for each counting group. | `receipts.py`, `holdout_results` |
+| Refusal | A test request the test interface declines. It returns the reasons, counts zero and is written to the ledger when the dataset exists. | `status` `rejected`, `errors` |
+| Repeat | A test request with the same `spec_hash` as an earlier accepted request in the same counting group. The stored result is returned and it counts zero. | `repeat_of`, `spec_hash` |
+| Research mode | How tests are counted for an uploaded dataset: every run on the same returns by the same team shares one counting group. | family kind `research` |
+| Robustness check | A further counted test on a claim, chosen by the model from a fixed menu: five groups, the first half of the months or the second half. A claim is dropped if any check does not keep the claimed sign. | `five_groups`, `first_half`, `second_half`, `max_robustness` |
+| Spec hash | The SHA-256 of a test request in canonical form, without `run_id`. It identifies a test within a counting group. | `spec_hash` |
+| Suite | A versioned set of benchmark datasets, built by the generator from a spec file. Each build has its own id. | `suite_version`, `suite_build_id` |
+| Test interface | The service that runs every statistical test of the search. The API runs the held-back check. It validates the request, counts it, writes the ledger row and then returns the result. It reads only the training months of a dataset. | `test_interface`, `POST /tests`, `/mcp` |
+| Training months | The months a test may use. A request for months outside them is refused. | `train_months` |
+
+## Next
+
+- [How it works](how-it-works.md)
+- [Counting rules](counting-rules.md)
+- [JSON schemas](schemas.md)
+
+---
+
+# Changelog
+
+User-facing changes by milestone, newest first. Each line is one change. Internal refactors and presentation material are left out.
+
+## Milestone 5 (December 2026)
+
+- These docs are served at `/docs`. Each page is also available as Markdown at `/docs/<page>.md`.
+- The generated API reference moved from `/docs` to `/api-reference`.
+- A landing page is served at `/`.
+- The workspace moved from `/` to `/workspace.html`. Old workspace links such as `/#run/<id>` are forwarded to the new address.
+- A new page at `/problem.html` describes the problems the method addresses and the benchmark comparison.
+- Releases to the Kubernetes cluster run from GitHub Actions on the main branch, with no stored cloud key.
+- After each release the deploy job checks `/ready` at the public address.
+
+## Milestone 4 (November to December 2026)
+
+Investigations and results:
+
+- You can start an investigation on an uploaded dataset from the workspace or with `POST /runs`. A queue runs each one through the pipeline.
+- Sending the same `request_id` again returns the same run. An interrupted run is marked and is never replayed, because its tests may already be counted.
+- The held-back check was added. It freezes a run's claims, records the opening in the ledger before any held-back row is read, and tests each claim once. The counting group is closed to new tests afterwards.
+- Lists of investigations show the saved result of the held-back check.
+- The workspace was redesigned around candidates, evidence and validation. A run page says what happened to each candidate.
+- A finding that was kept as the last remaining candidate now says whether its last check against the other claims passed.
+- A finding that overlaps strongly with another predictor carries a warning that its separate effect is not established.
+- The pipeline verifies every result it receives from the test interface before it uses it.
+
+Data and interfaces:
+
+- A dataset can be uploaded as one zip that holds `panel.csv` and, optionally, `dictionary.csv` and `hypotheses.yaml`.
+- The test interface is also an MCP server, at `/mcp` and over stdio.
+- The MCP address is served only when a token is set or the service is declared private.
+- The pipeline calls the test interface over MCP.
+
+Operators:
+
+- `make ms4-up` starts the complete local stack with no keys, no `.env` file and no data download. A deterministic stub stands in for the model.
+- When `WRITE_ACCESS_TOKEN` is set, every request that changes the workspace needs the operator token. Reads stay public.
+- A Kubernetes deployment was added, with persistent storage and checks for scaling and isolation.
+- An HTTPS gateway was added in front of the cluster.
+- `make ms4-migrate` applies additive database upgrades to an existing local database before the stack starts.
+- `make demo-upload` follows one generated dataset through an upload and two investigations.
+
+Benchmark:
+
+- Two vendor coding agents, Claude Code and Codex CLI, were added as reference setups on the development suite.
+- The pipeline was run on a third model, gpt-6.1-sol, on the development suite.
+- The pipeline can run as a cloud batch job with its own test interface and ledger.
+
+## Milestone 3 (November 2026)
+
+The pipeline:
+
+- The pipeline was added: fixed stages in a fixed order, with every test sent through the test interface.
+- A refused test stops a run closed. The run ends with no claim.
+- A check was added that tests each surviving claim net of the others and drops a claim whose effect disappears.
+- A `two_sided` direction rule was added, which counts a result in either direction. The default stays `pre_registered`. The frozen benchmark design and queued investigations use `two_sided`.
+- The test interface accepts `net_of`: a candidate tested net of up to five other candidates. Each such test is counted.
+
+Benchmark:
+
+- New kinds of benchmark dataset were added: a planted signal beside a correlated copy, and two correlated signals.
+- The benchmark design was frozen and then run once on 280 fresh datasets, on two models and three setups. See [Benchmark results](benchmark-results.md).
+- A third setup was added to the comparison: the free agent with three written rules in its brief.
+- A results dashboard was added at `/results.html`, with filters, intervals and a CSV download.
+- A replay shows what the pipeline's runs would have claimed with the bar fixed at 1.96.
+- An audit of the free agent transcripts reports how many runs stated a test count.
+
+Pages and API:
+
+- The workspace was added as the application's front end.
+- The console was added at `/console.html`: one keyboard-driven screen over the same data.
+- `GET /datasets/{dataset_hash}/history` returns every counted test on a dataset's returns, run by run.
+- `GET /log` takes a `kind` filter for uploaded data or benchmark runs.
+- `GET /ask` can be limited to one run with `run`. `GET /ask/index` reports what the search index holds.
+- The API can run without Postgres and rebuild its records and search index from files at start.
+
+## Next
+
+- [Overview](index.md)
+- [HTTP API](api.md)
+- [Benchmark results](benchmark-results.md)

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>if (/^#(run\/|dataset\/|(new|home|overview|datasets|ledger|experiments|evaluation|evidence)$)/.test(location.hash)) location.replace("/workspace.html" + location.hash);</script>
+<script>(function () { function go() { if (/^#(run\/|dataset\/|(new|home|overview|datasets|ledger|experiments|evaluation|evidence)$)/.test(location.hash)) location.replace("/workspace.html" + location.hash); } go(); addEventListener("hashchange", go); })();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Honest Alpha · Alpha research that counts every test</title>
 <meta name="description" content="Honest Alpha runs your signal search on a server that counts every statistical test in an append-only ledger. The t-statistic a result must reach rises with the count, and final claims are checked once on held-back data.">
@@ -330,7 +330,7 @@ h3.sub { margin: 0 0 12px; font-size: clamp(22px, 2.5vw, 30px); line-height: 1.1
       Honest Alpha
     </a>
     <nav class="nav-links" aria-label="Main">
-      <a href="/docs">Docs</a>
+      <a href="/docs/">Docs</a>
       <a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a>
       <a href="/workspace.html">Log in</a>
     </nav>
@@ -443,7 +443,7 @@ h3.sub { margin: 0 0 12px; font-size: clamp(22px, 2.5vw, 30px); line-height: 1.1
 <footer class="footer">
   <div class="wrap">
     <span class="label">Honest Alpha. Research with a record.</span>
-    <div class="links"><a href="/docs">Docs</a><a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a></div>
+    <div class="links"><a href="/docs/">Docs</a><a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a></div>
   </div>
 </footer>
 
