@@ -1,0 +1,27 @@
+/* Yellow look, design 1: light sidebar, yellow actions with a black outline. */
+:root {
+  --bg: #fbfaf4; --bg-2: #f4f1e4; --panel: #ffffff; --line: #ebe7d6; --line-2: #dbd6c1; --edge: #ddd8c4;
+  --ink: #14130f; --dim: #4b4a40; --faint: #7b7a6c;
+  --blue: #14130f; --blue-ink: #14130f; --blue-soft: #fff5c2; --accent: #ffd93b; --yellow: #ffd93b; --yellow-2: #ffe368;
+}
+a { text-decoration-color: #d9b400; text-decoration-thickness: 1.5px; } a:hover { color: var(--ink); text-decoration-color: var(--ink); }
+.note.info { border-color: #ecd98a; background: #fff8d6; color: #4a3d00; } .badge.live { border-color: #ecd98a; background: #fff8d6; color: #4a3d00; }
+.stepper li.on .n { background: var(--yellow); border-color: var(--ink); color: var(--ink); }
+.split .research { background: var(--yellow); color: var(--ink); } .legend i.research { background: var(--yellow); box-shadow: inset 0 0 0 1px var(--ink); }
+.tabs button[aria-selected="true"] { border-bottom-color: var(--ink); }
+.card.accent { border-color: var(--ink); box-shadow: 0 0 0 3px var(--blue-soft); }
+.c-dot { fill: var(--yellow); stroke: var(--ink); stroke-width: 1.5; }
+.scale .zone { background: var(--blue-soft); } .scale .dot.pass { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+th { background: #fdfcf6; } pre, .rationale, .events .x code { background: #fdfcf6; }
+.status.ok .led { background: #1f9d61; }
+.side { gap: 18px; padding: 16px 12px 12px; background: #f6f3e6; border-right: 1px solid var(--edge); }
+.menu { gap: 20px; } .menu a { padding: 6px 9px; border: 0; border-radius: 5px; color: var(--dim); }
+.menu a:hover { background: rgba(20, 19, 15, 0.05); color: var(--ink); }
+.menu a[aria-current] { background: var(--panel); border: 0; color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--edge), inset 3px 0 0 var(--yellow); }
+.status { padding: 10px 8px 4px; border-top: 1px solid var(--edge); }
+.btn.primary { border-color: var(--ink); background: var(--yellow); color: var(--ink); font-weight: 600; } .btn.primary:hover { border-color: var(--ink); background: var(--yellow-2); color: var(--ink); }
+@media (max-width: 860px) { .side { padding: 12px 14px; border-right: 0; border-bottom: 1px solid var(--edge); } .menu a[aria-current] { box-shadow: 0 0 0 1px var(--edge), inset 0 -3px 0 var(--yellow); } }
+.scale .dot.pass { background: var(--yellow); border: 2px solid var(--ink); box-shadow: none; }
+.tabs button[aria-selected="true"] .count { background: var(--yellow); color: var(--ink); }
+.pipe li.done .node { color: var(--yellow); }
+.c-pt { fill: var(--ink); }

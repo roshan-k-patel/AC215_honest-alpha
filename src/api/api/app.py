@@ -133,8 +133,9 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
 
     @app.get("/console.html")
     def console_page():
-        """The console: one keyboard-driven screen over the run data, with the benchmark figures first."""
-        return FileResponse(STATIC_DIR / "console2.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
+        """The research console: upload a dataset, run an investigation, read the findings and run the held-back check.
+        The keyboard-driven console with the benchmark figures stays at /console2.html."""
+        return FileResponse(STATIC_DIR / "research.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/console-v1.html")
     def console_v1_page():
@@ -143,7 +144,7 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
 
     @app.get("/console2.html")
     def console2_page():
-        """Console v2: the same data as the console, with the benchmark figures first. The console stays as it is."""
+        """The keyboard-driven console, with the benchmark figures first. The research console links to it."""
         return FileResponse(STATIC_DIR / "console2.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
     @app.get("/console-looks.html")

@@ -1,0 +1,13 @@
+/* Production look, design 1: dark sidebar, cream page, blue actions. */
+:root { --bg: #faf7f0; --bg-2: #f3efe5; }
+.side { gap: 18px; padding: 16px 12px 12px; background: #16181d; border-right: 0; color: #c5c8cf; }
+.brand { color: #ffffff; font: 600 14.5px/1 var(--sans); letter-spacing: -0.01em; } .brand svg { width: 22px; height: 22px; border-radius: 5px; }
+.cap { padding: 0 8px 6px; color: #7d828c; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.menu { gap: 20px; } .menu a { padding: 6px 8px; border: 0; border-radius: 5px; color: #c5c8cf; font-weight: 500; font-size: 13.5px; }
+.menu a:hover { background: rgba(255, 255, 255, 0.06); color: #ffffff; }
+.menu a[aria-current] { background: rgba(255, 255, 255, 0.1); border: 0; color: #ffffff; font-weight: 500; }
+.status { padding: 10px 8px 4px; border-top: 1px solid #2a2d35; color: #8b9099; font-size: 12px; }
+.status.ok .led { background: #3fbf7f; }
+
+.cap { color: #7d828c; }
+@media (max-width: 860px) { .side { border-bottom: 0; } }
