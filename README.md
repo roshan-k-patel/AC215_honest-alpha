@@ -1,63 +1,109 @@
 # Honest Alpha
 
-Honest Alpha helps a quantitative researcher investigate candidate return predictors and inspect the evidence behind each finding. It records the proposed hypotheses, test specifications, statistical results and final decisions. Shared research accounting raises the significance hurdle as more tests are tried on the same return panel.
+Honest Alpha runs an AI agent's search for return-predicting signals on a server that counts every statistical test. The t-statistic a result must reach rises with the count. A result that survives gets one check on data held back from the search.
 
-The workspace supports upload → preparation → queued investigation → findings → optional reserved-data validation. Opening reserved data freezes the findings and closes further research through the application services for that return-panel/team family. Validation supports persistence of an association; it does not establish causality or recommend a trade.
+[Live site](https://honest-alpha-api-545275608783.us-central1.run.app) · [Docs](docs/site/index.md) · [Quickstart](docs/site/quickstart.md) · [For agents](docs/site/agents-interface.md)
 
-## Run the application
+## Why it exists
 
-Install Docker with Compose v2, then run:
+An agent can try hundreds of signals and report the one that looks best. The reader cannot tell how many were tried, so a t-statistic of 2 means little. Honest Alpha keeps the count on the server, where the agent cannot change it.
 
-```sh
+## What it guarantees
+
+- **Every test is counted.** The agent has no access to the data. Its only path to a statistic is one interface, which saves each test before it returns the result.
+- **The record is append-only.** The application's database role can add rows to the ledger. It cannot update or delete them.
+- **The bar rises with the count.** Code reads the count from the ledger and sets the bar with a two-sided Bonferroni correction at 5%. One test needs 1.96. Ten tests need 2.81.
+- **One check on held-back data.** The latest months are kept out of the search. Running the check freezes the findings and closes the dataset to further tests.
+- **Every step is logged.** Each model call, test and code decision is in the run's log, and the log can be searched by question.
+
+## Quickstart
+
+You need Docker with Compose v2 and `make`. No API key is needed: a fixed stub stands in for the model, while the data preparation, the tests and the ledger are real.
+
+```bash
 make ms4-up
 ```
 
-Open **http://127.0.0.1:18770/workspace.html**. The frontend and API share that address; the landing page is at `/`, the docs are at `/docs` and the interactive API reference is at `/api-reference`. Use **Start with a dataset → Use the synthetic sample dataset → Prepare dataset → Start investigation**. A completed investigation with valid findings offers **Freeze findings and evaluate holdout**.
+Open <http://127.0.0.1:18770/workspace.html>, then:
 
-The default uses deterministic model responses with real preparation, statistics and PostgreSQL accounting. It needs no model key, private market data or manual configuration. The interface labels this mode. Startup applies the additive database migration before launching the application, including on an existing local volume. `make ms4-down` stops services and retains their data.
+1. Select **New investigation**, then **Use synthetic data**.
+2. Select **Prepare dataset**.
+3. Select **Start investigation** and wait for the status to read "Completed".
+4. Open **Findings** to see what passed, the number of tests counted and the bar that was applied.
 
-For real model execution, use the [live-model setup](docs/ms4/README.md#real-model-mode). Credentials stay outside Git and the browser. The stack binds to loopback and is intended for trusted local use.
+Stop the stack with `make ms4-down`. Your runs and the ledger are kept.
 
-## Product documentation
+The [quickstart](docs/site/quickstart.md) covers each step, the held-back check and the command-line upload. To use a live model, see [Run it locally](docs/site/run-locally.md).
 
-- [Workspace setup and usage](docs/ms4/README.md)
-- [Application design, data flow and API contracts](docs/ms4/design.md)
-- [Reserved-data policy, persistence and recovery](docs/holdout.md)
-- [Tests, coverage and CI](docs/ms4/testing.md)
-- [Kubernetes deployment, scaling and recovery](deploy/kubernetes/README.md)
-- [Evaluation method and interpretation](docs/ms4/evaluation.md)
-- [Data versions and service mounts](docs/data-versions.md)
-- [Documentation index](docs/README.md)
+## How a run works
 
-![Workspace with a separate reserved-data validation result](docs/images/holdout-validation.png)
+Every run goes through the same seven stages. A model decides in four of them. Code decides in the other three.
 
-## Components
+| # | Stage | Who decides | What happens |
+|---|---|---|---|
+| 1 | Hypothesis | Model | Names the variables to test and a direction for each, before seeing any result |
+| 2 | Design | Model | Sets how each one is tested. Code freezes the plan |
+| 3 | Execution | Code | Sends each planned test to the counted interface |
+| 4 | Audit | Model | Keeps or rejects each result that cleared the bar |
+| 5 | Robustness | Model | Picks further checks from a fixed menu. Each one is counted |
+| 6 | Conditional | Code | Tests each remaining claim net of the others |
+| 7 | Claim | Code | Applies the final bar and writes the claim from the stored results |
 
-| Location | Responsibility |
+More in [How it works](docs/site/how-it-works.md) and [Counting rules](docs/site/counting-rules.md).
+
+## Connect your own agent
+
+The counted interface is an MCP server with four tools.
+
+| Tool | What it does | Counted |
+|---|---|---|
+| `run_test` | Runs one test and returns the statistic, the count and the bar | Yes |
+| `list_datasets` | Lists the datasets available to test | No |
+| `get_test_count` | Returns the count and the bar for a dataset | No |
+| `get_interface_settings` | Returns the limits in force | No |
+
+The development stack (`make up`) serves it at `http://127.0.0.1:8001/mcp`. The hosted site does not expose it. See the [agent guide](docs/site/agent-guide.md) and the [MCP tools reference](docs/site/mcp-tools.md).
+
+## Evidence
+
+We tested three setups on 280 synthetic datasets with known answers, using two models. The figures below are for the larger model.
+
+| | Free agent | Agent with written rules | Honest Alpha |
+|---|---|---|---|
+| Runs that state how many tests were run, of 280 | 37 | 264 | Every run |
+
+| 120 datasets with nothing to find | False claims |
 |---|---|
-| [src/api](src/api/README.md) | Uploads, preparation, workspace, queue publication, history, validation and export |
-| [src/harness](src/harness/README.md) | Fixed sequence of hypothesis, design, execution, audit, robustness, conditional checks and claims |
-| [src/test_interface](src/test_interface/README.md) | REST/MCP statistical service, repeat handling, shared counts and append-only records |
-| [src/generator](src/generator/README.md) | Input validation, chronological preparation and reproducible planted-signal evaluation suites |
-| [src/scorer](src/scorer/README.md) | Benchmark scoring against planted truth and paired comparison records |
-| [src/baseline](src/baseline/README.md) | Reference agent for evaluation |
-| `db/` | PostgreSQL schema, application-role permissions and additive migrations |
-| `tests/e2e/` | Browser and container workflow checks |
+| Honest Alpha's runs as they ran, with the bar rising | 9 |
+| The same runs replayed with the bar fixed at 1.96 | 47 |
 
-The research worker receives metadata and tool results; it has no prepared-data mount or database credentials. The API and statistical service enforce the local workflow. Administrators and scripts with direct data access remain outside that application boundary.
+The [benchmark results](docs/site/benchmark-results.md) give every figure, including the comparisons the pipeline did not win, and the limits of the study. The [method](docs/site/benchmark.md) explains how the datasets were built.
 
-## Validate changes
+## Repository layout
 
-```sh
-make ms4-up
-TEST_DATABASE_URL=postgresql://app:local-demo-app@localhost:15432/honest_alpha make ms4-check
-make ms4-e2e
-```
-
-Host test tools are `uv`, Python, Node.js/npm and Docker. CI enforces at least 70% line coverage for each deployed backend package and for all backend code combined, including reference-agent adapters. It exercises the browser workflow in Compose and Kubernetes. Browser tests open the sample's reserved data, so run them against a dedicated verification environment; see the [testing instructions](docs/ms4/testing.md).
-
-The [generator](src/generator/README.md), [suite tools](scripts/README.md) and [scorer](src/scorer/README.md) provide reproducible benchmark evaluation. Model quality is assessed separately from software correctness. A passing build or deterministic demonstration does not establish predictive accuracy.
+| Path | What it holds |
+|---|---|
+| `src/api` | Web app and HTTP API: uploads, data preparation, runs, the held-back check, log search |
+| `src/test_interface` | The counted interface (MCP and REST), the count and the ledger writes |
+| `src/harness` | The seven-stage pipeline and the worker that runs it |
+| `src/generator` | Upload checks, the split into search and held-back months, benchmark datasets |
+| `src/scorer`, `src/baseline` | Benchmark scoring and the comparison agents |
+| `db/` | Postgres schema, role permissions and upgrades |
+| `deploy/` | Kubernetes manifests and deploy scripts |
+| `docs/site/` | Source of the docs served at `/docs` |
+| `tests/e2e/` | Browser tests |
 
 ## Development
 
-Use `make help` for service and evaluation commands. `compose.yaml` supports the configurable service workflow; `compose.ms4.yaml` supplies the self-contained local application. [Contribution rules](CONTRIBUTING.md) cover review, dependency ownership, data and secrets. Releases identify a full commit SHA. The configured deployment workflow tests and deploys merges to `main`; cloud identity and infrastructure must be provisioned before enabling a release.
+```bash
+make help        # every command
+make ms4-check   # lint, backend tests and coverage (needs the stack's database; see the testing guide)
+make ms4-e2e     # browser tests against the running stack
+make docs-site   # rebuild the docs after editing docs/site/*.md
+```
+
+Merges to `main` are tested and deployed by CI. See the [testing guide](docs/ms4/testing.md), the [deploy guide](docs/site/deploy.md) and the [contribution rules](CONTRIBUTING.md).
+
+## Team
+
+Roshan Patel, Brandon Li and Saul Richardson. Built for Harvard AC215.
