@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://honestalpha.dev/docs/run-locally.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run it locally · Honest Alpha docs</title>
+<meta name="description" content="There are three ways to run Honest Alpha on one machine. This page says what each one starts, what it needs and when to use it.">
+<meta name="docs-source" content="fa7d043750670d4f44ccc2f0f55164e4c4b96477044dd7f67bf1efc24150cd6c">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='%2315141f' stroke='%233d3e4c'/%3E%3Crect x='4' y='12.6' width='24' height='1.6' fill='%23d3ae66'/%3E%3Cpath d='M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" href="/docs/run-locally.md">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="docs.css?v=e65d093f75">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="nav">
+  <div class="bar">
+    <a class="brand" href="../" aria-label="Honest Alpha home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#15141f" stroke="#3d3e4c"/><rect x="4" y="12.6" width="24" height="1.6" fill="#d3ae66"/><path d="M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Honest Alpha</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="./" aria-current="page">Docs</a>
+      <a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a>
+      <a href="/workspace.html">Log in</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+  <details class="menu"><summary>Docs menu</summary></details>
+  <nav class="side" aria-label="Docs">
+    <div class="group"><div class="label">Start here</div><ul>
+      <li><a href="./">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+      <li><a href="how-it-works.html">How it works</a></li>
+      <li><a href="agents-interface.html">Interface for agents</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Researchers</div><ul>
+      <li><a href="data.html">Prepare your data</a></li>
+      <li><a href="investigation.html">Run an investigation</a></li>
+      <li><a href="results.html">Read the results</a></li>
+      <li><a href="held-back-check.html">The held-back check</a></li>
+      <li><a href="search.html">Search the log</a></li>
+      <li><a href="console.html">The console</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Agents</div><ul>
+      <li><a href="agent-guide.html">Agent guide</a></li>
+      <li><a href="counting-rules.html">Counting rules</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Operators</div><ul>
+      <li><a href="run-locally.html" aria-current="page">Run it locally</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="deploy.html">Deploy</a></li>
+      <li><a href="security.html">Security and isolation</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Evidence</div><ul>
+      <li><a href="benchmark.html">Benchmark method</a></li>
+      <li><a href="benchmark-results.html">Benchmark results</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Reference</div><ul>
+      <li><a href="api.html">HTTP API</a></li>
+      <li><a href="mcp-tools.html">MCP tools</a></li>
+      <li><a href="schemas.html">JSON schemas</a></li>
+      <li><a href="ledger.html">Ledger tables</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul></div>
+  </nav>
+  <main id="content">
+    <div class="tools"><span class="crumb">Operators</span><span class="grow"></span><button type="button" id="copy-md">Copy page as Markdown</button><a href="/docs/run-locally.md">View as Markdown</a></div>
+    <article class="prose">
+<h1 id="run-it-locally">Run it locally</h1>
+<p>There are three ways to run Honest Alpha on one machine. This page says what each one starts, what it needs and when to use it.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Needed for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Docker with Compose v2</td>
+<td>All three stacks. <code>compose.yaml</code> uses <code>include</code>, which needs Compose 2.20 or later.</td>
+</tr>
+<tr>
+<td><code>make</code></td>
+<td>Every target on this page.</td>
+</tr>
+<tr>
+<td><code>uv</code></td>
+<td><code>make ms4-check</code> and <code>make test</code>.</td>
+</tr>
+<tr>
+<td>Node.js and npm</td>
+<td><code>make ms4-check</code> (a syntax check of the front-end files) and <code>make ms4-e2e</code> (the browser tests). CI uses Node 22.</td>
+</tr>
+<tr>
+<td>Python 3 and <code>curl</code></td>
+<td>Helper targets such as <code>make mcp-token</code> and <code>make api-smoke</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The application itself needs only Docker. The other tools are for tests and helper targets.</p>
+<h2 id="which-stack-to-use">Which stack to use</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Stack</th>
+<th>Command</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No-keys stack</td>
+<td><code>make ms4-up</code></td>
+<td>You want the whole application with no setup. The model is a stub.</td>
+</tr>
+<tr>
+<td>Live-model overlay</td>
+<td><code>docker compose -f compose.ms4.yaml -f compose.ms4.live.yaml up ...</code></td>
+<td>You want the same application with a real model.</td>
+</tr>
+<tr>
+<td>Development stack</td>
+<td><code>make up</code></td>
+<td>You work on the services, run the pipeline as a job, or need the test interface on a host port.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-no-keys-stack">The no-keys stack</h2>
+<pre><code class="language-bash">make ms4-up
+</code></pre>
+<p>Open <code>http://127.0.0.1:18770</code>. The front end and the API share that address.</p>
+<p>The stack is defined in <code>compose.ms4.yaml</code>. It needs no <code>.env</code> file, no model key and no data download. The database credentials in that file are fixtures for local use only.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Service</th>
+<th>What it does</th>
+<th>Host address</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>postgres</code></td>
+<td>The ledger database, with the schema and grants from <code>db/</code> applied on first start</td>
+<td><code>127.0.0.1:15432</code> (<code>MS4_DB_PORT</code>)</td>
+</tr>
+<tr>
+<td><code>api</code></td>
+<td>Uploads, the workspace pages, the run queue and the held-back check</td>
+<td><code>127.0.0.1:18770</code> (<code>MS4_PORT</code>)</td>
+</tr>
+<tr>
+<td><code>test-interface</code></td>
+<td>Runs and counts every statistical test</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>worker</code></td>
+<td>Takes queued investigations one at a time and runs the pipeline</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>volumes-init</code></td>
+<td>Runs once to set ownership of the data volumes</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+<p>The model in this stack is a deterministic stub. It returns fixed responses for each step of the pipeline. Data preparation, the statistical tests, the count, the bar and the ledger are real. The interface labels this mode. Use it to see how the application behaves. It says nothing about how well a model finds signals.</p>
+<p>The test interface has no host port in this stack. The worker and the API reach it on a private Compose network.</p>
+<h3 id="related-targets">Related targets</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Target</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>make ms4-up</code></td>
+<td>Runs <code>ms4-migrate</code>, then builds and starts every service and waits for the health checks.</td>
+</tr>
+<tr>
+<td><code>make ms4-migrate</code></td>
+<td>Starts Postgres and applies <code>db/04-holdout-results.sql</code>. The change is additive and keeps the recorded history.</td>
+</tr>
+<tr>
+<td><code>make ms4-down</code></td>
+<td>Stops the services. The database, prepared data and run folders stay in their volumes.</td>
+</tr>
+<tr>
+<td><code>make ms4-check</code></td>
+<td>Runs <code>scripts/check_ms4.sh</code>: a JavaScript syntax check, a lint pass and the backend tests with a 70% coverage floor on five service packages and on the total.</td>
+</tr>
+<tr>
+<td><code>make ms4-e2e</code></td>
+<td>Installs the npm dependencies and Chromium, then runs the Playwright browser tests against the running stack.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Set <code>TEST_DATABASE_URL</code> to the application role's connection URL before <code>make ms4-check</code> to include the tests that use a real Postgres ledger. The fixture credentials are in <code>compose.ms4.yaml</code>.</p>
+<p>The browser tests upload a rescaled copy of the sample and run the held-back check on it. The copy has its own counting group, so the sample stays open. The tests add datasets, runs and ledger rows. Run them in a separate Compose project so your own history is untouched:</p>
+<pre><code class="language-bash">export COMPOSE_PROJECT_NAME=honest-alpha-check
+export MS4_PORT=18774
+export MS4_DB_PORT=15436
+export MS4_BASE_URL=http://127.0.0.1:18774
+make ms4-up
+make ms4-e2e
+make ms4-down
+</code></pre>
+<h2 id="the-live-model-overlay">The live-model overlay</h2>
+<p><code>compose.ms4.live.yaml</code> is an overlay on the no-keys stack. It turns demo mode off on the API (<code>HARNESS_DEMO</code> set to <code>0</code>) and passes model settings to the worker.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Required</th>
+<th>What it is for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LLM_MODEL</code></td>
+<td>Yes</td>
+<td>The model id. Compose refuses to start without it.</td>
+</tr>
+<tr>
+<td><code>LLM_API_KEY</code></td>
+<td>For most providers</td>
+<td>The key for an OpenAI-compatible provider.</td>
+</tr>
+<tr>
+<td><code>LLM_BASE_URL</code></td>
+<td>No</td>
+<td>The provider's base URL. Leave it empty for the provider default.</td>
+</tr>
+<tr>
+<td><code>ANTHROPIC_API_KEY</code></td>
+<td>For <code>anthropic/</code> models</td>
+<td>Used when <code>LLM_MODEL</code> starts with <code>anthropic/</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Set these in your shell or in a private file outside the repository. Then start the stack:</p>
+<pre><code class="language-bash">make ms4-migrate
+docker compose -f compose.ms4.yaml -f compose.ms4.live.yaml up -d --build --wait
+</code></pre>
+<p>Only the worker receives the keys. The API receives the model name. Each queued investigation records the model id it was queued with, and the worker runs it with that model.</p>
+<p><code>make ms4-up</code> returns the stack to the stub and keeps the history. Wait for running investigations to finish before you switch. A run cut off by a worker restart is marked interrupted and is not replayed, because its tests may already be counted.</p>
+<h2 id="the-development-stack">The development stack</h2>
+<p>The development stack is defined in <code>compose.yaml</code>, which includes one compose file per service under <code>src/</code>. It reads settings from <code>.env</code> in the repository and secrets from a file one level above the repository.</p>
+<pre><code class="language-bash">cp .env.example .env
+mkdir -p ../secrets
+cp secrets.env.example ../secrets/honest-alpha.env
+chmod 600 ../secrets/honest-alpha.env
+</code></pre>
+<p>Fill in <code>POSTGRES_PASSWORD</code> and <code>APP_DB_PASSWORD</code> in <code>../secrets/honest-alpha.env</code>. Then start the services:</p>
+<pre><code class="language-bash">make up
+</code></pre>
+<p><code>make up</code> first runs <code>env-check</code>. It stops if either file is missing, if one of the two passwords is empty, or if a secret has been put in <code>.env</code>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Host address</th>
+<th>Port setting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API</td>
+<td><code>127.0.0.1:8000</code></td>
+<td><code>API_PORT</code></td>
+</tr>
+<tr>
+<td>Test interface</td>
+<td><code>127.0.0.1:8001</code></td>
+<td><code>TI_PORT</code></td>
+</tr>
+<tr>
+<td>Postgres</td>
+<td><code>127.0.0.1:5432</code></td>
+<td><code>POSTGRES_PORT</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>All three ports are bound to the loopback address.</p>
+<p>This is the only stack that publishes the test interface on the host. Its routes and its MCP endpoint at <code>/mcp</code> are reachable at <code>http://127.0.0.1:8001</code>. By default the MCP endpoint is open without a token here. <code>make mcp-token</code> writes a <code>TI_MCP_TOKEN</code> into the secrets file, and <code>make up</code> applies it.</p>
+<p>The API in this stack does not enable the run queue, so the workspace cannot start an investigation. Run the pipeline as a job on a dataset folder that holds <code>case.json</code> and <code>brief.md</code>:</p>
+<pre><code class="language-bash">make harness CASE=&lt;dataset folder&gt; SMOKE=1
+</code></pre>
+<p>The test interface must serve that dataset: it belongs to the suite named by <code>SUITE_VERSION</code>, or it is a prepared upload. <code>SMOKE=1</code> uses the stub model. Without it, the target needs <code>LLM_MODEL</code> in <code>.env</code> and the matching key in the secrets file. <code>make api-smoke</code> uploads the sample dataset to the running API.</p>
+<p>Other useful targets: <code>make down</code> stops the services and keeps the volumes, <code>make logs</code> follows the logs, <code>make db-check</code> checks the database grants, and <code>make help</code> lists the development-stack targets. It omits the <code>ms4-*</code> targets.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+<li><a href="security.html">Security and isolation</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="counting-rules.html"><span>Previous</span>Counting rules</a><a class="next" href="configuration.html"><span>Next</span>Configuration</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><div class="label">On this page</div><ul><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#which-stack-to-use">Which stack to use</a></li><li><a href="#the-no-keys-stack">The no-keys stack</a></li><li><a href="#the-live-model-overlay">The live-model overlay</a></li><li><a href="#the-development-stack">The development stack</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="foot">
+  <div class="bar"><span>© 2026 Honest Alpha</span><span class="grow"></span><a href="./">Docs</a><a href="agents-interface.html">For agents</a><a href="/llms.txt">llms.txt</a><a href="/api-reference">API reference</a><a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a></div>
+</footer>
+<script src="docs.js?v=e65d093f75" defer></script>
+</body>
+</html>

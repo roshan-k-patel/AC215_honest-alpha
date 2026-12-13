@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://honestalpha.dev/docs/glossary.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary · Honest Alpha docs</title>
+<meta name="description" content="This page defines the terms used across the site, in alphabetical order. Where the code or the API uses a different name, the last column gives it.">
+<meta name="docs-source" content="4c553d168ef7bdd750d6ef248ab52fa27b43fa5f1d2b6d94e98ed2be9d723d78">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='%2315141f' stroke='%233d3e4c'/%3E%3Crect x='4' y='12.6' width='24' height='1.6' fill='%23d3ae66'/%3E%3Cpath d='M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" href="/docs/glossary.md">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="docs.css?v=c3a79de2a4">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="nav">
+  <div class="bar">
+    <a class="brand" href="../" aria-label="Honest Alpha home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#15141f" stroke="#3d3e4c"/><rect x="4" y="12.6" width="24" height="1.6" fill="#d3ae66"/><path d="M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Honest Alpha</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="./" aria-current="page">Docs</a>
+      <a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a>
+      <a href="/workspace.html">Log in</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+  <details class="menu"><summary>Docs menu</summary></details>
+  <nav class="side" aria-label="Docs">
+    <div class="group"><div class="label">Start here</div><ul>
+      <li><a href="./">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+      <li><a href="how-it-works.html">How it works</a></li>
+      <li><a href="agents-interface.html">Interface for agents</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Researchers</div><ul>
+      <li><a href="data.html">Prepare your data</a></li>
+      <li><a href="investigation.html">Run an investigation</a></li>
+      <li><a href="results.html">Read the results</a></li>
+      <li><a href="held-back-check.html">The held-back check</a></li>
+      <li><a href="search.html">Search the log</a></li>
+      <li><a href="console.html">The console</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Agents</div><ul>
+      <li><a href="agent-guide.html">Agent guide</a></li>
+      <li><a href="counting-rules.html">Counting rules</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Operators</div><ul>
+      <li><a href="run-locally.html">Run it locally</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="deploy.html">Deploy</a></li>
+      <li><a href="security.html">Security and isolation</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Evidence</div><ul>
+      <li><a href="benchmark.html">Benchmark method</a></li>
+      <li><a href="benchmark-results.html">Benchmark results</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Reference</div><ul>
+      <li><a href="api.html">HTTP API</a></li>
+      <li><a href="mcp-tools.html">MCP tools</a></li>
+      <li><a href="schemas.html">JSON schemas</a></li>
+      <li><a href="ledger.html">Ledger tables</a></li>
+      <li><a href="glossary.html" aria-current="page">Glossary</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul></div>
+  </nav>
+  <main id="content">
+    <div class="tools"><span class="crumb">Reference</span><span class="grow"></span><button type="button" id="copy-md">Copy page as Markdown</button><a href="/docs/glossary.md">View as Markdown</a></div>
+    <article class="prose">
+<h1 id="glossary">Glossary</h1>
+<p>This page defines the terms used across the site, in alphabetical order. Where the code or the API uses a different name, the last column gives it.</p>
+<h2 id="terms">Terms</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>Name in the repo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bar</td>
+<td>The t-statistic a result must exceed to pass. It is the two-sided Bonferroni critical value at 5% for the number of counted tests in the counting group, so it rises as the count grows.</td>
+<td><code>hurdle</code></td>
+</tr>
+<tr>
+<td>Candidate</td>
+<td>A predictor column of a dataset that may be tested. Candidates are labelled <code>V1</code>, <code>V2</code> and so on. For an upload, the original column name is kept beside the label.</td>
+<td><code>candidates</code>, <code>variable</code></td>
+</tr>
+<tr>
+<td>Claim</td>
+<td>The final output of an investigation: the variables it says predict next month's return, each with a direction, the test behind it and its t-statistic. An empty claim means no predictor was found.</td>
+<td><code>claim.json</code>, <code>claims</code></td>
+</tr>
+<tr>
+<td>Conditional test</td>
+<td>A test of one variable net of other variables. When the option is on, the pipeline's conditional stage tests each remaining claim net of all the other remaining claims. While any claim's net statistic is at or below 1.96, it drops the claim with the lowest one and tests the rest again.</td>
+<td><code>net_of</code>, <code>net_of_claims</code>, stage <code>conditional</code></td>
+</tr>
+<tr>
+<td>Control</td>
+<td>A column of a dataset that is marked as a control. It is listed with the dataset and cannot be tested. The test request also has a <code>controls</code> field, which must be empty.</td>
+<td><code>controls</code></td>
+</tr>
+<tr>
+<td>Counted test</td>
+<td>One variable in one new, accepted test request. Repeats and refusals are not counted tests.</td>
+<td>look: <code>looks</code>, <code>looks_this_call</code>, <code>looks_so_far</code></td>
+</tr>
+<tr>
+<td>Counting group</td>
+<td>The set of tests that share one count and one bar. For an upload it is the return panel and the team, across runs and re-uploads. For a benchmark dataset it is one run on one dataset.</td>
+<td>family: <code>family_id</code></td>
+</tr>
+<tr>
+<td>Dataset</td>
+<td>One prepared panel of firms and months with candidates, controls and next month's return. Its id starts with <code>u-</code> for an upload and <code>c-</code> for a benchmark dataset.</td>
+<td>case: <code>case_id</code>, <code>case.json</code></td>
+</tr>
+<tr>
+<td>Dataset fingerprint</td>
+<td>A content hash of a prepared dataset. Every accepted test result and every row in <code>tests</code> carries it.</td>
+<td><code>dataset_fingerprint</code></td>
+</tr>
+<tr>
+<td>Direction</td>
+<td>The sign of the effect, stated in the test request: <code>positive</code> or <code>negative</code>. The test interface marks a result as passing only in the stated direction. An investigation started from the workspace accepts either sign and reports the sign the data showed.</td>
+<td><code>direction</code>, <code>signed_t</code></td>
+</tr>
+<tr>
+<td>Embargo</td>
+<td>The months left out between the training months and the held-back data. The default is one month, because the month just before the held-back data carries a return earned in the first held-back month.</td>
+<td><code>embargo_months</code>, <code>embargo</code></td>
+</tr>
+<tr>
+<td>Evaluation mode</td>
+<td>How tests are counted for a benchmark dataset: each run on each dataset has its own counting group.</td>
+<td>family kind <code>eval</code></td>
+</tr>
+<tr>
+<td>Held-back check</td>
+<td>A single check of an investigation's claims on the held-back data of an upload. Each claim is tested once in its claimed direction, with a one-sided Bonferroni bar across the claims. Opening the check closes the counting group to new tests.</td>
+<td>holdout: <code>holdout_looks</code>, <code>passes_holdout</code></td>
+</tr>
+<tr>
+<td>Held-back data</td>
+<td>The last months of a dataset, kept out of the search. The default is the last 30% of months. Tests through the test interface can use the training months only.</td>
+<td>holdout: <code>holdout_frac</code>, <code>holdout.parquet</code></td>
+</tr>
+<tr>
+<td>Investigation</td>
+<td>One run of the pipeline on one dataset. It has an id that starts with <code>r-</code>. The pipeline sends the test interface its own id for each launch, recorded as <code>test_interface_run_id</code>.</td>
+<td>run: <code>run_id</code></td>
+</tr>
+<tr>
+<td>Ledger</td>
+<td>The append-only log in Postgres. The application's database role can insert rows into <code>tests</code>, <code>holdout_looks</code> and <code>events</code> and read them. It cannot update or delete them.</td>
+<td><code>tests</code>, <code>holdout_looks</code>, <code>events</code></td>
+</tr>
+<tr>
+<td>Net of</td>
+<td>A test option that removes what other candidates explain. Within each month the tested variable is replaced by the residual of its normal score regressed on the normal scores of the named variables.</td>
+<td><code>net_of</code></td>
+</tr>
+<tr>
+<td>Pipeline</td>
+<td>The fixed sequence of seven stages that runs an investigation: hypothesis, design, execution, audit, robustness, conditional and claim.</td>
+<td>harness</td>
+</tr>
+<tr>
+<td>Receipt</td>
+<td>A stored record that a step ran and what it returned. The pipeline treats each reply of the test interface as a receipt and verifies it before use. The held-back check stores one receipt for each counting group.</td>
+<td><code>receipts.py</code>, <code>holdout_results</code></td>
+</tr>
+<tr>
+<td>Refusal</td>
+<td>A test request the test interface declines. It returns the reasons, counts zero and is written to the ledger when the dataset exists.</td>
+<td><code>status</code> <code>rejected</code>, <code>errors</code></td>
+</tr>
+<tr>
+<td>Repeat</td>
+<td>A test request with the same <code>spec_hash</code> as an earlier accepted request in the same counting group. The stored result is returned and it counts zero.</td>
+<td><code>repeat_of</code>, <code>spec_hash</code></td>
+</tr>
+<tr>
+<td>Research mode</td>
+<td>How tests are counted for an uploaded dataset: every run on the same returns by the same team shares one counting group.</td>
+<td>family kind <code>research</code></td>
+</tr>
+<tr>
+<td>Robustness check</td>
+<td>A further counted test on a claim, chosen by the model from a fixed menu: five groups, the first half of the months or the second half. A claim is dropped if any check does not keep the claimed sign.</td>
+<td><code>five_groups</code>, <code>first_half</code>, <code>second_half</code>, <code>max_robustness</code></td>
+</tr>
+<tr>
+<td>Spec hash</td>
+<td>The SHA-256 of a test request in canonical form, without <code>run_id</code>. It identifies a test within a counting group.</td>
+<td><code>spec_hash</code></td>
+</tr>
+<tr>
+<td>Suite</td>
+<td>A versioned set of benchmark datasets, built by the generator from a spec file. Each build has its own id.</td>
+<td><code>suite_version</code>, <code>suite_build_id</code></td>
+</tr>
+<tr>
+<td>Test interface</td>
+<td>The service that runs every statistical test of the search. The API runs the held-back check. It validates the request, counts it, writes the ledger row and then returns the result. It reads only the training months of a dataset.</td>
+<td><code>test_interface</code>, <code>POST /tests</code>, <code>/mcp</code></td>
+</tr>
+<tr>
+<td>Training months</td>
+<td>The months a test may use. A request for months outside them is refused.</td>
+<td><code>train_months</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="how-it-works.html">How it works</a></li>
+<li><a href="counting-rules.html">Counting rules</a></li>
+<li><a href="schemas.html">JSON schemas</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="ledger.html"><span>Previous</span>Ledger tables</a><a class="next" href="changelog.html"><span>Next</span>Changelog</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><div class="label">On this page</div><ul><li><a href="#terms">Terms</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="foot">
+  <div class="bar"><span>Honest Alpha. Research with a record.</span><span class="grow"></span><a href="./">Docs</a><a href="agents-interface.html">For agents</a><a href="/llms.txt">llms.txt</a><a href="/api-reference">API reference</a><a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a></div>
+</footer>
+<script src="docs.js?v=c3a79de2a4" defer></script>
+</body>
+</html>

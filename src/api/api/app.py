@@ -1,6 +1,7 @@
 """FastAPI surface. POST /datasets, GET /datasets, GET /runs, GET /runs/{id}, GET /cases,
 GET /ask (retrieval over the run log), POST /ingest, GET /health, the landing page at /, the workspace at
-/workspace.html, the written docs at /docs and the generated reference at /api-reference.
+/workspace.html, the written docs at /docs, earlier designs of the public pages at /archive/<name>/ and the generated
+reference at /api-reference.
 Run: api  (uvicorn with the create_app factory, port 8000)"""
 
 from __future__ import annotations
@@ -34,6 +35,7 @@ from .workspace import attach_workspace
 log = logging.getLogger("api")
 STATIC_DIR = Path(__file__).parent / "static"
 DOCS_DIR = STATIC_DIR / "docs"   # built by scripts/build_docs.py from docs/site
+ARCHIVE_DIR = STATIC_DIR / "archive"   # earlier designs of the public pages, one folder each, served at /archive/<name>/
 
 
 def create_app(settings: Settings | None = None, registry=None, chunk_store=None, embedder=None, launcher=None, sample_dir=None) -> FastAPI:
@@ -400,6 +402,21 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
         """A relative redirect, so it stays on the public address when the app sits behind a gateway."""
         return RedirectResponse("/docs/")
 
+    @app.get("/archive/{design}")
+    def archive_home(design: str):
+        """An earlier design of the landing page, the problem page and the docs, kept at its own address. Each is a
+        folder of static pages; this sends the address without a slash to the folder, as a relative redirect."""
+        if not (ARCHIVE_DIR / design / "index.html").is_file():
+            raise HTTPException(status_code=404, detail="No such archived design.")
+        return RedirectResponse(f"/archive/{design}/")
+
+    @app.get("/archive/{design}/docs")
+    def archive_docs(design: str):
+        if not (ARCHIVE_DIR / design / "docs" / "index.html").is_file():
+            raise HTTPException(status_code=404, detail="No such archived design.")
+        return RedirectResponse(f"/archive/{design}/docs/")
+
+    app.mount("/archive", StaticFiles(directory=str(ARCHIVE_DIR), html=True), name="archive")
     app.mount("/docs", StaticFiles(directory=str(DOCS_DIR), html=True), name="docs")
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 

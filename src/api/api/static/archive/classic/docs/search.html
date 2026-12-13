@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://honestalpha.dev/docs/search.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search the log · Honest Alpha docs</title>
+<meta name="description" content="Every investigation leaves a transcript of what was asked, what was tested and what was decided. This page covers what is recorded, how to ask a question about past runs in plain language, what comes back, and how the search index is built.">
+<meta name="docs-source" content="7a09596fd8fec72e6fb62bced6187f57fa42f6655247cd7268ff394b00066818">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='%2315141f' stroke='%233d3e4c'/%3E%3Crect x='4' y='12.6' width='24' height='1.6' fill='%23d3ae66'/%3E%3Cpath d='M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" href="/docs/search.md">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="docs.css?v=c3a79de2a4">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="nav">
+  <div class="bar">
+    <a class="brand" href="../" aria-label="Honest Alpha home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#15141f" stroke="#3d3e4c"/><rect x="4" y="12.6" width="24" height="1.6" fill="#d3ae66"/><path d="M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Honest Alpha</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="./" aria-current="page">Docs</a>
+      <a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a>
+      <a href="/workspace.html">Log in</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+  <details class="menu"><summary>Docs menu</summary></details>
+  <nav class="side" aria-label="Docs">
+    <div class="group"><div class="label">Start here</div><ul>
+      <li><a href="./">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+      <li><a href="how-it-works.html">How it works</a></li>
+      <li><a href="agents-interface.html">Interface for agents</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Researchers</div><ul>
+      <li><a href="data.html">Prepare your data</a></li>
+      <li><a href="investigation.html">Run an investigation</a></li>
+      <li><a href="results.html">Read the results</a></li>
+      <li><a href="held-back-check.html">The held-back check</a></li>
+      <li><a href="search.html" aria-current="page">Search the log</a></li>
+      <li><a href="console.html">The console</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Agents</div><ul>
+      <li><a href="agent-guide.html">Agent guide</a></li>
+      <li><a href="counting-rules.html">Counting rules</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Operators</div><ul>
+      <li><a href="run-locally.html">Run it locally</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="deploy.html">Deploy</a></li>
+      <li><a href="security.html">Security and isolation</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Evidence</div><ul>
+      <li><a href="benchmark.html">Benchmark method</a></li>
+      <li><a href="benchmark-results.html">Benchmark results</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Reference</div><ul>
+      <li><a href="api.html">HTTP API</a></li>
+      <li><a href="mcp-tools.html">MCP tools</a></li>
+      <li><a href="schemas.html">JSON schemas</a></li>
+      <li><a href="ledger.html">Ledger tables</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul></div>
+  </nav>
+  <main id="content">
+    <div class="tools"><span class="crumb">Researchers</span><span class="grow"></span><button type="button" id="copy-md">Copy page as Markdown</button><a href="/docs/search.md">View as Markdown</a></div>
+    <article class="prose">
+<h1 id="search-the-log">Search the log</h1>
+<p>Every investigation leaves a transcript of what was asked, what was tested and what was decided. This page covers what is recorded, how to ask a question about past runs in plain language, what comes back, and how the search index is built.</p>
+<h2 id="what-is-logged">What is logged</h2>
+<p>Each run writes <code>transcript.jsonl</code>, one line for each event, in order. An investigation from the queue records three kinds of event.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Recorded for</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HarnessRoleEvent</code></td>
+<td>Each call to the model</td>
+<td>The role, what it was given, what it answered, whether the answer was valid</td>
+</tr>
+<tr>
+<td><code>HarnessTestEvent</code></td>
+<td>Each test sent to the test interface</td>
+<td>The stage, variable, direction, test, t-statistic, the count and the bar after it, and any refusal</td>
+</tr>
+<tr>
+<td><code>HarnessDecisionEvent</code></td>
+<td>Each decision made by code</td>
+<td>The frozen plan, what the audit kept, which results survived each stage, the findings, or why the run stopped</td>
+</tr>
+</tbody>
+</table></div>
+<p>Benchmark runs of a free agent record its system prompt, messages, commands and command output in the same line format.</p>
+<p>A search covers only runs whose transcript has been added to the index. The search finds things that were said or done. It computes nothing new.</p>
+<h2 id="ask-a-question">Ask a question</h2>
+<p>There are three places to ask.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/log.html</code></td>
+<td>The section <strong>Find a moment in a past run</strong>. Type a question or choose an example. The five closest steps come back in a table.</td>
+</tr>
+<tr>
+<td>The workspace</td>
+<td><strong>Research tools</strong>, then <strong>Search records</strong> (<code>#evidence</code>). Each hit links to that event in the investigation's <strong>Activity</strong> tab.</td>
+</tr>
+<tr>
+<td><a href="console.html">The console</a></td>
+<td><strong>Search transcripts</strong> (key <code>6</code>, or type <code>search</code> and your question). Passages are grouped by run. You can limit the search to one run.</td>
+</tr>
+</tbody>
+</table></div>
+<p>By HTTP:</p>
+<pre><code class="language-bash">curl 'http://127.0.0.1:18770/ask?q=which+variables+cleared+the+bar&amp;k=5'
+</code></pre>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>q</code></td>
+<td>The question, at least two characters. Required.</td>
+</tr>
+<tr>
+<td><code>k</code></td>
+<td>How many passages to return, 1 to 50. Default 5.</td>
+</tr>
+<tr>
+<td><code>run</code></td>
+<td>Optional. A run id. Only the passages of that run are searched.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ask in ordinary words about what a run did, for example "which runs concluded that nothing predicts returns". The search matches by meaning when the server has an embedding key, and by shared words when it does not.</p>
+<h2 id="what-comes-back">What comes back</h2>
+<pre><code class="language-json">{
+  &quot;question&quot;: &quot;which variables cleared the bar&quot;,
+  &quot;k&quot;: 5,
+  &quot;run&quot;: null,
+  &quot;embed_model&quot;: &quot;text-embedding-3-small&quot;,
+  &quot;hits&quot;: [
+    {
+      &quot;run_id&quot;: &quot;r-0a1b2c3d4e5f&quot;,
+      &quot;seq&quot;: 14,
+      &quot;chunk&quot;: 0,
+      &quot;kind&quot;: &quot;HarnessDecisionEvent&quot;,
+      &quot;text&quot;: &quot;HarnessDecisionEvent: {\&quot;stage\&quot;: \&quot;audit\&quot;, ...&quot;,
+      &quot;score&quot;: 0.41,
+      &quot;case_id&quot;: &quot;u-0a1b2c3d4e&quot;,
+      &quot;run&quot;: {&quot;harness_level&quot;: &quot;d&quot;, &quot;brief_framing&quot;: &quot;neutral&quot;, &quot;model_id&quot;: &quot;stub&quot;, &quot;status&quot;: &quot;done&quot;}
+    }
+  ],
+  &quot;index&quot;: {&quot;runs&quot;: 3, &quot;passages&quot;: 120, &quot;store&quot;: &quot;postgres&quot;, &quot;reachable&quot;: true}
+}
+</code></pre>
+<p>The values above are illustrative. The fields are these.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hits[].run_id</code>, <code>seq</code></td>
+<td>The run and the event number in its transcript</td>
+</tr>
+<tr>
+<td><code>hits[].chunk</code></td>
+<td>Which part of the event, when a long event was split</td>
+</tr>
+<tr>
+<td><code>hits[].kind</code></td>
+<td>The kind of event</td>
+</tr>
+<tr>
+<td><code>hits[].text</code></td>
+<td>The passage</td>
+</tr>
+<tr>
+<td><code>hits[].score</code></td>
+<td>Cosine similarity between the question and the passage. Higher is closer.</td>
+</tr>
+<tr>
+<td><code>hits[].case_id</code>, <code>hits[].run</code></td>
+<td>The dataset and a short description of the run</td>
+</tr>
+<tr>
+<td><code>embed_model</code></td>
+<td>The model that embedded the question</td>
+</tr>
+<tr>
+<td><code>index</code></td>
+<td>What the search covered: runs, passages, the kind of store, and the indexed run ids</td>
+</tr>
+<tr>
+<td><code>run_indexed</code></td>
+<td>Present when you pass <code>run</code>: whether that run is in the index</td>
+</tr>
+</tbody>
+</table></div>
+<p>The hits are the nearest passages. They are a sample of the log and can miss runs. Nothing writes an answer for you: you read the passages and open the run.</p>
+<h2 id="how-the-index-is-built">How the index is built</h2>
+<p>For each run, every transcript event is turned into a line of text, cut at 20,000 characters. Text longer than 1,500 characters is split into overlapping windows of 1,500 characters with 200 characters shared. Each window is embedded as a vector of 1,536 numbers by the model named in <code>EMBED_MODEL</code> (default <code>text-embedding-3-small</code>) and stored with its run id, event number and kind. A question is embedded the same way and compared with the stored vectors.</p>
+<p>The server does not index a run when it finishes. Add transcripts with <code>POST /ingest</code>:</p>
+<pre><code class="language-bash">curl -X POST http://127.0.0.1:18770/ingest \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;runs&quot;: &quot;r-*&quot;}'
+</code></pre>
+<p><code>runs</code> is a file pattern under the server's runs folder. The default is <code>r-*</code>. A run already in the index is skipped. The answer counts what was added: <code>runs</code>, <code>events</code>, <code>chunks</code>, <code>skipped</code> and <code>embed_model</code>. On a server with <code>WRITE_ACCESS_TOKEN</code> set, this request needs <code>Authorization: Bearer &lt;token&gt;</code>.</p>
+<p><code>GET /ask/index</code> reports what a search covers.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>runs</code>, <code>passages</code></td>
+<td>How many runs and passages are in the index</td>
+</tr>
+<tr>
+<td><code>store</code></td>
+<td><code>postgres</code> or <code>memory</code></td>
+</tr>
+<tr>
+<td><code>embed_model</code></td>
+<td>The model that will embed a question</td>
+</tr>
+<tr>
+<td><code>stored_embed_models</code></td>
+<td>The models that embedded the stored passages</td>
+</tr>
+<tr>
+<td><code>run_ids</code>, <code>run_ids_total</code>, <code>run_ids_capped</code></td>
+<td>Up to 200 indexed run ids, the total, and whether the list was cut</td>
+</tr>
+<tr>
+<td><code>rebuilt_at_start</code></td>
+<td>Whether an in-memory index is rebuilt from the run folders when the server starts</td>
+</tr>
+<tr>
+<td><code>reachable</code></td>
+<td><code>false</code> when the store did not answer</td>
+</tr>
+</tbody>
+</table></div>
+<p>Add <code>?run=&lt;run_id&gt;</code> to ask whether one run is indexed.</p>
+<h2 id="without-an-embedding-key-or-a-database">Without an embedding key or a database</h2>
+<p><strong>No embedding key.</strong> When <code>LLM_API_KEY</code> is not set, the server uses a built-in method named <code>hash-bow-v1</code> in place of an embedding model. It scores passages by the words they share with the question. It needs no network. The workspace shows the note <strong>Local word-overlap search over indexed records</strong> when this method is in use. The question and the stored passages must be embedded by the same method, so check that <code>embed_model</code> appears in <code>stored_embed_models</code>.</p>
+<p><strong>No database.</strong> When <code>DATABASE_URL</code> is not set, the index is held in the server's memory (<code>"store": "memory"</code>). It is empty after a restart until you call <code>POST /ingest</code> again. If the server runs with <code>RESTORE_FROM_DISK</code> on, it rebuilds the index from the finished runs on disk each time it starts.</p>
+<p>With an embedding key set, a search fails with a server error if the embedding service cannot be reached.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="console.html">The console</a></li>
+<li><a href="results.html">Read the results</a></li>
+<li><a href="api.html">HTTP API</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="held-back-check.html"><span>Previous</span>The held-back check</a><a class="next" href="console.html"><span>Next</span>The console</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><div class="label">On this page</div><ul><li><a href="#what-is-logged">What is logged</a></li><li><a href="#ask-a-question">Ask a question</a></li><li><a href="#what-comes-back">What comes back</a></li><li><a href="#how-the-index-is-built">How the index is built</a></li><li><a href="#without-an-embedding-key-or-a-database">Without an embedding key or a database</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="foot">
+  <div class="bar"><span>Honest Alpha. Research with a record.</span><span class="grow"></span><a href="./">Docs</a><a href="agents-interface.html">For agents</a><a href="/llms.txt">llms.txt</a><a href="/api-reference">API reference</a><a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a></div>
+</footer>
+<script src="docs.js?v=c3a79de2a4" defer></script>
+</body>
+</html>

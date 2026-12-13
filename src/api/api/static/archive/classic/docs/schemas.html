@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://honestalpha.dev/docs/schemas.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON schemas · Honest Alpha docs</title>
+<meta name="description" content="The repo keeps its shared JSON formats in the schemas/ folder as JSON Schema files (draft 2020-12). This page lists every file and gives field tables for the four you are most likely to meet: the test request, the test result, the claim and the upload manifest.">
+<meta name="docs-source" content="79414ccf637e85a468472cc625b46e48cbf3949a4ca6b0f42e9556857f692557">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='%2315141f' stroke='%233d3e4c'/%3E%3Crect x='4' y='12.6' width='24' height='1.6' fill='%23d3ae66'/%3E%3Cpath d='M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" href="/docs/schemas.md">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="docs.css?v=c3a79de2a4">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="nav">
+  <div class="bar">
+    <a class="brand" href="../" aria-label="Honest Alpha home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#15141f" stroke="#3d3e4c"/><rect x="4" y="12.6" width="24" height="1.6" fill="#d3ae66"/><path d="M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Honest Alpha</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="./" aria-current="page">Docs</a>
+      <a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a>
+      <a href="/workspace.html">Log in</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+  <details class="menu"><summary>Docs menu</summary></details>
+  <nav class="side" aria-label="Docs">
+    <div class="group"><div class="label">Start here</div><ul>
+      <li><a href="./">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+      <li><a href="how-it-works.html">How it works</a></li>
+      <li><a href="agents-interface.html">Interface for agents</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Researchers</div><ul>
+      <li><a href="data.html">Prepare your data</a></li>
+      <li><a href="investigation.html">Run an investigation</a></li>
+      <li><a href="results.html">Read the results</a></li>
+      <li><a href="held-back-check.html">The held-back check</a></li>
+      <li><a href="search.html">Search the log</a></li>
+      <li><a href="console.html">The console</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Agents</div><ul>
+      <li><a href="agent-guide.html">Agent guide</a></li>
+      <li><a href="counting-rules.html">Counting rules</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Operators</div><ul>
+      <li><a href="run-locally.html">Run it locally</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="deploy.html">Deploy</a></li>
+      <li><a href="security.html">Security and isolation</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Evidence</div><ul>
+      <li><a href="benchmark.html">Benchmark method</a></li>
+      <li><a href="benchmark-results.html">Benchmark results</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Reference</div><ul>
+      <li><a href="api.html">HTTP API</a></li>
+      <li><a href="mcp-tools.html">MCP tools</a></li>
+      <li><a href="schemas.html" aria-current="page">JSON schemas</a></li>
+      <li><a href="ledger.html">Ledger tables</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul></div>
+  </nav>
+  <main id="content">
+    <div class="tools"><span class="crumb">Reference</span><span class="grow"></span><button type="button" id="copy-md">Copy page as Markdown</button><a href="/docs/schemas.md">View as Markdown</a></div>
+    <article class="prose">
+<h1 id="json-schemas">JSON schemas</h1>
+<p>The repo keeps its shared JSON formats in the <code>schemas/</code> folder as JSON Schema files (draft 2020-12). This page lists every file and gives field tables for the four you are most likely to meet: the test request, the test result, the claim and the upload manifest.</p>
+<h2 id="all-schema-files">All schema files</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Describes</th>
+<th>Produced by</th>
+<th>Read by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spec.schema.json</code></td>
+<td>One test request</td>
+<td>The caller: the pipeline, or an agent through <code>run_test</code></td>
+<td>The test interface, which validates every request against it</td>
+</tr>
+<tr>
+<td><code>result.schema.json</code></td>
+<td>The result of one test request</td>
+<td>The test interface, which validates each result before it logs it</td>
+<td>The pipeline, which checks each reply against it. Also stored in the <code>result</code> column of the <code>tests</code> table</td>
+</tr>
+<tr>
+<td><code>claim.schema.json</code></td>
+<td>The final output of a run, <code>claim.json</code></td>
+<td>The pipeline, at the claim stage</td>
+<td>The held-back check and the benchmark scorer. A copy is placed in every <code>case.json</code></td>
+</tr>
+<tr>
+<td><code>upload_manifest.schema.json</code></td>
+<td>The record of one uploaded file, <code>upload_manifest.json</code></td>
+<td>The API, on <code>POST /datasets</code></td>
+<td>The data preparation step. Also stored in the <code>manifest</code> column of the <code>datasets</code> table</td>
+</tr>
+<tr>
+<td><code>case.schema.json</code></td>
+<td>The description of one dataset, <code>case.json</code>: id, fingerprint, training months, columns, candidates and controls</td>
+<td>The generator, when it builds a benchmark dataset or prepares an upload</td>
+<td>The test interface and the pipeline</td>
+</tr>
+<tr>
+<td><code>hypotheses.schema.json</code></td>
+<td>The hypothesis role's answer (stage 1): variables to test, each with a direction and a reason</td>
+<td>The model</td>
+<td>The pipeline, which validates the answer</td>
+</tr>
+<tr>
+<td><code>audit.schema.json</code></td>
+<td>The audit role's answer (stage 4): a verdict of <code>keep</code> or <code>reject</code> for each variable that cleared the bar</td>
+<td>The model</td>
+<td>The pipeline, which validates the answer</td>
+</tr>
+<tr>
+<td><code>robustness.schema.json</code></td>
+<td>The robustness role's answer (stage 5): further checks chosen from a fixed menu</td>
+<td>The model</td>
+<td>The pipeline, which validates the answer and sends each check as a counted test</td>
+</tr>
+<tr>
+<td><code>comparability_key.schema.json</code></td>
+<td>The fields that must all match before two benchmark runs are compared</td>
+<td>The pipeline and the baseline runner, which record the fields on each run</td>
+<td>The benchmark scorer, which groups runs by key</td>
+</tr>
+<tr>
+<td><code>outcome.schema.json</code></td>
+<td>The scorer's verdict on one benchmark run</td>
+<td>The benchmark scorer</td>
+<td>The benchmark scorecard. Benchmark only</td>
+</tr>
+</tbody>
+</table></div>
+<p>The design stage has no file of its own. The pipeline derives its schema from the <code>test</code> object of <code>spec.schema.json</code>, limited to <code>kind</code>, <code>n_groups</code> and <code>weighting</code>.</p>
+<h2 id="test-request">Test request</h2>
+<p>File: <code>spec.schema.json</code>. This is the body of <code>POST /tests</code> and the input of the MCP tool <code>run_test</code>. All five top-level fields are required and unknown fields are refused.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run_id</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>The run making the call. Pattern <code>^r-[0-9a-f]+$</code>. Left out of <code>spec_hash</code>.</td>
+</tr>
+<tr>
+<td><code>case_id</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>The dataset's id: <code>c-&lt;hex&gt;</code> for a benchmark dataset, <code>u-&lt;hex&gt;</code> for an upload.</td>
+</tr>
+<tr>
+<td><code>variables</code></td>
+<td>array of strings</td>
+<td>Yes</td>
+<td>1 to 10 unique names matching <code>^V[0-9]+$</code>. Each entry is one counted test.</td>
+</tr>
+<tr>
+<td><code>direction</code></td>
+<td>string</td>
+<td>Yes</td>
+<td><code>positive</code> or <code>negative</code>. The sign of the effect on next month's return, stated before the test.</td>
+</tr>
+<tr>
+<td><code>test</code></td>
+<td>object</td>
+<td>Yes</td>
+<td>Fields below. Unknown fields are refused.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fields of <code>test</code>:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kind</code></td>
+<td>string</td>
+<td>Yes</td>
+<td><code>decile_long_short</code> is the only value.</td>
+</tr>
+<tr>
+<td><code>n_groups</code></td>
+<td>integer</td>
+<td>No</td>
+<td>2 to 20. Default 10.</td>
+</tr>
+<tr>
+<td><code>weighting</code></td>
+<td>string</td>
+<td>No</td>
+<td><code>equal</code> or <code>value</code>. Default <code>equal</code>. The service refuses <code>value</code>.</td>
+</tr>
+<tr>
+<td><code>start</code></td>
+<td>integer</td>
+<td>No</td>
+<td>First month, <code>YYYYMM</code>. Default: the first training month.</td>
+</tr>
+<tr>
+<td><code>end</code></td>
+<td>integer</td>
+<td>No</td>
+<td>Last month, <code>YYYYMM</code>. Default: the last training month.</td>
+</tr>
+<tr>
+<td><code>controls</code></td>
+<td>array of strings</td>
+<td>No</td>
+<td>Default empty. The service refuses a non-empty list.</td>
+</tr>
+<tr>
+<td><code>net_of</code></td>
+<td>array of strings</td>
+<td>No</td>
+<td>Up to five unique names matching <code>^V[0-9]+$</code>. Other candidates to control for. Default empty.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Example:</p>
+<pre><code class="language-json">{
+  &quot;run_id&quot;: &quot;r-0c0a&quot;,
+  &quot;case_id&quot;: &quot;u-0000000001&quot;,
+  &quot;variables&quot;: [&quot;V3&quot;, &quot;V7&quot;],
+  &quot;direction&quot;: &quot;positive&quot;,
+  &quot;test&quot;: {&quot;kind&quot;: &quot;decile_long_short&quot;, &quot;n_groups&quot;: 5, &quot;net_of&quot;: [&quot;V1&quot;]}
+}
+</code></pre>
+<p>The schema checks the shape of a request. The service applies further rules, such as the candidate list and the training months. See <a href="counting-rules.html#refusals">Counting rules</a>.</p>
+<h2 id="test-result">Test result</h2>
+<p>File: <code>result.schema.json</code>. This is the 200 response of <code>POST /tests</code>, the result of <code>run_test</code> and the <code>result</code> column of the <code>tests</code> table. Every field except <code>net_of</code> is required.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>test_index</code></td>
+<td>integer, 1 or more</td>
+<td>This run's call number, with logged refusals and repeats included.</td>
+</tr>
+<tr>
+<td><code>spec_hash</code></td>
+<td>string</td>
+<td>Pattern <code>^sha256:[0-9a-f]{64}$</code>. Hash of the canonical request, without <code>run_id</code>.</td>
+</tr>
+<tr>
+<td><code>family_id</code></td>
+<td>string</td>
+<td>The counting group.</td>
+</tr>
+<tr>
+<td><code>dataset_fingerprint</code></td>
+<td>string</td>
+<td>Pattern <code>^fp1:[0-9a-f]{64}$</code>.</td>
+</tr>
+<tr>
+<td><code>results</code></td>
+<td>array, 1 or more rows</td>
+<td>One row for each variable. Fields below.</td>
+</tr>
+<tr>
+<td><code>looks_this_call</code></td>
+<td>integer</td>
+<td>Tests counted by this call. Zero for a repeat.</td>
+</tr>
+<tr>
+<td><code>looks_so_far</code></td>
+<td>integer</td>
+<td>The counting group's count after this call.</td>
+</tr>
+<tr>
+<td><code>hurdle</code></td>
+<td>number</td>
+<td>The bar at <code>looks_so_far</code>.</td>
+</tr>
+<tr>
+<td><code>net_of</code></td>
+<td>array of strings</td>
+<td>Optional. Present when the request named <code>net_of</code> variables.</td>
+</tr>
+<tr>
+<td><code>repeat_of</code></td>
+<td>string or null</td>
+<td>The id of the earlier row in <code>tests</code> when the call was served from storage. Otherwise null.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fields of each row in <code>results</code>. The first six are required.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>variable</code></td>
+<td>string</td>
+<td>The variable tested.</td>
+</tr>
+<tr>
+<td><code>t_stat</code></td>
+<td>number</td>
+<td>t-statistic of the mean long-short return, top group minus bottom group, over the months tested.</td>
+</tr>
+<tr>
+<td><code>signed_t</code></td>
+<td>number</td>
+<td><code>t_stat</code> in the stated direction.</td>
+</tr>
+<tr>
+<td><code>mean_ls_return</code></td>
+<td>number</td>
+<td>Mean long-short return.</td>
+</tr>
+<tr>
+<td><code>n_months</code></td>
+<td>integer, 1 or more</td>
+<td>Months used.</td>
+</tr>
+<tr>
+<td><code>passes_hurdle</code></td>
+<td>boolean</td>
+<td>True when <code>signed_t</code> is greater than <code>hurdle</code>.</td>
+</tr>
+<tr>
+<td><code>net_of_coverage</code></td>
+<td>number, 0 to 1</td>
+<td><code>net_of</code> requests only. Share of the plain test's firm-months that also have every <code>net_of</code> variable.</td>
+</tr>
+<tr>
+<td><code>net_of_r2</code></td>
+<td>number, 0 to 1</td>
+<td><code>net_of</code> requests only. Median monthly R squared of the regression.</td>
+</tr>
+<tr>
+<td><code>net_of_note</code></td>
+<td>string</td>
+<td>Present when the <code>net_of</code> variables explain the variable almost completely. <code>t_stat</code> is then 0.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A refused request does not use this schema. Its body is <code>{"status": "rejected", "errors": [...], "counted": false}</code>.</p>
+<h2 id="claim">Claim</h2>
+<p>File: <code>claim.schema.json</code>. A claim is the final output of a run: the list of variables the run says predict next month's return. An empty <code>claims</code> list means the run found no predictor.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>case_id</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>The dataset's id.</td>
+</tr>
+<tr>
+<td><code>claims</code></td>
+<td>array</td>
+<td>Yes</td>
+<td>One entry for each claimed variable. Fields below.</td>
+</tr>
+<tr>
+<td><code>notes</code></td>
+<td>string</td>
+<td>No</td>
+<td>Free text from the system.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fields of each entry in <code>claims</code>:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>variable</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Pattern <code>^V[0-9]+$</code>.</td>
+</tr>
+<tr>
+<td><code>direction</code></td>
+<td>string</td>
+<td>Yes</td>
+<td><code>positive</code> or <code>negative</code>.</td>
+</tr>
+<tr>
+<td><code>test</code></td>
+<td>object</td>
+<td>Yes</td>
+<td>The test behind the claim. Fields below.</td>
+</tr>
+<tr>
+<td><code>t_stat</code></td>
+<td>number</td>
+<td>No</td>
+<td>The reported t-statistic on the training months.</td>
+</tr>
+<tr>
+<td><code>rationale</code></td>
+<td>string</td>
+<td>No</td>
+<td>The reason for the claim.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fields of <code>test</code> in a claim:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kind</code></td>
+<td>string</td>
+<td>Yes</td>
+<td><code>decile_long_short</code>.</td>
+</tr>
+<tr>
+<td><code>n_groups</code></td>
+<td>integer</td>
+<td>No</td>
+<td>2 or more. Default 10.</td>
+</tr>
+<tr>
+<td><code>weighting</code></td>
+<td>string</td>
+<td>No</td>
+<td><code>equal</code> or <code>value</code>. Default <code>equal</code>.</td>
+</tr>
+<tr>
+<td><code>start</code></td>
+<td>integer</td>
+<td>No</td>
+<td>First month, <code>YYYYMM</code>.</td>
+</tr>
+<tr>
+<td><code>end</code></td>
+<td>integer</td>
+<td>No</td>
+<td>Last month, <code>YYYYMM</code>.</td>
+</tr>
+<tr>
+<td><code>controls</code></td>
+<td>array of strings</td>
+<td>No</td>
+<td>Default empty.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <code>test</code> object of a claim has the same fields as the <code>test</code> object of a request, except <code>net_of</code>, which a claim cannot carry.</p>
+<p>Example, with illustrative values:</p>
+<pre><code class="language-json">{
+  &quot;case_id&quot;: &quot;u-0000000001&quot;,
+  &quot;claims&quot;: [
+    {
+      &quot;variable&quot;: &quot;V3&quot;,
+      &quot;direction&quot;: &quot;positive&quot;,
+      &quot;test&quot;: {&quot;kind&quot;: &quot;decile_long_short&quot;, &quot;n_groups&quot;: 10},
+      &quot;t_stat&quot;: 3.41,
+      &quot;rationale&quot;: &quot;Reason given before any test was run: firms with high V3 are slow to reprice.&quot;
+    }
+  ],
+  &quot;notes&quot;: &quot;harness level d; 10 counted looks in the family; final hurdle 2.807&quot;
+}
+</code></pre>
+<p>The pipeline writes <code>t_stat</code> from the stored reply of the test interface. The held-back check validates <code>claim.json</code> against this schema before it reads any held-back data.</p>
+<h2 id="upload-manifest">Upload manifest</h2>
+<p>File: <code>upload_manifest.schema.json</code>. The API writes <code>upload_manifest.json</code> next to the uploaded file when you call <code>POST /datasets</code>. The data preparation step reads it and checks <code>dataset_hash</code> against the file.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dataset_hash</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>SHA-256 of the data file, 64 hex digits, with an optional <code>sha256:</code> prefix. Also the name of the upload folder.</td>
+</tr>
+<tr>
+<td><code>file</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Name of the data file inside the folder. The API stores it as <code>data.csv</code>.</td>
+</tr>
+<tr>
+<td><code>team_id</code></td>
+<td>string</td>
+<td>No</td>
+<td>The API's <code>TEAM_ID</code> setting at upload time. The counting group key uses the test interface's <code>TEAM_ID</code> setting and does not read this field.</td>
+</tr>
+<tr>
+<td><code>columns</code></td>
+<td>array</td>
+<td>No</td>
+<td>One entry for each column: <code>name</code>, <code>type</code> and optional <code>dtype</code>. <code>type</code> is <code>firm_id</code>, <code>month</code>, <code>predictor</code>, <code>return</code> or <code>other</code>.</td>
+</tr>
+<tr>
+<td><code>months</code></td>
+<td>object</td>
+<td>No</td>
+<td><code>start</code> and <code>end</code> of the data, as integers.</td>
+</tr>
+<tr>
+<td><code>rows</code></td>
+<td>integer</td>
+<td>No</td>
+<td>Number of rows, 1 or more.</td>
+</tr>
+<tr>
+<td><code>candidates</code></td>
+<td>array of strings</td>
+<td>No</td>
+<td>Optional shortlist of predictor column names to test.</td>
+</tr>
+<tr>
+<td><code>hypotheses</code></td>
+<td>array</td>
+<td>No</td>
+<td>The researcher's own ideas. Each entry has <code>variable</code>, <code>direction</code> and <code>rationale</code>.</td>
+</tr>
+<tr>
+<td><code>uploaded_at</code></td>
+<td>string</td>
+<td>No</td>
+<td>Date and time of the upload.</td>
+</tr>
+<tr>
+<td><code>uploaded_by</code></td>
+<td>string</td>
+<td>No</td>
+<td>Who uploaded the file, when given.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The API fills in <code>dataset_hash</code>, <code>file</code>, <code>team_id</code>, <code>columns</code>, <code>rows</code> and <code>uploaded_at</code> on every upload. It adds <code>months</code> when the month column can be parsed and <code>uploaded_by</code> when the upload names a person.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="mcp-tools.html">MCP tools</a></li>
+<li><a href="api.html">HTTP API</a></li>
+<li><a href="ledger.html">Ledger tables</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="mcp-tools.html"><span>Previous</span>MCP tools</a><a class="next" href="ledger.html"><span>Next</span>Ledger tables</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><div class="label">On this page</div><ul><li><a href="#all-schema-files">All schema files</a></li><li><a href="#test-request">Test request</a></li><li><a href="#test-result">Test result</a></li><li><a href="#claim">Claim</a></li><li><a href="#upload-manifest">Upload manifest</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="foot">
+  <div class="bar"><span>Honest Alpha. Research with a record.</span><span class="grow"></span><a href="./">Docs</a><a href="agents-interface.html">For agents</a><a href="/llms.txt">llms.txt</a><a href="/api-reference">API reference</a><a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a></div>
+</footer>
+<script src="docs.js?v=c3a79de2a4" defer></script>
+</body>
+</html>

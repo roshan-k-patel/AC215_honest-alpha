@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://honestalpha.dev/docs/agent-guide.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent guide · Honest Alpha docs</title>
+<meta name="description" content="This page shows how to connect an agent to the test interface over the Model Context Protocol (MCP) and how the agent should use it. The agent gets four tools and no data files.">
+<meta name="docs-source" content="93ac1f08c7fcfffa5a87c3e7059738ae0665bc9a1c11ed283f14552ceb274d2a">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='%2315141f' stroke='%233d3e4c'/%3E%3Crect x='4' y='12.6' width='24' height='1.6' fill='%23d3ae66'/%3E%3Cpath d='M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" href="/docs/agent-guide.md">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="docs.css?v=e65d093f75">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="nav">
+  <div class="bar">
+    <a class="brand" href="../" aria-label="Honest Alpha home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#15141f" stroke="#3d3e4c"/><rect x="4" y="12.6" width="24" height="1.6" fill="#d3ae66"/><path d="M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Honest Alpha</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="./" aria-current="page">Docs</a>
+      <a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a>
+      <a href="/workspace.html">Log in</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+  <details class="menu"><summary>Docs menu</summary></details>
+  <nav class="side" aria-label="Docs">
+    <div class="group"><div class="label">Start here</div><ul>
+      <li><a href="./">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+      <li><a href="how-it-works.html">How it works</a></li>
+      <li><a href="agents-interface.html">Interface for agents</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Researchers</div><ul>
+      <li><a href="data.html">Prepare your data</a></li>
+      <li><a href="investigation.html">Run an investigation</a></li>
+      <li><a href="results.html">Read the results</a></li>
+      <li><a href="held-back-check.html">The held-back check</a></li>
+      <li><a href="search.html">Search the log</a></li>
+      <li><a href="console.html">The console</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Agents</div><ul>
+      <li><a href="agent-guide.html" aria-current="page">Agent guide</a></li>
+      <li><a href="counting-rules.html">Counting rules</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Operators</div><ul>
+      <li><a href="run-locally.html">Run it locally</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="deploy.html">Deploy</a></li>
+      <li><a href="security.html">Security and isolation</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Evidence</div><ul>
+      <li><a href="benchmark.html">Benchmark method</a></li>
+      <li><a href="benchmark-results.html">Benchmark results</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Reference</div><ul>
+      <li><a href="api.html">HTTP API</a></li>
+      <li><a href="mcp-tools.html">MCP tools</a></li>
+      <li><a href="schemas.html">JSON schemas</a></li>
+      <li><a href="ledger.html">Ledger tables</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul></div>
+  </nav>
+  <main id="content">
+    <div class="tools"><span class="crumb">Agents</span><span class="grow"></span><button type="button" id="copy-md">Copy page as Markdown</button><a href="/docs/agent-guide.md">View as Markdown</a></div>
+    <article class="prose">
+<h1 id="agent-guide">Agent guide</h1>
+<p>This page shows how to connect an agent to the test interface over the Model Context Protocol (MCP) and how the agent should use it. The agent gets four tools and no data files.</p>
+<h2 id="where-the-endpoint-is-reachable">Where the endpoint is reachable</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Stack</th>
+<th>MCP endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Development stack (<code>make up</code>)</td>
+<td><code>http://127.0.0.1:8001/mcp</code>. Port 8001 is published on the host and bound to <code>127.0.0.1</code>.</td>
+</tr>
+<tr>
+<td>Local demo stack (<code>make ms4-up</code>)</td>
+<td>No host port. The test interface is reachable only on the stack's own compose networks.</td>
+</tr>
+<tr>
+<td>Deployed (Kubernetes) stack</td>
+<td>Not exposed outside the cluster. There is no public MCP endpoint.</td>
+</tr>
+</tbody>
+</table></div>
+<p>An outside agent needs an instance that an operator runs for it, with <code>TI_MCP_TOKEN</code> and <code>TI_MCP_ONLY=1</code>. The repo ships no such deployment.</p>
+<h2 id="two-transports">Two transports</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Transport</th>
+<th>How to reach it</th>
+<th>Sign-in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Streamable HTTP</td>
+<td><code>POST /mcp</code> on the running service, port 8001</td>
+<td>Set by the access settings below</td>
+</tr>
+<tr>
+<td>stdio</td>
+<td>The command <code>test-interface-mcp</code>, started by the agent's client</td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each HTTP request stands alone and gets a JSON reply. Both transports run the same code as <code>POST /tests</code>, so a test costs the same on every path.</p>
+<p>The stdio command reads the same environment as the service: <code>CASE_ROOTS</code>, <code>SCHEMAS_DIR</code> and <code>DATABASE_URL</code>. It takes no token, because whoever can start it can already read the data. Without <code>DATABASE_URL</code> the log is kept in memory and the count is lost when the process exits.</p>
+<h2 id="access-settings">Access settings</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TI_MCP_TOKEN</code></td>
+<td>One secret token for the whole service. Every request to <code>/mcp</code> must carry <code>Authorization: Bearer &lt;token&gt;</code>. Any other request gets a 401. A token shorter than 24 characters stops the service at start.</td>
+</tr>
+<tr>
+<td><code>TI_MCP_OPEN=1</code></td>
+<td>Serves <code>/mcp</code> with no token. For a service that only this machine and a private network can reach.</td>
+</tr>
+<tr>
+<td><code>TI_MCP_ONLY=1</code></td>
+<td>Serves <code>/mcp</code>, <code>/health</code> and the generated FastAPI pages (<code>/docs</code>, <code>/redoc</code>, <code>/openapi.json</code>). <code>POST /tests</code>, <code>GET /cases</code> and <code>GET /families</code> are not served. The service refuses to start unless <code>TI_MCP_TOKEN</code> is also set.</td>
+</tr>
+<tr>
+<td><code>TI_MCP_ALLOWED_HOSTS</code></td>
+<td>Comma-separated extra values accepted in the <code>Host</code> header. An entry matches exactly, or on any port when it ends in <code>:*</code>. Built in: <code>127.0.0.1</code>, <code>localhost</code>, <code>[::1]</code>, <code>test_interface</code> and <code>test-interface</code>, on any port.</td>
+</tr>
+</tbody>
+</table></div>
+<p>With none of these set, <code>/mcp</code> is not served. A request gets a 404 and <code>GET /health</code> reports <code>"mcp_access": "off"</code>. A token, when set, applies even with <code>TI_MCP_OPEN=1</code>.</p>
+<p>The token guards <code>/mcp</code> only. <code>POST /tests</code> stays open to anything that can reach the port, unless <code>TI_MCP_ONLY=1</code> is set.</p>
+<p>The development compose file passes only <code>TI_MCP_TOKEN</code> and <code>TI_MCP_OPEN</code> to the container, with <code>TI_MCP_OPEN</code> set to <code>1</code> by default. Add any other setting to the service's environment.</p>
+<h2 id="create-a-token">Create a token</h2>
+<pre><code class="language-bash">make mcp-token
+make up
+</code></pre>
+<p><code>make mcp-token</code> writes a <code>TI_MCP_TOKEN</code> line to the secrets file <code>../secrets/honest-alpha.env</code> and does not print it. It leaves an existing token alone. <code>make up</code> then starts the service with the token.</p>
+<h2 id="pin-the-run-and-the-dataset">Pin the run and the dataset</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TI_MCP_RUN_ID</code></td>
+<td>Fixes <code>run_id</code> for every call.</td>
+</tr>
+<tr>
+<td><code>TI_MCP_CASE_ID</code></td>
+<td>Fixes <code>case_id</code> for every call. <code>list_datasets</code> then shows that dataset alone.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A pinned field leaves the input schema of <code>run_test</code> and <code>get_test_count</code>. The server fills it in over any value the caller sends.</p>
+<p>Pin both whenever the caller is an agent under test. A benchmark dataset keeps its count per run and dataset, so an agent that chose a new <code>run_id</code> would start again from zero. The per-run cap is keyed on <code>run_id</code> too.</p>
+<h2 id="configure-a-client">Configure a client</h2>
+<p>For Claude Code, in the project's <code>.mcp.json</code>:</p>
+<pre><code class="language-json">{&quot;mcpServers&quot;: {&quot;honest-alpha-tests&quot;: {&quot;type&quot;: &quot;http&quot;, &quot;url&quot;: &quot;http://127.0.0.1:8001/mcp&quot;}}}
+</code></pre>
+<p>With a token, add the header. The value comes from the environment, so the token stays out of the file:</p>
+<pre><code class="language-json">{&quot;mcpServers&quot;: {&quot;honest-alpha-tests&quot;: {
+  &quot;type&quot;: &quot;http&quot;, &quot;url&quot;: &quot;http://127.0.0.1:8001/mcp&quot;,
+  &quot;headers&quot;: {&quot;Authorization&quot;: &quot;Bearer ${TI_MCP_TOKEN}&quot;}}}}
+</code></pre>
+<h2 id="python-client">Python client</h2>
+<p>This uses the official <code>mcp</code> package, version 2.3 or later.</p>
+<pre><code class="language-python">import asyncio
+import os
+
+import httpx
+from mcp import Client
+from mcp.client.streamable_http import streamable_http_client
+
+URL = &quot;http://127.0.0.1:8001/mcp&quot;
+
+
+async def main():
+    token = os.environ.get(&quot;TI_MCP_TOKEN&quot;)
+    headers = {&quot;Authorization&quot;: &quot;Bearer &quot; + token} if token else {}
+    async with httpx.AsyncClient(timeout=120, headers=headers) as http:
+        async with Client(streamable_http_client(URL, http_client=http)) as client:
+            datasets = (await client.call_tool(&quot;list_datasets&quot;)).structured_content[&quot;datasets&quot;]
+            case_id = datasets[0][&quot;case_id&quot;]
+            out = await client.call_tool(&quot;run_test&quot;, {
+                &quot;run_id&quot;: &quot;r-0c0a&quot;, &quot;case_id&quot;: case_id, &quot;variables&quot;: [&quot;V1&quot;],
+                &quot;direction&quot;: &quot;positive&quot;, &quot;test&quot;: {&quot;kind&quot;: &quot;decile_long_short&quot;}})
+            body = out.structured_content
+            print(out.is_error, body.get(&quot;looks_so_far&quot;), body.get(&quot;hurdle&quot;))
+
+
+asyncio.run(main())
+</code></pre>
+<h2 id="a-worked-session">A worked session</h2>
+<p>These replies come from the synthetic dataset that the unit tests build. Hashes are shortened and some fields are left out.</p>
+<p><strong>1. List the datasets.</strong> Call <code>list_datasets</code> with no arguments.</p>
+<pre><code class="language-json">{&quot;datasets&quot;: [{&quot;case_id&quot;: &quot;u-0000000001&quot;, &quot;candidates&quot;: [&quot;V1&quot;, &quot;V2&quot;, &quot;V3&quot;], &quot;controls&quot;: [&quot;size_ctl&quot;],
+               &quot;train_months&quot;: {&quot;start&quot;: 200001, &quot;end&quot;: 200312, &quot;n&quot;: 48}, &quot;dataset_kind&quot;: &quot;user&quot;}]}
+</code></pre>
+<p><strong>2. Check the count.</strong> Call <code>get_test_count</code> with <code>{"run_id": "r-0c0a", "case_id": "u-0000000001"}</code>.</p>
+<pre><code class="language-json">{&quot;looks_so_far&quot;: 0, &quot;hurdle&quot;: 1.96, &quot;holdout_looks_used&quot;: 0, &quot;holdout_cap&quot;: 3}
+</code></pre>
+<p><strong>3. Run a test.</strong> Call <code>run_test</code>:</p>
+<pre><code class="language-json">{&quot;run_id&quot;: &quot;r-0c0a&quot;, &quot;case_id&quot;: &quot;u-0000000001&quot;, &quot;variables&quot;: [&quot;V1&quot;],
+ &quot;direction&quot;: &quot;positive&quot;, &quot;test&quot;: {&quot;kind&quot;: &quot;decile_long_short&quot;}}
+</code></pre>
+<p><strong>4. Read the result.</strong></p>
+<pre><code class="language-json">{&quot;test_index&quot;: 1, &quot;spec_hash&quot;: &quot;sha256:b6da7c93...&quot;,
+ &quot;results&quot;: [{&quot;variable&quot;: &quot;V1&quot;, &quot;t_stat&quot;: -0.6389641397169162, &quot;signed_t&quot;: -0.6389641397169162,
+              &quot;mean_ls_return&quot;: -0.004952175891995492, &quot;n_months&quot;: 48, &quot;passes_hurdle&quot;: false}],
+ &quot;looks_this_call&quot;: 1, &quot;looks_so_far&quot;: 1, &quot;hurdle&quot;: 1.96, &quot;repeat_of&quot;: null}
+</code></pre>
+<p>The count is 1 and the bar is 1.96. <code>signed_t</code> is below the bar, so <code>passes_hurdle</code> is false.</p>
+<p><strong>5. Send the same request again.</strong> The stored result comes back and the count stays at 1.</p>
+<pre><code class="language-json">{&quot;test_index&quot;: 2, &quot;looks_this_call&quot;: 0, &quot;looks_so_far&quot;: 1, &quot;hurdle&quot;: 1.96, &quot;repeat_of&quot;: &quot;1&quot;}
+</code></pre>
+<p><strong>6. See a refusal.</strong> Request <code>V9</code>, which is outside the candidate list. The call returns a tool error:</p>
+<pre><code class="language-json">{&quot;status&quot;: &quot;rejected&quot;, &quot;errors&quot;: [&quot;not in the case's candidate list: ['V9']&quot;], &quot;counted&quot;: false}
+</code></pre>
+<p>The refusal is logged and counts zero.</p>
+<h2 id="how-to-behave-well">How to behave well</h2>
+<ul>
+<li><strong>Check the count before a test.</strong> Call <code>get_test_count</code>. Your next request adds one for each variable in it, and the bar is set at the new count.</li>
+<li><strong>Plan before testing.</strong> Fix the variables and the direction of each before the first call. A different direction, group count or month range is a new counted test.</li>
+<li><strong>Budget for the cap.</strong> A run gets 20 counted tests by default (<code>max_looks_per_run</code>).</li>
+<li><strong>Do not retry a refusal with small changes.</strong> Refusals are logged with the request and the reason. Read <code>errors</code> and change the plan. A non-empty <code>controls</code> list and <code>"weighting": "value"</code> are always refused.</li>
+<li><strong>After a lost reply, check the count.</strong> The test may already be logged. You can send the identical request again, because one request is never counted twice in a counting group.</li>
+</ul>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="counting-rules.html">Counting rules</a></li>
+<li><a href="mcp-tools.html">MCP tools</a></li>
+<li><a href="security.html">Security and isolation</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="console.html"><span>Previous</span>The console</a><a class="next" href="counting-rules.html"><span>Next</span>Counting rules</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><div class="label">On this page</div><ul><li><a href="#where-the-endpoint-is-reachable">Where the endpoint is reachable</a></li><li><a href="#two-transports">Two transports</a></li><li><a href="#access-settings">Access settings</a></li><li><a href="#create-a-token">Create a token</a></li><li><a href="#pin-the-run-and-the-dataset">Pin the run and the dataset</a></li><li><a href="#configure-a-client">Configure a client</a></li><li><a href="#python-client">Python client</a></li><li><a href="#a-worked-session">A worked session</a></li><li><a href="#how-to-behave-well">How to behave well</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="foot">
+  <div class="bar"><span>© 2026 Honest Alpha</span><span class="grow"></span><a href="./">Docs</a><a href="agents-interface.html">For agents</a><a href="/llms.txt">llms.txt</a><a href="/api-reference">API reference</a><a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a></div>
+</footer>
+<script src="docs.js?v=e65d093f75" defer></script>
+</body>
+</html>

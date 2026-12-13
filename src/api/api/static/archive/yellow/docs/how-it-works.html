@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://honestalpha.dev/docs/how-it-works.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works · Honest Alpha docs</title>
+<meta name="description" content="An investigation is a fixed sequence of seven stages. A model decides in four of them and code decides in the other three. This page describes the stages, the limits on a run, the counted interface, the bar, the ledger and the held-back check.">
+<meta name="docs-source" content="7ee643e64280fc73e3fc3fcf693d2772ff766cc8a1c0da0839abe9018ea16c28">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='%2315141f' stroke='%233d3e4c'/%3E%3Crect x='4' y='12.6' width='24' height='1.6' fill='%23d3ae66'/%3E%3Cpath d='M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" href="/docs/how-it-works.md">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="docs.css?v=e65d093f75">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="nav">
+  <div class="bar">
+    <a class="brand" href="../" aria-label="Honest Alpha home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#15141f" stroke="#3d3e4c"/><rect x="4" y="12.6" width="24" height="1.6" fill="#d3ae66"/><path d="M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Honest Alpha</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="./" aria-current="page">Docs</a>
+      <a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a>
+      <a href="/workspace.html">Log in</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+  <details class="menu"><summary>Docs menu</summary></details>
+  <nav class="side" aria-label="Docs">
+    <div class="group"><div class="label">Start here</div><ul>
+      <li><a href="./">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+      <li><a href="how-it-works.html" aria-current="page">How it works</a></li>
+      <li><a href="agents-interface.html">Interface for agents</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Researchers</div><ul>
+      <li><a href="data.html">Prepare your data</a></li>
+      <li><a href="investigation.html">Run an investigation</a></li>
+      <li><a href="results.html">Read the results</a></li>
+      <li><a href="held-back-check.html">The held-back check</a></li>
+      <li><a href="search.html">Search the log</a></li>
+      <li><a href="console.html">The console</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Agents</div><ul>
+      <li><a href="agent-guide.html">Agent guide</a></li>
+      <li><a href="counting-rules.html">Counting rules</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Operators</div><ul>
+      <li><a href="run-locally.html">Run it locally</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="deploy.html">Deploy</a></li>
+      <li><a href="security.html">Security and isolation</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Evidence</div><ul>
+      <li><a href="benchmark.html">Benchmark method</a></li>
+      <li><a href="benchmark-results.html">Benchmark results</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Reference</div><ul>
+      <li><a href="api.html">HTTP API</a></li>
+      <li><a href="mcp-tools.html">MCP tools</a></li>
+      <li><a href="schemas.html">JSON schemas</a></li>
+      <li><a href="ledger.html">Ledger tables</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul></div>
+  </nav>
+  <main id="content">
+    <div class="tools"><span class="crumb">Start here</span><span class="grow"></span><button type="button" id="copy-md">Copy page as Markdown</button><a href="/docs/how-it-works.md">View as Markdown</a></div>
+    <article class="prose">
+<h1 id="how-it-works">How it works</h1>
+<p>An investigation is a fixed sequence of seven stages. A model decides in four of them and code decides in the other three. This page describes the stages, the limits on a run, the counted interface, the bar, the ledger and the held-back check.</p>
+<h2 id="the-seven-stages">The seven stages</h2>
+<p>The pipeline always runs the stages in this order.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Stage</th>
+<th>Who decides</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>hypothesis</td>
+<td>Model</td>
+<td>The model reads the brief and the candidate definitions. It names the variables to test, each with a direction. It sees no returns and no statistics.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>design</td>
+<td>Model</td>
+<td>The model sets how each hypothesis is tested, such as the number of groups. Every hypothesis gets one test. Code freezes the plan before any test runs.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>execution</td>
+<td>Code</td>
+<td>Code sends each planned test to the test interface and stores the replies.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>audit</td>
+<td>Model</td>
+<td>Code lists the results that cleared the bar. The model gives each one a verdict of keep or reject. It cannot promote a result that did not clear the bar.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>robustness</td>
+<td>Model</td>
+<td>The model picks further checks from a fixed menu: a different number of groups, the first half of the months, the second half. Each check is a counted test. Code drops a claim if any check reverses its sign.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>conditional</td>
+<td>Code</td>
+<td>With <code>net_of_claims</code> on and two or more claims left, code tests each claim net of the others. It drops the failing claim with the lowest statistic and repeats. Then it applies the final bar.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>claim</td>
+<td>Code</td>
+<td>Code writes the claim from the stored replies of the test interface.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Code checks every model answer against a JSON schema and the rules of the stage. An invalid answer gets one repair attempt. If the second answer is also invalid, the run stops with no claim.</p>
+<p>The final bar is applied once, after the last test of the run. Code reads the count again and compares each remaining claim's original statistic with the bar at that count. A result that cleared the bar early can fail at the end, because later tests raised it.</p>
+<p>The pipeline process holds no data, so it cannot build a claim without a logged test.</p>
+<h2 id="the-caps">The caps</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Cap</th>
+<th>Default</th>
+<th>Where it is set</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hypotheses per run</td>
+<td>10</td>
+<td><code>max_hypotheses</code></td>
+</tr>
+<tr>
+<td>Planned tests per run</td>
+<td>10</td>
+<td><code>max_tests</code></td>
+</tr>
+<tr>
+<td>Robustness checks per run</td>
+<td>4</td>
+<td><code>max_robustness</code></td>
+</tr>
+<tr>
+<td>Tests in the conditional stage</td>
+<td>6</td>
+<td>Fixed in code</td>
+</tr>
+<tr>
+<td>Counted tests per run, enforced by the test interface</td>
+<td>20</td>
+<td><code>max_looks_per_run</code></td>
+</tr>
+<tr>
+<td>Wall-clock time per run</td>
+<td>20 minutes</td>
+<td><code>--time-cap-min</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The caps on planned tests, robustness checks and conditional tests add up to 20, the limit the test interface enforces. The pipeline refuses parameters that could exceed it. The workspace queue runs each investigation with an eight-minute time cap, with <code>net_of_claims</code> on and with <code>direction_rule</code> set to <code>two_sided</code>. Under that rule a result counts in either direction and the claim takes the sign the data shows.</p>
+<h2 id="the-counted-interface">The counted interface</h2>
+<p>Every statistic on returns goes through the test interface. It is the pipeline's only path to the research data. A request names a dataset, one or more variables, a direction and a test. The service validates it, runs the test, writes a row to the ledger and then returns the result.</p>
+<p>Each variable in a new request counts as one test. A request identical to an earlier one in the same counting group is served from storage and counts zero. A refused request counts zero.</p>
+<p>The count belongs to a counting group, shown as <code>family_id</code>. For an uploaded dataset the group is the return panel and the team, so every investigation on the same returns shares one count, including re-uploads. A benchmark dataset gets one group per run. See <a href="counting-rules.html">Counting rules</a>.</p>
+<h2 id="the-bar">The bar</h2>
+<p>The bar is the t-statistic a result must exceed. It is the two-sided Bonferroni critical value at 5%. In words: take the standard normal quantile at 1 minus 0.05 divided by twice the count, where the count is the number of tests in the counting group.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Counted tests</th>
+<th>Bar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1.96</td>
+</tr>
+<tr>
+<td>10</td>
+<td>2.81</td>
+</tr>
+<tr>
+<td>20</td>
+<td>3.02</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each reply from the test interface carries the count after the call (<code>looks_so_far</code>), the bar at that count (<code>hurdle</code>) and whether each result clears it (<code>passes_hurdle</code>). A result passes when its t-statistic in the stated direction is above the bar.</p>
+<h2 id="the-ledger">The ledger</h2>
+<p>The ledger is a set of tables in Postgres. Every call on a known dataset is one row: counted tests, repeats and refused requests. A refused request with a missing or unknown <code>case_id</code> leaves no row. A counted row holds the request, the result, the running count and the code version. The application's database role can insert these rows. It cannot update or delete them.</p>
+<p>In the workspace, <strong>Test ledger</strong> under <strong>Research tools</strong> shows each counting group with its count, its bar and every call. See <a href="ledger.html">Ledger tables</a> for the columns.</p>
+<h2 id="the-held-back-check">The held-back check</h2>
+<p>Preparation splits a dataset by time into research months, a gap and held-back months. The test interface refuses any test that asks for months outside the research months.</p>
+<p>When an investigation finishes with at least one finding, you can freeze the findings and test them once on the held-back months. The check is one-sided in each finding's frozen direction, with a Bonferroni correction at 5% across the frozen findings. Each finding passes, does not pass or is inconclusive.</p>
+<p>Opening the held-back data closes the counting group. The test interface refuses further tests in it and the server refuses new investigations on the same returns. See <a href="held-back-check.html">The held-back check</a> for the conditions and the record it leaves.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="investigation.html">Run an investigation</a></li>
+<li><a href="counting-rules.html">Counting rules</a></li>
+<li><a href="held-back-check.html">The held-back check</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="quickstart.html"><span>Previous</span>Quickstart</a><a class="next" href="agents-interface.html"><span>Next</span>Interface for agents</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><div class="label">On this page</div><ul><li><a href="#the-seven-stages">The seven stages</a></li><li><a href="#the-caps">The caps</a></li><li><a href="#the-counted-interface">The counted interface</a></li><li><a href="#the-bar">The bar</a></li><li><a href="#the-ledger">The ledger</a></li><li><a href="#the-held-back-check">The held-back check</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="foot">
+  <div class="bar"><span>© 2026 Honest Alpha</span><span class="grow"></span><a href="./">Docs</a><a href="agents-interface.html">For agents</a><a href="/llms.txt">llms.txt</a><a href="/api-reference">API reference</a><a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a></div>
+</footer>
+<script src="docs.js?v=e65d093f75" defer></script>
+</body>
+</html>

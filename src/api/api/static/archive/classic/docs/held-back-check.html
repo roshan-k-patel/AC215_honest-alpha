@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://honestalpha.dev/docs/held-back-check.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The held-back check · Honest Alpha docs</title>
+<meta name="description" content="The held-back check tests the findings of one finished investigation on the months that were kept out of the search. It can be used once for each counting group, and using it closes that group to further research.">
+<meta name="docs-source" content="4450e31e0250ebc6c21d116f72079a580353478ef3e23e9361604877e9eff38b">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='6.5' fill='%2315141f' stroke='%233d3e4c'/%3E%3Crect x='4' y='12.6' width='24' height='1.6' fill='%23d3ae66'/%3E%3Cpath d='M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" href="/docs/held-back-check.md">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="docs.css?v=c3a79de2a4">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="nav">
+  <div class="bar">
+    <a class="brand" href="../" aria-label="Honest Alpha home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#15141f" stroke="#3d3e4c"/><rect x="4" y="12.6" width="24" height="1.6" fill="#d3ae66"/><path d="M4.5 22 L8.5 20 L11.5 23 L16 6.5 L20.5 22.5 L24 19.5 L27.5 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Honest Alpha</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="./" aria-current="page">Docs</a>
+      <a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a>
+      <a href="/workspace.html">Log in</a>
+    </nav>
+  </div>
+</header>
+<div class="shell">
+  <details class="menu"><summary>Docs menu</summary></details>
+  <nav class="side" aria-label="Docs">
+    <div class="group"><div class="label">Start here</div><ul>
+      <li><a href="./">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+      <li><a href="how-it-works.html">How it works</a></li>
+      <li><a href="agents-interface.html">Interface for agents</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Researchers</div><ul>
+      <li><a href="data.html">Prepare your data</a></li>
+      <li><a href="investigation.html">Run an investigation</a></li>
+      <li><a href="results.html">Read the results</a></li>
+      <li><a href="held-back-check.html" aria-current="page">The held-back check</a></li>
+      <li><a href="search.html">Search the log</a></li>
+      <li><a href="console.html">The console</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Agents</div><ul>
+      <li><a href="agent-guide.html">Agent guide</a></li>
+      <li><a href="counting-rules.html">Counting rules</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Operators</div><ul>
+      <li><a href="run-locally.html">Run it locally</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="deploy.html">Deploy</a></li>
+      <li><a href="security.html">Security and isolation</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Evidence</div><ul>
+      <li><a href="benchmark.html">Benchmark method</a></li>
+      <li><a href="benchmark-results.html">Benchmark results</a></li>
+    </ul></div>
+    <div class="group"><div class="label">Reference</div><ul>
+      <li><a href="api.html">HTTP API</a></li>
+      <li><a href="mcp-tools.html">MCP tools</a></li>
+      <li><a href="schemas.html">JSON schemas</a></li>
+      <li><a href="ledger.html">Ledger tables</a></li>
+      <li><a href="glossary.html">Glossary</a></li>
+      <li><a href="changelog.html">Changelog</a></li>
+    </ul></div>
+  </nav>
+  <main id="content">
+    <div class="tools"><span class="crumb">Researchers</span><span class="grow"></span><button type="button" id="copy-md">Copy page as Markdown</button><a href="/docs/held-back-check.md">View as Markdown</a></div>
+    <article class="prose">
+<h1 id="the-held-back-check">The held-back check</h1>
+<p>The held-back check tests the findings of one finished investigation on the months that were kept out of the search. It can be used once for each counting group, and using it closes that group to further research.</p>
+<h2 id="what-it-is-and-why-it-runs-once">What it is and why it runs once</h2>
+<p>When you upload a dataset, the last 30% of its months are set aside (<a href="data.html">Prepare your data</a>). No test in an investigation can use them. The held-back check takes the findings as they stand, freezes them, and tests each one on those months.</p>
+<p>The check is useful only while the held-back months are unseen. If you could check, adjust the search and check again, those months would become part of the search, and the result would mean no more than a result from the search. So the server records the first request, allows no second one, and stops new research on that data.</p>
+<p>Passing means the association also appeared in the held-back months. It does not establish a cause, and it does not promise future returns.</p>
+<h2 id="before-you-can-request-it">Before you can request it</h2>
+<p>All of these must be true. If one is not, <code>POST</code> answers with status 409 and a <code>detail</code>. <code>GET</code> reports the first four as <code>unavailable</code> with a <code>reason</code>, and a closed counting group as <code>family_closed</code>. The others are checked when you send <code>POST</code>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The check is enabled</td>
+<td>The API runs with <code>ENABLE_HOLDOUT=1</code>. The <code>make ms4-up</code> stack sets it.</td>
+</tr>
+<tr>
+<td>The investigation came from the queue</td>
+<td>It was started with <code>POST /runs</code> or the workspace</td>
+</tr>
+<tr>
+<td>The investigation finished</td>
+<td>Status <code>done</code>, with a valid report</td>
+</tr>
+<tr>
+<td>It has at least one finding</td>
+<td>An empty report cannot be checked</td>
+</tr>
+<tr>
+<td>The dataset is an uploaded one</td>
+<td>Its id starts with <code>u-</code></td>
+</tr>
+<tr>
+<td>Each finding uses a supported test</td>
+<td>An equal-weighted long-short sort with 2 to 20 groups, with no controls and no net-of variables</td>
+</tr>
+<tr>
+<td>The prepared data is unchanged</td>
+<td>Its fingerprint matches the one the investigation recorded</td>
+</tr>
+<tr>
+<td>No other investigation on the same data is active</td>
+<td>None is queued, running or interrupted</td>
+</tr>
+<tr>
+<td>The counting group has not been checked before</td>
+<td>One check for each group</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="request-it">Request it</h2>
+<p>In the workspace, open the investigation. The panel on the right shows <strong>Ready for an independent check</strong>. Choose <strong>Freeze findings and evaluate holdout</strong> and confirm. No model is called.</p>
+<p>By HTTP:</p>
+<pre><code class="language-bash">curl http://127.0.0.1:18770/runs/&lt;run_id&gt;/holdout
+curl -X POST http://127.0.0.1:18770/runs/&lt;run_id&gt;/holdout
+</code></pre>
+<p><code>GET</code> returns the status. <code>POST</code> runs the check and returns the receipt. On a server with <code>WRITE_ACCESS_TOKEN</code> set, <code>POST</code> needs <code>Authorization: Bearer &lt;token&gt;</code>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th><code>state</code></th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>unavailable</code></td>
+<td>The check is disabled, or the investigation is not a finished queue run with findings. See <code>reason</code>.</td>
+</tr>
+<tr>
+<td><code>available</code></td>
+<td>The check can be requested</td>
+</tr>
+<tr>
+<td><code>reserved</code></td>
+<td>The check was opened and no result was recorded. The access is used.</td>
+</tr>
+<tr>
+<td><code>completed</code></td>
+<td>The check ran. See <code>per_candidate</code>.</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td>The check was opened and failed. No statistics are returned. The access is used.</td>
+</tr>
+<tr>
+<td><code>family_closed</code></td>
+<td>Another investigation in this counting group used the check. <code>run_id</code> names it.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A second <code>POST</code> for the same investigation returns the saved receipt and computes nothing. A <code>POST</code> for another investigation in the same group answers with status 409.</p>
+<h2 id="what-happens-in-order">What happens, in order</h2>
+<ol>
+<li>The server writes a reservation with the frozen findings. From this moment the counting group is closed.</li>
+<li>It checks that the prepared data still matches the recorded fingerprint and that the search months and held-back months do not overlap.</li>
+<li>It runs the test for each finding.</li>
+<li>It writes the result as a second record. With a database, the reservation is never changed.</li>
+</ol>
+<p>If step 2 or 3 fails, the state is <code>failed</code>, no partial statistics are returned, and the check is not retried.</p>
+<h2 id="the-test-and-its-threshold">The test and its threshold</h2>
+<p>For each finding the server sorts firms on the variable each month, using the finding's number of groups, and takes the top-minus-bottom return spread. It uses every held-back month. The t-statistic is the mean spread divided by its standard error.</p>
+<p>The threshold is one-sided, in the direction the finding states, with a Bonferroni correction at 5% across the frozen findings. With one finding it is about 1.645. With two it is 1.96. A finding passes when its t-statistic, signed in its direction, is above the threshold.</p>
+<p>A finding with fewer than 12 months of spreads, or with no defined t-statistic, is inconclusive: <code>passes_holdout</code> is <code>null</code>. Inconclusive is a separate result from failing. A panel of 36 to 38 months leaves 11 held-back months, so every finding on it is inconclusive. Upload at least 39 months if you plan to use the check.</p>
+<h2 id="the-receipt">The receipt</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>state</code></td>
+<td><code>reserved</code>, <code>completed</code> or <code>failed</code></td>
+</tr>
+<tr>
+<td><code>run_id</code></td>
+<td>The investigation whose findings were frozen</td>
+</tr>
+<tr>
+<td><code>family_id</code></td>
+<td>The counting group: the return panel id and the team id</td>
+</tr>
+<tr>
+<td><code>frozen_claim</code></td>
+<td>The findings exactly as they were tested</td>
+</tr>
+<tr>
+<td><code>claim_hash</code></td>
+<td>A hash of <code>frozen_claim</code></td>
+</tr>
+<tr>
+<td><code>dataset_fingerprint</code></td>
+<td>The fingerprint of the prepared data</td>
+</tr>
+<tr>
+<td><code>manifest_hash</code></td>
+<td>A hash of the preparation record</td>
+</tr>
+<tr>
+<td><code>holdout_sha256</code></td>
+<td>A hash of the held-back data file</td>
+</tr>
+<tr>
+<td><code>research_code_commit</code>, <code>validation_code_commit</code></td>
+<td>The code revisions of the investigation and of the check</td>
+</tr>
+<tr>
+<td><code>policy</code></td>
+<td><code>one-batch-per-family-v1</code></td>
+</tr>
+<tr>
+<td><code>alpha</code></td>
+<td><code>0.05</code></td>
+</tr>
+<tr>
+<td><code>hurdle</code></td>
+<td>The threshold applied</td>
+</tr>
+<tr>
+<td><code>direction_policy</code></td>
+<td>The rule for the threshold, in words</td>
+</tr>
+<tr>
+<td><code>months</code></td>
+<td>First held-back month, last held-back month, number of months</td>
+</tr>
+<tr>
+<td><code>opened_at</code></td>
+<td>When the reservation was written</td>
+</tr>
+<tr>
+<td><code>per_candidate</code></td>
+<td>One entry for each finding: <code>variable</code>, <code>direction</code>, <code>holdout_t</code>, <code>n_months</code>, <code>passes_holdout</code>, <code>reason</code></td>
+</tr>
+<tr>
+<td><code>interpretation</code></td>
+<td>A sentence on what a pass does and does not show</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>Present when the state is <code>failed</code></td>
+</tr>
+<tr>
+<td><code>research_looks_at_open</code></td>
+<td>The counting group's count of tests when the check was opened (database only)</td>
+</tr>
+<tr>
+<td><code>counter_run_id</code>, <code>reservation_id</code>, <code>accounting</code></td>
+<td>The ledger's own references (database only)</td>
+</tr>
+</tbody>
+</table></div>
+<p>With a database, the reservation is a row in <code>holdout_looks</code> and the result is a row in <code>holdout_results</code>. The application's database role can insert and read these rows and cannot change or delete them. See <a href="ledger.html">Ledger tables</a>.</p>
+<p>The workspace shows the result per finding under <strong>Inspect reserved-data results and frozen receipt</strong>. The export of the investigation includes the receipt as <code>holdout_validation</code>.</p>
+<h2 id="what-it-closes">What it closes</h2>
+<p>On a server with a database, after the reservation is written, for that counting group:</p>
+<ul>
+<li><strong>Further tests are refused.</strong> The test interface answers <code>POST /tests</code> with status 422, <code>"code": "family_closed"</code> and <code>"counted": false</code>. The MCP tool <code>run_test</code> goes through the same code. The refusal is logged and adds nothing to the count.</li>
+<li><strong>Repeats are refused too.</strong> The closed-group check comes before the lookup of stored results, so a test that ran before is no longer served.</li>
+<li><strong>New investigations are refused.</strong> <code>POST /runs</code> answers with status 409 and <code>Reserved data has been opened; new research in this family is closed.</code></li>
+<li><strong>Re-uploads are covered.</strong> The counting group is the return panel and the team, so uploading the same returns again reaches the same closed group.</li>
+</ul>
+<p>Everything already recorded stays readable: the investigations, the ledger and the receipt. Other counting groups are unaffected. Deleting files, restarting the server or turning <code>ENABLE_HOLDOUT</code> off does not reopen a group that the database records as closed.</p>
+<h2 id="the-holdout_cap-value">The <code>holdout_cap</code> value</h2>
+<p>The test interface has a setting <code>TI_HOLDOUT_CAP</code> with a default of 3. It is reported as <code>holdout_cap</code> in the test interface's <code>GET /health</code>, in <code>GET /families/{family_id}</code> beside <code>holdout_looks_used</code>, and in the MCP tools <code>get_interface_settings</code> and <code>get_test_count</code>.</p>
+<p>These are answers of the test interface, which listens on port 8001. Only the development stack (<code>make up</code>) publishes that port on the host. A deployed stack does not expose the test interface outside the cluster.</p>
+<p>No code compares anything with this value. The test interface refuses a test as soon as <code>holdout_looks_used</code> is 1 or more. The API writes at most one reservation for a counting group. So the limit in force is one check for each group, whatever <code>holdout_cap</code> says. Read <code>holdout_looks_used</code>: 0 means open, and 1 or more means closed.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="results.html">Read the results</a></li>
+<li><a href="counting-rules.html">Counting rules</a></li>
+<li><a href="ledger.html">Ledger tables</a></li>
+</ul>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="results.html"><span>Previous</span>Read the results</a><a class="next" href="search.html"><span>Next</span>Search the log</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><div class="label">On this page</div><ul><li><a href="#what-it-is-and-why-it-runs-once">What it is and why it runs once</a></li><li><a href="#before-you-can-request-it">Before you can request it</a></li><li><a href="#request-it">Request it</a></li><li><a href="#what-happens-in-order">What happens, in order</a></li><li><a href="#the-test-and-its-threshold">The test and its threshold</a></li><li><a href="#the-receipt">The receipt</a></li><li><a href="#what-it-closes">What it closes</a></li><li><a href="#the-holdout_cap-value">The holdout_cap value</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="foot">
+  <div class="bar"><span>Honest Alpha. Research with a record.</span><span class="grow"></span><a href="./">Docs</a><a href="agents-interface.html">For agents</a><a href="/llms.txt">llms.txt</a><a href="/api-reference">API reference</a><a href="https://github.com/roshan-k-patel/AC215_honest-alpha">GitHub</a></div>
+</footer>
+<script src="docs.js?v=c3a79de2a4" defer></script>
+</body>
+</html>
