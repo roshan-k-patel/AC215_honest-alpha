@@ -11,7 +11,7 @@ from api.config import Settings
 from api.db import MemoryRegistry
 
 ROOT = Path(__file__).resolve().parents[3]
-DESIGNS = ("classic", "yellow")
+DESIGNS = ("classic", "yellow", "yellow-centered")
 
 
 @pytest.fixture()
