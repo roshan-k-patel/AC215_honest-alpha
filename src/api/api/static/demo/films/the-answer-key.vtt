@@ -1,0 +1,502 @@
+WEBVTT
+
+1
+00:00:00.270 --> 00:00:03.524
+In February, Microsoft confirmed a bug.
+
+2
+00:00:04.241 --> 00:00:08.694
+Copilot Chat could summarize some
+of a user's own confidential emails,
+
+3
+00:00:08.734 --> 00:00:11.709
+even when a policy was
+supposed to exclude them.
+
+4
+00:00:12.275 --> 00:00:17.316
+Now imagine the files you meant
+to keep out were the answers to a test.
+
+5
+00:00:17.766 --> 00:00:19.952
+How much would you trust the score?
+
+6
+00:00:20.467 --> 00:00:23.875
+For a hedge fund that uses
+AI to look for trades,
+
+7
+00:00:23.915 --> 00:00:25.799
+that’s a very practical question.
+
+8
+00:00:25.982 --> 00:00:30.304
+An agent that gets a glimpse of the future
+can look like a brilliant investor.
+
+9
+00:00:30.428 --> 00:00:34.088
+We built Honest Alpha to separate
+the search from the exam.
+
+10
+00:00:34.213 --> 00:00:36.205
+The agent proposes ideas.
+
+11
+00:00:36.245 --> 00:00:38.059
+A test service keeps count.
+
+12
+00:00:38.126 --> 00:00:41.449
+Only a separate evaluation
+can open the final years.
+
+13
+00:00:41.965 --> 00:00:43.187
+Here’s an example.
+
+14
+00:00:43.312 --> 00:00:45.373
+Maya covers retail stocks.
+
+15
+00:00:45.413 --> 00:00:48.841
+Her agent has found a way
+to trade on warm winters.
+
+16
+00:00:49.024 --> 00:00:53.323
+On paper, it earned fifteen million
+dollars in just over a decade.
+
+17
+00:00:53.389 --> 00:00:57.642
+Her boss wants to know how it did
+on years the agent hadn’t seen.
+
+18
+00:00:58.359 --> 00:01:02.394
+Maya uploads fifteen years
+of data to Honest Alpha.
+
+19
+00:01:02.434 --> 00:01:06.140
+That includes four and a half years
+she kept out of the original search.
+
+20
+00:01:06.393 --> 00:01:07.490
+Look at the split.
+
+21
+00:01:07.530 --> 00:01:09.484
+The research period is blue.
+
+22
+00:01:09.609 --> 00:01:12.491
+The last fifty-four months
+are locked away on the right.
+
+23
+00:01:12.941 --> 00:01:14.697
+Now look a little closer.
+
+24
+00:01:15.211 --> 00:01:16.282
+See the gap?
+
+25
+00:01:16.349 --> 00:01:20.531
+Each row pairs what you knew this month
+with how the stock did next month.
+
+26
+00:01:20.981 --> 00:01:24.351
+So the June row would tell
+you what happened in July.
+
+27
+00:01:24.603 --> 00:01:26.986
+July is the first month we’re saving.
+
+28
+00:01:27.111 --> 00:01:30.543
+Just cutting the file in two would
+leak an answer across the boundary.
+
+29
+00:01:30.583 --> 00:01:33.175
+Honest Alpha drops that June row.
+
+30
+00:01:33.690 --> 00:01:37.524
+Even a perfect split won’t help
+if the agent can open both files.
+
+31
+00:01:37.881 --> 00:01:41.251
+So what do we actually
+put inside its container?
+
+32
+00:01:41.608 --> 00:01:44.374
+A brief, and a description of the data.
+
+33
+00:01:44.731 --> 00:01:46.174
+No stock returns.
+
+34
+00:01:46.240 --> 00:01:48.426
+We also restrict what it can reach.
+
+35
+00:01:48.783 --> 00:01:53.593
+There’s no route from the worker
+to the database or to the main API.
+
+36
+00:01:54.043 --> 00:01:57.172
+On the public demo,
+there’s no internet access.
+
+37
+00:01:57.212 --> 00:01:59.166
+One application is in reach.
+
+38
+00:01:59.290 --> 00:02:00.756
+The test service.
+
+39
+00:02:00.881 --> 00:02:04.126
+If the agent asks about a month
+outside the research period,
+
+40
+00:02:04.166 --> 00:02:07.722
+the service refuses
+before it runs the test.
+
+41
+00:02:08.237 --> 00:02:11.212
+We check those boundaries
+on every release.
+
+42
+00:02:12.277 --> 00:02:15.705
+Here's an actual check on our
+Google Kubernetes cluster.
+
+43
+00:02:15.830 --> 00:02:18.480
+From the worker,
+the test service answers.
+
+44
+00:02:18.732 --> 00:02:21.928
+The database and the main API don't.
+
+45
+00:02:22.494 --> 00:02:25.458
+How do we know the database
+wasn't just down?
+
+46
+00:02:26.023 --> 00:02:29.544
+The test service connects to it
+in that very same check.
+
+47
+00:02:30.060 --> 00:02:31.967
+Now the agent can get to work.
+
+48
+00:02:32.092 --> 00:02:34.115
+Watch the stages along the top.
+
+49
+00:02:34.472 --> 00:02:36.940
+First, it proposes explanations.
+
+50
+00:02:36.980 --> 00:02:41.011
+Then it commits to a plan
+before it sees any scores.
+
+51
+00:02:41.577 --> 00:02:43.229
+One prediction is familiar.
+
+52
+00:02:43.295 --> 00:02:45.783
+A mild winter hurts coat sales.
+
+53
+00:02:45.966 --> 00:02:47.977
+But another is about inventory.
+
+54
+00:02:48.160 --> 00:02:51.959
+Why would the same winter hurt
+one store more than another?
+
+55
+00:02:52.212 --> 00:02:54.049
+Ridgeway can cancel an order.
+
+56
+00:02:54.406 --> 00:02:56.290
+Northline is stuck with the coats.
+
+57
+00:02:56.356 --> 00:02:59.076
+Only one has to cut prices
+to clear the shelves.
+
+58
+00:02:59.201 --> 00:03:03.906
+So the agent predicts that stores carrying
+excess inventory will fall behind.
+
+59
+00:03:04.421 --> 00:03:06.827
+Now we face a different kind of leak.
+
+60
+00:03:06.894 --> 00:03:09.199
+Even if the agent never
+sees the answer key,
+
+61
+00:03:09.239 --> 00:03:13.956
+it could try idea after idea,
+and report only the lucky one.
+
+62
+00:03:14.522 --> 00:03:16.154
+We saw why that matters when we read
+
+63
+00:03:16.194 --> 00:03:18.878
+the reports from two
+hundred and eighty searches.
+
+64
+00:03:18.945 --> 00:03:23.197
+Left on its own, the agent stated
+its test count in thirty-seven.
+
+65
+00:03:23.380 --> 00:03:27.725
+In Honest Alpha, every comparison
+goes through the same service.
+
+66
+00:03:27.849 --> 00:03:31.823
+It records the test in Postgres
+before handing back a score.
+
+67
+00:03:32.273 --> 00:03:35.193
+Across those same two
+hundred and eighty datasets,
+
+68
+00:03:35.233 --> 00:03:37.570
+we had a count for every search.
+
+69
+00:03:38.086 --> 00:03:40.147
+Here’s Maya’s actual record.
+
+70
+00:03:40.187 --> 00:03:42.199
+Notice the test numbers on the left.
+
+71
+00:03:42.266 --> 00:03:44.800
+A new comparison gets a new number.
+
+72
+00:03:45.249 --> 00:03:49.293
+What if a network delay makes
+the agent send the same request twice?
+
+73
+00:03:49.742 --> 00:03:54.006
+The service recognizes the same
+test and returns the stored result.
+
+74
+00:03:54.189 --> 00:03:57.771
+But change the groups being compared,
+and that’s a new question.
+
+75
+00:03:57.811 --> 00:03:58.975
+It counts.
+
+76
+00:03:59.491 --> 00:04:01.839
+The count sets this yellow line.
+
+77
+00:04:02.196 --> 00:04:04.475
+At first, weather looks convincing.
+
+78
+00:04:04.599 --> 00:04:08.794
+As the agent tries more ideas,
+it gets more chances to find a fluke.
+
+79
+00:04:09.150 --> 00:04:11.011
+So the standard rises.
+
+80
+00:04:11.368 --> 00:04:13.681
+Watch weather fall short.
+
+81
+00:04:14.131 --> 00:04:18.940
+The agent checks inventory again, using
+larger groups and different time periods.
+
+82
+00:04:19.007 --> 00:04:22.284
+Eleven tests later,
+only inventory qualifies.
+
+83
+00:04:22.799 --> 00:04:24.489
+To see what that changes,
+
+84
+00:04:24.529 --> 00:04:29.037
+we replayed searches on a hundred
+and twenty datasets with no real signal.
+
+85
+00:04:29.161 --> 00:04:32.810
+With a fixed line,
+forty-seven raised a false alarm.
+
+86
+00:04:32.993 --> 00:04:36.026
+With the line rising, just nine.
+
+87
+00:04:36.541 --> 00:04:38.831
+So what can Maya tell her boss?
+
+88
+00:04:39.281 --> 00:04:41.490
+The weather story was easy to believe.
+
+89
+00:04:41.557 --> 00:04:46.053
+But only inventory earned a look
+at the years behind that line.
+
+90
+00:04:46.568 --> 00:04:48.591
+So Maya freezes the trade.
+
+91
+00:04:48.658 --> 00:04:51.691
+Buy stores with less excess inventory.
+
+92
+00:04:51.758 --> 00:04:53.665
+Bet against those with more.
+
+93
+00:04:54.022 --> 00:04:56.799
+Only now can she ask to see how it did.
+
+94
+00:04:57.679 --> 00:04:59.644
+There’s one last challenge.
+
+95
+00:04:59.769 --> 00:05:02.770
+We need that button to work exactly once,
+
+96
+00:05:02.810 --> 00:05:05.832
+even when the app is running
+on more than one server.
+
+97
+00:05:06.347 --> 00:05:10.518
+We tested the application
+with two copies of the API.
+
+98
+00:05:10.585 --> 00:05:13.362
+Both saw the same eleven tests.
+
+99
+00:05:13.719 --> 00:05:16.466
+That’s because they share
+one ledger in Postgres.
+
+100
+00:05:16.506 --> 00:05:18.114
+In a separate test, we paused
+
+101
+00:05:18.154 --> 00:05:21.350
+the first server right after
+it reserved the final check.
+
+102
+00:05:21.417 --> 00:05:26.017
+The second server received the same
+request, saw the reservation and stopped.
+
+103
+00:05:26.084 --> 00:05:27.561
+One evaluation.
+
+104
+00:05:28.077 --> 00:05:30.681
+Now Maya can open those final years.
+
+105
+00:05:30.805 --> 00:05:32.039
+There’s the result.
+
+106
+00:05:32.396 --> 00:05:37.089
+The inventory idea held up on all
+fifty-four months taken together.
+
+107
+00:05:37.539 --> 00:05:40.607
+The system saves the answer
+and closes the search.
+
+108
+00:05:41.057 --> 00:05:45.348
+On the same size investment,
+retailers like Ridgeway beat retailers
+
+109
+00:05:45.388 --> 00:05:49.814
+like Northline by nearly six million
+dollars over four and a half years.
+
+110
+00:05:50.693 --> 00:05:55.422
+The next time a model aces an exam,
+ask who held the answer key.
+
+111
+00:05:55.488 --> 00:05:58.440
+In Honest Alpha, the agent never gets it.
