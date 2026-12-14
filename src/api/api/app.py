@@ -26,7 +26,7 @@ from .db import family_id_for, make_registry
 from .restore import keep_datasets_fresh, restore_from_disk
 from .retrieval import ask, ingest_run, make_chunk_store, make_embedder, index_coverage, store_facts
 from .benchmark import benchmark
-from .films import film_page
+from .films import FEATURED_FILM, film_page
 from .evaluation import case_tiers, evaluation, evaluation_run
 from .log import build_groups, dataset_history, summary_line
 from .runs import get_run, list_runs, run_counted_tests
@@ -109,7 +109,12 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
 
     @app.api_route("/demo", methods=["GET", "HEAD"], include_in_schema=False)
     def demo_page():
-        """Watch the winter retail investigation without starting a run."""
+        """The featured film. It is the same page as /demo/the-missing-number."""
+        return film_page(FEATURED_FILM)
+
+    @app.api_route("/demo/the-winter-trade", methods=["GET", "HEAD"], include_in_schema=False)
+    def winter_trade_page():
+        """The first demo film, which /demo featured before."""
         return FileResponse(STATIC_DIR / "demo" / "index.html", media_type="text/html",
                             headers={"Cache-Control": "no-cache"})
 

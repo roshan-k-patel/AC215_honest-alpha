@@ -272,7 +272,11 @@ def test_runs_page_served(env):
 def test_demo_page_and_seekable_film(env):
     client, _, _ = env
     assert 'href="/demo"' in client.get("/").text
-    page = client.get("/demo")
+    featured = client.get("/demo")
+    assert featured.status_code == 200 and client.head("/demo").status_code == 200
+    assert "<h1>The Missing Number</h1>" in featured.text and featured.text == client.get("/demo/the-missing-number").text
+    assert 'src="/static/demo/films/the-missing-number.mp4"' in featured.text and "winter-trade" not in featured.text
+    page = client.get("/demo/the-winter-trade")
     assert page.status_code == 200 and page.headers["content-type"].startswith("text/html")
     assert 'href="/console.html"' in page.text and 'kind="captions"' in page.text
     assert 'src="/static/demo/winter-trade.mp4"' in page.text and 'aria-label="Video chapters"' in page.text
