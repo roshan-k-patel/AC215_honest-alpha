@@ -289,6 +289,42 @@ def test_demo_page_and_seekable_film(env):
     assert part.headers["content-range"].startswith("bytes 256-511/") and len(part.content) == 256
 
 
+@pytest.mark.parametrize("slug, title", [
+    ("the-coat-order", "The Coat Order"),
+    ("the-missing-number", "The Missing Number"),
+    ("the-answer-key", "The Answer Key"),
+    ("what-else-did-it-try", "What Else Did It Try?"),
+])
+def test_shareable_film(env, slug, title):
+    client, _, _ = env
+    path = f"/demo/{slug}"
+    media = f"/static/demo/films/{slug}"
+    assert client.head(path).status_code == 200
+    page = client.get(path)
+    assert page.status_code == 200 and f"<h1>{title}</h1>" in page.text
+    assert f'rel="canonical" href="https://honestalpha.dev{path}"' in page.text
+    assert f'property="og:image" content="https://honestalpha.dev{media}.jpg"' in page.text
+    assert f'src="{media}.mp4"' in page.text
+    assert f'kind="captions" src="{media}.vtt"' in page.text
+    assert page.text.count(f'href="{media}.mp4#t=') == 6
+    assert 'id="share"' in page.text and 'href="/docs/"' not in page.text
+    assert "transcript" not in page.text.lower() and "<time" not in page.text
+    assert client.head(media + ".jpg").headers["content-type"] == "image/jpeg"
+    captions = client.get(media + ".vtt")
+    assert captions.text.startswith("WEBVTT") and captions.text.count("-->") > 100
+    part = client.get(media + ".mp4", headers={"Range": "bytes=0-31"})
+    assert part.status_code == 206 and part.headers["content-type"] == "video/mp4"
+    assert part.content[4:8] == b"ftyp"
+
+
+def test_shareable_film_assets_and_unknown_slug(env):
+    client, _, _ = env
+    for asset in ("film.css", "share.js"):
+        assert client.head("/static/demo/films/" + asset).status_code == 200
+    assert client.get("/demo/missing").status_code == 404
+    assert client.get("/demo/index.html").status_code == 404
+
+
 def test_evaluation_groups_and_scores(env, tmp_path):
     client, _, settings = env
     runs = settings.runs_dir

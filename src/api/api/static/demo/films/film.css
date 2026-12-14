@@ -1,0 +1,26 @@
+header, main { max-width: clamp(798px, 155svh - 380px, 1136px); }
+.actions, #share:not([hidden]) { display: flex; align-items: center; }
+.actions { gap: 18px; }
+#share {
+  gap: 6px;
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: var(--link);
+  min-height: 44px;
+  padding: 0;
+  cursor: pointer;
+}
+#share svg { width: 20px; height: 20px; }
+#share:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.intro { align-items: center; }
+h1 { font-size: clamp(40px, min(4.7vw, 6vh), 60px); text-wrap: balance; }
+.lede { flex: 0 0 41%; }
+@media (max-width: 880px) {
+  h1 { font-size: clamp(36px, 6.4vw, 56px); }
+}
+@media (max-width: 530px) {
+  .actions { gap: 10px; }
+  .try { display: none; }
+  .chapters { margin-bottom: 24px; }
+}
