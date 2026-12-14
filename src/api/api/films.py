@@ -41,7 +41,7 @@ FILMS = {
          (139.5, "Counting tests"), (217.33, "The holdout"), (319.03, "The verdict")),
     ),
 }
-FEATURED_FILM = "the-missing-number"  # served at /demo
+FEATURED_FILM = "what-else-did-it-try"  # served at /demo
 _TEMPLATE = Template(Path(__file__).with_name("film.html").read_text(encoding="utf-8"))
 
 

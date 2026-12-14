@@ -274,8 +274,8 @@ def test_demo_page_and_seekable_film(env):
     assert 'href="/demo"' in client.get("/").text
     featured = client.get("/demo")
     assert featured.status_code == 200 and client.head("/demo").status_code == 200
-    assert "<h1>The Missing Number</h1>" in featured.text and featured.text == client.get("/demo/the-missing-number").text
-    assert 'src="/static/demo/films/the-missing-number.mp4"' in featured.text and "winter-trade" not in featured.text
+    assert "<h1>What Else Did It Try?</h1>" in featured.text and featured.text == client.get("/demo/what-else-did-it-try").text
+    assert 'src="/static/demo/films/what-else-did-it-try.mp4"' in featured.text and "winter-trade" not in featured.text
     page = client.get("/demo/the-winter-trade")
     assert page.status_code == 200 and page.headers["content-type"].startswith("text/html")
     assert 'href="/console.html"' in page.text and 'kind="captions"' in page.text
