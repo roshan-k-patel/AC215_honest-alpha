@@ -109,7 +109,7 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
 
     @app.api_route("/demo", methods=["GET", "HEAD"], include_in_schema=False)
     def demo_page():
-        """The featured film. It is the same page as /demo/the-missing-number."""
+        """The featured film, set by FEATURED_FILM. It is the same page as that film's own address."""
         return film_page(FEATURED_FILM)
 
     @app.api_route("/demo/the-winter-trade", methods=["GET", "HEAD"], include_in_schema=False)
