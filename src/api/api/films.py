@@ -1,4 +1,4 @@
-"""Standalone screening pages for the four public Honest Alpha films."""
+"""Standalone screening pages for the public Honest Alpha films."""
 
 from html import escape
 from pathlib import Path
@@ -39,6 +39,12 @@ FILMS = {
         "Maya’s AI finds a winter clothing trade worth $15 million on paper. Her boss spots the one number the chart leaves out.",
         ((0.0, "Maya’s pitch"), (64.46, "The search"), (112.33, "Two retailers"),
          (139.5, "Counting tests"), (217.33, "The holdout"), (319.03, "The verdict")),
+    ),
+    "one-fair-test": Film(
+        "One Fair Test",
+        "Maya’s AI finds a $15 million trade on paper. Her boss asks how many other ideas it tried. To answer him, she starts again with Honest Alpha.",
+        ((0.0, "Maya’s pitch"), (67.267, "The search"), (100.367, "Two retailers"),
+         (145.267, "Counting tests"), (219.833, "The holdout"), (316.333, "The verdict")),
     ),
 }
 FEATURED_FILM = "what-else-did-it-try"  # served at /demo
