@@ -43,8 +43,8 @@ FILMS = {
     "one-fair-test": Film(
         "One Fair Test",
         "Maya’s AI finds a $15 million trade on paper. Her boss asks how many other ideas it tried. To answer him, she starts again with Honest Alpha.",
-        ((0.0, "Maya’s pitch"), (53.9, "The search"), (94.833, "The comparison"),
-         (175.5, "Three checks"), (240.133, "The holdout"), (322.733, "The verdict")),
+        ((0.0, "Maya’s pitch"), (51.6, "The search"), (102.333, "The comparison"),
+         (176.667, "Three checks"), (234.733, "The holdout"), (312.2, "The verdict")),
     ),
 }
 FEATURED_FILM = "what-else-did-it-try"  # served at /demo
