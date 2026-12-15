@@ -14,7 +14,7 @@ const repo='https://github.com/roshan-k-patel/AC215_honest-alpha';
 const src=p=>repo+'/blob/milestone4/'+p;
 const url='https://honest-alpha-api-545275608783.us-central1.run.app';
 const rubric='https://harvard-iacs.github.io/2026-AC215/milestone4/';
-const tf='https://notes.wisprflow.ai/shared/z7-evVRU2wUpRb9uenCq2BBg2_aEH5FHGoIbNO-lXsw';
+const tf='Meeting with Patrick, December 4, 2026';
 const sheets=[];
 const style=(size=20,color=C.ink,bold=false)=>({typeface:font,fontSize:size+'pt',color,bold,insets:{left:0,right:0,top:0,bottom:0},verticalAlignment:'top'});
 const master=P.masters.add('Evidence story');

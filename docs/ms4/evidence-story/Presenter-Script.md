@@ -440,7 +440,7 @@ We have one question for you: because we use a hosted model, what should count a
 
 **Sources**
 
-https://harvard-iacs.github.io/2026-AC215/milestone4/; https://notes.wisprflow.ai/shared/z7-evVRU2wUpRb9uenCq2BBg2_aEH5FHGoIbNO-lXsw; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/Coverage-and-QA.md
+https://harvard-iacs.github.io/2026-AC215/milestone4/; Meeting with Patrick, December 4, 2026; https://github.com/roshan-k-patel/AC215_honest-alpha/blob/milestone4/docs/ms4/evidence-story/Coverage-and-QA.md
 
 ## 19. Backup: the interface evolved around the decision
 

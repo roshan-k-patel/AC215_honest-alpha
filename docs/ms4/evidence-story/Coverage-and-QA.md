@@ -26,8 +26,8 @@ Course source: [MS4 assignment](https://harvard-iacs.github.io/2026-AC215/milest
 
 ## Patrick-specific mapping
 
-- **Architecture as the technical anchor:** slides 9–11 connect model choices, service boundaries and actual GCP deployment. [December 4 meeting](https://notes.wisprflow.ai/shared/z7-evVRU2wUpRb9uenCq2BBg2_aEH5FHGoIbNO-lXsw).
-- **Why agentic, why a custom harness, why cloud:** slides 9 and 11, with explicit answers in notes. Vendor models and OpenHands are distinguished from our contribution. [November 17 meeting](https://notes.wisprflow.ai/shared/OTa4_uNGslkVxpg964jKq9jUlSBOjNdQGLGcgNwgbDw).
+- **Architecture as the technical anchor:** slides 9–11 connect model choices, service boundaries and actual GCP deployment. December 4 meeting.
+- **Why agentic, why a custom harness, why cloud:** slides 9 and 11, with explicit answers in notes. Vendor models and OpenHands are distinguished from our contribution. November 17 meeting.
 - **Automatic unit and acceptance tests:** slides 8 and 12. Slide 8 shows the acceptance test right after the screenshot walkthrough of the same flow.
 - **Expand experimentation and explain the evaluation before the conclusion:** slides 13–17 define the benchmark, show the W&B settings study and the controlled comparison, explain failures and propose a targeted sweep.
 - **Multiple nodes and CD encouraged:** slides 11 and 18 set out current evidence and the MS5 plan. Current inspection found one node. API 1→2→1 replica evidence does not prove multi-node operation. The main-branch release workflow exists, but a successful automatic GKE release has not been verified in this task.
