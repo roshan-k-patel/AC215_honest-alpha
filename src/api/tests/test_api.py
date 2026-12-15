@@ -298,6 +298,7 @@ def test_demo_page_and_seekable_film(env):
     ("the-missing-number", "The Missing Number"),
     ("the-answer-key", "The Answer Key"),
     ("what-else-did-it-try", "What Else Did It Try?"),
+    ("one-fair-test", "One Fair Test"),
 ])
 def test_shareable_film(env, slug, title):
     client, _, _ = env
