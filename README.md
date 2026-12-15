@@ -2,7 +2,7 @@
 
 Honest Alpha runs an AI agent's search for return-predicting signals on a server that counts every statistical test. The t-statistic a result must reach rises with the count. A result that survives gets one check on data held back from the search.
 
-[Live site](https://honestalpha.dev) · [Docs](https://honestalpha.dev/docs/) · [Quickstart](https://honestalpha.dev/docs/quickstart.html) · [For agents](https://honestalpha.dev/docs/agents-interface.html)
+[Live site](https://honestalpha.dev) · [Six-minute demo](https://honestalpha.dev/demo) · [Docs](https://honestalpha.dev/docs/) · [Quickstart](https://honestalpha.dev/docs/quickstart.html) · [For agents](https://honestalpha.dev/docs/agents-interface.html)
 
 ## Why it exists
 
