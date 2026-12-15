@@ -317,6 +317,11 @@ def test_shareable_film(env, slug, title):
     assert client.head(media + ".jpg").headers["content-type"] == "image/jpeg"
     captions = client.get(media + ".vtt")
     assert captions.text.startswith("WEBVTT") and captions.text.count("-->") > 100
+    # A browser may request the whole film with Range: bytes=0-. The public
+    # gateway fails around 32 MiB even when short range requests succeed.
+    film = client.head(media + ".mp4")
+    assert film.status_code == 200
+    assert 0 < int(film.headers["content-length"]) <= 31 * 1024 * 1024
     part = client.get(media + ".mp4", headers={"Range": "bytes=0-31"})
     assert part.status_code == 206 and part.headers["content-type"] == "video/mp4"
     assert part.content[4:8] == b"ftyp"
