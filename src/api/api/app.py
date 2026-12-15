@@ -26,7 +26,6 @@ from .db import family_id_for, make_registry
 from .restore import keep_datasets_fresh, restore_from_disk
 from .retrieval import ask, ingest_run, make_chunk_store, make_embedder, index_coverage, store_facts
 from .benchmark import benchmark
-from .films import FEATURED_FILM, film_page
 from .evaluation import case_tiers, evaluation, evaluation_run
 from .log import build_groups, dataset_history, summary_line
 from .runs import get_run, list_runs, run_counted_tests
@@ -109,16 +108,22 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
 
     @app.api_route("/demo", methods=["GET", "HEAD"], include_in_schema=False)
     def demo_page():
-        """The featured film, set by FEATURED_FILM. It is the same page as that film's own address."""
-        return film_page(FEATURED_FILM)
-
-    @app.api_route("/demo/the-winter-trade", methods=["GET", "HEAD"], include_in_schema=False)
-    def winter_trade_page():
-        """The first demo film, which /demo featured before."""
-        return FileResponse(STATIC_DIR / "demo" / "index.html", media_type="text/html",
+        return FileResponse(Path(__file__).with_name("film.html"), media_type="text/html",
                             headers={"Cache-Control": "no-cache"})
 
-    app.add_api_route("/demo/{slug}", film_page, methods=["GET", "HEAD"], include_in_schema=False)
+    # Preserve previously shared links without publishing multiple copies of the film.
+    def old_demo_page():
+        return RedirectResponse("/demo", status_code=308)
+
+    def old_demo_video():
+        return RedirectResponse("/static/demo/films/one-fair-test.mp4", status_code=308)
+
+    previous_cuts = ("the-coat-order", "the-missing-number", "the-answer-key", "what-else-did-it-try")
+    for route in ("/demo/", "/static/demo/index.html", "/demo/the-winter-trade", "/demo/one-fair-test",
+                  *(f"/demo/{slug}" for slug in previous_cuts)):
+        app.add_api_route(route, old_demo_page, methods=["GET", "HEAD"], include_in_schema=False)
+    for route in ("/static/demo/winter-trade.mp4", *(f"/static/demo/films/{slug}.mp4" for slug in previous_cuts)):
+        app.add_api_route(route, old_demo_video, methods=["GET", "HEAD"], include_in_schema=False)
 
     @app.get("/problem.html")
     def problem_page():

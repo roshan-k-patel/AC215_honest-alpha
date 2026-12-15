@@ -272,43 +272,20 @@ def test_runs_page_served(env):
 def test_demo_page_and_seekable_film(env):
     client, _, _ = env
     assert 'href="/demo"' in client.get("/").text
-    featured = client.get("/demo")
-    assert featured.status_code == 200 and client.head("/demo").status_code == 200
-    assert "<h1>What Else Did It Try?</h1>" in featured.text and featured.text == client.get("/demo/what-else-did-it-try").text
-    assert 'src="/static/demo/films/what-else-did-it-try.mp4"' in featured.text and "winter-trade" not in featured.text
-    page = client.get("/demo/the-winter-trade")
-    assert page.status_code == 200 and page.headers["content-type"].startswith("text/html")
-    assert 'href="/console.html"' in page.text and 'kind="captions"' in page.text
-    assert 'src="/static/demo/winter-trade.mp4"' in page.text and 'aria-label="Video chapters"' in page.text
-    assert 'href="/docs/"' not in page.text and "transcript" not in page.text.lower()
-    assert "<time" not in page.text and "06:00" not in page.text
-    assert client.get("/static/demo/transcript.txt").status_code == 404
-    for name in ("demo.css", "demo.js", "winter-trade.jpg"):
-        assert client.head("/static/demo/" + name).status_code == 200
-    captions = client.get("/static/demo/winter-trade.vtt")
-    assert captions.headers["content-type"].startswith("text/vtt") and captions.text.startswith("WEBVTT")
-    # A chapter jump must work without fetching the whole video.
-    part = client.get("/static/demo/winter-trade.mp4", headers={"Range": "bytes=256-511"})
-    assert part.status_code == 206 and part.headers["content-type"] == "video/mp4"
-    assert part.headers["content-range"].startswith("bytes 256-511/") and len(part.content) == 256
-
-
-@pytest.mark.parametrize("slug, title", [
-    ("the-coat-order", "The Coat Order"),
-    ("the-missing-number", "The Missing Number"),
-    ("the-answer-key", "The Answer Key"),
-    ("what-else-did-it-try", "What Else Did It Try?"),
-    ("one-fair-test", "One Fair Test"),
-])
-def test_shareable_film(env, slug, title):
-    client, _, _ = env
-    path = f"/demo/{slug}"
-    media = f"/static/demo/films/{slug}"
+    path = "/demo"
+    media = "/static/demo/films/one-fair-test"
+    title = "One Fair Test"
     assert client.head(path).status_code == 200
     page = client.get(path)
     assert page.status_code == 200 and f"<h1>{title}</h1>" in page.text
     assert f'rel="canonical" href="https://honestalpha.dev{path}"' in page.text
+    assert f'property="og:url" content="https://honestalpha.dev{path}"' in page.text
     assert f'property="og:image" content="https://honestalpha.dev{media}.jpg"' in page.text
+    assert 'href="/console.html"' in page.text and 'aria-label="Video chapters"' in page.text
+    assert page.text.count("<video ") == 1 and "06:00" not in page.text
+    assert client.get("/static/demo/transcript.txt").status_code == 404
+    for asset in ("demo.css", "demo.js"):
+        assert client.head("/static/demo/" + asset).status_code == 200
     assert f'src="{media}.mp4"' in page.text
     assert f'kind="captions" src="{media}.vtt"' in page.text
     assert page.text.count(f'href="{media}.mp4#t=') == 6
@@ -316,6 +293,7 @@ def test_shareable_film(env, slug, title):
     assert "transcript" not in page.text.lower() and "<time" not in page.text
     assert client.head(media + ".jpg").headers["content-type"] == "image/jpeg"
     captions = client.get(media + ".vtt")
+    assert captions.headers["content-type"].startswith("text/vtt")
     assert captions.text.startswith("WEBVTT") and captions.text.count("-->") > 100
     # A browser may request the whole film with Range: bytes=0-. The public
     # gateway fails around 32 MiB even when short range requests succeed.
@@ -325,6 +303,33 @@ def test_shareable_film(env, slug, title):
     part = client.get(media + ".mp4", headers={"Range": "bytes=0-31"})
     assert part.status_code == 206 and part.headers["content-type"] == "video/mp4"
     assert part.content[4:8] == b"ftyp"
+
+    part = client.get(media + ".mp4", headers={"Range": "bytes=256-511"})
+    assert part.status_code == 206 and part.headers["content-range"].startswith("bytes 256-511/")
+    assert len(part.content) == 256
+
+
+@pytest.mark.parametrize("url", [
+    "/demo/", "/demo/the-winter-trade", "/demo/the-coat-order", "/demo/the-missing-number",
+    "/demo/the-answer-key", "/demo/what-else-did-it-try", "/demo/one-fair-test", "/static/demo/index.html",
+])
+def test_previous_demo_links_redirect(env, url):
+    client, _, _ = env
+    for method in (client.get, client.head):
+        response = method(url, follow_redirects=False)
+        assert response.status_code == 308 and response.headers["location"] == "/demo"
+
+
+@pytest.mark.parametrize("name", [
+    "winter-trade", "films/the-coat-order", "films/the-missing-number",
+    "films/the-answer-key", "films/what-else-did-it-try",
+])
+def test_previous_video_links_support_seeking(env, name):
+    client, _, _ = env
+    part = client.get(f"/static/demo/{name}.mp4", headers={"Range": "bytes=0-31"}, follow_redirects=True)
+    assert len(part.history) == 1 and part.history[0].status_code == 308
+    assert part.url.path == "/static/demo/films/one-fair-test.mp4"
+    assert part.status_code == 206 and part.content[4:8] == b"ftyp"
 
 
 def test_shareable_film_assets_and_unknown_slug(env):
