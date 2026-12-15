@@ -90,12 +90,12 @@
 | Do reruns give identical results? | A valid repeated test specification on the same prepared data gets the recorded result. A new live model run can choose different candidates, and the ledger preserves what actually happened. | Slides 7 and 13 |
 | Could a copied predictor pass holdout? | Yes. A correlated copy can still have a marginal association in reserved months. That leaves unique attribution and causality open. | Slides 4, 9, and 13 |
 | Does the deterministic demo prove model quality? | It exercises the real services with fixed model replies. The synthetic planted-signal experiment uses real model calls and answers the separate research-quality question. | Slides 4–5 and 9 |
-| What counts as MS5 model validation? | The hosted model can be evaluated on a versioned benchmark with preset limits on invalid runs and false claims and a retention threshold. We should confirm the expected automation with Patrick. | [Patrick’s December 4 feedback](https://notes.wisprflow.ai/shared/z7-evVRU2wUpRb9uenCq2BBg2_aEH5FHGoIbNO-lXsw), [MS5 rubric](https://harvard-iacs.github.io/2026-AC215/milestone5/) |
+| What counts as MS5 model validation? | The hosted model can be evaluated on a versioned benchmark with preset limits on invalid runs and false claims and a retention threshold. We should confirm the expected automation with Patrick. | Patrick’s December 4 feedback, [MS5 rubric](https://harvard-iacs.github.io/2026-AC215/milestone5/) |
 
 ## Sources
 
 - [AC215 Milestone 4 rubric](https://harvard-iacs.github.io/2026-AC215/milestone4/)
-- [Patrick’s December 4 meeting](https://notes.wisprflow.ai/shared/z7-evVRU2wUpRb9uenCq2BBg2_aEH5FHGoIbNO-lXsw)
+- Patrick’s December 4 meeting
 - [Submitted MS4 commit and design](https://github.com/roshan-k-patel/AC215_honest-alpha/tree/3273b0748f92e9983646783af8669591bfaf1aad/docs/ms4)
 - [Verified GKE cluster](https://console.cloud.google.com/kubernetes/clusters/details/us-central1-a/honest-alpha-ms4-demo/details?project=ac215-508515)
 - [Exact-commit CI and artifacts](https://github.com/roshan-k-patel/AC215_honest-alpha/actions/runs/47234956821)
