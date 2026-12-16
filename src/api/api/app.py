@@ -111,25 +111,6 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
         return FileResponse(Path(__file__).with_name("film.html"), media_type="text/html",
                             headers={"Cache-Control": "no-cache"})
 
-    @app.api_route("/demo/inside", methods=["GET", "HEAD"], include_in_schema=False)
-    def inside_demo_page():
-        return FileResponse(Path(__file__).with_name("inside.html"), media_type="text/html",
-                            headers={"Cache-Control": "no-cache"})
-
-    # Preserve previously shared links without publishing multiple copies of the film.
-    def old_demo_page():
-        return RedirectResponse("/demo", status_code=308)
-
-    def old_demo_video():
-        return RedirectResponse("/static/demo/films/show-your-work.mp4", status_code=308)
-
-    previous_cuts = ("one-fair-test", "the-coat-order", "the-missing-number", "the-answer-key", "what-else-did-it-try")
-    for route in ("/demo/", "/static/demo/index.html", "/demo/the-winter-trade", "/demo/show-your-work",
-                  *(f"/demo/{slug}" for slug in previous_cuts)):
-        app.add_api_route(route, old_demo_page, methods=["GET", "HEAD"], include_in_schema=False)
-    for route in ("/static/demo/winter-trade.mp4", *(f"/static/demo/films/{slug}.mp4" for slug in previous_cuts)):
-        app.add_api_route(route, old_demo_video, methods=["GET", "HEAD"], include_in_schema=False)
-
     @app.get("/problem.html")
     def problem_page():
         """What it prevents: the problems the method addresses and the benchmark evidence."""
