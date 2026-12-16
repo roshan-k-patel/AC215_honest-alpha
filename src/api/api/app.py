@@ -106,6 +106,11 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
         """The landing page. The workspace's old deep links (/#run/<id>) are forwarded to /workspace.html by the page."""
         return FileResponse(STATIC_DIR / "landing.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
+    @app.api_route("/demo/show-your-work", methods=["GET", "HEAD"], include_in_schema=False)
+    def show_your_work_page():
+        return FileResponse(Path(__file__).with_name("show-your-work.html"), media_type="text/html",
+                            headers={"Cache-Control": "no-cache"})
+
     @app.api_route("/demo", methods=["GET", "HEAD"], include_in_schema=False)
     def demo_page():
         return FileResponse(Path(__file__).with_name("film.html"), media_type="text/html",

@@ -1,0 +1,433 @@
+WEBVTT
+
+00:00.275 --> 00:02.204
+Maya works at a hedge fund.
+
+00:02.236 --> 00:04.482
+She’s just sent her boss this chart.
+
+00:04.681 --> 00:06.796
+Her AI found a trade.
+
+00:06.828 --> 00:10.196
+Bet against winter clothing
+stores ahead of mild winters.
+
+00:10.228 --> 00:14.037
+Over ten years, it would
+have made fifteen million dollars.
+
+00:14.252 --> 00:16.609
+Her boss, Daniel, writes back.
+
+00:16.659 --> 00:19.191
+“How many other ideas did it try?”
+
+00:19.533 --> 00:21.265
+Maya has no idea.
+
+00:21.297 --> 00:24.440
+She wanted her agent to explore
+hundreds of possibilities.
+
+00:24.472 --> 00:28.620
+But give it a hundred chances, and even a
+lucky guess can produce a chart like this.
+
+00:28.872 --> 00:33.345
+So how do you let an agent explore
+freely and still trust what it finds?
+
+00:34.024 --> 00:36.954
+We built Honest Alpha to keep
+a record of every test and check
+
+00:36.986 --> 00:39.347
+the winner once, on fresh data.
+
+00:39.689 --> 00:41.971
+Here’s Maya’s investigation
+in Honest Alpha.
+
+00:42.103 --> 00:44.727
+Look at the first row. Weather passed.
+
+00:44.839 --> 00:46.523
+Now open the final report.
+
+00:46.555 --> 00:49.168
+Weather was dropped. What changed?
+
+00:49.511 --> 00:50.769
+Let’s rewind.
+
+00:50.801 --> 00:54.374
+Maya uploads fifteen years of data
+on a hundred and twenty retailers.
+
+00:54.628 --> 00:57.350
+We set the last four
+and a half years aside.
+
+00:57.404 --> 00:59.377
+That’s the black section on the right.
+
+00:59.571 --> 01:01.852
+She supplies eight possible clues.
+
+01:01.884 --> 01:04.232
+She leaves the predictions to the agent.
+
+01:04.575 --> 01:06.512
+Maya clicks Start.
+
+01:07.320 --> 01:09.596
+Our web service queues the investigation.
+
+01:09.628 --> 01:11.384
+A separate worker picks it up.
+
+01:11.570 --> 01:15.257
+The language model gets descriptions of
+the data, with the stock returns hidden.
+
+01:15.289 --> 01:18.587
+It proposes eight predictions
+and designs a test for each.
+
+01:18.961 --> 01:20.610
+We save its reasoning.
+
+01:20.877 --> 01:22.995
+Let’s open one of those predictions.
+
+01:23.337 --> 01:27.161
+The agent thinks stores with excess
+inventory may have to cut prices,
+
+01:27.193 --> 01:30.137
+hurting profits
+and ultimately their stocks.
+
+01:30.420 --> 01:33.639
+To test that idea, it compares
+the twelve retailers carrying
+
+01:33.671 --> 01:37.443
+the most excess stock
+with the twelve carrying the least.
+
+01:37.727 --> 01:40.287
+Which group earns more
+the following month?
+
+01:40.733 --> 01:43.689
+We lock in all eight plans
+before testing begins.
+
+01:43.973 --> 01:45.978
+Our software takes it from here.
+
+01:46.320 --> 01:49.180
+The agent sends that
+rule to our test service.
+
+01:49.234 --> 01:53.082
+It saves the result in Postgres
+before the agent can see the score.
+
+01:53.542 --> 01:55.728
+See that green check beside weather?
+
+01:55.931 --> 01:59.741
+It was the first idea
+tested, and it passed.
+
+02:00.084 --> 02:03.654
+Here’s why. A taller bar
+means stronger evidence.
+
+02:03.756 --> 02:06.593
+The yellow line shows
+how much we need for one test.
+
+02:06.888 --> 02:08.629
+But remember Daniel’s question.
+
+02:08.882 --> 02:11.012
+The agent tried eight ideas.
+
+02:11.259 --> 02:14.143
+With eight chances to get
+lucky, we raise the line.
+
+02:14.236 --> 02:17.163
+Weather falls short. Inventory clears it.
+
+02:17.505 --> 02:19.541
+Now the two screens make sense.
+
+02:19.573 --> 02:22.496
+The green check records
+what passed at the time.
+
+02:22.549 --> 02:25.159
+The report accounts
+for the entire search.
+
+02:25.351 --> 02:28.074
+The agent can challenge
+the surviving idea.
+
+02:28.366 --> 02:31.289
+Did it only work because
+we picked twelve stores?
+
+02:31.363 --> 02:35.437
+It doubles the group size, then checks
+each half of the research period.
+
+02:35.650 --> 02:37.720
+Here are those three extra tests.
+
+02:37.752 --> 02:39.988
+All three point in the same direction.
+
+02:40.330 --> 02:43.249
+Eight original ideas,
+plus three follow-ups.
+
+02:43.281 --> 02:44.917
+Eleven tests in all.
+
+02:45.098 --> 02:48.639
+We check the original inventory
+score against the bar for all eleven.
+
+02:48.671 --> 02:50.139
+It still passes.
+
+02:50.482 --> 02:53.255
+Maya can now show Daniel every test.
+
+02:53.287 --> 02:57.949
+But the agent chose inventory using
+the very years that made it look good.
+
+02:58.268 --> 03:01.129
+Would it work in years
+the agent had never seen?
+
+03:01.356 --> 03:04.378
+That’s why Maya saved those
+four and a half years.
+
+03:04.721 --> 03:09.357
+How do we keep the answers hidden? There
+are two ways they could slip through.
+
+03:09.693 --> 03:11.340
+First, look at June.
+
+03:11.393 --> 03:13.953
+Each row includes
+the following month’s return.
+
+03:14.008 --> 03:17.306
+If we’re saving July,
+June has to come out too.
+
+03:17.525 --> 03:20.672
+Second, could the agent
+go straight to the data?
+
+03:20.964 --> 03:22.584
+It runs in its own container.
+
+03:22.616 --> 03:25.663
+The network blocks
+the database and the main API.
+
+03:25.910 --> 03:28.479
+On our public demo it can reach
+only the test service,
+
+03:28.511 --> 03:30.496
+which scores the earlier years.
+
+03:30.839 --> 03:33.370
+We test those connections
+on every release.
+
+03:33.402 --> 03:35.430
+The worker reaches the test service.
+
+03:35.922 --> 03:37.818
+Both other connections fail.
+
+03:38.001 --> 03:40.040
+Could the database just be down?
+
+03:40.414 --> 03:42.633
+The test service connects successfully.
+
+03:43.437 --> 03:46.893
+When we merge a change,
+GitHub Actions runs our tests.
+
+03:47.073 --> 03:50.391
+If they pass, it deploys
+to Google Kubernetes Engine.
+
+03:50.423 --> 03:54.958
+We also check that adding a second API
+server preserves the full test history.
+
+03:55.299 --> 03:57.235
+Why does that matter to Maya?
+
+03:57.363 --> 04:01.423
+Imagine she and a colleague both request
+the final check at the same time.
+
+04:01.801 --> 04:04.058
+Even if different servers
+get those requests,
+
+04:04.090 --> 04:06.446
+they share one record in Postgres.
+
+04:06.478 --> 04:08.151
+The first reserves the check.
+
+04:08.223 --> 04:10.771
+The second sees
+the reservation and stops.
+
+04:10.824 --> 04:12.747
+One evaluation.
+
+04:13.090 --> 04:15.460
+Back in the app,
+Maya reviews the warning.
+
+04:15.492 --> 04:17.985
+She gets one look at those missing years.
+
+04:18.233 --> 04:21.107
+She freezes the rule. Did it hold up?
+
+04:21.597 --> 04:24.054
+It did. Retailers with less excess
+
+04:24.086 --> 04:27.730
+inventory earned higher returns
+over those four and a half years.
+
+04:28.069 --> 04:32.816
+Maya can export the entire investigation,
+including the ideas that failed.
+
+04:33.158 --> 04:34.943
+That’s one investigation.
+
+04:34.986 --> 04:37.003
+How do we know the safeguards work?
+
+04:37.190 --> 04:39.764
+We built two hundred
+and eighty datasets with real
+
+04:39.796 --> 04:42.580
+financial indicators
+and simulated returns.
+
+04:42.747 --> 04:45.872
+We planted signals in some
+and left others empty.
+
+04:46.214 --> 04:48.917
+Can we rely on the agent’s own report?
+
+04:49.188 --> 04:52.407
+In our benchmark, it volunteered
+a count just thirty-seven times
+
+04:52.439 --> 04:54.448
+in two hundred and eighty searches.
+
+04:54.720 --> 04:56.428
+Written instructions helped.
+
+04:56.853 --> 05:01.581
+With Honest Alpha, all two hundred and
+eighty searches had an independent record.
+
+05:01.923 --> 05:03.648
+Remember why weather dropped out?
+
+05:03.906 --> 05:07.421
+To test that rising bar,
+we shuffled the returns.
+
+05:07.678 --> 05:10.127
+Now any discovery is a false alarm.
+
+05:10.383 --> 05:12.332
+Across a hundred and twenty datasets,
+
+05:12.364 --> 05:15.511
+the fixed line gave us
+forty-seven false alarms.
+
+05:15.603 --> 05:19.770
+Scoring the same searches with the rising
+line brought that down to nine.
+
+05:20.113 --> 05:22.647
+Finally, what did the holdout catch?
+
+05:22.811 --> 05:24.928
+Across all two hundred
+and eighty datasets,
+
+05:24.960 --> 05:27.983
+our larger model made false
+discoveries in twenty-four.
+
+05:28.332 --> 05:31.180
+After the independent check,
+just two remained.
+
+05:31.377 --> 05:33.346
+Some real signals dropped out too.
+
+05:33.378 --> 05:36.946
+We measured both, so researchers
+can judge that tradeoff.
+
+05:37.288 --> 05:38.708
+Maya writes back.
+
+05:38.740 --> 05:41.189
+“Daniel, I’d drop the weather trade.
+
+05:41.221 --> 05:43.757
+Inventory held up in the years we saved.
+
+05:43.985 --> 05:46.070
+I think it’s worth a closer look.
+
+05:46.271 --> 05:48.757
+I’ve attached all eleven tests.”
+
+05:48.943 --> 05:53.598
+When an agent brings you a great result,
+you should be able to see what it tried,
+
+05:53.630 --> 05:56.654
+what it dropped, and what
+held up on fresh data.
+
+05:56.770 --> 05:58.580
+That’s Honest Alpha.

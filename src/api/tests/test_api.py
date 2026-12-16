@@ -251,6 +251,22 @@ def test_runs_empty_without_folder(env):
     assert client.get("/runs").json() == []
 
 
+def test_show_your_work_page(env):
+    client, _, _ = env
+    path = "/demo/show-your-work"
+    media = "/static/demo/films/show-your-work"
+    assert client.head(path).status_code == 200
+    page = client.get(path)
+    assert page.status_code == 200 and "<h1>Show Your Work</h1>" in page.text
+    assert f'rel="canonical" href="https://honestalpha.dev{path}"' in page.text
+    assert f'src="{media}.mp4"' in page.text and f'src="{media}.vtt"' in page.text
+    assert client.head(media + ".jpg").status_code == 200
+    assert client.get(media + ".vtt").text.startswith("WEBVTT")
+    assert 0 < int(client.head(media + ".mp4").headers["content-length"]) <= 31 * 1024 * 1024
+    part = client.get(media + ".mp4", headers={"Range": "bytes=0-31"})
+    assert part.status_code == 206 and part.content[4:8] == b"ftyp"
+
+
 def test_runs_page_served(env):
     client, _, _ = env
     # the landing page is the home page since milestone 5; the workspace and the earlier New job page keep their own addresses
