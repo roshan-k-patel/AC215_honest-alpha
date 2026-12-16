@@ -111,6 +111,11 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
         return FileResponse(Path(__file__).with_name("film.html"), media_type="text/html",
                             headers={"Cache-Control": "no-cache"})
 
+    @app.api_route("/demo/inside", methods=["GET", "HEAD"], include_in_schema=False)
+    def inside_demo_page():
+        return FileResponse(Path(__file__).with_name("inside.html"), media_type="text/html",
+                            headers={"Cache-Control": "no-cache"})
+
     # Preserve previously shared links without publishing multiple copies of the film.
     def old_demo_page():
         return RedirectResponse("/demo", status_code=308)

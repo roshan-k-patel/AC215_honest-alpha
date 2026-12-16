@@ -1,0 +1,561 @@
+WEBVTT
+
+1
+00:00:00.275 --> 00:00:01.999
+Maya works at a hedge fund.
+
+2
+00:00:02.031 --> 00:00:04.080
+She’s just sent her boss this chart.
+
+3
+00:00:04.220 --> 00:00:06.110
+Her AI found a trade.
+
+4
+00:00:06.142 --> 00:00:09.152
+Bet against winter clothing
+stores ahead of mild winters.
+
+5
+00:00:09.184 --> 00:00:12.631
+Over ten years, it would
+have made fifteen million dollars.
+
+6
+00:00:12.786 --> 00:00:14.910
+Her boss, Daniel, writes back.
+
+7
+00:00:14.942 --> 00:00:17.246
+“How many other ideas did it try?”
+
+8
+00:00:17.578 --> 00:00:19.299
+Maya has no idea.
+
+9
+00:00:19.331 --> 00:00:22.453
+She wanted her agent to explore
+hundreds of possibilities.
+
+10
+00:00:22.485 --> 00:00:26.608
+But give it a hundred chances, and even a
+lucky guess can produce a chart like this.
+
+11
+00:00:26.857 --> 00:00:31.302
+So how do you let an agent explore
+freely and still trust what it finds?
+
+12
+00:00:31.974 --> 00:00:34.885
+We built Honest Alpha to keep
+a record of every test and check
+
+13
+00:00:34.917 --> 00:00:37.265
+the winner once, on fresh data.
+
+14
+00:00:37.598 --> 00:00:40.089
+Can we rely on the agent’s own report?
+
+15
+00:00:40.302 --> 00:00:43.225
+In our benchmark, it volunteered
+a count just thirty-seven times
+
+16
+00:00:43.257 --> 00:00:46.920
+in two hundred and eighty searches.
+Written instructions helped.
+
+17
+00:00:47.287 --> 00:00:51.619
+With Honest Alpha, all two hundred and
+eighty searches had an independent record.
+
+18
+00:00:51.952 --> 00:00:56.143
+Maya uploads fifteen years of data
+on a hundred and twenty retailers.
+
+19
+00:00:56.342 --> 00:00:58.823
+We set the last four
+and a half years aside.
+
+20
+00:00:59.068 --> 00:01:03.301
+She gives the agent eight clues,
+including weather and inventory.
+
+21
+00:01:03.333 --> 00:01:05.296
+She leaves the predictions blank.
+
+22
+00:01:05.480 --> 00:01:06.985
+Why leave them blank?
+
+23
+00:01:07.243 --> 00:01:10.639
+If Maya knew exactly what
+to test, a script would do.
+
+24
+00:01:10.996 --> 00:01:13.080
+She wants an idea she hasn’t thought of.
+
+25
+00:01:13.345 --> 00:01:17.343
+The language model proposes
+hypotheses and designs the tests.
+
+26
+00:01:17.631 --> 00:01:21.303
+We built the software that locks
+in the plan and judges the evidence.
+
+27
+00:01:21.636 --> 00:01:23.747
+Let’s open Maya’s investigation.
+
+28
+00:01:23.792 --> 00:01:28.792
+Here in the Stages tab, she can go back to
+the moment the agent made its predictions.
+
+29
+00:01:28.995 --> 00:01:30.543
+See those two rows?
+
+30
+00:01:30.678 --> 00:01:34.270
+Eight ideas, and eight
+tests planned and frozen.
+
+31
+00:01:34.658 --> 00:01:35.973
+Why freeze them?
+
+32
+00:01:36.251 --> 00:01:40.577
+Because once you’ve seen a chart, it’s
+easy to come up with a story that fits.
+
+33
+00:01:40.777 --> 00:01:44.101
+Here, Maya can read what
+the agent actually said beforehand.
+
+34
+00:01:44.276 --> 00:01:46.411
+One idea catches her eye.
+
+35
+00:01:46.745 --> 00:01:48.707
+It’s about excess inventory.
+
+36
+00:01:48.739 --> 00:01:51.279
+Take two stores facing
+the same mild winter.
+
+37
+00:01:51.626 --> 00:01:53.602
+Both ordered a thousand coats.
+
+38
+00:01:53.816 --> 00:01:55.743
+Both expect to sell six hundred.
+
+39
+00:01:56.042 --> 00:01:57.822
+Ridgeway can cancel the rest.
+
+40
+00:01:57.867 --> 00:01:59.219
+Northline can’t.
+
+41
+00:01:59.658 --> 00:02:02.515
+Those extra coats could eat
+into Northline’s profits.
+
+42
+00:02:02.742 --> 00:02:06.003
+So the agent predicts
+Ridgeway’s stock will do better.
+
+43
+00:02:06.336 --> 00:02:08.643
+How do you turn that hunch into a test?
+
+44
+00:02:08.900 --> 00:02:10.693
+The agent proposes a rule.
+
+45
+00:02:10.948 --> 00:02:15.459
+Every month, rank all a hundred
+and twenty retailers by excess inventory.
+
+46
+00:02:15.758 --> 00:02:18.102
+Take the twelve with the least,
+like Ridgeway,
+
+47
+00:02:18.134 --> 00:02:20.758
+and the twelve with the most,
+like Northline.
+
+48
+00:02:21.093 --> 00:02:23.841
+Compare their average stock
+returns the following month.
+
+49
+00:02:24.279 --> 00:02:28.545
+Repeat that comparison over the years,
+and you get one score for one rule.
+
+50
+00:02:28.907 --> 00:02:31.544
+The agent sends that
+rule to our test service.
+
+51
+00:02:31.576 --> 00:02:35.131
+It saves the result in Postgres
+before the agent can see the score.
+
+52
+00:02:35.527 --> 00:02:37.559
+See that green check beside weather?
+
+53
+00:02:37.715 --> 00:02:41.235
+It was the first idea
+tested, and it passed.
+
+54
+00:02:41.568 --> 00:02:44.758
+Here’s why. A taller bar
+means stronger evidence.
+
+55
+00:02:44.815 --> 00:02:47.337
+The yellow line shows
+how much we need for one test.
+
+56
+00:02:47.588 --> 00:02:51.235
+But remember Daniel’s question.
+The agent tried eight ideas.
+
+57
+00:02:51.454 --> 00:02:54.017
+With eight chances to get
+lucky, we raise the line.
+
+58
+00:02:54.073 --> 00:02:56.682
+Weather falls short. Inventory clears it.
+
+59
+00:02:57.014 --> 00:03:00.503
+Before trusting that result,
+the agent asks a good question.
+
+60
+00:03:00.648 --> 00:03:03.768
+What if twelve just happened to be
+the right number of stores?
+
+61
+00:03:03.931 --> 00:03:07.016
+It doubles each group to twenty-four.
+Same pattern.
+
+62
+00:03:07.276 --> 00:03:09.768
+Could one unusual winter explain it?
+
+63
+00:03:10.340 --> 00:03:12.134
+Back with twelve stores on each side,
+
+64
+00:03:12.166 --> 00:03:14.816
+it tests the first half
+of the years, then the second.
+
+65
+00:03:15.033 --> 00:03:17.514
+Both favor stores with less inventory.
+
+66
+00:03:17.846 --> 00:03:19.116
+Eight original tests.
+
+67
+00:03:19.148 --> 00:03:22.382
+One with wider groups,
+and two for the separate periods.
+
+68
+00:03:22.423 --> 00:03:23.787
+Eleven in all.
+
+69
+00:03:24.507 --> 00:03:26.473
+Maya never asked for those checks.
+
+70
+00:03:26.800 --> 00:03:30.040
+The agent chose them.
+That’s what makes it useful.
+
+71
+00:03:30.267 --> 00:03:33.121
+And every choice gives it
+another chance to get lucky.
+
+72
+00:03:33.594 --> 00:03:36.882
+So we judge inventory against
+the line for all eleven tests.
+
+73
+00:03:37.125 --> 00:03:38.445
+It still clears.
+
+74
+00:03:38.778 --> 00:03:40.600
+Does moving that line matter?
+
+75
+00:03:40.910 --> 00:03:43.547
+We shuffled stock returns
+among companies each month.
+
+76
+00:03:43.579 --> 00:03:45.653
+Now any discovery is a false alarm.
+
+77
+00:03:45.819 --> 00:03:47.466
+Across a hundred and twenty datasets,
+
+78
+00:03:47.498 --> 00:03:50.449
+the fixed line gave us
+forty-seven false alarms.
+
+79
+00:03:50.759 --> 00:03:54.742
+Scoring the same searches with the rising
+line brought that down to nine.
+
+80
+00:03:55.074 --> 00:03:57.841
+Maya can now show Daniel every test.
+
+81
+00:03:57.873 --> 00:04:02.522
+But the agent chose inventory using
+the very years that made it look good.
+
+82
+00:04:02.840 --> 00:04:05.694
+Would it work in years
+the agent had never seen?
+
+83
+00:04:05.920 --> 00:04:08.935
+That’s why Maya saved those
+four and a half years.
+
+84
+00:04:09.268 --> 00:04:13.775
+How do we keep the answers hidden? There
+are two ways they could slip through.
+
+85
+00:04:14.093 --> 00:04:15.701
+First, look at June.
+
+86
+00:04:15.742 --> 00:04:18.235
+Each row includes
+the following month’s return.
+
+87
+00:04:18.277 --> 00:04:21.485
+If we’re saving July,
+June has to come out too.
+
+88
+00:04:21.690 --> 00:04:24.752
+Second, could the agent
+go straight to the data?
+
+89
+00:04:25.023 --> 00:04:26.594
+It runs in its own container.
+
+90
+00:04:26.626 --> 00:04:29.591
+The network blocks
+the database and the main API.
+
+91
+00:04:29.829 --> 00:04:32.317
+On our public demo it can reach
+only the test service,
+
+92
+00:04:32.349 --> 00:04:34.285
+which scores the earlier years.
+
+93
+00:04:34.619 --> 00:04:36.896
+We test those connections
+on every release.
+
+94
+00:04:36.928 --> 00:04:38.786
+The worker reaches the test service.
+
+95
+00:04:39.190 --> 00:04:40.930
+Both other connections fail.
+
+96
+00:04:41.057 --> 00:04:42.926
+Could the database just be down?
+
+97
+00:04:43.223 --> 00:04:45.253
+The test service connects successfully.
+
+98
+00:04:45.937 --> 00:04:49.076
+When we merge a change,
+GitHub Actions runs our tests.
+
+99
+00:04:49.200 --> 00:04:52.176
+If they pass, it deploys
+to Google Kubernetes Engine.
+
+100
+00:04:52.208 --> 00:04:56.315
+We also check that adding a second API
+server preserves the full test history.
+
+101
+00:04:56.647 --> 00:04:58.423
+Why does that matter to Maya?
+
+102
+00:04:58.508 --> 00:05:02.178
+Imagine she and a colleague both request
+the final check at the same time.
+
+103
+00:05:02.413 --> 00:05:04.432
+Even if different servers
+get those requests,
+
+104
+00:05:04.464 --> 00:05:06.578
+they share one record in Postgres.
+
+105
+00:05:06.610 --> 00:05:08.158
+The first reserves the check.
+
+106
+00:05:08.190 --> 00:05:10.570
+The second sees
+the reservation and stops.
+
+107
+00:05:10.715 --> 00:05:12.121
+One evaluation.
+
+108
+00:05:12.346 --> 00:05:13.909
+Maya commits to the trade.
+
+109
+00:05:13.995 --> 00:05:15.637
+Buy retailers like Ridgeway.
+
+110
+00:05:15.669 --> 00:05:17.378
+Bet against those like Northline.
+
+111
+00:05:17.590 --> 00:05:18.740
+She gets one look.
+
+112
+00:05:18.772 --> 00:05:22.375
+Change the rule afterwards,
+and she’d be searching all over again.
+
+113
+00:05:22.708 --> 00:05:24.752
+So, did inventory hold up?
+
+114
+00:05:25.318 --> 00:05:28.197
+It did. Over those four and a half years,
+
+115
+00:05:28.229 --> 00:05:31.363
+retailers with less excess
+inventory came out ahead.
+
+116
+00:05:31.651 --> 00:05:35.956
+On the same size investment, the
+difference was nearly six million dollars.
+
+117
+00:05:36.289 --> 00:05:39.258
+Maya writes back. “Daniel,
+I’d drop the weather trade.
+
+118
+00:05:39.290 --> 00:05:43.202
+Inventory held up in the years we saved.
+I think it’s worth a closer look.
+
+119
+00:05:43.399 --> 00:05:45.598
+I’ve attached all eleven tests.”
+
+120
+00:05:46.445 --> 00:05:50.822
+Maya came in with a fifteen-million-dollar
+chart and a question she couldn’t answer.
+
+121
+00:05:51.018 --> 00:05:54.573
+She leaves with an idea she hadn’t
+thought of, a record of every test,
+
+122
+00:05:54.605 --> 00:05:56.697
+and one fair check on fresh data.
+
+123
+00:05:56.744 --> 00:05:58.581
+That’s Honest Alpha.
