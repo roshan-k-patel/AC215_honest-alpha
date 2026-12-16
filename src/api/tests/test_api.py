@@ -269,11 +269,8 @@ def test_runs_page_served(env):
     assert problem.status_code == 200 and 'id="problems"' in problem.text and 'id="evidence"' in problem.text
 
 
-@pytest.mark.parametrize(("path", "slug", "title"), [
-    ("/demo", "show-your-work", "Show Your Work"),
-    ("/demo/inside", "inside", "Inside Honest Alpha"),
-])
-def test_demo_page_and_seekable_film(env, path, slug, title):
+def test_demo_page_and_seekable_film(env):
+    path, slug, title = "/demo", "show-your-work", "Show Your Work"
     client, _, _ = env
     assert 'href="/demo"' in client.get("/").text
     media = f"/static/demo/films/{slug}"
@@ -312,26 +309,25 @@ def test_demo_page_and_seekable_film(env, path, slug, title):
 
 
 @pytest.mark.parametrize("url", [
-    "/demo/", "/demo/the-winter-trade", "/demo/the-coat-order", "/demo/the-missing-number",
+    "/demo/inside", "/demo/the-winter-trade", "/demo/the-coat-order", "/demo/the-missing-number",
     "/demo/the-answer-key", "/demo/what-else-did-it-try", "/demo/one-fair-test", "/demo/show-your-work", "/static/demo/index.html",
 ])
-def test_previous_demo_links_redirect(env, url):
+def test_previous_demo_links_are_retired(env, url):
     client, _, _ = env
     for method in (client.get, client.head):
         response = method(url, follow_redirects=False)
-        assert response.status_code == 308 and response.headers["location"] == "/demo"
+        assert response.status_code == 404
 
 
 @pytest.mark.parametrize("name", [
-    "winter-trade", "films/the-coat-order", "films/the-missing-number",
+    "winter-trade", "films/inside", "films/the-coat-order", "films/the-missing-number",
     "films/the-answer-key", "films/what-else-did-it-try", "films/one-fair-test",
 ])
-def test_previous_video_links_support_seeking(env, name):
+def test_previous_video_links_are_retired(env, name):
     client, _, _ = env
-    part = client.get(f"/static/demo/{name}.mp4", headers={"Range": "bytes=0-31"}, follow_redirects=True)
-    assert len(part.history) == 1 and part.history[0].status_code == 308
-    assert part.url.path == "/static/demo/films/show-your-work.mp4"
-    assert part.status_code == 206 and part.content[4:8] == b"ftyp"
+    url = f"/static/demo/{name}.mp4"
+    assert client.head(url, follow_redirects=False).status_code == 404
+    assert client.get(url, headers={"Range": "bytes=0-31"}, follow_redirects=False).status_code == 404
 
 
 def test_shareable_film_assets_and_unknown_slug(env):
