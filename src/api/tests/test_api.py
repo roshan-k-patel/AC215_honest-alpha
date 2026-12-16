@@ -270,7 +270,7 @@ def test_runs_page_served(env):
 
 
 def test_demo_page_and_seekable_film(env):
-    path, slug, title = "/demo", "show-your-work", "Show Your Work"
+    path, slug, title = "/demo", "what-else-did-it-try", "What Else Did It Try?"
     client, _, _ = env
     assert 'href="/demo"' in client.get("/").text
     media = f"/static/demo/films/{slug}"
@@ -321,7 +321,7 @@ def test_previous_demo_links_are_retired(env, url):
 
 @pytest.mark.parametrize("name", [
     "winter-trade", "films/inside", "films/the-coat-order", "films/the-missing-number",
-    "films/the-answer-key", "films/what-else-did-it-try", "films/one-fair-test",
+    "films/the-answer-key", "films/one-fair-test",
 ])
 def test_previous_video_links_are_retired(env, name):
     client, _, _ = env
