@@ -285,12 +285,14 @@ def test_runs_page_served(env):
     assert problem.status_code == 200 and 'id="problems"' in problem.text and 'id="evidence"' in problem.text
 
 
-def test_demo_page_and_seekable_film(env):
+@pytest.mark.parametrize(("path", "slug", "title"), [
+    ("/demo", "one-fair-test", "One Fair Test"),
+    ("/demo/inside", "inside", "Inside Honest Alpha"),
+])
+def test_demo_page_and_seekable_film(env, path, slug, title):
     client, _, _ = env
     assert 'href="/demo"' in client.get("/").text
-    path = "/demo"
-    media = "/static/demo/films/one-fair-test"
-    title = "One Fair Test"
+    media = f"/static/demo/films/{slug}"
     assert client.head(path).status_code == 200
     page = client.get(path)
     assert page.status_code == 200 and f"<h1>{title}</h1>" in page.text
