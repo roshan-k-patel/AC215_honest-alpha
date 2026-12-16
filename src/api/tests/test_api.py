@@ -270,7 +270,7 @@ def test_runs_page_served(env):
 
 
 @pytest.mark.parametrize(("path", "slug", "title"), [
-    ("/demo", "one-fair-test", "One Fair Test"),
+    ("/demo", "show-your-work", "Show Your Work"),
     ("/demo/inside", "inside", "Inside Honest Alpha"),
 ])
 def test_demo_page_and_seekable_film(env, path, slug, title):
@@ -313,7 +313,7 @@ def test_demo_page_and_seekable_film(env, path, slug, title):
 
 @pytest.mark.parametrize("url", [
     "/demo/", "/demo/the-winter-trade", "/demo/the-coat-order", "/demo/the-missing-number",
-    "/demo/the-answer-key", "/demo/what-else-did-it-try", "/demo/one-fair-test", "/static/demo/index.html",
+    "/demo/the-answer-key", "/demo/what-else-did-it-try", "/demo/one-fair-test", "/demo/show-your-work", "/static/demo/index.html",
 ])
 def test_previous_demo_links_redirect(env, url):
     client, _, _ = env
@@ -324,13 +324,13 @@ def test_previous_demo_links_redirect(env, url):
 
 @pytest.mark.parametrize("name", [
     "winter-trade", "films/the-coat-order", "films/the-missing-number",
-    "films/the-answer-key", "films/what-else-did-it-try",
+    "films/the-answer-key", "films/what-else-did-it-try", "films/one-fair-test",
 ])
 def test_previous_video_links_support_seeking(env, name):
     client, _, _ = env
     part = client.get(f"/static/demo/{name}.mp4", headers={"Range": "bytes=0-31"}, follow_redirects=True)
     assert len(part.history) == 1 and part.history[0].status_code == 308
-    assert part.url.path == "/static/demo/films/one-fair-test.mp4"
+    assert part.url.path == "/static/demo/films/show-your-work.mp4"
     assert part.status_code == 206 and part.content[4:8] == b"ftyp"
 
 
