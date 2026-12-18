@@ -649,6 +649,15 @@ html {
 .fill { transition: width 0.9s var(--out), background 0.5s; }
 .track::after, .barlabel { transition: left 0.8s var(--out); }
 .row { transition: opacity 0.6s var(--out); }
+/* the footer note keeps room for its longest text, so the panel stays one height through the run */
+#foot-note { display: inline-grid; }
+#foot-note::after { content: "Six candidates, one test each."; visibility: hidden; height: 0; overflow: hidden; }
+/* the restart: the bars and their labels fade away while the rows dim to their empty state. Nothing else disappears, and nothing shrinks or rewinds. */
+.fill { transition: width 0.9s var(--out), background 0.5s, opacity 0.6s var(--out); }
+.status { transition: opacity 0.6s var(--out); }
+.panel.clearing .fill, .panel.clearing .status { opacity: 0; }
+.panel.clearing .row { opacity: 0.22; }
+.panel.jump .fill, .panel.jump .status, .panel.jump .row { transition: none; }
 
 /* first paint */
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
@@ -898,7 +907,7 @@ const rowEls = CANDIDATES.map(([name, t]) => {
 $('#ticks').innerHTML = [0, 1, 2, 3, 4].map((v) => `<span class="tick" style="left:${v / MAX_T * 100}%">${v}</span>`).join('');
 rows.insertAdjacentHTML('beforeend', '<div class="axis-title">size of the t-statistic</div>');
 let timer = null;
-function show(k) {
+function show(k, holdRows) {
   const b = bar(Math.max(k, 1)), shown = Math.min(k, CANDIDATES.length);
   rows.style.setProperty('--bar', b / MAX_T);
   $('#n-tests').textContent = k; $('#n-bar').textContent = b.toFixed(2);
@@ -906,7 +915,7 @@ function show(k) {
   $('#rule').innerHTML = k === 0 ? 'No tests yet. A single test needs a t-statistic above <b>1.96</b>.' : `After <b>${k}</b> ${k === 1 ? 'test' : 'tests'}, a result needs a t-statistic above <b>${b.toFixed(2)}</b>.`;
   $('#foot-note').textContent = k > CANDIDATES.length ? 'Follow-up checks count too.' : 'Six candidates, one test each.';
   let claims = 0;
-  rowEls.forEach((el, i) => {
+  if (!holdRows) rowEls.forEach((el, i) => {
     const t = CANDIDATES[i][1], on = i < shown, clears = on && t > b;
     el.classList.toggle('on', on); el.classList.toggle('clears', clears);
     el.querySelector('.fill').style.width = on ? `${t / MAX_T * 100}%` : '0';
@@ -920,8 +929,17 @@ function play() {
   clearTimeout(timer);
   if (still) return show(TOTAL);
   let k = 0; show(0);
-  // Runs on repeat: hold the finished run for a few seconds, then start again.
-  const step = () => { k += 1; show(k); timer = setTimeout(k < TOTAL ? step : play, k < CANDIDATES.length ? 820 : k < TOTAL ? 560 : 5000); };
+  // Runs on repeat: hold the finished run for a few seconds, then go straight to the empty chart. The numbers and the bar
+  // line move to their starting values while the bars fade out in place, and the rows are reset once the bars are gone.
+  const step = () => { k += 1; show(k); timer = setTimeout(k < TOTAL ? step : reset, k < CANDIDATES.length ? 820 : k < TOTAL ? 560 : 5000); };
+  const reset = () => {
+    k = 0; panel.classList.add('clearing'); show(0, true);
+    timer = setTimeout(() => {
+      panel.classList.add('jump'); show(0); void panel.offsetWidth;
+      panel.classList.remove('clearing'); void panel.offsetWidth; panel.classList.remove('jump');
+      timer = setTimeout(step, 1300);
+    }, 700);
+  };
   timer = setTimeout(step, 500);
 }
 show(TOTAL); play();
