@@ -548,7 +548,9 @@ body { font-size: var(--fz, 16.5px); line-height: 1.6; }
 .btn { font-size: 15.5px; }
 .btn-sm { height: 36px; padding: 0 14px; font-size: 14.5px; }
 h1.display { line-height: var(--h1-lh, 1.06); margin-bottom: 24px; }
-.lede { font-size: var(--lede, 19px); line-height: 1.55; max-width: 29em; }
+.lede { font-size: var(--lede, 19px); line-height: 1.55; max-width: 29em; text-wrap: balance; }
+/* the paragraph never ends on one or two words */
+.lede .nb { white-space: nowrap; }
 h2.title, h3.sub { line-height: 1.12; max-width: 26em; }
 .lead, .spec-body > p { font-size: var(--lead, 18px); line-height: 1.6; max-width: 38em; }
 
@@ -766,8 +768,8 @@ html {
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <h1 class="display">Alpha research, corrected for every&nbsp;test</h1>
-        <p class="lede">Search for signals that predict excess stock returns with agents that can’t run their own backtests. Every test is counted, and the t-stat hurdle rises with the count.</p>
+        <h1 class="display">Alpha research, corrected&nbsp;for every&nbsp;test</h1>
+        <p class="lede">Honest Alpha runs agents through a fixed research process on your data to find signals that predict excess stock returns. The agent proposes and code enforces. Every test is counted, survivors face robustness checks, and each claim is checked once <span class="nb">on held-back data.</span></p>
         <div class="actions">
           <a class="btn btn-primary" href="/console.html">Start an investigation</a>
           <a class="btn btn-ghost" href="/problem.html">See what it prevents</a>
