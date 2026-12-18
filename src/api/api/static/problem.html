@@ -671,45 +671,45 @@ h2.title { max-width: 22em; }
     <div class="spec-id"><div class="no">01</div><div class="label">The problem</div></div>
     <div class="spec-body">
       <h2 class="title">Six ways a signal search fools you</h2>
-      <p>An agent can test hundreds of ideas in an afternoon. Each problem below produces a result that looks real, and each has a rule here that the server enforces.</p>
+      <p>An agent can test hundreds of ideas in an afternoon. Each problem below produces a result that looks real, and Honest Alpha has a rule for each that the server enforces.</p>
       <div class="probs">
 
         <div class="prob">
           <div><span class="label"><b>01</b></span><h3>P-hacking</h3></div>
           <div><span class="label">What goes wrong</span><p>Try enough versions of a test and one passes by chance. Forty tests on pure noise produce two false positives on average at the usual 1.96.</p></div>
-          <div class="fix"><span class="label"><b>The rule here</b></span><p>Every version is a counted test. The plan is frozen before the first result comes back, and each extra check raises the bar.</p></div>
+          <div class="fix"><span class="label"><b>Honest Alpha</b></span><p>Every version is a counted test. The plan is frozen before the first result comes back, and each extra check raises the bar.</p></div>
         </div>
 
         <div class="prob">
           <div><span class="label"><b>02</b></span><h3>Misreported test counts</h3></div>
           <div><span class="label">What goes wrong</span><p>Ask an agent how many tests it ran and you get a guess, or nothing at all.</p>
             <div class="found"><span class="label">What we found</span><b>51 of 560</b><span>free-agent runs stated a test count</span><b>20 of 51</b><span>had seen far more results than the count they gave</span></div></div>
-          <div class="fix"><span class="label"><b>The rule here</b></span><p>The server does the counting. A new test can't run without adding to the count, so nothing depends on what the agent remembers or reports.</p></div>
+          <div class="fix"><span class="label"><b>Honest Alpha</b></span><p>The server does the counting. A new test can't run without adding to the count, so nothing depends on what the agent remembers or reports.</p></div>
         </div>
 
         <div class="prob">
           <div><span class="label"><b>03</b></span><h3>A bar that never moves</h3></div>
           <div><span class="label">What goes wrong</span><p>A t-statistic of 1.96 is a fair standard for one test. It is a weak one for the fiftieth.</p>
             <div class="found"><span class="label">What we found</span><b>47 of 120</b><span>empty datasets drew a false claim with the bar fixed at 1.96</span><b>9 of 120</b><span>did with the bar rising</span></div></div>
-          <div class="fix"><span class="label"><b>The rule here</b></span><p>The t-statistic a result needs rises after every counted test, so the chance of any false claim across the whole search stays at 5%.</p></div>
+          <div class="fix"><span class="label"><b>Honest Alpha</b></span><p>The t-statistic a result needs rises after every counted test, so the chance of any false claim across the whole search stays at 5%.</p></div>
         </div>
 
         <div class="prob">
           <div><span class="label"><b>04</b></span><h3>Edited history</h3></div>
           <div><span class="label">What goes wrong</span><p>A log that can be edited can be cleaned up. Failed tests vanish and the count shrinks.</p></div>
-          <div class="fix"><span class="label"><b>The rule here</b></span><p>The ledger is append-only. The application can add rows and read them, and it has no permission to change or delete one. Refused requests are logged as rows too.</p></div>
+          <div class="fix"><span class="label"><b>Honest Alpha</b></span><p>The ledger is append-only. The application can add rows and read them, and it has no permission to change or delete one. Refused requests are logged as rows too.</p></div>
         </div>
 
         <div class="prob">
           <div><span class="label"><b>05</b></span><h3>Reused held-back data</h3></div>
           <div><span class="label">What goes wrong</span><p>Each look at the test set shapes the next idea. After a few rounds it has become part of the search.</p></div>
-          <div class="fix"><span class="label"><b>The rule here</b></span><p>One look. The claims are frozen first, and the look is recorded before the rows are read. A second attempt returns the same receipt, and the dataset is closed to new tests.</p></div>
+          <div class="fix"><span class="label"><b>Honest Alpha</b></span><p>One look. The claims are frozen first, and the look is recorded before the rows are read. A second attempt returns the same receipt, and the dataset is closed to new tests.</p></div>
         </div>
 
         <div class="prob">
           <div><span class="label"><b>06</b></span><h3>Numbers nobody can trace</h3></div>
           <div><span class="label">What goes wrong</span><p>A model can write down a t-statistic it never computed, or one from a test that was never logged.</p></div>
-          <div class="fix"><span class="label"><b>The rule here</b></span><p>Code writes the claim. Every number in it is read from a logged test. The agent holds no copy of your data and has no route to the database.</p></div>
+          <div class="fix"><span class="label"><b>Honest Alpha</b></span><p>Code writes the claim. Every number in it is read from a logged test. The agent holds no copy of your data and has no route to the database.</p></div>
         </div>
 
       </div>
