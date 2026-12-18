@@ -743,6 +743,19 @@ html {
   .watch svg { display: none; }
   .nav-links .btn { padding: 0 8px; }
 }
+/* ===== the upload-to-result figure, shared with the blog post ===== */
+.ha { --ink:#111; --dim:#57534a; --line:#e6dabc; --cream:#fff8e7; --blue:#2f5cff; --off:#cfc4a6; --red:#e0492f; --ease:cubic-bezier(.22,1,.36,1);
+  container-type:inline-size; margin:96px auto 0; max-width:900px; padding:26px 28px 24px; background:var(--cream); color:var(--ink); border:2px solid var(--ink); border-radius:14px; box-shadow:6px 6px 0 var(--ink);
+  font-family:"Bricolage Grotesque",Inter,system-ui,sans-serif; font-size:16px; line-height:1.35; font-variant-numeric:tabular-nums; }
+.ha * { box-sizing:border-box; }
+.io { display:grid; grid-template-columns:1fr 52px 152px 52px 1fr; align-items:center; } .io .cd { align-self:stretch; display:flex; flex-direction:column; padding:15px 16px 13px; background:#fff; border:2px solid #111; border-radius:12px; } .io .cd > .t { margin:0 0 11px; padding:0; font-size:18px; font-weight:800; line-height:1.1; letter-spacing:-.02em; color:#111; } .io .cd > p { margin:auto 0 0; padding-top:11px; font-size:14px; color:var(--dim); }
+.io .hb { display:flex; flex-direction:column; align-items:center; padding:20px 10px 17px; background:var(--blue); color:#fff; border:2px solid #111; border-radius:14px; box-shadow:4px 4px 0 #111; text-align:center; } .io .hb img { width:66px; height:66px; margin:0 0 11px; } .io .hb b { font-size:20px; font-weight:800; letter-spacing:-.02em; line-height:1.1; } .io .hb p { margin:6px 0 0; font-size:14px; }
+.io .aw { position:relative; height:3px; margin:0 9px; background:#111; } .io .aw::after { content:""; position:absolute; right:-4px; top:-6px; border:7.5px solid transparent; border-left:10px solid #111; border-right:0; } .io .aw i { position:absolute; top:-5px; left:0; width:13px; height:13px; border:2px solid #111; border-radius:50%; background:#ffd24a; animation:hago 2.4s ease-in-out infinite; } .io .aw:nth-of-type(4) i { animation-delay:1.2s; } @keyframes hago { 0% { left:-6px; opacity:0; } 15% { opacity:1; } 45% { opacity:1; } 55%,100% { left:80%; opacity:0; } }
+.io .tb { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; } .io .tb span { height:20px; border-radius:3px; background:#ece3c9; } .io .tb .sg { background:var(--blue); } .io .tb .rt { background:#ffd24a; } .io .tb .hd { height:auto; background:none !important; font-size:11.5px; font-weight:600; color:#111; }
+.io .ls > div { display:grid; grid-template-columns:1fr 34px 18px; align-items:center; padding:7px 8px; border-radius:7px; font-size:14.5px; white-space:nowrap; letter-spacing:-.01em; font-weight:600; } .io .ls b { text-align:right; } .io .ls em { font-style:normal; font-weight:800; text-align:right; color:var(--red); } .io .ls .ok { background:#ffd24a; font-weight:800; } .io .ls .ok em { color:#111; } .io .ls .lh { grid-template-columns:1fr 58px; padding:0 8px 3px; font-size:11.5px; color:var(--dim); }
+@media (prefers-reduced-motion:reduce) { .io .aw i { display:none; } }
+@container (max-width:600px) { .io { grid-template-columns:1fr; } .io .aw { width:3px; height:34px; margin:6px auto; } .io .aw::after { right:auto; left:-6px; top:auto; bottom:-4px; border:7.5px solid transparent; border-top:10px solid #111; border-bottom:0; } .io .aw i { display:none; } }
+@media (max-width:600px) { .ha { margin-top:64px; padding:20px 16px 18px; box-shadow:4px 4px 0 var(--ink); } }
 </style>
 </head>
 <body>
@@ -860,6 +873,8 @@ html {
         </div>
       </div>
     </div>
+    <!-- what goes in and what comes out, the same figure as in the blog post -->
+    <figure class="ha reveal" id="ha-flow" role="img" aria-label="You upload signals and stock returns by company and month. Honest Alpha tests each signal. You get the best predictors with their t-statistics: excess inventory 3.62 passes, warm weather 2.46 and freight cost 1.33 do not."><div class="io"><div class="cd"><p class="t">You upload</p><div class="tb"><span class="hd">Company</span><span class="hd">Month</span><span class="hd">Signals</span><span class="hd">Return</span><span></span><span></span><span class="sg"></span><span class="rt"></span><span></span><span></span><span class="sg"></span><span class="rt"></span><span></span><span></span><span class="sg"></span><span class="rt"></span><span></span><span></span><span class="sg"></span><span class="rt"></span></div><p>Signals and stock returns</p></div><div class="aw"><i></i></div><div class="hb"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJIb25lc3QgQWxwaGEiPgogIDwhLS0gQSBub2lzeSBzZXJpZXMgYW5kIHRoZSBiYXIgaXQgaXMgaGVsZCB0by4gT25lIHNwaWtlIGNsZWFycyBpdC4gLS0+CiAgPHJlY3QgeD0iMC41IiB5PSIwLjUiIHdpZHRoPSIzMSIgaGVpZ2h0PSIzMSIgcng9IjYuNSIgZmlsbD0iIzE1MTQxZiIgc3Ryb2tlPSIjM2QzZTRjIi8+CiAgPHJlY3QgeD0iNCIgeT0iMTIuNiIgd2lkdGg9IjI0IiBoZWlnaHQ9IjEuNiIgZmlsbD0iI2QzYWU2NiIvPgogIDxwYXRoIGQ9Ik00LjUgMjIgTDguNSAyMCBMMTEuNSAyMyBMMTYgNi41IEwyMC41IDIyLjUgTDI0IDE5LjUgTDI3LjUgMjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K" alt=""><b>Honest Alpha</b><p>Tests each signal</p></div><div class="aw"><i></i></div><div class="cd"><p class="t">You get</p><div class="ls"><div class="lh"><span>Predictor</span><span>t-stat</span></div><div class="ok"><span>Excess inventory</span><b>3.62</b><em>✓</em></div><div class="no"><span>Warm weather</span><b>2.46</b><em>✕</em></div><div class="no"><span>Freight cost</span><b>1.33</b><em>✕</em></div></div><p>The best predictors, scored</p></div></div></figure>
   </section>
 
 </div>
