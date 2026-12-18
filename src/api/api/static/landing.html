@@ -431,6 +431,8 @@ h2.title, h3.sub { margin: 0 0 16px; font-family: var(--display); font-weight: v
 
 /* ledger */
 .vb .two { margin-top: 40px; gap: 12px 72px; }
+/* on one column the note sits clear of the ledger's shadow */
+@media (max-width: 900px) { .vb .two { gap: 28px; } .vb .tape-note { margin-top: -14px; } }
 .props dt { font-weight: 600; }
 .tape { font: 400 12.5px/1 var(--mono); }
 .cols, .trow { padding: 0 20px; }
@@ -754,8 +756,28 @@ html {
 .io .tb { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; } .io .tb span { height:20px; border-radius:3px; background:#ece3c9; } .io .tb .sg { background:var(--blue); } .io .tb .rt { background:#ffd24a; } .io .tb .hd { height:auto; background:none !important; font-size:11.5px; font-weight:600; color:#111; }
 .io .ls > div { display:grid; grid-template-columns:1fr 34px 18px; align-items:center; padding:7px 8px; border-radius:7px; font-size:14.5px; white-space:nowrap; letter-spacing:-.01em; font-weight:600; } .io .ls b { text-align:right; } .io .ls em { font-style:normal; font-weight:800; text-align:right; color:var(--red); } .io .ls .ok { background:#ffd24a; font-weight:800; } .io .ls .ok em { color:#111; } .io .ls .lh { grid-template-columns:1fr 58px; padding:0 8px 3px; font-size:11.5px; color:var(--dim); }
 @media (prefers-reduced-motion:reduce) { .io .aw i { display:none; } }
-@container (max-width:600px) { .io { grid-template-columns:1fr; } .io .aw { width:3px; height:34px; margin:6px auto; } .io .aw::after { right:auto; left:-6px; top:auto; bottom:-4px; border:7.5px solid transparent; border-top:10px solid #111; border-bottom:0; } .io .aw i { display:none; } }
-@media (max-width:600px) { .ha { margin-top:64px; padding:20px 16px 18px; box-shadow:4px 4px 0 var(--ink); } }
+/* on the narrowest screens the three boxes stack */
+@container (max-width:270px) { .io { grid-template-columns:1fr; } .io .aw { width:3px; height:34px; margin:6px auto; } .io .aw::after { right:auto; left:-6px; top:auto; bottom:-4px; border:7.5px solid transparent; border-top:10px solid #111; border-bottom:0; } .io .aw i { display:none; } }
+/* on a phone the figure keeps its three boxes in one row. Sizes follow the figure's width, so it is the same picture at every phone size, with the middle box centred. */
+@container (min-width:271px) and (max-width:600px) {
+  .io { grid-template-columns:1fr 3.7cqw 16.8cqw 3.7cqw 1fr; }
+  .io .cd { padding:1.9cqw; border-width:1.5px; border-radius:2.6cqw; }
+  .io .cd > .t { margin-bottom:1.7cqw; font-size:3.8cqw; }
+  .io .cd > p { padding-top:1.7cqw; font-size:2.75cqw; line-height:1.25; }
+  .io .hb { padding:3.2cqw .8cqw 2.7cqw; border-width:1.5px; border-radius:3cqw; box-shadow:3px 3px 0 #111; }
+  .io .hb img { width:10cqw; height:10cqw; margin-bottom:1.7cqw; }
+  .io .hb b { font-size:3.3cqw; }
+  .io .hb p { margin-top:.9cqw; font-size:2.5cqw; line-height:1.2; }
+  .io .aw { height:2px; margin:0 1cqw 0 .4cqw; }
+  .io .aw::after { right:-.9cqw; top:calc(1px - 1.5cqw); border:1.5cqw solid transparent; border-left:1.8cqw solid #111; border-right:0; }
+  .io .aw i { top:calc(1px - 1.3cqw); width:2.6cqw; height:2.6cqw; border-width:1.5px; }
+  .io .tb { gap:.6cqw; }
+  .io .tb span { height:3cqw; border-radius:.6cqw; }
+  .io .tb .hd { display:none; }
+  .io .ls > div { grid-template-columns:1fr 5.6cqw 3cqw; padding:1.1cqw; border-radius:1.5cqw; font-size:2.5cqw; }
+  .io .ls .lh { grid-template-columns:1fr 8.2cqw; padding:0 1.1cqw .6cqw; font-size:2.2cqw; }
+}
+@media (max-width:600px) { .ha { margin-top:64px; padding:13px 11px 12px; border-radius:12px; box-shadow:4px 4px 0 var(--ink); } }
 </style>
 </head>
 <body>
@@ -786,7 +808,7 @@ html {
         <p class="lede">Honest Alpha runs agents through seven fixed research stages on your data to find signals that predict excess stock returns. The agent proposes and code enforces. The agent never holds your data, every test is counted, and each claim is confirmed once on data held back <span class="nb">from the search.</span></p>
         <div class="actions">
           <a class="btn btn-primary" href="/console.html">Open the dashboard</a>
-          <a class="btn btn-ghost" href="/problem.html">See what it prevents</a>
+          <a class="btn btn-ghost" href="/problem.html">Why agents need this</a>
         </div>
       </div>
 
