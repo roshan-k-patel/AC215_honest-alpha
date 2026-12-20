@@ -1,0 +1,9 @@
+[Unit]
+Description=Move Honest Alpha to the newest tested commit of main
+After=docker.service network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+Environment=HOME=/root
+ExecStart=/opt/honest-alpha/bin/update
+TimeoutStartSec=1500

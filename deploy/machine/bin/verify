@@ -1,0 +1,33 @@
+#!/bin/bash
+# Check the running release: health, and the same separation the cluster's network rules gave.
+# Prints one line per check. Exits 1 if any check fails.
+set -uo pipefail
+root=${HA_ROOT:-/opt/honest-alpha}
+compose() { "$root/bin/compose" "$@"; }
+fail=0
+check() { if [[ $2 == "$3" ]]; then echo "ok    $1"; else echo "FAIL  $1 (expected $3, found $2)"; fail=1; fi; }
+address() { docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "honest-alpha-$1-1"; }
+probe='import socket,sys
+s=socket.socket(); s.settimeout(3)
+try:
+    s.connect((sys.argv[1],int(sys.argv[2]))); print("reachable")
+except Exception:
+    print("blocked")'
+reach() { compose exec -T "$1" python -c "$probe" "$2" "$3" </dev/null 2>/dev/null || echo error; }
+
+check "site answers /ready" "$(curl -fsS -m 5 http://127.0.0.1:8000/ready 2>/dev/null)" '{"ready":true}'
+check "worker reaches the test interface" "$(reach worker test-interface 8001)" reachable
+check "worker cannot reach the database" "$(reach worker "$(address postgres)" 5432)" blocked
+check "worker cannot reach the API" "$(reach worker "$(address api)" 8000)" blocked
+for service in worker api test-interface; do
+  check "$service cannot reach the internet" "$(reach "$service" 1.1.1.1 443)" blocked
+  check "$service cannot reach the cloud metadata service" "$(reach "$service" 169.254.169.254 80)" blocked
+  check "$service runs as user 1000" "$(compose exec -T "$service" id -u </dev/null 2>/dev/null)" 1000
+  check "$service has a read-only filesystem" "$(docker inspect -f '{{.HostConfig.ReadonlyRootfs}}' "honest-alpha-$service-1")" true
+done
+check "API reaches the database" "$(reach api postgres 5432)" reachable
+check "API reaches the test interface" "$(reach api test-interface 8001)" reachable
+check "test interface reaches the database" "$(reach test-interface postgres 5432)" reachable
+check "worker mounts only the run folder and schemas" "$(docker inspect -f '{{range .Mounts}}{{.Destination}} {{end}}' honest-alpha-worker-1 | tr ' ' '\n' | sort | xargs)" "/runs /schemas"
+check "worker holds no database address" "$(compose exec -T worker sh -c 'echo ${DATABASE_URL:-none}' </dev/null 2>/dev/null)" none
+exit $fail

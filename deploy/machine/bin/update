@@ -1,0 +1,62 @@
+#!/bin/bash
+# Move this machine to the newest commit of main.
+#
+# The GitHub workflow pushes the three images of a commit only after its tests pass. This
+# waits until all three exist, then switches to them. A release that does not come up
+# healthy, or fails the isolation checks, is replaced by the previous one.
+#
+#   bin/update            follow main
+#   bin/update <commit>   deploy one commit by hand
+set -euo pipefail
+root=${HA_ROOT:-/opt/honest-alpha}
+repo=${HA_REPO:-https://github.com/roshan-k-patel/AC215_honest-alpha.git}
+cd "$root"
+exec 9>"${HA_LOCK:-/run/lock/ha-update.lock}"
+flock -n 9 || exit 0
+. ./.env
+want=${1:-$(git ls-remote "$repo" refs/heads/main | cut -f1)}
+[[ $want =~ ^[0-9a-f]{40}$ ]] || { echo "could not read the newest commit of main"; exit 0; }
+[[ $want != "$IMAGE_TAG" ]] || exit 0
+bin/ar-login
+for component in api test-interface harness; do
+  docker manifest inspect "$IMAGE_PREFIX/$component:$want" >/dev/null 2>&1 ||
+    { echo "images for ${want:0:7} are not pushed yet"; exit 0; }
+done
+previous=$IMAGE_TAG
+echo "updating ${previous:0:7} -> ${want:0:7}"
+for component in api test-interface harness; do
+  docker pull -q "$IMAGE_PREFIX/$component:$want" >/dev/null
+done
+
+set_tag() { { grep -v '^IMAGE_TAG=' .env; echo "IMAGE_TAG=$1"; } > .env.new && mv .env.new .env; }
+start() { set_tag "$1" && bin/compose up -d --wait --wait-timeout 700 >/dev/null 2>&1; }
+ready() {
+  for attempt in $(seq 1 "${HA_READY_TRIES:-40}"); do
+    curl -fsS -m 3 http://127.0.0.1:8000/ready 2>/dev/null | grep -q '"ready":true' && return 0
+    sleep 3
+  done
+  return 1
+}
+
+rm -rf release.prev && cp -a release release.prev
+started=0
+adopted=0
+# The migration is additive, so the previous release keeps working if this one is rolled back.
+if bin/fetch-release "$want" &&
+   bin/compose exec -T postgres psql -X -q -v ON_ERROR_STOP=1 -U honest -d honest_alpha < release/db/04-holdout-results.sql >/dev/null; then
+  started=1
+  if start "$want" && ready && bin/verify >/dev/null; then adopted=1; fi
+fi
+if [[ $adopted == 1 ]]; then
+  rm -rf release.prev
+  docker image prune -af --filter until=168h >/dev/null 2>&1 || true
+  echo "now on ${want:0:7}"
+  exit 0
+fi
+echo "release ${want:0:7} failed its checks; going back to ${previous:0:7}" >&2
+rm -rf release && mv release.prev release
+if [[ $started == 1 ]]; then
+  start "$previous" || true
+  if ready; then echo "back on ${previous:0:7}"; else echo "the previous release did not come back" >&2; fi
+fi
+exit 1

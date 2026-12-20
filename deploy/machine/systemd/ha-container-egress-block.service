@@ -1,0 +1,11 @@
+[Unit]
+Description=Block outbound connections from containers
+After=docker.service
+Requires=docker.service
+PartOf=docker.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/honest-alpha/bin/egress-block
+[Install]
+WantedBy=multi-user.target docker.service

@@ -1,0 +1,4 @@
+#!/bin/bash
+# docker compose for this deployment, from any directory.
+root=${HA_ROOT:-/opt/honest-alpha}
+exec docker compose --project-directory "$root" -f "$root/release/compose.yaml" "$@"

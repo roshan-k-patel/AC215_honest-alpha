@@ -25,7 +25,7 @@ jobs:
           TEST_DATABASE_URL: postgresql://app:local-demo-app@localhost:15432/honest_alpha
         run: ./scripts/check_ms4.sh
       - name: Deployment configuration contracts
-        run: uv run --project src/api --frozen pytest -q deploy/kubernetes/tests
+        run: uv run --project src/api --frozen pytest -q deploy/kubernetes/tests deploy/machine/tests
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Browser system tests
@@ -111,10 +111,14 @@ jobs:
             test-results/
             playwright-report/
   deploy:
+    # The release runs on one machine (deploy/machine). That machine follows main on its own:
+    # it switches to a commit once this job has pushed the commit's three images, and goes back
+    # if the new release fails its health or isolation checks. This job builds and pushes the
+    # images, then passes only when the public site reports this commit.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [validate, kubernetes]
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     concurrency:
       group: production-deployment
       cancel-in-progress: false
@@ -128,17 +132,8 @@ jobs:
       GIT_COMMIT: ${{ github.sha }}
       GCP_REGION: ${{ vars.GCP_REGION }}
       GCP_PROJECT: ${{ vars.GCP_PROJECT }}
-      GKE_CLUSTER: ${{ vars.GKE_CLUSTER }}
-      GKE_LOCATION: ${{ vars.GKE_LOCATION }}
-      # Leave PUBLIC_HOSTNAME unset while the Cloud Run gateway serves HTTPS. When set, the release
-      # adds a public GKE Ingress and a managed certificate for that host.
-      PUBLIC_HOSTNAME: ${{ vars.PUBLIC_HOSTNAME }}
-      # The HTTPS address users reach. The release must answer /ready there before the job passes.
+      # The HTTPS address users reach. It must report this commit before the job passes.
       PUBLIC_URL: ${{ vars.PUBLIC_URL }}
-      STORAGE_CLASS: honest-alpha-retained
-      # Public release stays deterministic until a separately reviewed live-model
-      # evaluation is accepted. The statistics, ledger and holdout are real.
-      RESEARCH_MODE: demo
     steps:
       - uses: actions/checkout@v4
       - name: Require configured cloud deployment
@@ -146,7 +141,7 @@ jobs:
           WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
           DEPLOY_ACCOUNT: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
         run: |
-          for name in GCP_REGION GCP_PROJECT GKE_CLUSTER GKE_LOCATION WIF_PROVIDER DEPLOY_ACCOUNT PUBLIC_URL; do
+          for name in GCP_REGION GCP_PROJECT WIF_PROVIDER DEPLOY_ACCOUNT PUBLIC_URL; do
             test -n "${!name}" || { echo "Missing deployment variable: $name" >&2; exit 1; }
           done
       - name: Build release images
@@ -161,18 +156,5 @@ jobs:
         run: |
           gcloud auth configure-docker "$GCP_REGION-docker.pkg.dev" --quiet
           for component in api test-interface harness; do docker push "$IMAGE_PREFIX/$component:$IMAGE_TAG"; done
-      - uses: google-github-actions/auth@v3
-        with:
-          project_id: ${{ vars.GCP_PROJECT }}
-          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
-          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
-      - uses: google-github-actions/get-gke-credentials@v3
-        with:
-          cluster_name: ${{ vars.GKE_CLUSTER }}
-          location: ${{ vars.GKE_LOCATION }}
-      - name: Migrate and deploy the tested release
-        run: |
-          export KUBE_CONTEXT="$(kubectl config current-context)"
-          deploy/kubernetes/deploy.sh
-          python3 deploy/kubernetes/verify_isolation.py --context "$KUBE_CONTEXT"
-          curl --retry 10 --retry-delay 3 --retry-all-errors --fail "$PUBLIC_URL/ready"
+      - name: Wait until the public site serves this release
+        run: deploy/machine/wait_for_release.sh "$PUBLIC_URL" "$GITHUB_SHA"
