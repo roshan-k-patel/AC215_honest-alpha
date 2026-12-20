@@ -1,0 +1,132 @@
+# Honest Alpha on one machine. The same system as deploy/kubernetes/render.py in demo mode:
+# the same four containers, images, settings, users and read-only filesystems.
+# deploy/machine/tests/test_compose.py fails when this file and the render disagree.
+#
+# Network separation, as in the cluster:
+#   backend  postgres, api, test-interface
+#   tests    test-interface, worker        (internal: no route out)
+# The worker is on `tests` only, so it reaches the test interface and nothing else, and it
+# mounts no dataset. A host firewall rule (ha-container-egress-block) also stops every
+# container from opening connections out of the machine.
+# Live mode needs the worker to reach its model over HTTPS. This file does not allow that.
+#
+# Paths are relative to the project directory, /opt/honest-alpha. Use bin/compose.
+name: honest-alpha
+x-app: &app
+  user: "1000:1000"
+  read_only: true
+  tmpfs: ["/tmp:size=256m,uid=1000,gid=1000,mode=1777"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  mem_limit: 2g
+  cpus: 2
+  logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.1-pg17
+    user: "999:999"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 1
+    stop_grace_period: 60s
+    shm_size: 128m
+    environment:
+      POSTGRES_USER: honest
+      POSTGRES_DB: honest_alpha
+      APP_DB_USER: app
+      PGDATA: /var/lib/postgresql/data/pgdata
+    env_file: [./env/db.env]
+    volumes:
+      - /var/lib/honest-alpha/database:/var/lib/postgresql/data
+      - ./release/db:/docker-entrypoint-initdb.d:ro
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "psql -U honest -d honest_alpha -tAc 'select 1 from holdout_results limit 0' >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+  api:
+    <<: *app
+    image: ${IMAGE_PREFIX}/api:${IMAGE_TAG}
+    environment:
+      TEAM_ID: honest-alpha-cloud
+      GIT_COMMIT: ${IMAGE_TAG}
+      DATA_DIR: /data
+      RUNS_DIR: /runs
+      SCHEMAS_DIR: /schemas
+      SPECS_DIR: /specs
+      SAMPLE_DIR: /sample
+      ENABLE_RUN_QUEUE: "1"
+      ENABLE_HOLDOUT: "1"
+      HARNESS_DEMO: "1"
+      LLM_MODEL: ""
+      MAX_PENDING_RUNS: "3"
+      MAX_TOTAL_RUNS: "100"
+    env_file: [./env/runtime.env]
+    ports:
+      - "${BIND_IP}:8000:8000"
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - /var/lib/honest-alpha/prepared:/data
+      - /var/lib/honest-alpha/runs:/runs
+      - ./release/schemas:/schemas:ro
+    networks: [backend]
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+  test-interface:
+    <<: *app
+    image: ${IMAGE_PREFIX}/test-interface:${IMAGE_TAG}
+    environment:
+      TEAM_ID: honest-alpha-cloud
+      GIT_COMMIT: ${IMAGE_TAG}
+      CASE_ROOTS: /data/prepared
+      SCHEMAS_DIR: /schemas
+      TI_MCP_OPEN: "1"
+    env_file: [./env/ti.env]
+    volumes:
+      - /var/lib/honest-alpha/prepared:/data:ro
+      - ./release/schemas:/schemas:ro
+    networks: [backend, tests]
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+  worker:
+    <<: *app
+    image: ${IMAGE_PREFIX}/harness:${IMAGE_TAG}
+    entrypoint: ["python", "-m", "harness.worker"]
+    command: []
+    init: true
+    stop_grace_period: 600s
+    environment:
+      TEAM_ID: honest-alpha-cloud
+      GIT_COMMIT: ${IMAGE_TAG}
+      RUNS_DIR: /runs
+      TEST_INTERFACE_URL: http://test-interface:8001
+      TEST_INTERFACE_TRANSPORT: mcp
+      SCHEMAS_DIR: /schemas
+      HARNESS_MAX_OUTPUT_TOKENS: "4096"
+      LLM_MODEL: ""
+      LLM_BASE_URL: https://openrouter.ai/api/v1
+    env_file: [./env/model.env]
+    volumes:
+      - /var/lib/honest-alpha/runs:/runs
+      - ./release/schemas:/schemas:ro
+    networks: [tests]
+    depends_on:
+      test-interface: {condition: service_healthy}
+networks:
+  backend: {}
+  tests: {internal: true}

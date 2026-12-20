@@ -1,0 +1,9 @@
+#!/bin/sh
+# Containers get no route out of the machine: no internet and no cloud metadata service.
+# This gives the effect of the cluster's default-deny network rules in demo mode. Replies to
+# requests that arrive on the published API port still pass, since those are not new connections.
+iptables -N DOCKER-USER 2>/dev/null || true
+for bridge in br-+ docker0; do
+  iptables -C DOCKER-USER -i "$bridge" ! -o "$bridge" -m conntrack --ctstate NEW -j DROP 2>/dev/null ||
+    iptables -I DOCKER-USER -i "$bridge" ! -o "$bridge" -m conntrack --ctstate NEW -j DROP
+done

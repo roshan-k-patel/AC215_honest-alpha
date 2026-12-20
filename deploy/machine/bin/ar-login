@@ -1,0 +1,6 @@
+#!/bin/bash
+# Sign Docker in to the image registry with the machine's own identity. The token lasts about an hour.
+set -euo pipefail
+token=$(curl -fsS -H 'Metadata-Flavor: Google' 'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token' | python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')
+. "${HA_ROOT:-/opt/honest-alpha}/.env"
+echo "$token" | docker login -u oauth2accesstoken --password-stdin "https://${IMAGE_PREFIX%%/*}" >/dev/null 2>&1

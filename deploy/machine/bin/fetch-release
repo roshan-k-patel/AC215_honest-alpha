@@ -1,0 +1,24 @@
+#!/bin/bash
+# Put one commit's schemas/, db/ and compose file into the release folder.
+set -euo pipefail
+sha=${1:?usage: fetch-release <commit>}
+root=${HA_ROOT:-/opt/honest-alpha}
+repo=${HA_REPO:-https://github.com/roshan-k-patel/AC215_honest-alpha.git}
+cd "$root"
+[ -d repo/.git ] || git clone -q --filter=blob:none --no-checkout "$repo" repo
+git -C repo fetch -q origin "$sha" 2>/dev/null || git -C repo fetch -q origin
+tmp=$(mktemp -d "$root/fetch.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+git -C repo archive "$sha" schemas db | tar -x -C "$tmp"
+for part in schemas db; do
+  mkdir -p "release/$part"
+  find "release/$part" -mindepth 1 -delete
+  cp -a "$tmp/$part/." "release/$part/"
+done
+# Commits from before this deployment existed carry no compose file. Keep the current one for those.
+if git -C repo cat-file -e "$sha:deploy/machine/compose.yaml" 2>/dev/null; then
+  git -C repo show "$sha:deploy/machine/compose.yaml" > "$tmp/compose.yaml"
+  mv "$tmp/compose.yaml" release/compose.yaml
+fi
+echo "$sha" > release/commit
+chmod -R a+rX release
