@@ -269,43 +269,18 @@ def test_runs_page_served(env):
     assert problem.status_code == 200 and 'id="problems"' in problem.text and 'id="evidence"' in problem.text
 
 
-def test_demo_page_and_seekable_film(env):
-    path, slug, title = "/demo", "what-else-did-it-try", "What Else Did It Try?"
+def test_demo_address_sends_visitors_home(env):
+    """The demo page is gone. Its address is linked from outside the site, so it leads to the home page."""
     client, _, _ = env
-    assert 'href="/demo"' in client.get("/").text
-    media = f"/static/demo/films/{slug}"
-    assert client.head(path).status_code == 200
-    page = client.get(path)
-    assert page.status_code == 200 and f"<h1>{title}</h1>" in page.text
-    assert f'rel="canonical" href="https://honestalpha.dev{path}"' in page.text
-    assert f'property="og:url" content="https://honestalpha.dev{path}"' in page.text
-    assert f'property="og:image" content="https://honestalpha.dev{media}.jpg"' in page.text
-    assert 'href="/console.html"' in page.text and 'aria-label="Video chapters"' in page.text
-    assert page.text.count("<video ") == 1 and "06:00" not in page.text
-    assert client.get("/static/demo/transcript.txt").status_code == 404
-    for asset in ("demo.css", "demo.js"):
-        assert client.head("/static/demo/" + asset).status_code == 200
-    assert f'src="{media}.mp4"' in page.text
-    assert f'kind="captions" src="{media}.vtt"' in page.text
-    assert page.text.count(f'href="{media}.mp4#t=') == 6
-    assert 'id="share"' in page.text and 'href="/docs/"' not in page.text
-    assert "transcript" not in page.text.lower() and "<time" not in page.text
-    assert client.head(media + ".jpg").headers["content-type"] == "image/jpeg"
-    captions = client.get(media + ".vtt")
-    assert captions.headers["content-type"].startswith("text/vtt")
-    assert captions.text.startswith("WEBVTT") and captions.text.count("-->") > 100
-    # A browser may request the whole film with Range: bytes=0-. The public
-    # gateway fails around 32 MiB even when short range requests succeed.
-    film = client.head(media + ".mp4")
-    assert film.status_code == 200
-    assert 0 < int(film.headers["content-length"]) <= 31 * 1024 * 1024
-    part = client.get(media + ".mp4", headers={"Range": "bytes=0-31"})
-    assert part.status_code == 206 and part.headers["content-type"] == "video/mp4"
-    assert part.content[4:8] == b"ftyp"
-
-    part = client.get(media + ".mp4", headers={"Range": "bytes=256-511"})
-    assert part.status_code == 206 and part.headers["content-range"].startswith("bytes 256-511/")
-    assert len(part.content) == 256
+    for method in (client.get, client.head):
+        response = method("/demo", follow_redirects=False)
+        assert response.status_code == 307 and response.headers["location"] == "/"
+    assert client.get("/demo").status_code == 200
+    home = client.get("/").text
+    assert 'href="/demo"' not in home and "Watch demo" not in home and "/static/demo" not in home
+    assert not (REPO / "src/api/api/film.html").exists()
+    assert not (REPO / "src/api/api/static/demo").exists()
+    assert "honestalpha.dev/demo" not in (REPO / "README.md").read_text()
 
 
 @pytest.mark.parametrize("url", [
@@ -330,12 +305,20 @@ def test_previous_video_links_are_retired(env, name):
     assert client.get(url, headers={"Range": "bytes=0-31"}, follow_redirects=False).status_code == 404
 
 
-def test_shareable_film_assets_and_unknown_slug(env):
+@pytest.mark.parametrize("asset", [
+    "demo.css", "demo.js", "films/film.css", "films/share.js",
+    "films/what-else-did-it-try.mp4", "films/what-else-did-it-try.jpg", "films/what-else-did-it-try.vtt",
+    "films/show-your-work.mp4", "films/show-your-work.jpg", "films/show-your-work.vtt",
+])
+def test_demo_files_are_removed(env, asset):
     client, _, _ = env
-    for asset in ("film.css", "share.js"):
-        assert client.head("/static/demo/films/" + asset).status_code == 200
-    assert client.get("/demo/missing").status_code == 404
-    assert client.get("/demo/index.html").status_code == 404
+    assert client.head("/static/demo/" + asset).status_code == 404
+
+
+def test_unknown_demo_addresses_are_not_found(env):
+    client, _, _ = env
+    assert client.get("/demo/missing", follow_redirects=False).status_code == 404
+    assert client.get("/demo/index.html", follow_redirects=False).status_code == 404
 
 
 def test_evaluation_groups_and_scores(env, tmp_path):

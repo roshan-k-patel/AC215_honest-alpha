@@ -88,6 +88,12 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
                 "data_dir": str(s.data_dir), "team_id": s.team_id, "git_commit": s.git_commit,
                 "model": s.llm_model, "reasoning_effort": s.reasoning_effort}
 
+    @app.post("/access")
+    def access():
+        """Checks the operator access code and changes nothing. A request gets here only after the check on
+        writes above has accepted its code, or when the server sets no code."""
+        return {"ok": True}
+
     @app.get("/ready")
     def ready():
         """A database outage removes the pod from service without a restart loop."""
@@ -108,8 +114,8 @@ def create_app(settings: Settings | None = None, registry=None, chunk_store=None
 
     @app.api_route("/demo", methods=["GET", "HEAD"], include_in_schema=False)
     def demo_page():
-        return FileResponse(Path(__file__).with_name("film.html"), media_type="text/html",
-                            headers={"Cache-Control": "no-cache"})
+        """The demo page was removed. Its address is linked from outside the site, so it leads to the home page."""
+        return RedirectResponse("/", headers={"Cache-Control": "no-cache"})
 
     @app.get("/problem.html")
     def problem_page():

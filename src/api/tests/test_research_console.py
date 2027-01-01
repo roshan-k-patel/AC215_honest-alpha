@@ -73,3 +73,22 @@ def test_every_log_in_link_opens_a_console():
     for page, href in links:
         assert href in ("/console.html", "console.html", "../console.html"), f"{page}: {href}"
     assert 'href="/console.html">Log in</a>' in (ROOT / "scripts" / "build_docs.py").read_text()
+
+
+def test_the_console_has_one_new_investigation_button():
+    """The sidebar carries it on every page. The Investigations page does not repeat it."""
+    pages = [STATIC_DIR / "research.html", *(ARCHIVE_DIR / d / "console.html" for d in YELLOW)]
+    for page in pages:
+        assert page.read_text().count(">New investigation</a>") == 1, page
+    js = (STATIC_DIR / "research" / "console.js").read_text()
+    assert "New investigation</a>" not in js
+
+
+def test_new_investigation_asks_to_log_in_first():
+    """Every way into the upload form goes through the router, and the router asks for the access code first."""
+    js = (STATIC_DIR / "research" / "console.js").read_text()
+    assert "<h2>Log in</h2>" in js and "<h2>Access code</h2>" not in js
+    assert "fetch('/access'" in js, "the code is checked against the server before the form opens"
+    guard = js[js.index("async function render()"):]
+    guard = guard[:guard.index("clearTimeout(S.poll)")]
+    assert "route.parts[0] === 'new'" in guard and "await login()" in guard, "the upload form opens before login"
