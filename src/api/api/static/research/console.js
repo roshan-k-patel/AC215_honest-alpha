@@ -29,13 +29,13 @@
 
   // ---------- server ----------
   let token = '';
+  const secure = () => location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname);
   const fail = (message, extra = {}) => Object.assign(new Error(message), extra);
   async function api(path, opts = {}) {
     const write = !['GET', 'HEAD', 'OPTIONS'].includes((opts.method || 'GET').toUpperCase());
     if (write && S.caps.write_access_required) {
-      if (location.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(location.hostname)) throw fail('Use the secure HTTPS address to make changes.');
-      if (!token) token = await askToken();
-      if (!token) throw fail('No access code was given, so nothing was changed.');
+      if (!secure()) throw fail('Use the secure HTTPS address to make changes.');
+      if (!(await login())) throw fail('No access code was given, so nothing was changed.');
       opts = { ...opts, headers: { ...opts.headers, Authorization: `Bearer ${token}` } };
     }
     const ctl = new AbortController();
@@ -60,15 +60,34 @@
       if (onOpen) onOpen(d);
     });
   }
-  async function askToken() {
+  async function askToken(problem) {
     let value = '';
     const out = await dialog(`
-      <h2>Access code</h2>
-      <p>This server needs the operator access code to upload data, start an investigation or run the held-back check. The code is kept for this page only.</p>
+      <h2>Log in</h2>
+      <p>Enter the operator access code to upload data, start an investigation or run the held-back check. The code is kept for this page only.</p>
+      ${problem ? `<p class="note bad" role="alert">${esc(problem)}</p>` : ''}
       <div class="field"><label for="tok">Access code</label><input id="tok" type="password" autocomplete="off" required></div>
-      <div class="row"><button class="btn" value="" formnovalidate>Cancel</button><button class="btn primary" value="ok">Continue</button></div>`,
+      <div class="row"><button class="btn" value="" formnovalidate>Cancel</button><button class="btn primary" value="ok">Log in</button></div>`,
     (d) => { const i = $('#tok', d); i.focus(); i.addEventListener('input', () => { value = i.value.trim(); }); });
     return out === 'ok' ? value : '';
+  }
+  // Asks for the access code until the server accepts one or the visitor cancels. True when logged in.
+  let asking = null;
+  function login() {
+    if (!S.caps.write_access_required || token) return Promise.resolve(true);
+    if (!asking) asking = (async () => {
+      let problem = secure() ? '' : 'Use the secure HTTPS address to log in.';
+      for (;;) {
+        const code = await askToken(problem);
+        if (!code) return false;
+        if (!secure()) continue;
+        let res = null;
+        try { res = await fetch('/access', { method: 'POST', headers: { Authorization: `Bearer ${code}` } }); } catch (e) { /* no answer */ }
+        if (res && res.ok) { token = code; return true; }
+        problem = !res ? 'The server could not be reached.' : res.status === 401 ? 'That access code was not accepted.' : `The request failed (${res.status}).`;
+      }
+    })().finally(() => { asking = null; });
+    return asking;
   }
 
   // ---------- shared pieces ----------
@@ -235,7 +254,7 @@
 
   // ---------- Investigations ----------
   async function viewHome(route, live) {
-    head({ title: 'Investigations', sub: 'An investigation searches one dataset for predictors of next-month returns. Every test it runs is counted, and the bar a result must clear rises with the count.', actions: `<a class="btn primary" href="#/new">${ic('plus')}New investigation</a>` });
+    head({ title: 'Investigations', sub: 'An investigation searches one dataset for predictors of next-month returns. Every test it runs is counted, and the bar a result must clear rises with the count.' });
     const [runsAll, datasets] = await Promise.all([api('/runs'), api('/datasets')]);
     if (!live()) return;
     const runs = runsAll.filter(isResearch).sort((a, b) => String(b.started || '').localeCompare(String(a.started || '')));
@@ -698,7 +717,7 @@
     const [log, datasets, runs] = await Promise.all([api('/log?kind=research&groups=200'), api('/datasets').catch(() => []), api('/runs').catch(() => [])]);
     if (!live()) return;
     const groups = log.groups || [], byCase = Object.fromEntries(datasets.map((d) => [d.case_id, d]));
-    if (!groups.length) { view(`<div class="card empty"><h2>No test has been counted on your data</h2><p>The ledger fills when an investigation runs. An empty ledger here does not describe the benchmark runs, which keep their own counters.</p><div class="actions"><a class="btn primary" href="#/new">New investigation</a></div></div>`); return; }
+    if (!groups.length) { view(`<div class="card empty"><h2>No test has been counted on your data</h2><p>The ledger fills when an investigation runs. An empty ledger here does not describe the benchmark runs, which keep their own counters.</p><div class="actions"><a class="btn primary" href="#/new">Upload a dataset</a></div></div>`); return; }
     if (gid) {
       const g = groups.find((x) => x.group_id === gid);
       if (!g) { view(`<div class="card empty"><h2>Counter not found</h2><div class="actions"><a class="btn" href="#/ledger">All counters</a></div></div>`); return; }
@@ -791,6 +810,12 @@
   const stamp = () => { const f = $('#fetched'); if (f) f.textContent = ` · read ${new Date().toLocaleTimeString('en-GB')}`; };
   async function render() {
     const route = parse(), [nav, fn] = ROUTES[route.parts[0] || ''] || [null, null];
+    if (route.parts[0] === 'new') {
+      const ok = await login();
+      if (parse().parts[0] !== 'new') return; // the visitor left while the box was open
+      // cancelled: back to the page the visitor was on, or to the list when the address was opened directly
+      if (!ok) { if (lastPath === null) location.replace('#/'); else history.back(); return; }
+    }
     const gen = ++S.gen, live = () => gen === S.gen;
     clearTimeout(S.poll);
     for (const a of $$('[data-nav]')) { if (a.dataset.nav === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }

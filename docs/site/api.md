@@ -19,6 +19,7 @@ For a hosted install, replace the base address with `https://<your-host>`.
 | GET | `/health` | no | Service facts: `ok`, `version`, `registry`, `db`, `data_dir`, `team_id`, `git_commit`, `model`, `reasoning_effort` | 200 |
 | GET | `/ready` | no | `{"ready": true}` when the database answers | 200, 503 |
 | GET | `/live` | no | `{"alive": true}` | 200 |
+| POST | `/access` | yes | Checks the token and changes nothing. Answers `{"ok": true}`. A page can use it to confirm a token before it shows a form | 200, 401 |
 | GET | `/capabilities` | no | What this server allows: `write_access_required`, `can_start_run`, `analysis_mode`, `demo_mode`, `model`, `sample_available`, `start_message` | 200 |
 
 ## Datasets

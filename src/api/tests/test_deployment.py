@@ -29,6 +29,28 @@ def test_operator_access_covers_every_write_route_and_keeps_reads_public(tmp_pat
     assert client.get('/').status_code == 200
 
 
+def test_access_check_accepts_the_right_code_and_changes_nothing(tmp_path):
+    s = replace(settings(tmp_path), write_access_token='operator-test-token', queue_enabled=True)
+    db = MemoryRegistry()
+    client = TestClient(create_app(s, registry=db))
+    before = (client.get('/runs').json(), client.get('/datasets').json(), sorted(p.name for p in tmp_path.rglob('*')))
+    assert client.post('/access').status_code == 401
+    assert client.post('/access', headers={'Authorization': 'Bearer incorrect'}).status_code == 401
+    assert client.post('/access', headers={'Authorization': 'operator-test-token'}).status_code == 401
+    ok = client.post('/access', headers={'Authorization': 'Bearer operator-test-token'})
+    assert ok.status_code == 200 and ok.json() == {'ok': True}
+    assert 'operator-test-token' not in ok.text
+    assert client.get('/access').status_code == 405
+    after = (client.get('/runs').json(), client.get('/datasets').json(), sorted(p.name for p in tmp_path.rglob('*')))
+    assert after == before
+
+
+def test_access_check_passes_when_no_code_is_set(tmp_path):
+    client = TestClient(create_app(settings(tmp_path), registry=MemoryRegistry()))
+    assert client.get('/capabilities').json()['write_access_required'] is False
+    assert client.post('/access').json() == {'ok': True}
+
+
 def test_database_outage_removes_readiness_without_killing_process(tmp_path, monkeypatch):
     db = MemoryRegistry()
     client = TestClient(create_app(settings(tmp_path), registry=db))
